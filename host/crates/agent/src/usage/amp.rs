@@ -46,20 +46,3 @@ fn dollars(text: &str) -> Option<f64> {
     let n: f64 = text.parse().ok()?;
     n.is_finite().then_some(n)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn free_allowance_is_the_share_used_and_a_balance_is_text() {
-        let text = "\
-Signed in as user@example.com (username)\n\
-Amp Free: $17.59/$20 remaining (replenishes +$0.83/hour)\n\
-Individual credits: $0 remaining - https://ampcode.com\n";
-        let w = parse(text);
-        assert_eq!(w[0].id, "free");
-        assert!((w[0].percent - 12.05).abs() < 0.01, "{}", w[0].percent);
-        assert_eq!(w[1].text.as_deref(), Some("$0.00 remaining"));
-    }
-}

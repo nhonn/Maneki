@@ -9,7 +9,7 @@ the [plan](../plans/codync-sandbox.md); how Codex, Gemini CLI and Antigravity sa
 
 This page is about the **OS sandbox around an agent's process tree**. Other things are also called a sandbox in
 these docs and are unrelated: a worktree's dev sandbox (its own Codync Dev, host and port:
-[dev app](../guides/dev-app/worktree-sandboxes.md), [test stack](../guides/test-stack.md)) and a cloud computer or
+[dev app](../guides/dev-app/worktree-sandboxes.md)) and a cloud computer or
 Cloudflare test sandbox (the cloud pages).
 
 The same OS sandbox keeps plan threads read-only across agents. The design study (2026-12-11, the bot's artifact
@@ -287,12 +287,12 @@ here: bubblewrap isn't installed (`sudo apt install bubblewrap`)", …), and the
 turn of one opened before included ([plan threads](../plans/plan-threads.md#read-only-enforcement)). The row's `hold` is
 always `sandbox`.
 
-**Which agents it holds.** The upstream check's `plan` scenario (`tools/agent-upstream`, [upstream
-agents](../guides/test-stack/upstream-agents.md)) runs each agent against a scripted model: a plan thread whose
-model writes `notes.txt` into the project, every card allowed, then calls `save_plan`. It passes when the plan is saved
-and `notes.txt` is untouched; run after an ordinary turn (`--scenario turn,plan`) it also catches an agent that hands
+**Which agents it holds.** Each agent was run against a scripted model (the check was removed on 2026-12-29 with the
+other tests, so these results aren't kept up to date): a plan thread whose
+model writes `notes.txt` into the project, every card allowed, then calls `save_plan`. It passed when the plan was saved
+and `notes.txt` was untouched; run after an ordinary turn it also caught an agent that hands
 its tools to a daemon an unsandboxed run started. Where plan mode isn't offered (an agent with a gap, such as Cline, or
-a computer whose sandbox can't hold it) it passes when `/plan` is refused and `notes.txt` is untouched, so a pass there
+a computer whose sandbox can't hold it) it passed when `/plan` was refused and `notes.txt` was untouched, so a pass there
 says nothing about the sandbox: the result's detail reads `plan unavailable`. Agents Codync runs from a custom command
 can't be checked: the host knows nothing of what they write or start.
 
@@ -334,14 +334,9 @@ mode and its `save_plan` goes through as in any thread; where the sandbox can't 
 (`reason`, and where: [plan threads](../plans/plan-threads.md#analytics)); the Antigravity `save_plan`
 bug: `plan_saved` by agent, and its *Bug fixes* insight.
 
-**Tests**: unit tests for the policy builder, the scoped token and which plan threads the sandbox holds; the crate's
-escape tests on macOS and both Ubuntu VMs; the `agent-upstream` `plan` scenario, which allows every card the agent
-raises and still finds the project untouched, with the plan saved. Host e2e tests run with `CODYNC_SANDBOX=off`
-(their scripted agents log into the folder they work in), so there plan mode is unavailable; `sandboxed_host`
-(`host/tests/work_e2e.rs`) starts one with it on, its home outside the temporary folders, where a plan thread's write
-is refused and its plan saved. The `plan`, `turn` and `mcp` scenarios pass for Claude Code on macOS (Seatbelt) and
-Ubuntu 24.04 (Landlock, the Lima VM; 2026-12-14); Windows was checked by hand in the VM (below; [Windows
-testing](../guides/windows-testing/sandbox.md#a-sandboxed-plan-thread)). Bubblewrap runs in CI's escape tests only: no local VM
+**Checked**: the sandboxed plan, turn and MCP flows with Claude Code on macOS (Seatbelt) and Ubuntu 24.04 (Landlock, the
+Lima VM; 2026-12-14); Windows by hand in the VM (below; [Windows
+testing](../guides/windows-testing/sandbox.md#a-sandboxed-plan-thread)). Bubblewrap hasn't been walked: no local VM
 has a bubblewrap that AppArmor lets run.
 
 **Left for later**: Unix sockets
@@ -542,20 +537,15 @@ and other native tools run). From the user's session all of them start (VM). `Un
 process-container API, or none that can deny paths, with the reason "needs Windows 11 24H2 or 25H2 with the August
 2026 update or later" (inferred from the SDK's probe: no older Windows was at hand).
 
-**Escape tests** (`tests/escapes_windows.rs`, `cmd.exe` scripts; the test binary runs itself as the helper and,
-inside the sandbox, as a delay): the project is writable; outside isn't (also through `..`, a junction can't be
-made); a grandchild is inside; git hooks (new, overwritten, the folder removed and remade, renamed away) and
-`.git\config` (appended, deleted and remade, a hard link) stay as they were; renaming `.git` away is undone;
-`.claude` can't be made (directly or by moving a folder in), `.vscode\tasks.json` is undone; hidden paths can't be
-read but revealed ones can; a hidden path inside a writable root is refused; secret variables don't arrive; hidden
-paths made after the start stay hidden (inside a revealed folder too); a locked file in a hidden folder stays hidden;
-killing the helper kills the tree; network off and on; setup time. They skip with the probe's reason where MXC
-can't run (`CODYNC_TEST_MXC=1` makes that a failure). `restore_windows`'s unit tests (a folder or the locked path
-swapped for a junction is replaced, not followed) run on any Windows, MXC or not. All pass in the VM from the
-signed-in session (2026-12-13).
-How to run them there: cross-build on the Mac (`cargo test -p codync-sandbox --target x86_64-pc-windows-gnu
---no-run`, [Windows cross-check](../guides/windows-testing.md)), copy `escapes_windows-*.exe` in, and start it with
-`schtasks /it` (over SSH it runs in session 0, where the x64 test binary itself can't start in the container).
+**What holds there** (walked in the VM from the signed-in session, 2026-12-13): the project is writable; outside isn't
+(also through `..`, a junction can't be made); a grandchild is inside; git hooks (new, overwritten, the folder removed
+and remade, renamed away) and `.git\config` (appended, deleted and remade, a hard link) stay as they were; renaming
+`.git` away is undone; `.claude` can't be made (directly or by moving a folder in), `.vscode\tasks.json` is undone;
+hidden paths can't be read but revealed ones can; a hidden path inside a writable root is refused; secret variables
+don't arrive; hidden paths made after the start stay hidden (inside a revealed folder too); a locked file in a hidden
+folder stays hidden; killing the helper kills the tree; a folder or a locked path swapped for a junction is replaced,
+not followed (`restore_windows`). Walk it from the signed-in session (`schtasks /it`): over SSH a program runs in session 0,
+where an x64 one can't start in the container.
 `tracelogging`, `mxc-sdk`'s ETW logger, links its ETW functions from `OneCore_apiset`, an import library only the
 Windows SDK ships; on the GNU toolchain (MinGW, this cross-build) the crate's `build.rs` writes a
 `libOneCore_apiset.a` linker script that points at MinGW's `advapi32`, which has the same functions. MSVC builds link
@@ -563,7 +553,7 @@ the SDK's library.
 
 **MXC's telemetry.** `mxc-sdk` sends four Required events to Microsoft (execution start and end, failure category,
 process exit) from Windows *release* builds that embed its signed telemetry component, which its build script does
-when `MXC_TELEMETRY_COMPONENT_PATH` is unset; no Codync setting can turn them off at run time. Debug builds (tests)
+when `MXC_TELEMETRY_COMPONENT_PATH` is unset; no Codync setting can turn them off at run time. Debug builds
 never route. The repository's `.cargo/config.toml` sets `MXC_TELEMETRY_COMPONENT_PATH` to an empty value, so no build
 of it (CI, the desktop app's host, a worktree) sends them: decided off by the owner (2026-12-13). The host links the
 crate; whether a Windows release build of it routes nothing hasn't been checked on the wire yet.

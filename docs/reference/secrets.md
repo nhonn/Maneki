@@ -18,7 +18,6 @@ secrets.
 - [Discord Cloudflare Worker (`discord/`)](#discord-cloudflare-worker-discord)
 - [GitHub Actions (`leepokai/Codync`)](#github-actions-leepokaicodync)
 - [GitHub environments `dev` and `main`](#github-environments-dev-and-main)
-- [GitHub environment `agent-upstream`](#github-environment-agent-upstream)
 - [Sign-in providers (in Clerk)](#sign-in-providers-in-clerk)
 - [Local files](#local-files)
 
@@ -43,7 +42,7 @@ secrets.
 ## Cloud: Cloudflare Worker (`cloud/`)
 
 `codync-cloud` (main, `api.codync.dev`) and `codync-cloud-dev` (dev, `dev-api.codync.dev`), set with
-`npx wrangler secret put <name> [--env dev]`. Local runs (`[env.local]`) get throwaway values from the test runner.
+`npx wrangler secret put <name> [--env dev]`. Local runs (`[env.local]`) take throwaway values.
 Bindings and plain vars: [cloud/README.md](../../cloud/README.md#deploy).
 
 | Secret | Environments | What it does | Lost or leaked |
@@ -97,7 +96,6 @@ Set with `gh secret set <name>`. The workflow that reads each one is in `.github
 | `DISCORD_RELEASES_WEBHOOK` | `auto-tag` | Posts release notes to Discord | Delete the webhook, make a new one |
 | `DISCORD_MENTIONS_SECRET` | `auto-tag` | Signs the release notes it sends to the Discord Cloudflare Worker's `/mentions`; the same key as its `MENTIONS_SECRET` | Change it on both ends |
 | `CODYNC_MEM_DEPLOY_KEY`, `CODYNC_NETWORK_DEPLOY_KEY`, `CODYNC_AGENT_DEPLOY_KEY`, `CODYNC_SANDBOX_DEPLOY_KEY` | `memory-crate`, `network-crate`, `agent-crate`, `sandbox-crate` | Deploy keys that mirror the crates to their own repositories | Make a new deploy key on that repository |
-| `CODYNC_CLERK_SECRET_KEY` | `desktop-e2e`, `android-e2e` | The Clerk **development** key (the same as in `.env.development`): signs each CI sandbox, and the Android emulator for `computer-choice-empty.yaml`, into a test account and deletes it afterwards. Fork runs don't get it | Roll it in Clerk, set it here and in `.env.development` |
 | `CLAUDE_CODE_OAUTH_TOKEN_FFA`, `CLAUDE_CODE_OAUTH_TOKEN_PERSONAL`, `CLAUDE_CODE_OAUTH_TOKEN_PERSONAL_SCHOOL` | `claude-review` | One-year tokens from `claude setup-token` of three Claude accounts, for the Claude review of pull requests from this repository's branches, tried in order: `_FFA` runs only `claude-mythos-5-2` (its account is in the Cyber Verification Program), `_PERSONAL`, then `_PERSONAL_SCHOOL`, run only `fable`, each only when every one before it failed, is out of usage or isn't set; a secret that isn't set is skipped. Each draws on the subscription of whoever minted it; the plans of PERSONAL and PERSONAL_SCHOOL must include Fable, or a non-interactive run spends [usage credits](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan) without asking. Only the steps that run Claude (the account probe and the review) get a token. Repository secrets, so a workflow on any branch of this repository can read them (as every secret here), a branch's edited copy of `claude-review.yml` included: who may push a branch is the limit. Narrowing that takes running the review from `main`'s workflow (`pull_request_target`, whose [ref is the default branch](https://github.blog/changelog/2025-11-07-actions-pull_request_target-and-environment-branch-protections-changes/)) with the tokens in an environment restricted to `main`; not done | Make a new one with `claude setup-token` in that account and pipe it into `gh secret set CLAUDE_CODE_OAUTH_TOKEN_FFA` (or `_PERSONAL`, `_PERSONAL_SCHOOL`); revoke the old one in the account's settings. With all three expired or out of usage, the *Claude review* check passes without a review and the pull request gets a comment saying so (the [local reviewer](../guides/after-code-change/reviewers.md#the-local-reviewer) then reads the change); a review that fails for any other reason fails the check, but `tools/pr-gate.py` holds no merge on the `review` job |
 | `OPENAI_API_KEY` | `issue-triage` | Labels new issues and pull requests with Codex; anyone opening one spends a little of it, so it's a key of an OpenAI project used by nothing else, with a low monthly budget (Projects → the project → Limits) | Revoke it on OpenAI's API keys page, make a new one, set it again |
 
@@ -113,16 +111,6 @@ Environment secrets, read only by the `deploy` job of `cloudflare-deploy.yml` ([
 
 The R2, rate limit and Durable Object bindings of the Workers need no extra permission: `wrangler deploy` uploads the Worker with them declared and doesn't call their own APIs. The `cloud/` Worker's own secrets (above) stay in Cloudflare and are not touched by a deploy.
 
-## GitHub environment `agent-upstream`
-
-Read only by the last step of the `cursor` job of `agent-upstream.yml`, Cursor's one real turn in the upstream agent
-check ([real agents](../guides/test-stack/real-agents.md#cursors-real-turn-in-ci)); no other job has the environment, so none of the other
-agents' CLIs runs beside the key. A fork's pull request gets no secrets and skips the job. Set with
-`gh secret set CURSOR_API_KEY --env agent-upstream`. Not in `.env.<env>`: CI is its only user.
-
-| Secret | Environments | What it does | Lost or leaked |
-|---|---|---|---|
-| `CURSOR_API_KEY` | agent-upstream | A Grok Build API key (`codync-ci-agent-upstream`; Cursor's CLI keys moved to Grok Build) that the Cursor CLI runs one short turn on, pinned in `tools/agent-upstream/accepted.json` to a model the account's plan includes; it expires, and a missing or refused key fails the job with its `renew` message | Delete it at grok.com/dashboard, make a new one, set it again |
 
 ## Sign-in providers (in Clerk)
 

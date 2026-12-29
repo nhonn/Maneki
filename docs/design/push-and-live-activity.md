@@ -153,7 +153,7 @@ Deployment order: Cloudflare Worker → host → iOS. The optional encrypted sub
 | Provider credentials expire | Device ticket is retained for credential repair |
 | Cloudflare Worker receives private activity text / oversized alert | Rejected before APNs |
 
-Local tests cover payload generation, error classification, request validation, ticket replacement, Swift payload decoding and crypto vectors. The Debug diagnostics below check extension execution and background ActivityKit delivery on a device. Focus behavior, pre-first-unlock behavior, action navigation and OS-driven token rotation still need separate acceptance scenarios.
+The Debug diagnostics below check extension execution and background ActivityKit delivery on a device. Focus behavior, pre-first-unlock behavior, action navigation and OS-driven token rotation still need separate acceptance scenarios.
 
 ### Debug push diagnostics
 

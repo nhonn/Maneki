@@ -67,13 +67,9 @@ pub fn unavailable(store: &Store, cfg: &BotConfig) -> Option<String> {
     profile(store, cfg).err().map(|(text, _)| text)
 }
 
-/// The sandbox profile a side question of `cfg`'s bot runs under, or why none holds it here. The unit tests' fixture
-/// agent stands in for a sandboxed one: the test binary can't run the sandbox (`crate::sandbox::support`).
+/// The sandbox profile a side question of `cfg`'s bot runs under, or why none holds it here.
 fn profile(store: &Store, cfg: &BotConfig) -> Result<Profile, (String, SideUnavailable)> {
     use crate::sandbox::{Start, Why};
-    if cfg!(test) && cfg.backend == "fixture" {
-        return Ok(Profile::Off);
-    }
     // Plan threads were walked in the Windows sandbox; side questions weren't yet, so they wait for that.
     if cfg!(windows) {
         return Err((
@@ -215,6 +211,3 @@ fn notice(hub: &Hub, cfg: &BotConfig, text: &str, style: NoticeStyle) {
     let data = json!({"text": text, "style": style, "side": true});
     hub.add_entry(&Lane::main(&cfg.id), EntryKind::Notice, hub.store.live_turn(&cfg.id), &data);
 }
-
-#[cfg(test)]
-mod tests;

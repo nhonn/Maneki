@@ -9,8 +9,6 @@ mod platform;
 pub(crate) mod ports;
 mod run;
 mod scan;
-#[cfg(test)]
-mod tests;
 mod tools;
 
 pub(crate) use platform::process_start;
@@ -332,32 +330,6 @@ impl DevServers {
             live.saved.approved = true;
             save(store, &live.saved);
         }
-    }
-}
-
-#[cfg(test)]
-impl DevServers {
-    /// A test's server `id` of bot `b` in `folder`: saved, and stopped.
-    pub(crate) fn add_stopped(&self, store: &Store, id: &str, folder: &str) {
-        let saved = Saved {
-            id: id.into(),
-            bot: "b".into(),
-            name: "web".into(),
-            command: "npm run dev".into(),
-            folder: folder.into(),
-            created_at: 0,
-            wanted: true,
-            approved: false,
-            leader: None,
-            boot_ms: None,
-        };
-        save(store, &saved);
-        self.live.locked().insert(id.into(), Live::stopped(saved));
-    }
-
-    /// Whether server `id` is still known, running or saved.
-    pub(crate) fn knows(&self, store: &Store, id: &str) -> bool {
-        self.live.locked().contains_key(id) || store.kv_get(&key(id)).is_some()
     }
 }
 

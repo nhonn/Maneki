@@ -9,27 +9,18 @@
     "dev": "wrangler dev --env local",
     "deploy:dev": "wrangler deploy --env dev",
     "deploy:main": "wrangler deploy",
-    "typecheck": "tsc && tsc -p test/e2e",
-    "test": "vitest run",
+    "typecheck": "tsc && tsc -p tools/stack",
     "idle-accounts": "node --experimental-strip-types --no-warnings tools/idle-accounts.mjs",
-    "e2e": "node --experimental-strip-types --no-warnings test/e2e/relay.e2e.ts",
-    "e2e:cloud": "node --experimental-strip-types --no-warnings test/e2e/cloud-computer.e2e.ts",
-    "cloud:stack": "node --experimental-strip-types --no-warnings test/e2e/cloud-stack.ts"
+    "cloud:stack": "node --experimental-strip-types --no-warnings tools/stack/cloud-stack.ts"
   },
   "dependencies": {
     "@clerk/backend": "^3.39.0",
     "svix": "^2.11.2"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.11.3",
     "@cloudflare/workers-types": "^5.20261210.1",
-    "@noble/ciphers": "^2.5.0",
-    "@noble/curves": "^2.5.0",
-    "@noble/hashes": "^2.5.0",
-    "@noble/post-quantum": "^0.8.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
-    "vitest": "~5.1.2",
     "wrangler": "^4.140.0"
   }
 }

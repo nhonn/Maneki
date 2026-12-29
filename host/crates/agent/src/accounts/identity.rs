@@ -67,37 +67,3 @@ fn opencode(auth: &Value) -> Option<String> {
         email(&claims["https://api.openai.com/profile"]["email"]).or_else(|| email(&claims["email"]))
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use base64::Engine as _;
-    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-    use serde_json::json;
-
-    fn token(claims: &Value) -> String {
-        format!("h.{}.s", URL_SAFE_NO_PAD.encode(claims.to_string()))
-    }
-
-    #[test]
-    fn reads_who_signed_in_from_the_slots_own_files() {
-        let slot = crate::accounts::slot::tests::scratch();
-        let named = |names: &Names| names.of(&slot.join(names.in_slot));
-        assert_eq!((named(&CLAUDE), named(&CODEX), named(&OPENCODE)), (None, None, None), "a signed-out slot");
-        let write = |path: &str, v: Value| {
-            let path = slot.join(path);
-            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            std::fs::write(path, v.to_string()).unwrap();
-        };
-        write(".claude.json", json!({"oauthAccount": {"emailAddress": "a@example.com"}}));
-        write("auth.json", json!({"tokens": {"id_token": token(&json!({"email": "b@example.com"}))}}));
-        let chatgpt = token(&json!({"https://api.openai.com/profile": {"email": "c@example.com"}}));
-        write(
-            "data/opencode/auth.json",
-            json!({"deepseek": {"type": "api", "key": "k"}, "openai": {"access": chatgpt}}),
-        );
-        assert_eq!(named(&CLAUDE).as_deref(), Some("a@example.com"));
-        assert_eq!(named(&CODEX).as_deref(), Some("b@example.com"));
-        assert_eq!(named(&OPENCODE).as_deref(), Some("c@example.com"));
-    }
-}

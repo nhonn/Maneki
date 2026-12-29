@@ -176,8 +176,7 @@ A bot made this way records its creator (`createdBy`, next to `createdAt`); clie
 
 ## Code and verification
 
-- `host/src/chat/team/remote.rs` and `directory.rs`: requests to and from other computers, and `list_bots`;
-  `host/tests/network_e2e.rs` runs two hosts in one network.
+- `host/src/chat/team/remote.rs` and `directory.rs`: requests to and from other computers, and `list_bots`.
 
 - `host/src/chat/team.rs`: discovery, what a request may do and the reply that goes back (`question_prompt`, `BotReply`).
 - `host/src/chat/team/conversation.rs`: the pair's conversation, its level and its link rows.
@@ -185,7 +184,6 @@ A bot made this way records its creator (`createdBy`, next to `createdAt`); clie
 - `host/src/chat/team/requests.rs`: chain hop counts and the queue's refusal; `limit.rs`: the usage brake, the Continue notice and `continueChain`.
 - `host/src/agent/bot/` (`queue.rs`, `turn.rs`): queue boundaries, recipient execution, completion and the sender's reply turn.
 - `host/src/mcp.rs`: the authenticated local MCP → HTTP bridge.
-- `host/tests/team_e2e.rs`: a real host and MCP subprocess, with scripted ACP agents, covering discovery → message → recipient approval → reply turn in the sender's chat → client sync, and a chain past 8 handoffs pausing at the usage brake; `rounds_e2e.rs`: rounds, a circle of three, longer work, Stop and a host stopped at each step. No paid provider calls.
-- `host/src/chat/manage.rs` (+ its stored action in `host/src/actions/`, its card `Cmd::ShowAction` in `agent/bot/updates.rs`): team management; `host/tests/manage_e2e.rs` walks an allowed `create_bot`, a denied `update_bot`, and cards that end when the turn stops or the agent cancels the call, through the real `manage` MCP process.
+- `host/src/chat/manage.rs` (+ its stored action in `host/src/actions/`, its card `Cmd::ShowAction` in `agent/bot/updates.rs`): team management.
 
-Run `cargo test` and `cargo clippy --workspace --all-targets -- -D warnings` in `host/`.
+Run `cargo clippy --workspace --all-targets -- -D warnings` in `host/`.

@@ -153,23 +153,7 @@ the turn's `agent_reason`.
 
 ## Testing
 
-- Unit tests: `cargo test -p codync-agent --lib native` (readers on real captures, launch arguments, config, the
-  permission and decision mapping).
-- Claude Code behind a launcher as npm makes one (`claude.cmd` on Windows), with instructions of many lines past every
-  Windows limit: `host/tests/native_claude_launch_e2e.rs`, on every system. Its files' permissions and removal behind a
-  bot, in the Codync sandbox too: `apps/desktop/e2e/claude-launch-files.spec.ts` (not on Windows) and
-  `host/tests/bot_sandbox_e2e.rs`.
-- The Codex adapter on a scripted `app-server` (`host/tests/fixtures/fake_codex.py`): `host/tests/native_codex_e2e.rs`
-  (its skills, and an MCP approval on the call it is about), and behind a bot in the desktop app
-  `apps/desktop/e2e/codex-skills.spec.ts` and `codex-mcp-approval.spec.ts`. None of these runs on Windows, which doesn't
-  read the script's `#!` line, and the two specs skip themselves where a real Codex is installed: the host would file
-  the scripted session in that Codex.
-- What Codex leaves running, on an `app-server` with a shell (`host/crates/agent/tests/fixtures/codex_shell.py`, on
-  Windows too: `shell::python_bin`): the adapter alone in `native/codex/agent.rs`, behind a bot in
-  `host/tests/dev_server_e2e/detected.rs`.
 - Real CLIs without a login: point Claude Code at a scripted Anthropic Messages server (`ANTHROPIC_BASE_URL`,
   `ANTHROPIC_API_KEY`) and Codex at a provider of its own in `config.toml` (`wire_api = "responses"`), then drive
   `codync-host agent-native <harness> <cli>` as an ACP client, or a whole `codync-host serve` with a bot on that
-  harness. The daily [upstream check](../guides/test-stack/upstream-agents.md) does the same on aimock with the
-  latest CLIs (`registry: false` rows `claude` and `codex`), and Claude Code's on Windows too, from npm and from its own
-  installer.
+  harness.

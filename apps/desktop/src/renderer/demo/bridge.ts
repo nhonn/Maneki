@@ -28,8 +28,6 @@ const start = screenshots ? new URLSearchParams(location.search).get('start') : 
 const [local, mini] = more?.computers ?? [macBook, macMini]
 const hosts = new Map([[LOCAL_URL, new FakeHost(version, local, more)], [MINI_URL, new FakeHost(version, mini, more)]])
 const hostAt = (url: string) => hosts.get(new URL(url).origin)!
-/** The story in long words (`?words=long`), for the check that text stays in its box (e2e/screenshots). */
-const long = import.meta.env.MODE === 'screenshots' && new URLSearchParams(location.search).get('words') === 'long' ? await import('./long-words') : null
 const none = () => () => {}
 /** What the notch island shows in its pictures, once island.ts has it: that needs this bridge first. */
 export interface IslandStory { summary(): IslandSummary; onSummary(listener: (summary: IslandSummary) => void): () => void }
@@ -82,7 +80,7 @@ const speech: Omit<CodyncBridge['speech'], 'shortcut' | 'setShortcut'> = {
   },
 }
 
-/** What the main process tells the window, which a screenshot sends as the event `name` (e2e/screenshots/demo.ts). */
+/** What the main process tells the window, which a screenshot sends as the event `name` (screenshots/demo.ts). */
 const told = <T>(name: string) => (cb: (detail: T) => void) => {
   const hear = (e: Event) => cb((e as CustomEvent<T>).detail)
   addEventListener(name, hear)
@@ -98,7 +96,7 @@ const bridge: CodyncBridge = {
   computerName: macBook.name,
   openedAtLogin: false,
   // Opens the group at launch, like the website's screenshot.
-  debugOpen: long ? long.inLongWords('Ship room', 'name') : 'Ship room',
+  debugOpen: 'Ship room',
   host: {
     snapshot: async () => snapshot,
     onChange: none,
@@ -108,16 +106,14 @@ const bridge: CodyncBridge = {
       // As long as a real host takes; a screenshot has no answer to wait for once the page is still.
       await new Promise((r) => setTimeout(r, screenshots ? 0 : 30))
       try {
-        const asked = (body ?? {}) as Record<string, unknown>
-        if (long) return long.inLongWords(await hostAt(baseURL).call(method, long.inShortWords(asked)))
-        return await hostAt(baseURL).call(method, asked)
+        return await hostAt(baseURL).call(method, (body ?? {}) as Record<string, unknown>)
       } catch (e) {
         throw (e as CallError).status ? e : ({ status: 500, message: String(e) } satisfies CallError)
       }
     },
     stream(url, _token, onData, onEnd) {
       const since = Number(new URL(url).searchParams.get('since') ?? 0)
-      const listen = () => hostAt(url).subscribe(since, long ? (line) => onData(JSON.stringify(long.inLongWords(JSON.parse(line)))) : onData)
+      const listen = () => hostAt(url).subscribe(since, onData)
       if (start !== 'offline' || !url.startsWith(MINI_URL)) return listen()
       // Reached once, and never again.
       const stop = since ? () => {} : listen()

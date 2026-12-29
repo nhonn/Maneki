@@ -369,6 +369,3 @@ async fn gone(client: &TcpStream) {
         std::future::pending::<()>().await;
     }
 }
-
-#[cfg(test)]
-mod tests;

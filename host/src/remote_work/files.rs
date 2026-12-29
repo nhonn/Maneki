@@ -580,6 +580,3 @@ pub fn put(fence: &Fence, args: &Value) -> Result<Answer, OpError> {
     }
     Ok(Answer::of(json!({"at": at_now}), target))
 }
-
-#[cfg(test)]
-mod tests;

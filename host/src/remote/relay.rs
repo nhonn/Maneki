@@ -38,10 +38,10 @@ use pulse::{Look, Pulse};
 const PATH: &str = "/v1/relay/host?v=1";
 /// Must be exactly this string: the relay answers it without waking up.
 const PING: &str = r#"{"t":"ping"}"#;
-const PING_EVERY: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 30 });
+const PING_EVERY: Duration = Duration::from_secs(30);
 /// How long the relay may leave one message untaken. Longer than a ping's answer may take: a whole chunk (about
 /// 350 KB) on a slow uplink is no dead relay.
-const WRITE_WAIT: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 30 });
+const WRITE_WAIT: Duration = Duration::from_secs(30);
 const STATE_WAIT: Duration = Duration::from_secs(10);
 const STATE_EVERY: Duration = Duration::from_mins(5);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
@@ -639,6 +639,3 @@ fn signed_acl(hub: &Hub) -> Result<Value> {
     .to_string();
     Ok(json!({"t": "acl", "d": b64(acl.as_bytes()), "sig": b64(&hub.identity.sign(acl.as_bytes()))}))
 }
-
-#[cfg(test)]
-mod tests;

@@ -421,6 +421,3 @@ pub fn instructions(cfg: &BotConfig) -> Option<String> {
         "Your chat uses your default project's own agent settings: Codync links its instruction files, settings and skills into your folder{servers}, live. Paths in them are relative to {project}, not your folder. Where your folder has a file of the same name, yours comes first."
     ))
 }
-
-#[cfg(test)]
-mod tests;

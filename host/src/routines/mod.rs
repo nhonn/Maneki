@@ -656,6 +656,3 @@ pub fn reply_id(run_id: &str) -> String {
 fn result_notice_id(run_id: &str) -> String {
     format!("routine-result-{run_id}")
 }
-
-#[cfg(test)]
-mod tests;

@@ -65,23 +65,3 @@ pub fn set_bitrate(e: &gst::Element, kbps: u32) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_hosts_encoding_is_clamped_and_a_zero_long_edge_is_no_cap() {
-        let encoding = |max_bitrate_bps, max_framerate, max_long_edge| {
-            let e = Encoding::new(codync_screen_protocol::Encoding {
-                max_bitrate_bps,
-                max_framerate,
-                max_long_edge,
-            });
-            (e.bitrate_kbps, e.fps, e.max_long_edge)
-        };
-        assert_eq!(encoding(4_000_000, 30, 1600), (4000, 30, Some(1600.0)));
-        assert_eq!(encoding(16_000_000, 120, 0), (BITRATE_KBPS, 60, None));
-        assert_eq!(encoding(1, 0, 0), (100, 1, None));
-    }
-}

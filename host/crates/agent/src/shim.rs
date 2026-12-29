@@ -285,6 +285,3 @@ pub async fn kill(_socket: &Path) -> Left {
 pub async fn serve(_socket: PathBuf) -> Result<()> {
     anyhow::bail!("agent shims run on macOS and Linux")
 }
-
-#[cfg(all(test, unix))]
-mod tests;

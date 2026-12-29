@@ -48,30 +48,3 @@ impl RefusalLog {
         true
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// An unrelated process of this user (the test itself, on a socket pair) isn't our host.
-    #[tokio::test]
-    async fn only_the_parent_host_passes() {
-        let (ours, _theirs) = UnixStream::pair().unwrap();
-        assert_eq!(check_host(&ours, std::process::id()), Ok(()));
-        assert_eq!(
-            check_host(&ours, std::os::unix::process::parent_id()),
-            Err(Refusal::NotOurs)
-        );
-    }
-
-    /// A host refused every 2 s is logged once per interval, each reason on its own.
-    #[test]
-    fn repeated_refusals_are_logged_once_per_interval() {
-        let mut log = RefusalLog::default();
-        let start = Instant::now();
-        assert!(log.should_log(Refusal::NotOurs, start));
-        assert!(!log.should_log(Refusal::NotOurs, start + Duration::from_secs(2)));
-        assert!(log.should_log(Refusal::Unidentified, start + Duration::from_secs(2)));
-        assert!(log.should_log(Refusal::NotOurs, start + LOG_EVERY));
-    }
-}

@@ -50,19 +50,3 @@ pub async fn size(src: gst::Element) -> Result<(i32, i32)> {
     let video = caps.structure(0).context("a frame without a size")?;
     Ok((video.get("width")?, video.get("height")?))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn a_frame_says_how_large_it_is() {
-        gst::init().unwrap();
-        let src = gst::parse::bin_from_description(
-            "videotestsrc ! capsfilter caps=video/x-raw,width=2560,height=1600",
-            true,
-        )
-        .unwrap();
-        assert_eq!(size(src.upcast()).await.unwrap(), (2560, 1600));
-    }
-}

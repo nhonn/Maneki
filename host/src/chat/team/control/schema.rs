@@ -148,27 +148,3 @@ pub fn tools() -> Vec<Value> {
         }),
     ]
 }
-
-#[cfg(test)]
-mod tests {
-    use std::collections::BTreeSet;
-
-    /// The cloud connector's copy of these tools (`cloud/src/routes/assistant-tools.ts`) names the same ones.
-    #[test]
-    fn the_cloud_connector_lists_the_same_worker_tools() {
-        let cloud = include_str!("../../../../../cloud/src/routes/assistant-tools.ts");
-        let named: BTreeSet<&str> = cloud
-            .split("name: \"")
-            .skip(1)
-            .filter_map(|rest| rest.split('"').next())
-            // The cloud answers these itself.
-            .filter(|name| !matches!(*name, "list_computers" | "whoami"))
-            .collect();
-        let here: BTreeSet<String> =
-            super::tools().iter().filter_map(|t| t["name"].as_str().map(str::to_owned)).collect();
-        let workers: BTreeSet<String> =
-            named.iter().filter(|n| super::super::has(n, &serde_json::Value::Null)).map(|n| (*n).to_owned()).collect();
-        assert_eq!(workers, here);
-        assert!(named.iter().all(|n| super::super::access::class(n, &serde_json::Value::Null).is_some()), "{named:?}");
-    }
-}

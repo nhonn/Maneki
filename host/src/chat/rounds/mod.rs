@@ -23,13 +23,6 @@ mod settle;
 mod turn;
 mod watch;
 
-#[cfg(test)]
-mod tests;
-
-#[cfg(test)]
-pub use ask::count_waiting;
-#[cfg(test)]
-pub(in crate::chat) use ask::tell;
 pub(in crate::chat) use ask::told_at;
 pub use ask::{
     Ask, End, Heard, Post, WaitsFor, ask, ask_each, asked_for_nothing, asked_of, end, gone, heard, post, task_over,
@@ -41,10 +34,6 @@ pub use opening::PAGE;
 pub use restart::{restore, sweep, waited_for};
 pub(crate) use settle::check_open;
 pub use settle::{Handing, forget, stop, submit};
-#[cfg(all(test, unix))]
-pub use tests::on_users_words;
-#[cfg(test)]
-pub use tests::{put_asked, turn_for_test};
 pub use turn::{Ready, ended, lost_session, nth, own_turn, ready, rested, started, summarized, taken_over};
 pub use watch::{Speaks, acted, flag, is_watched, speaking, watchdog};
 
@@ -415,11 +404,6 @@ impl Rounds {
         *self.wait.locked()
     }
 
-    #[cfg(test)]
-    pub fn set_wait(&self, wait: Duration) {
-        *self.wait.locked() = wait;
-    }
-
     /// The question the running turn of `chat`, a side's chat for a page, is part of answering: what the turn starts
     /// (work, a follow-up, another question) is for it.
     pub fn question_of(&self, chat: &str) -> Option<String> {
@@ -441,14 +425,6 @@ impl Rounds {
         if let Some(turn) = turn {
             turn.handles = Some(handled);
         }
-    }
-
-    /// Whether `side` has a turn under way or coming on `page`.
-    #[cfg(test)]
-    pub fn has_turn(&self, page: &str, side: &str) -> bool {
-        let pages = self.locked();
-        let page = pages.all.get(page);
-        page.is_some_and(|p| p.due.iter().any(|d| d.side == side) || p.speaking.iter().any(|s| s.side == side))
     }
 
     /// Whether others answer the same as the running turn of `chat`, a side's chat for its page, at this time

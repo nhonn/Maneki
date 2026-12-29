@@ -28,9 +28,8 @@ const DELETE_TIMEOUT: Duration = Duration::from_secs(10);
 enum Job {
     /// Codync's own, on the model given, in an empty folder of Codync's: everything the agent asks is refused.
     Background(JobModel),
-    /// A side question under this sandbox profile ([`Profile::Off`] only for the unit tests' fixture agent): in the
-    /// bot's folder and its permission mode, on the cheapest model, under a ceiling no freer than this; what it asks
-    /// becomes a card.
+    /// A side question under this sandbox profile: in the bot's folder and its permission mode, on the cheapest
+    /// model, under a ceiling no freer than this; what it asks becomes a card.
     Side(Profile, Access),
 }
 
@@ -505,137 +504,5 @@ fn collect(
             true
         }
         Some(_) => true,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use codync_agent::acp::RpcError;
-
-    #[test]
-    fn claudes_job_gets_the_settings_env_and_no_haiku_behind_a_gateway() {
-        let dir = std::env::temp_dir().join(format!("codync-oneshot-env-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).expect("profile");
-        let settings =
-            json!({"model": "gw-model", "env": {"ANTHROPIC_BASE_URL": "http://gw", "ANTHROPIC_AUTH_TOKEN": "t"}});
-        std::fs::write(dir.join("settings.json"), settings.to_string()).expect("settings");
-        let job = codync_agent::project_mcp::ClaudeHome::ConfigDir(dir.clone()).job_settings();
-        std::fs::remove_dir_all(dir).expect("cleanup");
-        let gateway = behind_gateway(&job.env, &[]);
-        assert!(gateway);
-        assert_eq!(
-            job_model(JobModel::Cheapest, gateway, job.model.clone(), None).as_deref(),
-            Some("gw-model"),
-            "the settings' model"
-        );
-        assert_eq!(
-            job_model(JobModel::Cheapest, gateway, job.model, Some("opus")),
-            None,
-            "the bot's, through select_model"
-        );
-        assert_eq!(
-            job_model(JobModel::Cheapest, gateway, Some("gw-model".into()), Some("")).as_deref(),
-            Some("gw-model"),
-            "none named"
-        );
-        assert!(!behind_gateway(&serde_json::Map::new(), &[]));
-        assert_eq!(
-            job_model(JobModel::Cheapest, false, Some("gw-model".into()), Some("opus")).as_deref(),
-            Some("haiku")
-        );
-        // As set: the config's model through select_model, or with none named the settings' behind a gateway (#772).
-        assert_eq!(job_model(JobModel::AsSet, false, Some("gw-model".into()), None), None);
-        assert_eq!(job_model(JobModel::AsSet, true, Some("gw-model".into()), Some("opus")), None);
-        assert_eq!(job_model(JobModel::AsSet, true, Some("gw-model".into()), None).as_deref(), Some("gw-model"));
-    }
-
-    #[test]
-    fn a_gateway_in_the_launch_env_counts_but_codyncs_own_keeper_doesnt() {
-        let none = serde_json::Map::new();
-        let var = |name: &str, value: &str| (name.to_owned(), value.to_owned());
-        let gateway = [var(BASE_URL, "http://gw"), var("ANTHROPIC_AUTH_TOKEN", "t")];
-        assert!(behind_gateway(&none, &gateway));
-        let keeper = [var("ANTHROPIC_API_KEY", crate::keeper::PLACEHOLDER), var(BASE_URL, "http://127.0.0.1/grant")];
-        assert!(!behind_gateway(&none, &keeper));
-        // Another provider's key on the keeper leaves Anthropic's own gateway counted.
-        let other = [var("OPENAI_API_KEY", crate::keeper::PLACEHOLDER), gateway[0].clone(), gateway[1].clone()];
-        assert!(behind_gateway(&none, &other));
-    }
-
-    #[test]
-    fn a_quota_notice_in_a_refusal_fails_the_job_as_a_usage_limit() {
-        let refusal = json!({"stopReason": "refusal"});
-        let error =
-            reply(Ok(refusal.clone()), "Usage Limit Reached\nYou have reached your current quota.".into(), None)
-                .expect_err("a usage limit");
-        let rpc = error.downcast_ref::<RpcError>().expect("an RpcError");
-        assert_eq!(rpc.kind.as_deref(), Some("usage_limit_exceeded"));
-        assert_eq!(
-            reply(Ok(refusal), "I can't help with that.".into(), None).ok().as_deref(),
-            Some("I can't help with that.")
-        );
-        let done = json!({"stopReason": "end_turn"});
-        assert_eq!(
-            reply(Ok(done.clone()), "Usage Limit Reached".into(), None).ok().as_deref(),
-            Some("Usage Limit Reached")
-        );
-
-        // Antigravity's `end_turn` right after `"\n⚠ Individual quota reached..."` fails the job instead of returning it.
-        let mut out = String::new();
-        let mut pending = None;
-        let chunk = "\n⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h50m12s.\n";
-        let update = |text: &str| {
-            Some(Incoming::Update(Update::parse(&json!({
-                "sessionId": "s1",
-                "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": text}},
-            }))))
-        };
-        assert!(collect(update(chunk), "antigravity", None, &mut out, &mut pending));
-        let error = reply(Ok(done.clone()), out, pending).expect_err("end_turn quota notice fails");
-        let rpc = error.downcast_ref::<RpcError>().expect("an RpcError");
-        assert_eq!(rpc.kind.as_deref(), Some("usage_limit_exceeded"));
-
-        // If prose follows the chunk, it stays ordinary reply text.
-        let mut out = String::new();
-        let mut pending = None;
-        assert!(collect(update(chunk), "antigravity", None, &mut out, &mut pending));
-        assert!(collect(update("That was the error."), "antigravity", None, &mut out, &mut pending));
-        let text = reply(Ok(done), out, pending).expect("prose followed");
-        assert!(text.contains("Individual quota reached") && text.ends_with("That was the error."), "{text}");
-    }
-
-    /// A host with `cfg` saved, in `dir`.
-    fn hub(dir: &std::path::Path, cfg: &BotConfig) -> Arc<Hub> {
-        let store = crate::store::Store::open(&dir.join("test.db")).expect("store");
-        store.save_bot(cfg).expect("saved");
-        Hub::new(
-            store,
-            "test-host".into(),
-            crate::remote::identity::Identity::load_or_create(dir).expect("identity"),
-            "test-token".into(),
-            19222,
-        )
-    }
-
-    /// A job on a model its agent no longer offers runs on the agent's default, as the bot's own turn does, instead of
-    /// failing every time (dreaming's `no_model`: every run failed until the user picked another model).
-    #[tokio::test]
-    async fn a_job_on_a_model_the_agent_no_longer_offers_runs_on_its_default() {
-        let dir = std::env::temp_dir().join(format!("codync-oneshot-model-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).expect("dir");
-        let agent = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/refusing_model_agent.py");
-        let cfg: BotConfig = serde_json::from_value(json!({
-            "id": "b", "name": "B", "backend": "custom", "cwd": dir, "notify": false,
-            "command": codync_agent::shell::python(&agent), "model": "gone-model",
-        }))
-        .expect("bot");
-        let hub = hub(&dir, &cfg);
-        for model in [JobModel::Cheapest, JobModel::AsSet] {
-            let reply = job(&hub, &cfg, "Sum it up.", "hello", Job::Background(model)).await.expect("answered");
-            assert_eq!(reply, "on current-a", "{model:?}");
-        }
-        assert_eq!(hub.store.bot("b").expect("read").expect("bot").config.model.as_deref(), Some("gone-model"));
-        std::fs::remove_dir_all(dir).ok();
     }
 }

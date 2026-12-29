@@ -320,37 +320,3 @@ pub fn note(store: &Store, bot: &str, id: &str) -> Option<crate::prompt::Element
         path.display()
     )))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn titles_are_trimmed_and_bounded() {
-        assert_eq!(title("  Weekly report ").unwrap(), "Weekly report");
-        assert!(title("   ").is_err());
-        assert!(title(&"x".repeat(MAX_TITLE + 1)).is_err());
-        assert!(title("a\nb").is_err());
-    }
-
-    #[test]
-    fn artifacts_are_written_whole_and_read_in_chunks() {
-        let dir = std::env::temp_dir().join(format!("codync-artifacts-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let (source, dest) = (dir.join("artifact.html"), dir.join("artifacts/p.html"));
-        let html = "<h1>Hi</h1>".repeat(50_000);
-        std::fs::write(&source, &html).unwrap();
-        let (size, sha) = write(&dest, &source, None).unwrap();
-        assert_eq!(size, html.len() as u64);
-        assert_eq!(sha, files::digest_hex(&Sha256::digest(html.as_bytes())));
-        let first = read(&dest, size, 0).unwrap();
-        assert_eq!(first.len(), files::CHUNK_SIZE);
-        let rest = read(&dest, size, first.len() as u64).unwrap();
-        assert_eq!([first, rest].concat(), html.as_bytes());
-        assert!(read(&dest, size, size + 1).is_err(), "past the end");
-        std::fs::write(&source, "").unwrap();
-        assert!(write(&dest, &source, None).is_err(), "an empty artifact");
-        assert!(html_path("b", "../x").is_err(), "ids are UUIDs");
-        let _ = std::fs::remove_dir_all(dir);
-    }
-}

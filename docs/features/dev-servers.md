@@ -21,7 +21,6 @@ code is in `host/src/dev_servers/`.
 - [Wire](#wire)
 - [UI](#ui)
 - [What a bot leaves running](#what-a-bot-leaves-running)
-- [Tests](#tests)
 - [Later](#later)
 
 ## Why the host runs them
@@ -159,15 +158,6 @@ show with `managed: false`, marked as stopping with the bot, and offer only open
 agent's tree. They still keep their agent running: `background_work` sees them, or on Windows, for one Codex left, [its
 adapter reports it](../architecture/native-adapters.md#commands-codex-leaves-running). The `dev_server_detected` event
 measures how often this happens; an idle stop that ended one all the same shows as `agent_retired` with `servers`.
-
-## Tests
-
-`host/tests/dev_server_e2e.rs` runs on every system host CI does, and walks the table above: its Unix-only parts are a
-crashed host's leftover process, an agent stopped after a routine's run (Windows can't tell that fixture from one with
-a server, see `background_work`) and a process list that can't be read. `apps/desktop/e2e/dev-servers.spec.ts` and
-`apps/maestro/dev-servers.yaml` walk the clients; `apps/maestro/details-width.yaml` and the spec's many-ports case check
-that a server on nine ports never widens the page (on the desktop its row stays one line). `apps/desktop/e2e/title-bar.spec.ts` and a test in
-`host/src/tui/view/chat.rs` check that a long name in the title lies over nothing beside it.
 
 ## Later
 

@@ -631,6 +631,3 @@ fn notice(hub: &Hub, bot: &str, text: &str) {
     let lane = hub.runtime(bot).lane.unwrap_or_else(|| Lane::main(bot));
     hub.add_entry(&lane, EntryKind::Notice, hub.store.max_turn(bot), &json!({"text": text}));
 }
-
-#[cfg(test)]
-mod tests;

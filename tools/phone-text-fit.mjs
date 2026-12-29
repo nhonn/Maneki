@@ -1,7 +1,7 @@
 // A text stays inside its box on the phones (docs/design/visual-language/text-that-fits.md): whatever a view writes to
 // keep a text on its line, or as wide as its words, lies over its neighbours sooner or later. Read from the text, without
-// a build, as the design's values are (phone-design-values.mjs). What a source can't tell, how wide a text gets on its
-// screen, is measured on the screens themselves (tools/ui-screenshots/text-fit.mjs).
+// a build, as the design's values are (phone-design-values.mjs). What a source can't tell is how wide a text gets on its
+// screen: look at it there.
 import { PHONES } from './phone-design-values.mjs'
 import { closing, code, unexcused } from './source-text.mjs'
 

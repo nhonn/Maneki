@@ -22,7 +22,6 @@ description: Read before you write a change that may pass 1,500 lines of code, w
 
 | Not counted | Why |
 | --- | --- |
-| Tests (unit, e2e, Maestro flows, the tools' self-checks) wherever they are, and the helpers in a folder of tests | A limit that counts them would be met by leaving them out. Tests inside a Rust source file do count: only whole files are told apart |
 | `docs/`, the user manual, other Markdown (but not Markdown a program is built from) | The same |
 | Lock files, the Xcode project, language catalogs, fixtures, the site's built demo, SVGs | Written by a tool or a translator, not read line by line |
 | A version bump | Not part of the change |
@@ -40,19 +39,19 @@ A release into `main`, `main` merged back into `dev` and Dependabot's pull reque
 
 ## Cutting a change
 
-Each part works, is tested and can be merged by itself, and `dev` is whole after each one. Write the list of parts, in order, into the plan before the first line of code. Common cuts, in the order they usually go:
+Each part works and can be merged by itself, and `dev` is whole after each one. Write the list of parts, in order, into the plan before the first line of code. Common cuts, in the order they usually go:
 
 1. **What changes nothing for users**: a rename, a move, a refactor the feature needs. Large and mechanical goes alone.
-2. **The groundwork**: the types, the storage and its migration, the host method, with their tests.
+2. **The groundwork**: the types, the storage and its migration, the host method.
 3. **The behavior** in the host, one case or one entry at a time.
 4. **The clients**. A UI change lands in every client in the same change ([cross-platform UI](../../../AGENTS.md#cross-platform-ui-changes)), so cut by screen or by control, each in all clients, not by client. When even one screen in all clients is too much, the clients may be parts of their own that reach users in the same release: say so in each part, and keep it out of reach until the last one.
 5. **Taking out what it replaces**.
 
-"The first half of the files" is no part: it neither works nor can be tested. **Every part is built.** This is how [a multi-phase plan is built whole](../../../AGENTS.md#every-change), not a way to stop after part one: the task ends when the last part is merged.
+"The first half of the files" is no part: it neither works nor can be walked. **Every part is built.** This is how [a multi-phase plan is built whole](../../../AGENTS.md#every-change), not a way to stop after part one: the task ends when the last part is merged.
 
 ## Cutting a change that is already written
 
-Keep the branch as it is and take the parts out of it: from `origin/dev`, `git worktree add` a branch for the first part, bring over its files (`git checkout <big branch> -- <paths>`, `git checkout -p` for a file two parts share), make it build and pass its tests, and ship it. Then take `dev` into the big branch: what is left there is the next parts.
+Keep the branch as it is and take the parts out of it: from `origin/dev`, `git worktree add` a branch for the first part, bring over its files (`git checkout <big branch> -- <paths>`, `git checkout -p` for a file two parts share), make it build and lint, and ship it. Then take `dev` into the big branch: what is left there is the next parts.
 
 ## A chain of pull requests
 
@@ -64,8 +63,7 @@ When you go on writing before a part is merged, the next part starts from that p
 | --- | --- | --- |
 | Diff that reviewers and `pr-size` read | Its own lines | Its own lines, the part before being in `dev` |
 | CI's fast checks | Run | Run again, against `dev` |
-| Claude, Greptile, `Prove`, the screenshots | Don't run (they run into `dev`) | Run |
-| The slow jobs (the final run) | Deferred | Run, at [the final gate](../pr-loops.md#the-outer-loop-final-gate) |
+| Claude, Greptile, the screenshots | Don't run (they run into `dev`) | Run |
 | `tools/pr-gate.py` | Never passes (`base_problem`) | The whole gate, nothing left out |
 
 So a waiting part is a preview, and its reviews start when its turn comes. One part goes through `after-code-change` at a time:
@@ -82,7 +80,7 @@ Nothing about security changes: these branches are in this repository, and a for
 
 `dev` can be released on any day, so a part must not leave something half-built in users' hands. In this order:
 
-1. **Out of reach**: no button, command or prompt leads to it until the last part, which adds them. Its tests call it directly.
+1. **Out of reach**: no button, command or prompt leads to it until the last part, which adds them.
 2. **Whole at every step**: the old way keeps working beside the new until the part that swaps them, which also deletes the old one.
 3. **Holding the release**: only when neither works, such as a change of what crosses the wire that every part shares. Ask the maintainer first. The plan's page in `docs/plans/` then says which part starts the hold and which ends it, and no release is cut from `dev` between the two. An urgent fix meanwhile goes out from `main`, on a release branch of its own.
 
@@ -94,7 +92,7 @@ Write a line of its own under *Notes* in the description:
 Size: N/A: <why no part of it could merge alone>
 ```
 
-A real one: "renames the wire type in the host and all clients, which only build together". Not one: "it is all one feature", "already written", "the tests need all of it". N/A, one word or the `<why>` as it stands counts as no reason. Saving the description runs the check again. The `after-code-change` workflow takes the same reason as `sizeReason` and writes the line.
+A real one: "renames the wire type in the host and all clients, which only build together". Not one: "it is all one feature", "already written". N/A, one word or the `<why>` as it stands counts as no reason. Saving the description runs the check again. The `after-code-change` workflow takes the same reason as `sizeReason` and writes the line.
 
 The check reads that a reason is there, not that it is good: a reviewer who sees one of the excuses above says so.
 

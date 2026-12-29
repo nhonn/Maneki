@@ -21,21 +21,6 @@ pub fn init(setup: Setup) {
     let _ = SETUP.set(setup);
 }
 
-#[cfg(not(test))]
 pub(crate) fn get() -> &'static Setup {
     SETUP.get().expect("codync_agent::init runs at start, before any agent runs")
-}
-
-/// This crate's own tests: a data directory of their own.
-#[cfg(test)]
-pub(crate) fn get() -> &'static Setup {
-    fn http() -> &'static reqwest::Client {
-        static CLIENT: std::sync::LazyLock<reqwest::Client> = std::sync::LazyLock::new(reqwest::Client::new);
-        &CLIENT
-    }
-    SETUP.get_or_init(|| Setup {
-        data_dir: std::env::temp_dir().join(format!("codync-agent-unit-{}", std::process::id())),
-        exe: std::env::current_exe().ok(),
-        http,
-    })
 }

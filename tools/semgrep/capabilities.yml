@@ -2,7 +2,7 @@
 # worth a sentence of justification. tools/security-scan.py runs them beside p/default, always from the base branch's
 # copy, and reports only what the head adds over its base, so the calls already in the tree never fire: each finding is
 # a warning asking the author to say why the change needs it, and the reviewer to check that answer. One rule per
-# capability and language; the scan prints the first sentence of its message. Tests: `semgrep --test tools/semgrep`
+# capability and language; the scan prints the first sentence of its message.
 # (capabilities.<ext> beside this file: a `ruleid:` comment names the rule that must match the next line, `ok:` one
 # that must not). Invisible Unicode is repo-lint's and tools/pr-security-scan.py's, not this file's.
 # Semgrep matches a metavariable-regex from the start of the value, as Python's re.match does: a pattern meant to

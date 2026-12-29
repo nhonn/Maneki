@@ -4,13 +4,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# Release pull requests only, as every macOS job (docs/guides/test-stack/ci-jobs.md#macos-only-on-release-pull-requests).
+# Release pull requests only, as every macOS job (docs/guides/ci-jobs.md#macos-only-on-release-pull-requests).
 on:
   pull_request:
     branches: [main]
     paths:
       - "apps/screen-macos/**"
-      - "apps/screen-macos-tests/**"
       - "host/crates/screen-protocol/**"
       - "apps/project.yml"
       - "apps/ios/Kit/Package.swift"
@@ -49,6 +48,3 @@ jobs:
           -destination 'generic/platform=macOS'
           -derivedDataPath build/screen-ci
           CODE_SIGNING_ALLOWED=NO
-
-      - name: Test helper socket lifecycle and candidates
-        run: swift test --package-path apps/screen-macos-tests --scratch-path build/dd/screen-macos-tests

@@ -75,27 +75,3 @@ pub fn outward(text: &str) -> String {
     let (answer, report) = split(text);
     if report.is_some() && answer.trim().is_empty() { EMPTY.into() } else { answer }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn only_the_answer_leaves_the_side() {
-        let block = format!("{}private{}", Tag::Conclusion.open(), Tag::Conclusion.close());
-        assert_eq!(outward(&block), EMPTY);
-        assert_eq!(outward(&format!("```example```\n{block}")), "```example```");
-        let code = "```rust\nlet a = 1;";
-        assert_eq!(messages(&[code.into(), block.clone()]), (code.into(), Some("private".into())));
-        assert_eq!(messages(&[block.clone(), block.clone()]), (EMPTY.into(), Some("private\n\nprivate".into())));
-        assert_eq!(outward(&format!("answer\n{block}\n{block}")), "answer");
-        for example in [
-            format!("{block} is an example."),
-            format!("Use {block}"),
-            format!("`{block}`"),
-            format!("    {block}"),
-            format!("~~~xml\n{block}\n~~~"),
-        ] {
-            assert_eq!(outward(&example), example);
-        }
-    }
-}

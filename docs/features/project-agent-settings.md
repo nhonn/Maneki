@@ -88,8 +88,7 @@ in the project. Nothing runs that didn't before: the same hooks, once the user a
   a subagent's own file, and in other agents' config (Codex, Gemini CLI), reach the chat as they are, through a link,
   so a path to the project's script may not be found there. On Windows a hook with `args` gets the project's path but
   starts in the bot's folder (there is no shell to change it).
-- **Not verified**: hooks on Windows (Git Bash, PowerShell, `args`) haven't been run with Claude Code there; the
-  PowerShell form has a unit test of its text only.
+- **Not verified**: hooks on Windows (Git Bash, PowerShell, `args`) haven't been run with Claude Code there.
 - A hook that fails in such a chat (any exit code but 0 and 2, which refuses the call) is counted as
   `project_hook_failed`, with whether it looked for a file in the bot's folder; Claude Code reports it because the
   session asks for `--include-hook-events`.

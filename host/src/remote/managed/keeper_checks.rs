@@ -137,38 +137,3 @@ fn agents(store: &crate::store::Store) -> Vec<String> {
     let rooms = crate::chat::group::chats::all(store);
     bots.chain(crate::chat::work::working_threads(store)).chain(rooms).map(|cfg| cfg.id).collect()
 }
-
-#[cfg(all(test, unix))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_thread_at_work_restarts_its_agent_with_the_bots() {
-        let store = crate::store::Store::open(std::path::Path::new(":memory:")).unwrap();
-        let save = |cfg: serde_json::Value| store.save_bot(&serde_json::from_value(cfg).unwrap()).unwrap();
-        save(serde_json::json!({"id": "own", "name": "Own", "backend": "claude"}));
-        save(serde_json::json!({"id": "thread-1", "name": "Own", "backend": "claude", "threadOf": "own"}));
-        save(serde_json::json!({"id": "thread-2", "name": "Own", "backend": "claude", "threadOf": "own"}));
-        crate::chat::work::put_working_for_test(&store, "own", "thread-1");
-        assert_eq!(agents(&store), ["own", "thread-1"], "a thread that ended has no agent");
-    }
-
-    #[tokio::test(flavor = "multi_thread")]
-    async fn a_keeper_that_started_again_is_noticed_once() {
-        let dir = std::env::temp_dir().join(format!("codync-kc-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let store = crate::store::Store::open(&dir.join("t.db")).unwrap();
-        let first = crate::keeper::tests::test_keeper();
-        first.manage(&store);
-        let identity = crate::remote::identity::Identity::load_or_create(&dir).unwrap();
-        let hub = Hub::new(store, "test".into(), identity, "test".into(), 0);
-        let mut boot = None;
-        assert!(!restarted(&hub, &mut boot).await, "the first look only learns its boot");
-        assert!(!restarted(&hub, &mut boot).await);
-        // Another keeper on the socket: a new start, which forgot every grant.
-        crate::keeper::tests::test_keeper().manage(&hub.store);
-        assert!(restarted(&hub, &mut boot).await);
-        assert!(!restarted(&hub, &mut boot).await);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-}

@@ -1,5 +1,5 @@
 // A worktree sandbox's test phone, found, stopped and deleted here the same way by all that handle a sandbox:
-// `npm run dev` (its hints and `--prune`), `npm run phone-account`, stop-port.mjs and maestro-run.mjs.
+// `npm run dev` (its hints and `--prune`), `npm run phone-account`, and stop-port.mjs.
 import { iosSimulator } from './ios-simulator.mjs'
 import { isOurs } from './test-phone.mjs'
 

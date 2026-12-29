@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds, tests and runs an outside contributor's pull request in the Lima VM `codync-untrusted`, never on this Mac:
+"""Builds and runs an outside contributor's pull request in the Lima VM `codync-untrusted`, never on this Mac:
 docs/guides/security-check.md#running-outside-code.
 
 python3 -I tools/untrusted-vm.py setup                 creates and starts the VM (tools/untrusted-vm.yaml), once
@@ -9,9 +9,11 @@ python3 -I tools/untrusted-vm.py sync <worktree>       copies the worktree's fil
 python3 -I tools/untrusted-vm.py run <worktree> -- <command>
                                                        syncs, then runs <command> (a shell line) in that copy as the
                                                        VM's `pr` user, with no sudo and an empty environment
-python3 -I tools/untrusted-vm.py desktop-e2e <worktree> [spec ...]
-                                                       the Linux desktop app's Playwright specs in that copy (on
-                                                       the sandbox's own local cloud when it changes cloud/)
+python3 -I tools/untrusted-vm.py desktop <worktree> -- <command>
+                                                       starts the Linux desktop app in that copy (on the sandbox's
+                                                       own local cloud when it changes cloud/), runs <command> in
+                                                       apps/desktop with its DevTools port in $CODYNC_CDP_PORT, and
+                                                       stops the app
 python3 -I tools/untrusted-vm.py prune [--days N] [--cache-gib G] [--dry-run]
                                                        deletes copies not synced or run in N days (default 7) and
                                                        empties the npm, cargo or ~/.cache cache past G GiB (10);
@@ -262,14 +264,14 @@ def changes_cloud(worktree):
     return bool(base and (git("diff", "--name-only", base, "--", "cloud") or git("status", "--porcelain", "--", "cloud")))
 
 
-def desktop_e2e(worktree, specs):
-    """The VM command for the Linux desktop app's specs, with the sandbox on its own local cloud when cloud/ changes."""
+def desktop(worktree, command):
+    """The VM command that runs `command` against the Linux desktop app, on its own local cloud when cloud/ changes."""
     cloud = "--local-cloud" if changes_cloud(worktree) else ""
-    return DESKTOP_E2E.replace("{cloud}", cloud).replace("{specs}", shlex.join(specs))
+    return DESKTOP.replace("{cloud}", cloud).replace("{command}", shlex.quote(command))
 
 
 # `npm run dev` builds the Linux host itself (apps/desktop/tools/dev.mjs).
-DESKTOP_E2E = """set -e
+DESKTOP = """set -e
 # rustup picks the toolchain by the folder it runs in, and npm runs cargo from apps/desktop: name the host's pin.
 export RUSTUP_TOOLCHAIN=$(sed -n 's/^channel = "\\(.*\\)"/\\1/p' host/rust-toolchain.toml)
 cd apps/desktop
@@ -286,7 +288,7 @@ for _ in $(seq 1 150); do
 done
 [ -n "$up" ] || { tail -100 "$log"; kill -- -"$sandbox" 2> /dev/null; exit 1; }
 status=0
-npm run e2e -- {specs} || status=$?
+CODYNC_CDP_PORT=$cdp bash -c {command} || status=$?
 kill -- -"$sandbox" 2> /dev/null || true
 exit $status
 """
@@ -355,9 +357,9 @@ def main(argv=None):
     r.add_argument("worktree")
     r.add_argument("--no-sync", action="store_true")
     r.add_argument("command", nargs=argparse.REMAINDER)
-    d = sub.add_parser("desktop-e2e")
+    d = sub.add_parser("desktop")
     d.add_argument("worktree")
-    d.add_argument("specs", nargs="*")
+    d.add_argument("command", nargs=argparse.REMAINDER)
     pr = sub.add_parser("prune")
     pr.add_argument("--days", type=float, default=PRUNE_DAYS, help="copies used more recently stay")
     pr.add_argument("--cache-gib", type=float, default=CACHE_GIB, help="a shared cache past this is emptied")
@@ -376,13 +378,12 @@ def main(argv=None):
             need_vm()
             sync(a.worktree)
         return 0
-    if a.cmd == "run":
-        command = a.command[1:] if a.command[:1] == ["--"] else a.command
-        if not command:
-            p.error("run needs a command after --")
-        return run(a.worktree, command[0] if len(command) == 1 else shlex.join(command), not a.no_sync)
-    if a.cmd == "desktop-e2e":
-        return run(a.worktree, desktop_e2e(a.worktree, a.specs))
+    if a.cmd in ("run", "desktop"):
+        words = a.command[1:] if a.command[:1] == ["--"] else a.command
+        if not words:
+            p.error(f"{a.cmd} needs a command after --")
+        command = words[0] if len(words) == 1 else shlex.join(words)
+        return run(a.worktree, command, not a.no_sync) if a.cmd == "run" else run(a.worktree, desktop(a.worktree, command))
     if a.cmd == "prune":
         if a.locked:
             prune(a.days, a.cache_gib, a.dry_run)

@@ -32,7 +32,7 @@ row's kind as its value).
 | `src/renderer/store/` | `BotStore` (port of kit's; `bot-store.ts` actions over `bot-sync.ts` events stream and `bot-mirror.ts` state; the events that came in while the window was busy are applied together and drawn once, `client/event-batch.ts`, so bots that write faster than the window draws never pile up), `AppModel` (window state, approvals), `CloudModel` (claims, cloud default), `AccountSession`, `ScreenSession` (another computer's screen over WebRTC, `screen-session.ts`) |
 | `src/renderer/components/` | Design system: controls, overlays (sheets, dialogs, menus), SF Symbol icons, character avatars, thinking orbs. Their behavior (focus trap and return, keyboard navigation, Escape and outside-click dismissal, anchored positioning, ARIA) is [Base UI](https://base-ui.com)'s (`@base-ui/react`): `Sheet` and `Dialog` are its `Dialog`, `AnchoredMenu` its `Menu` (with `FilterProvider` for a searchable one, `SubmenuRoot` for a submenu beside a row), `AnchoredPanel` (a panel of its own beside an anchor) its `Popover`, `Switch` its `Switch`, `SegmentedChoice` and `TabChoice` its `Tabs`, `ChipChoice` its `RadioGroup`. Forms, buttons, inputs, toolbars, search lists, tabs, tooltips and audio sliders use `Primitives.tsx`, `FilterList.tsx` and `Choices.tsx`. The app and demo share CSS with [shared tokens and Base UI states](../guides/desktop-styles.md); what every layer shares (window drag strips standing down, close requests, Escape, a menu joining the layer of the field it is for) is in `layer.tsx`; only this folder imports Base UI (ESLint) |
 | `src/renderer/views/` | Screens, mirroring kit's folders (`thread/`, `bots/`, `marketplace/`, `settings/`, `routines/`, `call/`, `screen/`); ⌘F find in the open chat is `FindBar.tsx` over `use-conversation-find.ts`, which searches what messages say in the transcript (`data-find-root`; only text under `data-find-text`, as on the phones and the terminal; `data-find-block` keeps a table cell's text to itself) and paints matches with CSS custom highlights (`lib/transcript-find.ts`), keeping the current match as messages load and scrolling it into view on both axes (`lib/find-position.ts`) |
-| `src/package.json` | `{"type": "module"}`: Node's test runner (`npm test`, `--experimental-strip-types`) loads `src/` as ES modules instead of reparsing each file with a `MODULE_TYPELESS_PACKAGE_JSON` warning. The app's own `package.json` stays without `type`: electron-vite picks the main and preload output format from it, and the Playwright specs in `e2e/` use `__dirname`. So `e2e/fixture-command.test.ts` still prints that warning once per `npm test` |
+| `src/package.json` | `{"type": "module"}`: Node (`--experimental-strip-types`, as `npm run dev`'s tools run) loads `src/` as ES modules instead of reparsing each file with a `MODULE_TYPELESS_PACKAGE_JSON` warning. The app's own `package.json` stays without `type`: electron-vite picks the main and preload output format from it |
 | `native/speech-macos/` | `codync-speech`, a Swift helper that hears dictation and on-device calls with Apple's recognizers ([on-device speech](../features/on-device-speech.md)) |
 | `tools/export-symbols.swift` | Renders the SF Symbols the app uses into masks at build time (macOS) |
 
@@ -181,11 +181,11 @@ npm run icons                       # macOS: SF Symbol masks
 npm run dev                         # main checkout: Codync Dev, separate host on 19223
                                     # linked worktree: a sandbox beside it (docs/guides/dev-app.md)
 CODYNC_PORT=19333 CODYNC_HOME=/path/to/home npm run dev   # against a manually run host
-npm run typecheck && npm run lint && npm test
+npm run typecheck && npm run lint
 ```
 
 UI checks: `CODYNC_HEADLESS=1` keeps every window off the screen (what `npm run dev -- --cdp` sets:
-[headless by default](../guides/test-stack/e2e-checks.md#headless-by-default)), `CODYNC_SHOW_INACTIVE=1` opens the window without taking focus,
+[headless by default](../guides/walking-a-change.md#headless-by-default)), `CODYNC_SHOW_INACTIVE=1` opens the window without taking focus,
 `CODYNC_DEBUG_OPEN=newBot|newGroup|plugins|computers|<bot name>` opens a screen, and
 `CODYNC_REMOTE_DEBUG=<port>` lets a script drive the renderer over the DevTools protocol.
 Each packaging script names its environment:

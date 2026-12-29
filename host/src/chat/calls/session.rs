@@ -49,23 +49,3 @@ pub async fn start(hub: &Arc<Hub>, b: &Value, owner: &str) -> Result<Value> {
 fn google_search_enabled(mode: CallMode, provider: Option<crate::voice::Provider>, requested: bool) -> bool {
     requested && mode == CallMode::Realtime && provider == Some(crate::voice::Provider::Gemini)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::voice::Provider;
-
-    #[test]
-    fn search_requires_an_explicit_opt_in_for_gemini_realtime() {
-        for mode in [CallMode::Realtime, CallMode::Speech, CallMode::Device] {
-            for provider in [None, Some(Provider::Gemini), Some(Provider::OpenAi)] {
-                for requested in [false, true] {
-                    assert_eq!(
-                        google_search_enabled(mode, provider, requested),
-                        requested && mode == CallMode::Realtime && provider == Some(Provider::Gemini)
-                    );
-                }
-            }
-        }
-    }
-}

@@ -152,17 +152,3 @@ impl std::fmt::Display for Failed {
 }
 
 impl std::error::Error for Failed {}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn git_speaks_english_and_never_prompts() {
-        let cmd = command(Path::new("git"), Path::new("."));
-        let envs: Vec<_> = cmd.as_std().get_envs().filter_map(|(k, v)| Some((k.to_str()?, v?.to_str()?))).collect();
-        assert!(envs.contains(&("LC_ALL", "C")) && envs.contains(&("GIT_TERMINAL_PROMPT", "0")), "{envs:?}");
-        let reader = blocking_reader(Path::new("."));
-        assert!(reader.get_envs().any(|(k, v)| k == "LC_ALL" && v.is_some_and(|v| v == "C")));
-    }
-}

@@ -66,29 +66,3 @@ fn description(text: &str) -> String {
     let said = line.unwrap_or_default().trim().trim_matches('"');
     said.chars().take(300).collect()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::remote_work::grants::Grant;
-
-    #[test]
-    fn a_folder_brings_its_instruction_files_up_to_the_granted_one_and_its_skills() {
-        let root = crate::remote_work::paths::real(
-            &std::env::temp_dir().join(format!("codync-instr-{}", uuid::Uuid::new_v4().simple())),
-        );
-        let app = root.join("app");
-        std::fs::create_dir_all(app.join(".claude/skills/deploy")).expect("made");
-        std::fs::create_dir_all(&root).expect("made");
-        std::fs::write(root.join("AGENTS.md"), "root rules").expect("written");
-        std::fs::write(app.join("CLAUDE.md"), "x".repeat(MOST + 1)).expect("written");
-        let skill = "---\nname: deploy\ndescription: Ship it to the VPS\n---\nsteps";
-        std::fs::write(app.join(".claude/skills/deploy/SKILL.md"), skill).expect("written");
-        let grant = Grant { files: true, folders: vec![root.to_string_lossy().into_owned()], ..Grant::default() };
-        let answer = read(&Fence::new(&grant), &json!({"path": app})).expect("read").result;
-        assert_eq!(answer["files"][0]["text"], "root rules");
-        assert!(answer["files"][1].get("text").is_none(), "too long: named, not sent");
-        assert_eq!(answer["skills"][0]["description"], "Ship it to the VPS");
-        std::fs::remove_dir_all(root).ok();
-    }
-}

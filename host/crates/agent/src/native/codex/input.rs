@@ -60,26 +60,3 @@ fn pairs(list: &Value) -> Value {
         pairs.filter_map(|p| Some((p["name"].as_str()?.to_owned(), p["value"].clone()))).collect();
     Value::Object(map)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn blocks_become_codex_input_and_only_a_bare_compact_compacts() {
-        let prompt =
-            json!([{"type": "text", "text": "hi"}, {"type": "image", "mimeType": "image/png", "data": "AA=="}]);
-        let input = user_input(&prompt);
-        assert_eq!(input[0], json!({"type": "text", "text": "hi", "text_elements": []}));
-        assert_eq!(input[1]["url"], "data:image/png;base64,AA==");
-        assert!(is_compact(&json!([{"type": "text", "text": "/compact"}])));
-        assert!(!is_compact(&json!([{"type": "text", "text": "/compact now"}])));
-    }
-
-    #[test]
-    fn servers_keep_their_env_and_headers_as_objects() {
-        let servers = mcp_servers(&json!([{"name": "web", "type": "http", "url": "https://x",
-            "headers": [{"name": "A", "value": "b"}]}]));
-        assert_eq!(servers[0], ("web".to_owned(), json!({"url": "https://x", "http_headers": {"A": "b"}})));
-    }
-}

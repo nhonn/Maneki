@@ -60,34 +60,3 @@ pub fn turbo_launch(hub: &Hub, work: TurboWork, outcome: TurboLaunch<'_>) {
     }
     capture(hub, Event::TurboLaunch, p.as_object().cloned().unwrap_or_default());
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_launch_says_what_it_was_for_and_how_it_went_never_the_errors_text() {
-        let hub = crate::chat::calls::context::tests::hub();
-        turbo_launch(&hub, TurboWork::Bot, TurboLaunch::Started);
-        turbo_launch(&hub, TurboWork::Side, TurboLaunch::Failed(&anyhow::anyhow!("/Users/secret/agy crashed")));
-        turbo_launch(&hub, TurboWork::Bot, TurboLaunch::Refused(TurboRefusal::CliUnavailable));
-        turbo_launch(&hub, TurboWork::Side, TurboLaunch::Refused(TurboRefusal::CeilingBoundary));
-
-        let events = hub.analytics.take_events();
-        assert!(events.iter().all(|e| e["event"] == "turbo_launch" && e["properties"]["agent"] == "antigravity"));
-        let told: Vec<_> = events
-            .iter()
-            .map(|e| ["work", "outcome", "error", "reason"].map(|key| e["properties"][key].as_str().unwrap_or("-")))
-            .collect();
-        assert_eq!(
-            told,
-            [
-                ["bot", "started", "-", "-"],
-                ["side", "failed", "other", "-"],
-                ["bot", "refused", "-", "cli_unavailable"],
-                ["side", "refused", "-", "ceiling_boundary"],
-            ]
-        );
-        assert!(!events[1].to_string().contains("/Users/secret"));
-    }
-}

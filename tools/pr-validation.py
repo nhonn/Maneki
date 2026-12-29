@@ -117,13 +117,12 @@ def unscanned(files):
 
 
 # What a person sees in a client: the views, widgets and design code of each app, and the site's pictures
-# of the apps (AGENTS.md "Cross-platform UI changes"). The host client and tests are not.
+# of the apps (AGENTS.md "Cross-platform UI changes"). The host client is not.
 UI_PATHS = re.compile(
     r"^(apps/ios/(App|Views|Widgets|Share|Resources)/|apps/ios/Kit/Sources/(CodyncUI/|CodyncKit/(Design|Resources)/)"
     r"|apps/desktop/src/renderer/(?!client/)"
     r"|web/app/components/|web/public/(screens|demo)/)"
 )
-NOT_UI = re.compile(r"(\.test\.[jt]sx?$|/Tests?/|/tests?/|(^|/|_)tests\.rs$)")
 UI_ITEM = "UI change"
 # A screenshot or recording in the body: markdown or HTML image/video, or a file GitHub stored for a paste or drag.
 PICTURE = re.compile(
@@ -139,7 +138,7 @@ UNSHOWN = re.compile(
 
 
 def ui_files(files):
-    return [f["filename"] for f in files if UI_PATHS.match(f["filename"]) and not NOT_UI.search(f["filename"])]
+    return [f["filename"] for f in files if UI_PATHS.match(f["filename"])]
 
 
 def screenshot_problems(body, files):

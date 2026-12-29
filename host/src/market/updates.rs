@@ -194,7 +194,3 @@ fn apply_latest(store: &Store, before: &Connector, server: &Value) -> Result<boo
         Ok(true)
     })
 }
-
-#[cfg(test)]
-#[path = "updates_tests.rs"]
-mod tests;

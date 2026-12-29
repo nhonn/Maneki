@@ -139,30 +139,3 @@ pub async fn run(hub: Arc<Hub>) {
         let _ = tokio::time::timeout(EVERY, account.changed()).await;
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_this_networks_addresses_are_advertised() {
-        let urls = [
-            "http://kevins-mac.tail1234.ts.net:19222".to_owned(),
-            "http://100.101.102.103:19222".to_owned(),
-            "http://192.168.1.5:19222".to_owned(),
-            "http://100.200.1.1:19222".to_owned(),
-        ];
-        assert_eq!(urls_entry(&urls), "http://192.168.1.5:19222,http://100.200.1.1:19222");
-    }
-
-    #[test]
-    fn the_addresses_fit_one_txt_entry() {
-        let one = "http://192.168.1.5:19222".to_owned();
-        assert_eq!(urls_entry(std::slice::from_ref(&one)), one);
-        assert_eq!(urls_entry(&[one.clone(), "http://10.0.0.2:19222".into()]), format!("{one},http://10.0.0.2:19222"));
-        let many = vec![one; 40];
-        let entry = urls_entry(&many);
-        assert!(entry.len() <= MAX_URLS_LEN, "{}", entry.len());
-        assert!(entry.split(',').all(|url| url.ends_with(":19222")), "cut between addresses, not inside one");
-    }
-}

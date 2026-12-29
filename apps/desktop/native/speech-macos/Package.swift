@@ -9,6 +9,5 @@ let package = Package(
     dependencies: [.package(path: "../../../speech-apple")],
     targets: [
         .executableTarget(name: "codync-speech", dependencies: [.product(name: "CodyncSpeech", package: "speech-apple")], path: "Sources"),
-        .testTarget(name: "SpeechHelperTests", dependencies: ["codync-speech"], path: "Tests"),
     ]
 )

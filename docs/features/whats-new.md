@@ -89,8 +89,7 @@ Each device keeps the version it last opened on (`seen`):
 
 ## Testing
 
-Each client unit-tests which announcements are due. To see the window end to end, add a temporary entry for the
+To see the window end to end, add a temporary entry for the
 current version with phrases from the catalogs (existing ones work) and an existing clip, set the device's `seen` to an older version
-and launch; remove the entry afterwards. The desktop's `e2e/whats-new.spec.ts` and the phones' Maestro flow
-`apps/maestro/whats-new.yaml` (tag `whats-new`) walk the window for the announcement the file has. A clip the desktop
+and launch; remove the entry afterwards. A clip the desktop
 app can't load goes to Error tracking (`ClipFailed`, mechanism `whats-new-clip`).

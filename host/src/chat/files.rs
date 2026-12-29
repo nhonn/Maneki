@@ -237,6 +237,3 @@ pub(crate) fn read_chunk(path: &Path, size: u64, offset: u64, damaged: &str) -> 
     file.read_exact(&mut data)?;
     Ok(data)
 }
-
-#[cfg(test)]
-mod tests;

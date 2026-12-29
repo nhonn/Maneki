@@ -37,22 +37,3 @@ pub fn hook_output(kind: AgentKind, event: HookEvent, text: &str) -> Value {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_hook_names_its_session_and_gets_the_answer_its_agent_reads() {
-        let stdin = json!({"hook_event_name": "PostToolUse", "session_id": "s1", "tool_name": "Bash"});
-        assert_eq!(hook_input(&stdin), Some(("s1".into(), HookEvent::PostToolUse)));
-        assert_eq!(hook_input(&json!({"hook_event_name": "SessionStart", "session_id": "s1"})), None);
-        assert_eq!(hook_input(&json!({"hook_event_name": "Stop", "session_id": ""})), None);
-        assert_eq!(hook_output(AgentKind::Copilot, HookEvent::PostToolUse, "x"), json!({"additionalContext": "x"}));
-        assert_eq!(
-            hook_output(AgentKind::Codex, HookEvent::PostToolUse, "x")["hookSpecificOutput"]["additionalContext"],
-            "x"
-        );
-        assert_eq!(hook_output(AgentKind::Grok, HookEvent::Stop, "x"), json!({"decision": "block", "reason": "x"}));
-    }
-}

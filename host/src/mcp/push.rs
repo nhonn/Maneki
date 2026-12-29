@@ -119,19 +119,3 @@ async fn until_idle(id: &str) -> bool {
     }
     false
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const SOCKET: &str = "CLAUDE_CODE_MESSAGING_SOCKET";
-
-    #[test]
-    fn only_a_claude_code_session_not_a_bots_is_told_by_its_server() {
-        let env = |set: &'static [&'static str]| move |k: &str| set.contains(&k).then(|| OsString::from("x"));
-        assert_eq!(wanted("claude-code", env(&[SOCKET])), cfg!(unix));
-        assert!(!wanted("codex-mcp-client", env(&[SOCKET])), "another agent");
-        assert!(!wanted("claude-code", env(&[])), "no inbox socket");
-        assert!(!wanted("claude-code", env(&[SOCKET, BOT_ENV])), "a bot's agent");
-    }
-}

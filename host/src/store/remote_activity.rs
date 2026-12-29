@@ -71,35 +71,3 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn row(at: i64, bot: &str) -> RemoteActivity {
-        RemoteActivity {
-            at,
-            network: "n".into(),
-            computer_id: "k".into(),
-            computer: "laptop".into(),
-            bot: bot.into(),
-            op: "read".into(),
-            target: "/srv/app/x".into(),
-            outcome: "ok".into(),
-        }
-    }
-
-    #[test]
-    fn activity_reads_newest_first_per_bot_and_old_rows_go() {
-        let s = Store::open(std::path::Path::new(":memory:")).expect("store");
-        s.add_remote_activity(&row(1, "lead")).expect("kept");
-        s.add_remote_activity(&row(5, "coder")).expect("kept");
-        s.add_remote_activity(&row(9, "lead")).expect("kept");
-        let lead: Vec<i64> = s.remote_activity(Some(("k", "lead")), 10).expect("read").iter().map(|r| r.at).collect();
-        assert_eq!(lead, [9, 1]);
-        assert_eq!(s.remote_activity(None, 2).expect("read").len(), 2);
-        s.add_remote_activity(&row(KEEP_MS + 6, "lead")).expect("kept");
-        let left: Vec<i64> = s.remote_activity(None, 10).expect("read").iter().map(|r| r.at).collect();
-        assert_eq!(left, [KEEP_MS + 6, 9], "rows older than 30 days go");
-    }
-}

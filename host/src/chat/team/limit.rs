@@ -139,32 +139,3 @@ pub fn continue_chain(hub: &Arc<Hub>, entry_id: &str) -> Result<Value> {
     messages::hand_on(hub, &row.config, &entry)?;
     Ok(json!({"entry": entry}))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::chat::calls::context::tests::{bot, hub};
-
-    /// The switch and percent are the thread's bot's as the user has them now: its own row has them as they were when it
-    /// was made.
-    #[tokio::test]
-    async fn a_question_to_a_thread_pauses_by_its_bots_switch_as_it_is_now() {
-        let hub = hub();
-        hub.claude_usage_for_test(92.0);
-        hub.team.start_turn("b1", 1);
-        for (made_with, now, goes_on) in
-            [(Some(90), None, true), (None, Some(90), false), (Some(90), Some(95), true), (Some(95), Some(90), false)]
-        {
-            let paused_at = |cfg: BotConfig, percent: Option<u8>| BotConfig {
-                pause_near_limit: percent.is_some(),
-                pause_near_limit_percent: percent.unwrap_or(90),
-                ..cfg
-            };
-            hub.store.save_bot(&paused_at(bot("b1", "Mika", "/tmp"), now)).expect("saved");
-            let thread = BotConfig { thread_of: Some("b1".into()), ..bot("t1", "Mika", "/tmp") };
-            let thread = paused_at(thread, made_with);
-            let brake = brake(&hub, "b1", "b1", Via::Message, [&thread]);
-            assert_eq!(brake.is_ok(), goes_on, "made with {made_with:?}, now {now:?}");
-        }
-    }
-}

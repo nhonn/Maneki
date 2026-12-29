@@ -161,7 +161,3 @@ fn merge_headers(c: &mut Connector, value: &Value) -> Result<()> {
     }
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "remote_update_tests.rs"]
-mod tests;

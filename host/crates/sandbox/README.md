@@ -18,9 +18,6 @@ proxy of its own there: on macOS and under bubblewrap. Landlock and Windows can'
 It knows nothing of agents or apps. Codync builds the policy (which folders a bot may write, each agent's state
 folders, the lock and hide lists): see [Codync sandbox](https://github.com/leepokai/Codync/blob/main/docs/plans/codync-sandbox.md).
 
-`cargo test -p codync-sandbox` runs the known escapes for real under this computer's backend (`tests/escapes.rs`;
-`tests/escapes_windows.rs` on Windows, from the signed-in user's session).
-
 ## Status
 
 0.x, developed inside [Codync](https://github.com/leepokai/Codync), whose host runs plan threads' agents in it, and

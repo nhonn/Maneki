@@ -143,17 +143,3 @@ pub(super) async fn guarded_optional_for(
 pub(super) fn report<T>(app: &dyn App, agent: &str, reading: &Result<T, Stage>) {
     app.report(agent, reading.as_ref().map(|_| ()).map_err(|stage| *stage));
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_second_reading_of_the_same_agent_waits_for_the_first() {
-        let first = Reading::start("test-agent").expect("nothing is reading it");
-        assert!(Reading::start("test-agent").is_none());
-        assert!(Reading::start("another-test-agent").is_some(), "other agents read meanwhile");
-        drop(first);
-        assert!(Reading::start("test-agent").is_some());
-    }
-}

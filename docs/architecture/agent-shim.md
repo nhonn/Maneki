@@ -30,7 +30,7 @@ codync-host serve ──socket──▶ codync-host agent-shim <socket> ──st
   has to answer, so the agents started with the host ran without shims and couldn't outlive the next restart.
 - A shim that doesn't answer in time is killed before the host starts the agent itself, so a late one never starts a
   second agent.
-- `CODYNC_AGENT_SHIMS=off` starts agents without shims (the host test suite's default).
+- `CODYNC_AGENT_SHIMS=off` starts agents without shims.
 - macOS and Linux only. Windows keeps the agent as the host's child, and a restart resumes the turn as before.
 
 Sockets go in `<data dir>/shims`, so a Dev or sandbox host never reaches another's agents; a data folder too deep for
@@ -241,27 +241,5 @@ with the host while its task still worked, and a host whose bots' agents run wit
 bot's agent goes on until a host is back, or for `UNATTENDED` after it. Neither does a crash.
 
 Windows has no shim: a crash there stops the agent with the host, and the turn resumes the old way, as before.
-
-## Tests
-
-`cargo test -p codync-agent shim` (the shim and its protocol, an app that crashed coming back to its agent, a record
-behind what the shim was told refused) and `host/tests/agent_kept_e2e.rs` (a real host restarted mid-turn, cleanly or
-killed, two hours in, the reply it was streaming going on in the same message; a crash in the middle of a streamed
-reply with tool calls, every chunk and call showing once; a watchdog abort; six bots taken over after one crash; no
-host for longer than the shim waits, which resumes the turn the old way; a permission's card kept through a clean
-restart and a crash; a card whose agent is gone after a crash expiring and its turn resuming; a record for another
-agent or one that can't be read stopping the kept agent before the turn resumes, a message queued meanwhile leaving the taken-over turn its number, a
-switch waiting for the turn to end stopping the agent with the host, an idle agent and the command it runs detached
-outliving a restart or a crash and its next turn going on in it, what it asks while no host runs reaching the next one, an idle
-agent with nothing in the background starting again before its next turn, a Bypass permissions bot's kept session
-taking its next turn in that mode, from a record with its modes or without), `agent::shim`'s unit tests (the executable's copy, the sockets' folder),
-`host/tests/orphan_agents_e2e.rs` (Claude Code's and Codex's adapter killed, too slow to stop its agent when its shim is
-told to, or killed with the host and the shim: the agent and its command stop, and the turn resumes only then),
-`host/tests/handoff_e2e.rs` (a call made while the next host starts answered by it; a queued message, a stopped turn and
-Codync's own approval cards, each through a clean restart and a crash), `mcp`'s `host_call` tests, `api::startup`'s unit
-tests (a held call answered once the API is ready, one given up on never made), plus
-`work_e2e`'s `a_task_its_agent_keeps_working_on_across_a_host_restart_reports_once`,
-`a_thread_waiting_on_a_long_workflow_outlives_its_idle_stop_and_a_host_restart` and
-`a_thread_still_waiting_beside_its_server_keeps_its_agent_across_a_host_restart`.
 
 Not carried over: the host's dev servers stop with it, as before; the agent sees them gone.

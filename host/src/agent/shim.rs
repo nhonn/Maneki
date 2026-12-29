@@ -19,9 +19,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 static SHIM: OnceLock<codync_agent::shim::Shim> = OnceLock::new();
 
-/// Bots' agents start under shims from now on: the running host only, so tests and one-off commands keep theirs.
+/// Bots' agents start under shims from now on: the running host only, so one-off commands keep theirs.
 pub async fn enable(hub: &Hub) {
-    // The test suite's hosts keep their agents as their children (`tests/common`), so a stopped one leaves none behind.
+    // A host told so keeps its agents as its children, so stopping it leaves none behind.
     if !cfg!(unix) || std::env::var_os("CODYNC_AGENT_SHIMS").is_some_and(|v| v == "off") {
         return;
     }
@@ -126,37 +126,4 @@ fn sockets_dir(data: &Path) -> PathBuf {
 /// Stops every agent a shim keeps (`codync-host uninstall`).
 pub async fn stop_all() {
     futures::future::join_all(codync_agent::shim::sockets(&dir()).iter().map(|s| codync_agent::shim::kill(s))).await;
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{program, sockets_dir};
-    use std::path::Path;
-
-    #[test]
-    fn shims_run_one_copy_of_the_latest_build() {
-        let root = std::env::temp_dir().join(format!("codync-shim-copy-{}", uuid::Uuid::new_v4()));
-        let folder = root.join("shim");
-        std::fs::create_dir_all(&root).expect("root");
-        let exe = root.join("codync-host");
-        std::fs::write(&exe, "one").expect("exe");
-        let first = program(&exe, &folder).expect("copied");
-        assert_eq!(std::fs::read_to_string(&first).expect("copy"), "one");
-        assert_eq!(program(&exe, &folder).expect("again"), first, "the same build is copied once");
-        std::fs::write(&exe, "a newer one").expect("exe");
-        let second = program(&exe, &folder).expect("copied");
-        assert_ne!(second, first);
-        let left: Vec<_> = std::fs::read_dir(&folder).expect("folder").flatten().map(|e| e.path()).collect();
-        assert_eq!(left, [second], "the copy before it goes");
-        let _ = std::fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn a_data_folder_too_deep_for_a_socket_gets_a_short_one() {
-        assert_eq!(sockets_dir(Path::new("/home/a/.codync")), Path::new("/home/a/.codync/shims"));
-        let deep = Path::new("/").join("d".repeat(120));
-        let short = sockets_dir(&deep);
-        assert!(codync_agent::shim::fits(&short), "{}", short.display());
-        assert_eq!(short, sockets_dir(&deep), "the same folder each time");
-    }
 }

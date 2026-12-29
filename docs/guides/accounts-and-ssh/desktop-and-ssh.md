@@ -49,8 +49,7 @@ A tunnel silent for that long ends the attempt with an error, and the next one w
 opened again at once on another port, up to three times. A retry goes back to *connecting*, so the first error shows for
 a second at most. Only the tunnel gets the minute: the steps before it keep their own limits, 5 s without an answer for
 `ssh-keyscan` at first contact and 30 s for each sign-in command, so a link slower than those fails there.
-`apps/desktop/e2e/ssh-slow-link.spec.ts` walks a slow, a silent and a dropped tunnel through a local `sshd` behind a
-delaying proxy (`e2e/ssh-computer.ts`; not on Windows). It simulates the slow link: no spec goes through a real jump host.
+No slow link through a real jump host has been walked.
 A changed host key or a different computer ID blocks the connection. Sign-in is key or
 ssh-agent only (`BatchMode`: nothing prompts for a password or passphrase); a refused key
 stops with a message instead of retrying. The remote command searches Homebrew,

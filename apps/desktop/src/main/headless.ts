@@ -1,9 +1,9 @@
 import { app, type BrowserWindow } from 'electron'
 
 /**
- * `CODYNC_HEADLESS` (development builds only): an e2e sandbox keeps every window off the screen, so a test run never
- * takes the screen, the Dock or the keyboard from whoever is using the computer. The pages still render and Playwright
- * drives them over the DevTools protocol (docs/guides/test-stack.md#headless-by-default).
+ * `CODYNC_HEADLESS` (development builds only): a driven sandbox (`npm run dev -- --cdp`) keeps every window off the
+ * screen, so it never takes the screen, the Dock or the keyboard from whoever is using the computer. The pages still
+ * render and are driven over the DevTools protocol.
  */
 export const headless = !app.isPackaged && Boolean(process.env.CODYNC_HEADLESS)
 

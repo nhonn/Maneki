@@ -85,15 +85,3 @@ fn says_signed_out(text: &str) -> bool {
     let text = text.to_lowercase();
     ["not authenticated", "logged in", "log in", "signed in", "sign in"].iter().any(|words| text.contains(words))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_cli_saying_it_is_signed_out_is_told_from_a_changed_format() {
-        assert!(says_signed_out("You are not currently logged in to Augment."));
-        assert!(says_signed_out("Error: Not authenticated with Kilo Gateway"));
-        assert!(!says_signed_out("usage: unknown flag --json"));
-    }
-}

@@ -11,21 +11,21 @@ project ([Dev app isolation](dev-app.md)):
 
 | Level | What it is for | Cloud | Accounts | Apps | Machines |
 |---|---|---|---|---|---|
-| **Worktree** (ephemeral) | a feature branch, before it merges; deleted with the worktree | a local Cloudflare Worker per run (own D1, own relay), never `dev-api` | test tokens, or the dev Clerk instance with a test account | iOS simulator, Android emulator and desktop sandbox of that worktree | Boat, InstaBox, E2B or boxd, named `codync-e2e-…`, deleted at the end of every run |
+| **Worktree** (ephemeral) | a feature branch, before it merges; deleted with the worktree | a local Cloudflare Worker per run (own D1, own relay), never `dev-api` | the dev Clerk instance with a test account | iOS simulator, Android emulator and desktop sandbox of that worktree | Boat, InstaBox, E2B or boxd, named `codync-e2e-…`, deleted at the end of every run |
 | **Dev** (persistent) | the remote side as it is on `dev`, always on | `dev-api.codync.dev` | real dev accounts (Codync Dev) | Codync Dev on a physical iPhone, Android and the shared desktop Codync Dev | Boat, named `codync-dev-…`, kept |
 
 Production uses neither: its sealing keys, machines and accounts are separate.
 
 ## Contents
 
-- [Worktree: isolated end-to-end runs](#worktree-isolated-end-to-end-runs)
+- [Worktree: isolated runs](#worktree-isolated-runs)
 - [Dev: the persistent remote environment](#dev-the-persistent-remote-environment)
 
-## Worktree: isolated end-to-end runs
+## Worktree: isolated runs
 
 Everything a run creates is its own and goes away with it:
 
-- **Cloud**: `cloud/test/e2e/harness.ts` starts `wrangler dev --env local` on a free port with a fresh D1 in a
+- **Cloud**: `npm run cloud:stack` (`cloud/tools/stack/`) starts `wrangler dev --env local` on a free port with a fresh D1 in a
   temporary folder.
 - **Machines**: the test user gives the local cloud a Boat key made the way users make theirs, limited to the
   `codync` environment (`boat env new codync`, `boat env set codync --safe-for-third-parties true`, then
@@ -57,26 +57,6 @@ Everything a run creates is its own and goes away with it:
   `CODYNC_ENV=main cargo build --release` with the version in `host/Cargo.toml` lowered below a published release
   (only on the build machine).
 
-### Scripted run
-
-```bash
-cd cloud
-BOAT_API_KEY_FILE=<scoped key file> CODYNC_HOST_LINUX_BIN=<linux host> npm run e2e:cloud
-# also the update steps: a production release build below a published version
-CODYNC_E2E_UPDATE_TO=2.24.0 CODYNC_HOST_LINUX_BIN=<release build at 2.23.9> … npm run e2e:cloud
-# the owner's own update to the latest release, from a phone (same kind of build)
-CODYNC_E2E_UPDATE_NOW=1 CODYNC_HOST_LINUX_BIN=<release build below the latest> … npm run e2e:cloud
-# the long run (about an hour): backups, a cold wake, a restore from the backup, deleting the snapshot history;
-# a host build at the latest version, so the cron's release list offers no update before sleep
-CODYNC_E2E_COLD=1 CODYNC_HOST_LINUX_BIN=<release build at the latest version> … npm run e2e:cloud
-```
-
-A fake phone (`test/e2e/phone.ts`) walks: no computer without a key → the user's key is checked and kept sealed →
-create → first boot → self-claim → access without a code → chat → idle
-sleep → a mailbox message wakes it → an app that needs a newer host updates it first → the owner updates it to the
-latest release from the phone → delete. Results so far:
-[Boat trial log](../plans/codync-cloud-boat-trial.md).
-
 ### InstaBox
 
 The InstaBox key lives in `~/.codync-e2e/instabox-key` (machine scopes only, the owner's free personal workspace:
@@ -86,7 +66,7 @@ also opens a Cloudflare quick tunnel to the local cloud (`cloudflared`, run with
 `~/.cloudflared/config.yml` of another tunnel can't answer for it) and gives the hosts its `https://….trycloudflare.com`
 URL: the Cloudflare Worker sees that host, which is the one the host signs. They boot `CODYNC_HOST_LINUX_BIN` through a second
 tunnel to the file server (x86_64, built on an InstaBox machine: its template has Rust), else the released host. This Mac's resolver may cache the new tunnel name as missing for a minute; the machines resolve
-it at once. The scripted run (`npm run e2e:cloud`) is Boat's only.
+it at once.
 
 ### E2B
 
@@ -101,8 +81,8 @@ workspace, the dev cloud's `codync-dev-…` too: add only a machine of your own 
 
 `BOXD_API_KEY_FILE=~/.codync-e2e/boxd-key npm run cloud:stack` adds boxd, through the same quick tunnel; it deletes only the
 machines named `codync-e2e-…`. An account without a payment method holds two machines at once. Its machines are x86_64,
-like InstaBox's and E2B's. A bot that waits for an answer keeps the computer awake, so test sleep with an agent that asks
-nothing (`fake_agent.py` asks for a permission in every turn), and leave a minute
+like InstaBox's and E2B's. A bot that waits for an answer keeps the computer awake, so try sleep with an agent that asks
+nothing, and leave a minute
 between two wakes: the cloud wakes one computer at most once a minute (`WAKE_DEBOUNCE_MS`), so sooner ones look slow.
 
 ### The keeper and the agents' user
@@ -152,21 +132,17 @@ set up bots there from each app; its screen from each app (phones: **Screen** in
 **Computer**; desktop: **Screen** on its sidebar heading) shows its Xfce desktop and takes clicks and typing, and a bot
 with *Use the computer* works there; on the desktop, hide the window → the channel closes and the computer can sleep; idle → "Sleeping · wakes when you
 message" → send → it wakes and answers; an app with a newer `minHost` → "Your cloud computer is updating…" →
-back (one that stays behind → "Your cloud computer didn't update" after 10 minutes; without a machine,
-`apps/desktop/e2e/cloud-update-stall.spec.ts` walks that card in the desktop's real window with a fixture and a
-shortened wait); `APP_FLOOR_*` → *Update this app*; delete snapshots (awake: done; asleep: refused; preparing: off); *Rename…* → the card, the account's
+back (one that stays behind → "Your cloud computer didn't update" after 10 minutes); `APP_FLOOR_*` → *Update this app*; delete snapshots (awake: done; asleep: refused; preparing: off); *Rename…* → the card, the account's
 computers and the computer's own name follow, in the other apps already connected to it too; a second one on the
 other provider beside it, and neither key removable while its computer exists; at the limit (3) "+" opens with Create
 off and why, its keys still in reach; a key turned down for the plan still lets Create try again, one revoked or
 expired doesn't; delete the computer (*Delete {name}?*) → gone from every app and
 at its provider. On the phones' first run, signed in to an account with no computer: the install page's **Start a cloud
 computer** → New cloud computer → Create → *Starting your cloud computer* (Preparing your cloud computer…, then
-Connecting…) → the bots (Maestro tag `cloud-first-run`); **Skip** there → the tabs, and the computer shows up by
+Connecting…) → the bots; **Skip** there → the tabs, and the computer shows up by
 itself; **Back** there → the install page, not waiting for it again; an account with a computer shows the row on the
-choose page too, and the pairing sheet from Computers never does. Backups and a cold wake (stopped over 30 minutes) are in the scripted long run
-(`CODYNC_E2E_COLD=1`; backups need a paid Boat plan). A restore from a backup happens only once Boat drops a
-stopped machine's own snapshot (14 days), so the long run has a pass-through to Boat answer one resume with
-`409 snapshot_data_expired`; everything else, the new machine included, is the real Boat.
+choose page too, and the pairing sheet from Computers never does. Backups need a paid Boat plan, a cold wake a computer stopped over 30 minutes, and a restore
+from a backup happens only once Boat drops a stopped machine's own snapshot (14 days).
 
 ## Dev: the persistent remote environment
 
@@ -198,4 +174,4 @@ updates fail and it never sleeps. Delete and recreate it, or add
 `~codync-agent/.config/systemd/user/codync-host.service.d/codync-cloud.conf` and to
 `/etc/systemd/system/codync-keeper.service`, then restart both.
 
-Boat machines named `codync-dev-…` belong to Dev and are never swept by test runs.
+Boat machines named `codync-dev-…` belong to Dev and are never swept by `cloud:stack`.

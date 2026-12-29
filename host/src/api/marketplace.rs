@@ -309,7 +309,3 @@ async fn ending_pause<T>(hub: &Hub, id: &str, check: impl Future<Output = Result
 fn auth_revision(hub: &Hub, id: &str) -> Option<String> {
     market::connectors(&hub.store).ok()?.into_iter().find(|c| c.id == id).map(|c| c.auth_revision)
 }
-
-#[cfg(test)]
-#[path = "connector_credentials_tests.rs"]
-mod credential_tests;

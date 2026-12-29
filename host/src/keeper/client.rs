@@ -26,14 +26,10 @@ const UPDATE_TIMEOUT: Duration = Duration::from_mins(5);
 /// How long `wait_unlocked` waits for the keeper's key.
 const UNLOCK_WAIT: Duration = Duration::from_secs(15);
 
-/// The keeper's socket; unit tests name their own keeper's in kv `test_keeper_socket`.
+/// The keeper's socket.
 #[cfg(unix)]
-fn socket(store: &Store) -> std::path::PathBuf {
-    if cfg!(test) {
-        store.kv_get("test_keeper_socket").map(std::path::PathBuf::from).unwrap_or_default()
-    } else {
-        std::path::PathBuf::from(super::SOCKET)
-    }
+fn socket() -> &'static std::path::Path {
+    std::path::Path::new(super::SOCKET)
 }
 
 /// No keeper to reach: no socket, or nobody listening on it.
@@ -53,8 +49,8 @@ fn call<T: DeserializeOwned>(store: &Store, request: &Request) -> Result<T> {
 }
 
 #[cfg(unix)]
-fn call_within<T: DeserializeOwned>(store: &Store, request: &Request, timeout: Duration) -> Result<T> {
-    call_at(&socket(store), request, timeout)
+fn call_within<T: DeserializeOwned>(_: &Store, request: &Request, timeout: Duration) -> Result<T> {
+    call_at(socket(), request, timeout)
 }
 
 #[cfg(not(unix))]
@@ -189,7 +185,7 @@ impl Grants {
     pub fn grant(&mut self, store: &Store, slot: &str) -> Result<String> {
         let Granted { url, token } = granted(store, slot, None)?;
         #[cfg(unix)]
-        self.socket.get_or_insert_with(|| socket(store));
+        self.socket.get_or_insert_with(|| socket().to_path_buf());
         self.tokens.push(token);
         Ok(url)
     }

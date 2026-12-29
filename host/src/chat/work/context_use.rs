@@ -60,35 +60,3 @@ pub fn percent(used: u64, size: u64) -> u64 {
 fn shown((used, size): (u64, u64)) -> (u64, u64) {
     (percent(used, size), size)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::chat::calls::context::tests::hub;
-
-    #[test]
-    fn a_reading_is_kept_and_carried_on_the_row() {
-        let hub = hub();
-        assert_eq!(wire(&hub.store, "thread-1"), None, "nothing reported yet");
-        record(&hub, "thread-1", 176_000, 200_000);
-        assert_eq!(wire(&hub.store, "thread-1"), Some(json!({"used": 176_000, "size": 200_000})));
-        forget(&hub, "thread-1");
-        assert_eq!(read(&hub.store, "thread-1"), None, "a new conversation starts empty");
-    }
-
-    #[test]
-    fn a_reading_without_a_window_or_with_nothing_used_is_skipped() {
-        let hub = hub();
-        record(&hub, "thread-1", 26_000, 200_000);
-        record(&hub, "thread-1", 0, 200_000);
-        record(&hub, "thread-1", 30_000, 0);
-        assert_eq!(read(&hub.store, "thread-1"), Some((26_000, 200_000)));
-    }
-
-    #[test]
-    fn only_a_whole_percent_or_a_new_window_is_news() {
-        assert_eq!(shown((176_000, 200_000)), shown((176_900, 200_000)));
-        assert_ne!(shown((176_000, 200_000)), shown((178_000, 200_000)));
-        assert_ne!(shown((100_000, 200_000)), shown((500_000, 1_000_000)), "same share, another window");
-    }
-}

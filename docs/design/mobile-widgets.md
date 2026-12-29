@@ -126,4 +126,4 @@ Bot 的角色頭像使用 `CharacterAvatar` 點陣；provider 圖示由 `Provide
 
 App 內動畫最多 30 fps；離開畫面、App 非 active 或啟用 Reduce Motion 時停在每個狀態固定的一格（`ThinkingOrbGeometry.rest`），五個狀態靜止時也分得開；動畫也從這一格開始，開始動時不會跳。Widget、Live Activity 與 Dynamic Island 明確傳入 `animated: false`，不依賴持續動畫計時。狀態仍隨既有資料更新。
 
-三個 client 的幾何逐行一致：iPhone `ThinkingOrbGeometry.swift`、Android `ThinkingOrbGeometry.kt`、桌面 `lib/thinking-orb.ts`（1x 螢幕沿用頭像的 `dotGrid` 對齊整數像素）。桌面測試寫出 `apps/ios/Kit/Tests/CodyncKitTests/Fixtures/thinking-orb-frames.json`（`CODYNC_WRITE_ORB_FRAMES=1`），三邊的測試都拿它比對每顆點的位置、半徑和深淺，以及每個狀態靜止的那一格。改了畫法要重產這個檔案，再照上面的步驟重產動態島字型。
+三個 client 的幾何逐行一致：iPhone `ThinkingOrbGeometry.swift`、Android `ThinkingOrbGeometry.kt`、桌面 `lib/thinking-orb.ts`（1x 螢幕沿用頭像的 `dotGrid` 對齊整數像素）。三邊沒有自動比對，改畫法時三個檔案要一起改，並照上面的步驟重產動態島字型。

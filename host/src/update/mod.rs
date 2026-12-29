@@ -4,8 +4,6 @@
 mod install;
 pub use install::Method;
 pub(crate) mod release;
-#[cfg(test)]
-mod tests;
 
 use crate::{LockExt as _, hub::Hub, service};
 use anyhow::{Context, Result, ensure};

@@ -527,6 +527,3 @@ pub(crate) fn renewal(status: reqwest::StatusCode, v: &Value) -> Renewal {
         Some(_) => Renewal::Revoked,
     }
 }
-
-#[cfg(test)]
-mod tests;

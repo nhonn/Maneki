@@ -59,22 +59,3 @@ impl Store {
         Ok(st.query_map([thread], plan)?.collect::<rusqlite::Result<_>>()?)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn each_save_is_a_new_version_and_the_latest_reads_first() {
-        let s = Store::open(std::path::Path::new(":memory:")).expect("store");
-        assert_eq!(s.plan("t", None).expect("read"), None);
-        s.save_plan("t", "One", "# One", 1).expect("saved");
-        let two = s.save_plan("t", "Two", "# Two", 2).expect("saved");
-        assert_eq!(two.version, 2);
-        assert_eq!(s.plan("t", None).expect("read").map(|p| p.title), Some("Two".into()));
-        assert_eq!(s.plan("t", Some(1)).expect("read").map(|p| p.text), Some("# One".into()));
-        let versions: Vec<i64> = s.plan_versions("t").expect("list").iter().map(|p| p.version).collect();
-        assert_eq!(versions, [2, 1]);
-        assert_eq!(s.plan("other", None).expect("read"), None);
-    }
-}

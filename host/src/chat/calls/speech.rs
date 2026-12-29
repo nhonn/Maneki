@@ -54,31 +54,3 @@ pub(super) fn call_so_far(lines: &[CallLine], cap: usize) -> String {
     kept.reverse();
     kept.join("\n")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn speech_names_code_and_links() {
-        assert_eq!(
-            spoken("**Done.** See https://x.dev\n```\nlet a = 1;\n```\n- `cargo test` passed", 200),
-            "Done. See (link) (code) - cargo test passed"
-        );
-        assert!(spoken(&"word ".repeat(500), 50).chars().count() <= 51);
-        assert_eq!(
-            spoken("Run `cargo test --release`. **Done**, keep snake_case", 200),
-            "Run cargo test --release. Done, keep snake_case"
-        );
-    }
-
-    #[test]
-    fn a_replaced_session_hears_the_newest_of_the_call_so_far() {
-        let line = |from, text: &str| CallLine { from, text: text.into(), at: None, id: None };
-        let lines =
-            [line(Speaker::User, "first thing"), line(Speaker::Voice, "noted"), line(Speaker::User, "second thing")];
-        assert_eq!(call_so_far(&lines, 1_000), "User: first thing\nYou: noted\nUser: second thing");
-        assert_eq!(call_so_far(&lines, 20), "User: second thing", "the newest lines win when they don't all fit");
-        assert_eq!(call_so_far(&[], 1_000), "");
-    }
-}

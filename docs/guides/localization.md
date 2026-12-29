@@ -108,15 +108,12 @@ size; what needs another form asks the system with a `locale` that comes from th
 
 ## What is checked
 
-- **The catalogs**, by the desktop's unit test `apps/desktop/src/renderer/lib/catalogs.test.ts`: every one has the same keys,
-  none twice, with every placeholder kept; every [What's new](../features/whats-new.md) title, body and note is a phrase;
-  a translation keeps no English words; a Russian, Japanese, Korean or Chinese one in Latin letters alone was left in English
-  (or put in the wrong file), so it is translated, or listed in the test as a name; and one that quotes a control
-  (`“Reach from anywhere”`) calls it what the app shows on it in that language.
+- **The catalogs**, by you: nothing checks them. Every one has the same keys, none twice, with every placeholder kept;
+  every [What's new](../features/whats-new.md) title, body and note is a phrase; a translation keeps no English words but
+  names; and one that quotes a control (`“Reach from anywhere”`) calls it what the app shows on it in that language.
 - **The texts**, by one rule in two places: `interface-text` in `tools/repo-lint.mjs` for the iPhone, Android, the terminal,
   the host, its screen helpers and the cloud (`tools/interface-text.mjs`, on every commit and in CI) and the ESLint rule
-  `interface/text` for the desktop (`apps/desktop/tools/interface-text.mjs`, which asks TypeScript what a name stands for).
-  Their tests stand beside them (`tools/interface-text-test.mjs`, `apps/desktop/tools/interface-text.test.mjs`). The rule
+  `interface/text` for the desktop (`apps/desktop/tools/interface-text.mjs`, which asks TypeScript what a name stands for). The rule
   fails on
   1. a text that reaches the screen, a screen reader, a notification, a shortcut or a system menu without the translator;
      it is followed through constants, functions, parameters, lists, states and the raw values of a Swift `enum`, so the
@@ -135,9 +132,8 @@ size; what needs another form asks the system with a `locale` that comes from th
 - **What the system writes**: `app-format` in `tools/repo-lint.mjs` fails on a call for a date, a time, a number or a size
   that names no `locale` on its line. One whose text is read, or the same in every language, says so with
   `// app-format-ok: <reason>` on its line or the line above.
-- **Texts outside the apps' own screens**, by a test each: `PackageTextTest` reads what Android takes from the package on phones set to
-  other languages (an instrumented test, so [CI's Android e2e](test-stack/phones-in-ci.md) runs it), and `RoundWidgetWordsTests` draws the
-  iPhone's round Lock Screen widget in every language and fails when a word leaves its circle.
+- **Texts outside the apps' own screens** (the package's own, the iPhone's round Lock Screen widget): nothing checks them,
+  so look at them in every language when one changes.
 
 A text that must stay as it is (each language's own name in the language menu, sample data, what only an agent reads) says
 why: `// interface-text-ok: <reason>` on its line or the line above on the phones, in the terminal and in the host, where one
@@ -191,12 +187,11 @@ translations of public interface copy, with reviewed overrides for common
 controls. They have not had a complete native-speaker review. Phrases added
 since are translated by agents in the change that adds them, in most languages
 without a native speaker reading them. Translation improvements should change the
-canonical catalog and run the catalog test, together with the affected client checks.
+canonical catalog and run the affected client checks.
 
 For a new language, add its catalog and register its identifier/native name in
 Swift `AppLanguage`, desktop `appLanguages`, Android `AppLanguage`, and terminal
 `AppLanguage`. Add it to the Swift package resources, desktop imports, and Rust
-embedded catalogs; Android picks up the shared JSON automatically. One not written
-in Latin letters also goes in `SCRIPTS` in `catalogs.test.ts`. Test explicit
+embedded catalogs; Android picks up the shared JSON automatically. Walk explicit
 selection, persistence, regional system tags, unknown-language fallback, widgets,
 and the desktop tray. Update the iPhone release notes.

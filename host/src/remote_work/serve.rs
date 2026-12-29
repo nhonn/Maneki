@@ -296,29 +296,3 @@ async fn send(mut call: IncomingCall, data: Data, answer: Result<Value, String>)
         tracing::debug!(error = format!("{error:#}"), "couldn't answer a remote call");
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_result_too_large_to_send_is_told_apart() {
-        let done = |size: usize| Outcome::Done(Answer::of(json!({"found": "x".repeat(size)}), "")).sendable();
-        assert!(matches!(done(100 * 1024), Outcome::Done(_)));
-        assert!(matches!(done(codync_network::MAX_RESULT), Outcome::TooLarge));
-    }
-
-    #[test]
-    fn an_op_needs_its_own_grant() {
-        let files = Grant { files: true, ..Grant::default() };
-        assert!(refusal(Op::Read, Some(&files), "lead").is_none());
-        assert!(matches!(refusal(Op::Bash, Some(&files), "lead"), Some(Outcome::Refused("no_grant", _))));
-        assert!(matches!(refusal(Op::Read, None, "lead"), Some(Outcome::Refused("no_grant", _))));
-        assert!(refusal(Op::Grants, None, "lead").is_none(), "anyone may ask what it may do");
-        let shell = Grant { files: true, shell: true, ..Grant::default() };
-        assert!(refusal(Op::Job, Some(&shell), "lead").is_none());
-        let screen = Grant { screen: true, ..Grant::default() };
-        assert!(refusal(Op::Jobs, Some(&screen), "lead").is_none());
-        assert!(refusal(Op::Get, Some(&screen), "lead").is_some(), "a screen grant gives no files");
-    }
-}

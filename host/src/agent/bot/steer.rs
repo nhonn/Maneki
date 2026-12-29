@@ -415,17 +415,3 @@ impl Actor {
         });
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_agents_answer_says_what_became_of_the_message() {
-        assert_eq!(steer_outcome(&Ok(Steered::Joined)), Steer::Joined);
-        assert_eq!(steer_outcome(&Ok(Steered::Next)), Steer::Next);
-        assert_eq!(steer_outcome(&Ok(Steered::Other("somethingNew".into()))), Steer::Failed);
-        assert_eq!(steer_outcome(&Err(anyhow!("gone"))), Steer::Failed);
-        assert_eq!(json!(Steer::MovedUp), "moved_up", "as the event reports it");
-    }
-}

@@ -27,7 +27,7 @@ Code: `host/src/routines/follow_up.rs`; the turn itself is the bot actor's (`age
 - [In the chat](#in-the-chat)
 - [In Details](#in-details)
 - [Analytics](#analytics)
-- [Tests](#tests)
+- [Verification](#verification)
 
 ## Tools
 
@@ -201,26 +201,8 @@ due on, or a turn there that couldn't start; the user's comes from `api::dispatc
 `turn_finished` with `source: follow_up` for how the turn went:
 [analytics events](../reference/analytics-events.md).
 
-## Tests
+## Verification
 
-- The list: `the_user_cancels_a_waiting_follow_up_from_the_routines_list` (host), `followUpLine` (desktop
-  `routine.test.ts`), `FollowUp.line` and the listing's decoding (iPhone `RoutineTests.swift`, Android
-  `RoutineTest.kt`), `a_follow_up_sits_above_the_routines_and_x_cancels_it` (also: a cancel that failed leaves
-  the row), `a_reload_keeps_the_cursor_on_the_row_it_picked` and the sheet's render test (terminal).
-- Unit (`routines/follow_up.rs`, `kept.rs`): the wait's wording, the note's checks, the ten and the chain limit,
-  only from a chat of the bot's (its own, or its chat in a group while it answers there, which records the group), surviving a restart, leaving with the bot, what Stop drops, one that couldn't be
-  taken or dropped is handed over again, the hint names the bot's own tasks under way and is absent with none.
-  `agent/bot/inflight.rs`: the running turn's mark keeps a follow-up's
-  place in its chain; what is no mark resumes nothing.
-- End to end (`host/tests/routines_e2e/follow_ups.rs`, a real host and a fixture agent): a follow-up that came due
-  while the host was off takes one turn in the chat's own session and is gone; one with nothing to say leaves no
-  reply; one set from that turn has `chain: 1`; one set from the bot's chat in a group is taken there, its line in
-  the group and none in the bot's own chat; one cut off by a restart is resumed as a follow-up, and one it sets then continues the
-  chain (`chain: 3`, then 4); Stop drops the one queued behind a running turn; the tools over the real MCP
-  subprocess (`routine_agent.py`). `work_e2e`'s
-  `a_follow_up_set_while_a_task_works_is_set_and_says_its_report_comes_by_itself`: set while a task works, with a
-  hint naming it; set after it reported, without one.
-- Each client's language test: the lines translate around the wait, also when the note reads like a wait.
 - With a real agent (Claude Code, 2026-11-14, an isolated host and `codync-host send --wait`): asked to check
   back in a minute, the bot set a follow-up, the line appeared, and a minute later it answered in the same chat; a
   routine told to count two numbers a run answered 1 and 2, then 3 and 4, from its progress note.

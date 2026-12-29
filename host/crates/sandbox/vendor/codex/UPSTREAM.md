@@ -13,8 +13,8 @@
 The files are copied unchanged. Codync's own rules (writable roots, locked and hidden paths, the
 `fcntl`, `TIOCSTI` and XPC-service denies Codex adds in code) are built in `src/macos.rs`, after these.
 
-To update: copy the three files from a newer Codex commit, update the commit above, run
-`cargo test -p codync-sandbox` on macOS (the escape tests run real `sandbox-exec`).
+To update: copy the three files from a newer Codex commit, update the commit above, walk a
+sandboxed plan thread on macOS.
 
 ## Ported, not copied: the Linux bubblewrap backend
 

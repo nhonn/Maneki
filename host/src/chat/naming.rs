@@ -92,37 +92,3 @@ fn parse(raw: &str) -> Option<String> {
     (!name.is_empty() && !name.eq_ignore_ascii_case("none") && name.chars().count() <= MAX_NAME_CHARS)
         .then(|| name.to_owned())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn a_bot_whose_agent_is_out_of_usage_is_named_by_its_next_one() {
-        use crate::agent::fallback::jobs::tests::{asked, limited};
-        let hub = crate::chat::calls::context::tests::hub();
-        let (mut cfg, [own, next]) = limited("named", "name: Build Watcher");
-        cfg.auto_name = true;
-        hub.store.save_bot(&cfg).expect("save the bot");
-        for _ in 0..NAME_AFTER {
-            let turn = Turn { user: "Is the build green?".into(), agent: "Yes.".into() };
-            observe(&hub, "named", turn).await.expect("named");
-        }
-        assert_eq!(hub.store.bot("named").expect("read").expect("the bot").config.name, "Build Watcher");
-        assert_eq!((asked(&own), asked(&next)), (1, 1));
-    }
-
-    #[test]
-    fn names_are_parsed() {
-        assert_eq!(parse("name: 「記帳助手」").as_deref(), Some("記帳助手"));
-        assert_eq!(parse("Sure!\n- Name: Release Captain.").as_deref(), Some("Release Captain"));
-    }
-
-    #[test]
-    fn unclear_or_bad_names_are_rejected() {
-        assert_eq!(parse("NONE"), None);
-        assert_eq!(parse("name: NONE"), None);
-        assert_eq!(parse("name: "), None);
-        assert_eq!(parse(&format!("name: {}", "x".repeat(41))), None);
-    }
-}

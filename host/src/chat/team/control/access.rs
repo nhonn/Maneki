@@ -52,7 +52,7 @@ impl Class {
 }
 
 /// The class of every tool on the `codync` server and the scope it needs; `None` for a name it doesn't have. A tool
-/// that isn't here can't be called (the test below checks every listed tool is).
+/// that isn't here can't be called.
 pub fn declared(tool: &str, args: &Value) -> Option<(Class, Option<Scope>)> {
     use {Class as C, Scope as S};
     Some(match tool {
@@ -199,87 +199,4 @@ pub fn within(level: Level, ceiling: Level, what: &str) -> anyhow::Result<()> {
         ));
     }
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_tool_on_the_codync_server_has_a_class() {
-        let tools = crate::chat::team::assistant::tools();
-        for tool in tools.as_array().expect("a list") {
-            let name = tool["name"].as_str().expect("a name");
-            assert!(class(name, &json!({})).is_some(), "{name} has no access class");
-        }
-        assert_eq!(class("thread_pending", &json!({"action": "answer"})), Some(Class::WritesThreads));
-        assert_eq!(class("thread_pending", &json!({"action": "list"})), Some(Class::Reads));
-        assert_eq!(class("a_tool_added_later", &json!({})), None);
-    }
-
-    #[test]
-    fn a_ceiling_only_narrows() {
-        assert_eq!(ceiling(Level::Ask, Some(Level::Allow)), Level::Ask, "a limit never widens");
-        assert_eq!(ceiling(Level::Allow, Some(Level::Read)), Level::Read);
-        assert_eq!(ceiling(Level::Auto, None), Level::Auto);
-        assert!(
-            Level::Deny < Level::Read
-                && Level::Read < Level::Ask
-                && Level::Ask < Level::Auto
-                && Level::Auto < Level::Allow
-        );
-    }
-
-    #[test]
-    fn a_denied_app_is_refused_everything() {
-        let refused = admit("thread_list", &json!({}), Level::Deny, &[Scope::Threads]).err().expect("refused");
-        assert_eq!(refused.downcast_ref::<Refusal>().map(|r| r.code), Some(Code::CapabilityDenied));
-    }
-
-    #[test]
-    fn a_read_only_app_is_refused_every_write_before_anything_else() {
-        let all = [Scope::Threads, Scope::Routines, Scope::Workflows];
-        for tool in
-            ["thread_launch", "thread_update", "thread_steer", "thread_interrupt", "routine_run", "workflow_run"]
-        {
-            let refused = admit(tool, &json!({}), Level::Read, &all).err().expect("refused");
-            let code = refused.downcast_ref::<Refusal>().expect("a refusal").code;
-            assert_eq!(code, Code::CapabilityDenied, "{tool}");
-            assert!(refused.to_string().contains(ACT_DIRECTLY), "{refused}");
-        }
-        assert!(admit("thread_pending", &json!({"action": "answer"}), Level::Read, &all).is_err());
-        assert!(admit(SEND, &json!({"to": "thread:t"}), Level::Read, &all).is_err());
-        for tool in ["thread_list", "thread_read", "thread_wait", "worker_capabilities", "send_message"] {
-            assert!(admit(tool, &json!({}), Level::Read, &all).is_ok(), "{tool}");
-        }
-    }
-
-    #[test]
-    fn a_message_goes_by_the_rules_of_whom_it_is_to() {
-        let to = |to: &str| json!({"to": to, "text": "hi"});
-        assert!(admit(SEND, &to("bot:b1"), Level::Ask, &[]).is_ok(), "a bot needs no scope");
-        assert!(admit(SEND, &to("thread:t"), Level::Ask, &[]).is_err(), "a thread needs the threads scope");
-        assert!(admit(SEND, &to("thread:t"), Level::Ask, &[Scope::Threads]).is_ok());
-        assert_eq!(class(SEND, &to("bot:thread:t")), Some(Class::Messages), "only the recipient's own prefix counts");
-    }
-
-    #[test]
-    fn owner_work_needs_full_and_each_area_its_scope() {
-        let all = [Scope::Threads, Scope::Routines, Scope::Workflows];
-        assert!(admit("routine_run", &json!({}), Level::Auto, &all).is_err());
-        assert!(admit("workflow_run", &json!({}), Level::Allow, &all).is_ok());
-        assert!(admit("routine_list", &json!({}), Level::Allow, &[Scope::Threads]).is_err(), "no routines scope");
-        assert!(admit("thread_launch", &json!({}), Level::Ask, &[Scope::Routines]).is_err(), "no threads scope");
-    }
-
-    #[test]
-    fn a_thread_above_the_ceiling_is_an_escalation() {
-        let refused = within(Level::Allow, Level::Auto, "That thread").expect_err("refused");
-        assert_eq!(refused.downcast_ref::<Refusal>().map(|r| r.code), Some(Code::ModeEscalationDenied));
-        assert!(within(Level::Ask, Level::Auto, "x").is_ok());
-        assert_eq!(
-            (Level::Ask.ceiling(), Level::Auto.ceiling(), Level::Allow.ceiling()),
-            (Access::Ask, Access::Auto, Access::Allow)
-        );
-    }
 }

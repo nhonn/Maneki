@@ -2,8 +2,7 @@
 // commit prints while a branch grows. The counting itself is tools/after-code-change/plan.mjs's sizeOf(), so the plan of
 // after-code-change says the same before anything is walked.
 import { SIZE_LIMIT, sizeOf } from './after-code-change/plan.mjs'
-import { waiver } from './pr-prove.mjs'
-import { saysWhy } from './user-docs.mjs'
+import { saysWhy, waiver } from './user-docs.mjs'
 
 export const GUIDE = 'docs/guides/after-code-change/splitting.md'
 // Pull requests that only carry what others reviewed: a release branch, `main` merged back into `dev`, Dependabot's.

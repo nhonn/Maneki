@@ -133,7 +133,7 @@ whose new server needs a session: both answer that the tools reconnect from the 
 when the bot's agent has started again on the new revision, as above).
 On managed computers, the keeper record also carries this revision. A path-only or query-only URL edit retires old grants even when the origin and header values stay the same; metadata-only edits and unchanged URL retries keep them. A keeper from before the field refuses it. It still gets the revision already saved, without the field, as it always did (another connector saved, a 1Password reference resolved), but an edit to a new revision fails with "this computer's keeper is out of date: update Codync on this computer first": saved without the revision, that keeper's live grants could carry the new secret to the old URL.
 
-See [remote edit details](../guides/connector-verification.md#editing-a-custom-remote-connector).
+See [remote edit details](connector-credentials/editing-a-remote-connector.md).
 Registry connectors are still refused.
 
 ## Remote sign-in lifetime
@@ -266,14 +266,5 @@ reconnection. OAuth remains the preferred flow for services that support it.
 
 ## Validation
 
-Host tests cover authenticated encryption, record substitution, plaintext migration,
-locked storage, secure request completion, retry idempotency, cancellation and
-failed verification. The ignored platform_keyring_roundtrip test is for an actual
-unlocked OS credential store. Run it explicitly in a disposable Secret Service
-session on Linux or the macOS login keychain. Of what goes through `auth::open_vault`
-after a restart, only the model list has a host test (`host/tests/agent_models_e2e.rs`):
-walk the others by hand when they change.
-
-For isolated real-process installation, credential recovery, OAuth protocol,
-remote tool calls and live provider checks, see
-[Connector live verification](../guides/connector-verification.md).
+Walk a restart by hand when what goes through `auth::open_vault` changes: a sign-in, a stored secret and a
+connector still work after it, on the macOS login keychain and in a disposable Secret Service session on Linux.

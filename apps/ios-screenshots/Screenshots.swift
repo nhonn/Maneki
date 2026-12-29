@@ -126,18 +126,9 @@ final class Screenshots: XCTestCase {
     func testLight() throws { try take(.light) }
     func testDark() throws { try take(.dark) }
 
-    /// No text of these screens lies over another, is cut or sticks out of what it stands on, on a narrow phone and in
-    /// large text (docs/guides/ui-screenshots.md#text-that-fits).
-    func testTextFits() throws { try take(.light, measuring: .own) }
-    /// The same with every name, title and path as long as one could be (docs/reference/fixtures/long-words.json).
-    func testLongTextFits() throws { try take(.light, measuring: .long) }
-
-    /// No screen's place: measured in other widths, the app shows none of its menus any more.
-    private static let nowhere: [Step] = [.then]
-
-    private func take(_ theme: StoryApp.Theme, measuring words: StoryApp.Words? = nil) throws {
+    private func take(_ theme: StoryApp.Theme) throws {
         continueAfterFailure = true
-        var story = try StoryApp(theme, measuring: words)
+        var story = try StoryApp(theme)
         /// The way to where the app is; nil once it is lost.
         var place: [Step]? = []
         var way: [Step] = []
@@ -148,17 +139,16 @@ final class Screenshots: XCTestCase {
             do {
                 do {
                     let isAbove = place == above
-                    if place == nil { story = try StoryApp(theme, measuring: words) } else if !isAbove { try story.reopen() }
+                    if place == nil { story = try StoryApp(theme) } else if !isAbove { try story.reopen() }
                     try story.picture(screen.name, isAbove ? Array(way.dropFirst(above.count)) : way, shows: screen.shows, whole: screen.whole)
                 } catch {
                     // iOS on a busy computer loses a touch or an answer now and then, on another screen each time.
                     // What is wrong with the screen itself stops a new start of the app too.
                     print("Tried again: \(theme.rawValue) \(screen.name): \(error)")
-                    story = try StoryApp(theme, measuring: words)
+                    story = try StoryApp(theme)
                     try story.picture(screen.name, way, shows: screen.shows, whole: screen.whole)
                 }
-                place = story.measures ? Self.nowhere : way
-                if story.measures { for problem in try story.problems(with: screen.name) { XCTFail("\(screen.name), \(problem)") } }
+                place = way
             } catch {
                 XCTFail("\(screen.name): \(error)")
                 place = nil

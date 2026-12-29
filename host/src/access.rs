@@ -11,8 +11,6 @@
 pub mod api;
 pub mod migrate;
 mod switches;
-#[cfg(test)]
-mod tests;
 
 pub use switches::{assistants_on, open_to_cloud, reset_cloud, set_assistants, set_open_to_cloud, switched};
 

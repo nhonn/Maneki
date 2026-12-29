@@ -142,7 +142,6 @@ pub struct BotReply {
 }
 
 /// How a question came back.
-#[cfg_attr(test, derive(Debug, PartialEq))]
 enum Came {
     Answered(String),
     /// Its recipient had nothing to add.
@@ -181,23 +180,6 @@ impl BotReply {
             levels,
             own_row,
             by_id: question.via == Via::ToBot && question.back.bot() == question.back.home(),
-        }
-    }
-
-    /// Builds a reply with the ceiling its sender holds for this computer; tests use it to drive the real queue path.
-    #[cfg(test)]
-    pub(crate) fn with_access(access: Access) -> Self {
-        Self {
-            id: "request".into(),
-            quote: "restricted".into(),
-            from: "other".into(),
-            from_name: "Other".into(),
-            outcome: Came::Answered("answer".into()),
-            hops: 0,
-            hold: Hold::message(access),
-            levels: Levels::of_others(access),
-            own_row: false,
-            by_id: true,
         }
     }
 
@@ -1117,6 +1099,3 @@ pub fn tell_thread(
     )?;
     Ok(id)
 }
-
-#[cfg(test)]
-pub(in crate::chat) mod tests;

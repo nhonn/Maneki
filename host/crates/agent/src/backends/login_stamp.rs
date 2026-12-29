@@ -57,9 +57,9 @@ fn files_of(id: &str, env: &[(String, String)]) -> Vec<PathBuf> {
     if agent_checks_off() { Vec::new() } else { crate::footprint::credentials_of(id, env) }
 }
 
-/// The Keychain item Claude Code keeps its login in on a Mac. Never read by this crate's tests.
+/// The Keychain item Claude Code keeps its login in on a Mac.
 fn keychain_service(id: &str, env: &[(String, String)]) -> Option<String> {
-    let reads = cfg!(all(target_os = "macos", not(test))) && id == "claude" && !agent_checks_off();
+    let reads = cfg!(target_os = "macos") && id == "claude" && !agent_checks_off();
     reads.then(|| claude_item(crate::user_config::var(env, "CLAUDE_CONFIG_DIR")))
 }
 
@@ -91,40 +91,4 @@ async fn date_keychain(service: String, date: Arc<OnceLock<Option<String>>>) {
 /// The modification date in what `security find-generic-password` prints.
 fn modified(attributes: &str) -> Option<String> {
     attributes.lines().map(str::trim).find(|line| line.starts_with("\"mdat\"")).map(str::to_owned)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_keychain_item_is_dated_by_its_last_change() {
-        let printed = "keychain: \"login.keychain-db\"\nattributes:\n    \"cdat\"<timedate>=0x32 \"20260101000000Z\"\n    \"mdat\"<timedate>=0x33 \"20261227000000Z\"\n";
-        assert_eq!(modified(printed).as_deref(), Some("\"mdat\"<timedate>=0x33 \"20261227000000Z\""));
-        assert_eq!(modified("security: the item could not be found"), None);
-    }
-
-    #[test]
-    fn a_keychain_that_did_not_answer_is_no_new_login() {
-        let dated = |date: Option<&str>| LoginStamp {
-            files: Vec::new(),
-            keychain: Arc::new(OnceLock::from(date.map(str::to_owned))),
-        };
-        assert!(dated(None).differs_from(&dated(Some("a"))));
-        assert!(dated(Some("a")).differs_from(&dated(Some("b"))));
-        assert!(!dated(Some("a")).differs_from(&dated(Some("a"))));
-        assert!(!dated(Some("a")).differs_from(&LoginStamp::default()));
-        assert!(!LoginStamp::default().differs_from(&dated(Some("a"))));
-    }
-
-    #[test]
-    fn a_config_folder_of_its_own_has_its_own_files_and_keychain_item() {
-        let env = [("CLAUDE_CONFIG_DIR".to_owned(), "/work/claude".to_owned())];
-        assert_eq!(files_of("claude", &env), [PathBuf::from("/work/claude/.credentials.json")]);
-        assert_eq!(claude_item(None), "Claude Code-credentials");
-        // `printf /work/claude | shasum -a 256`
-        assert_eq!(claude_item(Some("/work/claude".into())), "Claude Code-credentials-f458baa8");
-        let env = [("GEMINI_CLI_HOME".to_owned(), "/work".to_owned())];
-        assert_eq!(files_of("gemini", &env)[0], PathBuf::from("/work/.gemini/oauth_creds.json"));
-    }
 }

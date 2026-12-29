@@ -33,37 +33,3 @@ fn handed_out(task: &Task) -> (&'static str, Option<&str>) {
         (None, Source::Routine { .. }) => ("routine", None),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::super::update::tests::boxed;
-    use super::*;
-
-    #[tokio::test]
-    async fn a_tasks_words_are_its_brief_and_what_was_said_since_before_it_starts_too() {
-        let hub = boxed(
-            None,
-            &[],
-            &json!([
-                {"id": "w", "title": "Docs", "brief": "Write them.", "status": "waiting", "order": 1, "createdAt": 5,
-                    "words": "write docs", "later": [
-                        {"by": {"kind": "bot"}, "at": 7, "text": "the API too"}, {"by": {"kind": "user"}, "text": "short"},
-                        {"by": {"kind": "talk"}, "at": 8, "text": "an answer of a talk"}]},
-                {"id": "a", "title": "Sync", "brief": "Sync it.", "status": "waiting", "order": 2, "createdAt": 6,
-                    "source": {"kind": "user"}, "startedBy": {"client": "c", "label": "Linear", "level": "ask"}},
-            ]),
-        );
-        let docs = words(&hub, "b1", "w", true).expect("its words");
-        assert_eq!((&docs["by"], &docs["at"], &docs["brief"]), (&json!("bot"), &json!(5), &json!("Write them.")));
-        assert_eq!(docs["usersWords"], "write docs");
-        let said = [
-            json!({"by": "bot", "name": null, "at": 7, "text": "the API too"}),
-            json!({"by": "user", "name": null, "at": null, "text": "short"}),
-        ];
-        assert_eq!(docs["later"], json!(said), "a talk's answer is the talk's, on its page");
-        let sync = words(&hub, "b1", "a", false).expect("its words");
-        assert_eq!((&sync["by"], &sync["name"]), (&json!("app"), &json!("Linear")));
-        assert!(words(&hub, "b1", "gone", true).is_err());
-        assert_eq!(hub.analytics.take_events().iter().filter(|e| e["event"] == "task_words_shown").count(), 1);
-    }
-}

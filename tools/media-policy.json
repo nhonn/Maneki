@@ -1,5 +1,5 @@
 {
-  "about": "Where git may hold images and videos, read by tools/media-check.mjs (pre-push, pre-commit, Repository lint, Tool tests) and tools/pr-validation.py. A pull request's screenshots are never committed: docs/guides/after-code-change.md#screenshots. `homes` are regular expressions, matched from the start of the path, valid in both JavaScript and Python.",
+  "about": "Where git may hold images and videos, read by tools/media-check.mjs (pre-push, pre-commit, Repository lint, Repository checks) and tools/pr-validation.py. A pull request's screenshots are never committed: docs/guides/after-code-change.md#screenshots. `homes` are regular expressions, matched from the start of the path, valid in both JavaScript and Python.",
   "extensions": ["png", "apng", "jpg", "jpeg", "gif", "webp", "avif", "heic", "heif", "bmp", "tif", "tiff", "ico", "icns", "psd", "pdf", "mp4", "m4v", "mov", "webm", "mkv", "avi"],
   "maxBytes": 1000000,
   "homes": [
@@ -7,7 +7,6 @@
     { "path": "apps/.+/(resources|Resources|assets)/", "holds": "the desktop, iPhone and Android apps' own resources" },
     { "path": "apps/android/.+/res/", "holds": "Android resources" },
     { "path": "host/crates/[^/]+/assets/", "holds": "the published crates' icons and README figures" },
-    { "path": "host/tests/fixtures/", "holds": "files the host's tests read" },
     { "path": "web/(public|app)/", "holds": "the website: its icons, pictures of the apps and the demo" },
     { "path": "marketing/[^/]+/public/", "holds": "App Store and Google Play artwork" },
     { "path": "docs/images/", "holds": "README, docs and release note figures" },

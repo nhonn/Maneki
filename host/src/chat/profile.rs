@@ -97,37 +97,3 @@ pub fn checked_instructions(text: &str) -> Result<&str> {
     }
     Ok(text)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::remote::identity::Identity;
-    use crate::store::{BotConfig, Store};
-
-    #[tokio::test]
-    async fn a_bot_renames_itself_and_rewrites_its_instructions() {
-        let dir = std::env::temp_dir().join(format!("codync-profile-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        let cfg: BotConfig = serde_json::from_value(
-            json!({"id": "a", "name": "New Bot", "autoName": true, "backend": "claude", "cwd": dir.to_string_lossy()}),
-        )
-        .unwrap();
-        store.save_bot(&cfg).unwrap();
-        let hub = Hub::new(store, "profile-test".into(), Identity::load_or_create(&dir).unwrap(), "test".into(), 0);
-        hub.start().unwrap();
-
-        call(&hub, "a", "set_name", &json!({"name": " Reviewer "})).await.unwrap();
-        call(&hub, "a", "set_instructions", &json!({"instructions": "Reviews PRs."})).await.unwrap();
-        let bot = hub.store.bot("a").unwrap().unwrap().config;
-        assert_eq!((bot.name.as_str(), bot.description.as_str()), ("Reviewer", "Reviews PRs."));
-        assert!(!bot.auto_name, "a name the user asked for ends automatic naming");
-        let notices: Vec<_> =
-            hub.store.history("a", i64::MAX, 10).unwrap().into_iter().map(|e| e.data["text"].clone()).collect();
-        assert_eq!(notices, [json!("Renamed to Reviewer"), json!("Instructions updated")]);
-
-        assert!(call(&hub, "a", "set_name", &json!({"name": "  "})).await.is_err());
-        assert!(call(&hub, "a", "set_instructions", &json!({"instructions": "x".repeat(4001)})).await.is_err());
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-}

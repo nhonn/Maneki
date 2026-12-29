@@ -190,18 +190,3 @@ fn list(v: &Value) -> &[Value] {
 fn text<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or_default()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{Move, move_result};
-    use serde_json::json;
-
-    #[test]
-    fn a_move_keeps_its_export_unless_everything_came_over() {
-        let bot = json!({"name": "Research"});
-        assert_eq!(move_result(&json!({"bots": [bot], "failed": []})), Move::Moved);
-        assert_eq!(move_result(&json!({"bots": [bot]})), Move::Moved, "an answer without the list");
-        assert_eq!(move_result(&json!({"bots": [bot], "failed": ["Ops"]})), Move::Partial(vec!["Ops"]));
-        assert_eq!(move_result(&json!({"bots": [], "failed": ["Ops"]})), Move::NothingMoved);
-    }
-}

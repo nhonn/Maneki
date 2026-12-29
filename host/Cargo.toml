@@ -11,7 +11,7 @@ repository = "https://github.com/leepokai/Codync"
 
 # The agent, memory and network crates build here; memory is mirrored to its own repository (docs/design/bot-memory.md#packaging).
 [workspace]
-members = ["crates/agent", "crates/computer", "crates/handoff-derive", "crates/memory", "crates/network", "crates/sandbox", "crates/screen-protocol", "tests/common"]
+members = ["crates/agent", "crates/computer", "crates/handoff-derive", "crates/memory", "crates/network", "crates/sandbox", "crates/screen-protocol"]
 # Patched dependencies (`[patch.crates-io]` below) build as they are, outside the workspace rules.
 exclude = ["vendor"]
 
@@ -89,11 +89,6 @@ boa_parser = "0.21.1"
 boa_ast = "0.21.1"
 boa_interner = "0.21.1"
 
-[dev-dependencies]
-codync-agent = { path = "crates/agent", features = ["test-support", "usage"] }
-codync-network = { path = "crates/network", default-features = false, features = ["test-support"] }
-common = { package = "codync-test-support", path = "tests/common" }
-
 [target.'cfg(target_os = "macos")'.dependencies]
 keyring = { version = "3.6.3", features = ["apple-native"] }
 # Copying a file at no cost in space (src/chat/work/fill.rs) and where an open file is (src/opened.rs).
@@ -117,8 +112,8 @@ windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Syste
 workspace = true
 
 # rust-skills lint-* rules: all default groups plus pedantic, with the
-# library-oriented pedantic lints turned off for this binary crate. The host and the tests' shared code
-# (tests/common) use them; the mirrored, published crates keep their own copy.
+# library-oriented pedantic lints turned off for this binary crate. The host uses them; the
+# mirrored, published crates keep their own copy.
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 unused_qualifications = "warn"
@@ -158,7 +153,7 @@ codegen-units = 1
 strip = true
 
 # The host hashes its own binary before it listens (`service::capture_binary_identity`). Unoptimized,
-# SHA-256 over a debug build (500 MB on Linux) takes long enough that test hosts miss their 30 s start.
+# SHA-256 over a debug build (500 MB on Linux) takes many seconds.
 [profile.dev.package.sha2]
 opt-level = 3
 

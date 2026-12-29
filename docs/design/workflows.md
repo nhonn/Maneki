@@ -310,15 +310,7 @@ Every phrase is in all ten [catalogs](../guides/localization.md). Reuse a key. `
 
 User-facing errors the host returns, and clients show as-is, include: `Add a trigger first`, `This workflow is paused`, `A run is already in progress`, `This workflow is a script. Edit the script to change its steps.`, `This step repeated too many times`, `Choose a bot for this step`, `This script is nested too deeply`, `This script uses "RegExp", which isn't available`, `This workflow's script didn't finish`, `Name your own bot in agent()`, and `workflow not found among yours`.
 
-## Tests
-
-Host unit tests sit next to the modules: graph validation, outline, source retarget, the static script subset, the calls a script makes against those of its canvas (both ways), `eval` inside `for` rejected at save, a deeply nested script rejected before the recursive parser, a tight loop stopped by the iteration limit, and a catastrophic `match` rejected instead of hanging. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test --bin codync-host`.
-
-iOS: `apps/ios/Kit/Tests/CodyncKitTests/WorkflowTests.swift`, Swift Testing, decode and outline. Package tests use an iOS 26 simulator.
-
-Android: `WorkflowTest.kt`.
-
-Terminal: key tests in the workflows modules, not pixels.
+## Verification
 
 End to end, after the change, on the computer under test: desktop `npm run dev` through create, connect, run and history; the iPhone simulator through the list, detail, a run and an approval; the Android emulator through the same path when the SDK is installed. A canvas check is the flow, not a single screenshot.
 

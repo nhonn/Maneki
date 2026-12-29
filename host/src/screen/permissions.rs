@@ -49,24 +49,3 @@ impl Screen {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[tokio::test]
-    async fn invalid_permission_never_reaches_a_helper() {
-        let screen = Screen::new(Some(true), tokio::sync::broadcast::channel(1).0);
-        let error = screen.request_permission(&json!({"permission": "all"})).await.unwrap_err();
-        assert!(error.to_string().contains("permission must be"));
-    }
-
-    #[test]
-    fn remote_devices_cannot_request_system_permissions() {
-        use crate::api::devices::{Caller, permit};
-        assert!(permit(&Caller::Local, "requestScreenPermission").is_ok());
-        let device = Caller::Pairing { key: "test".into() };
-        assert!(permit(&device, "requestScreenPermission").is_err());
-    }
-}

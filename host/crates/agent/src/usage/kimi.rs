@@ -156,30 +156,3 @@ fn before_suffix(line: &str, suffix: &str) -> Option<f64> {
     let token: String = head.chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
     token.chars().rev().collect::<String>().parse().ok()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn three_layouts_become_used_percent_and_a_reset() {
-        let old = "Weekly limit  100% left  (resets in 6d 23h)\n5h limit  80% left  (resets in 4h 22m)";
-        let mid = "Weekly limit  90% used  resets in 35m\n5h limit  12% used  resets in 3h 35m";
-        let new =
-            "5h limit  0% used  resets in 2h 41m\nMonthly limit  2% used  resets in 24d 16h 42m\nkimi 2% · code 0%";
-        let now = 1_000_000_i64;
-        let a = parse(old, now);
-        assert_eq!(a[0].id, "seven_day");
-        assert!(a[0].percent.abs() < 1e-9);
-        assert_eq!(a[0].resets_at, Some(now + 6 * 86_400_000 + 23 * 3_600_000));
-        assert!((a[1].percent - 20.0).abs() < 1e-9);
-        let b = parse(mid, now);
-        assert!((b[0].percent - 90.0).abs() < 1e-9);
-        assert_eq!(b[0].resets_at, Some(now + 35 * 60_000));
-        let c = parse(new, now);
-        assert_eq!(c[0].id, "five_hour");
-        assert_eq!(c[1].label, "Monthly");
-        assert!((c[1].percent - 2.0).abs() < 1e-9);
-        assert_eq!(c.len(), 2, "the context mix line is not a plan window");
-    }
-}

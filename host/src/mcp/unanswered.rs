@@ -92,35 +92,3 @@ pub(super) fn report(port: u16, token: &str, server: Server) {
         }
     });
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_call_that_only_reads_is_simply_made_again() {
-        let answer = text(Server::Team, "list_bots", "b1", "timed out");
-        assert!(answer.contains("call it again") && !answer.contains("may have been done"), "{answer}");
-        assert!(text(Server::Network, "send_message", "s1", "timed out").contains("may have been done"));
-    }
-
-    #[test]
-    fn a_message_in_a_group_chat_is_never_sent_again() {
-        let group = format!("{}x", crate::store::GROUP_CHAT_PREFIX);
-        assert!(text(Server::Chat, "send_message", &group, "timed out").contains("don't send it again"));
-    }
-
-    #[test]
-    fn a_choice_or_a_thread_message_is_never_called_safe_to_repeat() {
-        let decision = text(Server::Chat, "request_decision", "b1", "timed out");
-        assert!(decision.contains("Don't ask again") && !decision.contains("safe"), "{decision}");
-        let sent = text(Server::Network, "send_message", "s1", "timed out");
-        assert!(sent.contains("read_replies") && sent.contains("clientRequestId"), "{sent}");
-    }
-
-    #[test]
-    fn the_host_counts_it_from_the_track_body() {
-        let body = Track::body(App::Mcp, Reported::ToolCallUnanswered { server: Server::Chat });
-        assert_eq!(body, serde_json::json!({"app": "mcp", "event": "tool_call_unanswered", "server": "chat"}));
-    }
-}

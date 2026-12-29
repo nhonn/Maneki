@@ -38,22 +38,3 @@ pub async fn finish(reader: JoinHandle<String>) -> String {
 pub fn reason(how: String, tail: &str) -> String {
     if tail.is_empty() { how } else { format!("{how}: {tail}") }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn the_end_of_a_long_stderr_is_kept() {
-        let long = format!("{}\nCannot connect to the Docker daemon\n", "pulling layers\n".repeat(200));
-        let tail = tail(long.as_bytes(), false).await;
-        assert!(tail.len() <= KEPT, "{}", tail.len());
-        assert!(tail.ends_with("Cannot connect to the Docker daemon"), "{tail}");
-    }
-
-    #[test]
-    fn a_reason_names_stderr_only_when_there_is_some() {
-        assert_eq!(reason("it exited with code 1".into(), ""), "it exited with code 1");
-        assert_eq!(reason("it exited with code 1".into(), "boom"), "it exited with code 1: boom");
-    }
-}

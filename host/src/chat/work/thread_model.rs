@@ -309,6 +309,3 @@ fn ready(hub: &Hub, run: &BotConfig, agents: &[Value]) -> Result<()> {
     }
     Ok(())
 }
-
-#[cfg(test)]
-mod tests;

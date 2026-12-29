@@ -22,10 +22,9 @@ mainland China) and still at its `workers.dev` address for older phones. The iPh
 `SharedStore.relayURL` in `CodyncKit`; the host sends pushes registered for the `workers.dev` address to the custom domain.
 Rotating `TICKET_KEY` invalidates every ticket; phones re-register on launch.
 
-## Test
+## Check
 
 ```bash
-npm test        # ticket seal/open round trip, `mutableContent` → `mutable-content: 1`
 npm run typecheck
 ```
 

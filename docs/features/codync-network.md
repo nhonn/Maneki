@@ -193,8 +193,7 @@ that was off learns of a removal.
 
 Every one of them can list bots and sessions, send with `send_message` and read its mail with `check_inbox`. They
 differ in how soon a session hears of new mail and whether it keeps its address. "Tried" is what was run with the
-real agent ([evidence](../plans/agent-sessions.md)); the host's own tests (`host/tests/network_e2e.rs`) imitate the
-agents' calls and hooks.
+real agent ([evidence](../plans/agent-sessions.md)).
 
 | Agent (`kind`) | `network setup` adds | Hears of new mail (macOS, Linux) | Address | Tried with the real agent |
 |---|---|---|---|---|
@@ -458,13 +457,6 @@ rows `{from, to, access}`, the first that matches deciding, within a kind rows n
 - Analytics: `access_migrated` once and `access_rules_changed` on every change, rows by kind and level
   (`cloud_auto`, …), this computer's own row (`local`) and the networks' defaults (`network_default_<level>`), never
   whom they name.
-- Verification: `host/src/access/tests.rs` (lookup, order, the older switch, a table saved as shown, the migration
-  matrix, the default rows, unreadable settings), `host/tests/local_rule_e2e.rs` (this computer's own row at each
-  level, and over a restart), `host/tests/network_e2e.rs` (a network's default set, kept and put back, each network's
-  rows, a bot's cloud switch, an agent held to Auto working as Ask), `apps/desktop/e2e/access-rules.spec.ts` (the
-  groups, a level change, a rule added and deleted, a rule between two apps, a default changed and put back),
-  `apps/desktop/e2e/network-rules.spec.ts` (a network's default), `apps/maestro/access-rules.yaml` (the phones' card,
-  read-only, for changed defaults alone).
 
 ### Ceilings: `auto` and `ask`
 
@@ -547,8 +539,7 @@ Planned in order, with what each step touches: [what's left](../plans/codync-net
 
 ## Code and verification
 
-- `host/crates/network`: the crate (`node/`, `roster.rs`, `rules.rs`, `guard.rs`, `reach.rs`, `wire.rs`); `cargo test -p codync-network`
-  runs computers on one machine over direct connections, without a relay or internet.
+- `host/crates/network`: the crate (`node/`, `roster.rs`, `rules.rs`, `guard.rs`, `reach.rs`, `wire.rs`).
 - `host/src/network/`: the host's nodes (one per network, `mod.rs`), the saved networks (`saved.rs`), published bots
   and address names (`handles.rs`), the `network*` API methods, `networkView` and the `network` event (`api.rs`).
 - Clients: desktop `apps/desktop/src/renderer/views/settings/NetworkSection.tsx` (+ `NetworkCard.tsx`,
@@ -559,7 +550,4 @@ Planned in order, with what each step touches: [what's left](../plans/codync-net
 - `host/src/chat/team/remote.rs`, `directory.rs`: requests and replies across computers, `list_bots`;
   `assistant.rs`: the cloud assistant and agents that aren't bots (`codync-host mcp network`, `agentCall`).
 - `host/src/network_cli.rs`: `codync-host network`.
-- `host/tests/network_e2e.rs`: two real hosts in one network, a bot messaging a bot on the other computer through
-  approval and back, a request its recipient's user stops and one that fails, and the view with its per-row
-  permissions and the `network` event reaching both computers' apps on a promotion.
 - Local testing with two computers (the Mac and the Lima Linux VM): [codync-network testing](../guides/codync-network-testing.md).

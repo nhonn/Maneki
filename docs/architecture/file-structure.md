@@ -18,8 +18,7 @@ Codync/
 │   │   ├── agent/             # ACP client, harness discovery, registry, sign-in, setup PTYs, bot actor, new bot defaults (new_bot.rs), MCP servers a chat goes without told in it (server_notice.rs)
 │   │   ├── chat/              # Groups, bot-to-bot requests, prompt snapshots, memory
 │   │   ├── remote/            # Identity, wire crypto, E2E channel, cloud, relay socket, push
-│   │   ├── market/            # Marketplace (registry.rs, install.rs, skills.rs; runtime.rs: is a connector's command here; unavailable.rs: a connector a chat goes without), Composio, MCP OAuth
-│   └── tests/                 # Host integration tests and scripted ACP agents
+│   │   └── market/            # Marketplace (registry.rs, install.rs, skills.rs; runtime.rs: is a connector's command here; unavailable.rs: a connector a chat goes without), Composio, MCP OAuth
 ├── apps/
 │   ├── project.yml            # XcodeGen source of truth for every Apple target
 │   ├── Codync.xcodeproj/      # Generated Xcode project
@@ -27,24 +26,23 @@ Codync/
 │   ├── shared/Config/         # {dev,main}.plist: environment for the iPhone and desktop apps
 │   ├── ios/                   # App/, Views/, Resources/, Widgets/, NotificationService/, Share/ (share sheet), WhatsNew.md (App Store notes)
 │   │   └── Kit/               # The iPhone app's Swift package
-│   │       ├── Sources/
-│   │       │   ├── CodyncKit/  # Wire models, transports, design; widget-safe
-│   │       │   │   ├── Client/
-│   │       │   │   ├── Models/
-│   │       │   │   ├── Design/
-│   │       │   │   └── Resources/
-│   │       │   └── CodyncUI/   # Stores, screens and custom controls
-│   │       │       ├── Store/
-│   │       │       ├── Bots/
-│   │       │       ├── Thread/
-│   │       │       ├── Call/
-│   │       │       ├── Screen/
-│   │       │       ├── Marketplace/
-│   │       │       ├── Routines/
-│   │       │       ├── Usage/
-│   │       │       ├── Story/    # Debug builds only: the app on made-up computers, taking its own pictures
-│   │       │       └── Resources/
-│   │       └── Tests/         # CodyncKitTests and CodyncUITests
+│   │       └── Sources/
+│   │           ├── CodyncKit/  # Wire models, transports, design; widget-safe
+│   │           │   ├── Client/
+│   │           │   ├── Models/
+│   │           │   ├── Design/
+│   │           │   └── Resources/
+│   │           └── CodyncUI/   # Stores, screens and custom controls
+│   │               ├── Store/
+│   │               ├── Bots/
+│   │               ├── Thread/
+│   │               ├── Call/
+│   │               ├── Screen/
+│   │               ├── Marketplace/
+│   │               ├── Routines/
+│   │               ├── Usage/
+│   │               ├── Story/    # Debug builds only: the app on made-up computers, taking its own pictures
+│   │               └── Resources/
 │   ├── speech-apple/          # CodyncSpeech: Apple's speech recognition
 │   ├── ios-screenshots/       # The UI test that asks the iPhone app for those pictures
 │   ├── desktop/               # Electron app for macOS, Linux and Windows (see desktop-app.md)
@@ -57,14 +55,12 @@ Codync/
 │   │   ├── app/               # Screens, the stores (AccountStore, one AppStore per computer), notifications, Live updates, Glance widgets
 │   │   └── tools/             # symbols.py (SF Symbol stand-ins), launcher_icon.py, agent_icons.py
 │   ├── screen-macos/          # macOS screen helper (Xcode Screen target)
-│   ├── screen-macos-tests/    # Swift package testing the helper's socket lifecycle, candidate rules and protocol
 │   └── screen-linux/          # Linux screen helper: portals or a plain X display, GStreamer
 ├── cloud/                     # Account API + encrypted relay Cloudflare Worker and Durable Object
 │   ├── src/
-│   ├── migrations/            # D1 migrations
-│   └── test/                  # workerd tests; e2e/ runs against a real test host
+│   └── migrations/            # D1 migrations
 ├── private-relay/             # Single-process relay (the cloud WebSocket subset) for a person's own computers
-├── relay/                     # Separate APNs push Cloudflare Worker; src/ and test/
+├── relay/                     # Separate APNs push Cloudflare Worker
 ├── discord/                   # Discord GitHub-role Cloudflare Worker (discord.codync.dev)
 ├── docs/                      # Architecture, features, design, guides, reference, upstream agent bugs, plans, investigations, archive
 ├── tools/                     # Release, App Store submission (store_release.py), font scripts, xcodebuild.sh (shared compile cache), install-dev.sh (Codync Dev on this Mac, the iPhone and the Mac mini), ios-ota.sh (publishes the iOS Dev build for over-the-air install over the tailnet; called by install-dev.sh), after-code-change/ (the after-code-change tier plan), ui-screenshots/ (the apps' main screens before and after a change, [UI screenshots](../guides/ui-screenshots.md); each app's suite is in its own folder), stop-port.mjs (stop by port, never `pkill -f`), ios-simulator.mjs and android-emulator.mjs (a sandbox's own test phones, which test-phone.mjs gives one command line and sandbox-phones.mjs finds for the other tools, [worktree sandboxes](../guides/dev-app/worktree-sandboxes.md)), run-long.py (runs a long command in the background and waits for it in pieces of 4 minutes: [waiting for anything else](../guides/clean-code/waiting.md#waiting-for-anything-else)), step-clock.py (what a workflow step worked, its waits for a turn left out: [time limits](../guides/after-code-change/time-limits.md)), repo-lint.mjs (rules no language linter reaches), media-check.mjs with media-policy.json (where git may hold images and videos, [screenshots](../guides/after-code-change.md#screenshots)), check-pins.py (the Swift package and tool pins Dependabot can't read, [dependency updates](../guides/dependency-updates.md#swift-packages-in-appsprojectyml)), work-queue.mjs (heavy work's turns), maestro-run.mjs (the phones' flows, with the other maestro-*.mjs), security-scan.py (the security scanners on a pull request's changes, [security check](../guides/security-check.md#tools)), semgrep/ (Codync's own Semgrep rules and their test fixtures, [new capabilities](../guides/security-check.md#new-capabilities)), post-comment.py (posts a comment to an issue's or pull request's author once, [comments to authors](../guides/issue-pr-review/comments-to-authors.md)) and commit-msg.mjs (the commit message check, and the pull request title check `pr-validation.py` and `pr-gate.py` run)
@@ -81,11 +77,10 @@ Codync/
 - `apps/desktop/` — desktop app for macOS, Linux and Windows (Electron; `npm run dev`, packaged by `.github/workflows/release-desktop.yml`)
 - `iOS` (`apps/ios/`) — iOS app
 - `Screen` (`apps/screen-macos/`) — Codync Screen: capture, input and WebRTC for Remote screen, embedded in the macOS desktop app (`Contents/Library/LoginItems`); starts the computer-use driver it carries in `Contents/Helpers`
-- `apps/screen-macos-tests/` — native helper tests: socket lifecycle, candidate rules and the protocol it shares with the host (`swift test --package-path apps/screen-macos-tests --scratch-path build/dd/screen-macos-tests`)
 - `apps/screen-linux/` — `codync-screen` (Rust, GStreamer + xdg portals, or `ximagesrc` + XTest on a plain X display: `control/`, `x11/`; viewers in `viewer/`), the Linux Remote screen helper
 - `Widgets` (`apps/ios/Widgets/`) — usage widget + bot Live Activity (bundle id `com.pokai.Codync.ios.LiveActivity`)
 - `Screenshots` (`apps/ios-screenshots/`) — the UI test behind the iPhone's pictures: the way to each main screen ([UI screenshots](../guides/ui-screenshots.md))
-- `CodyncKit` (`apps/ios/Kit/`) — the iPhone app's Swift package: `CodyncKit` + `CodyncUI` libraries (tests: `../../../tools/xcodebuild.sh test -scheme CodyncKit-Package` from `apps/ios/Kit` on an iOS simulator)
+- `CodyncKit` (`apps/ios/Kit/`) — the iPhone app's Swift package: `CodyncKit` + `CodyncUI` libraries
 
 ## Where to make a change
 
@@ -93,7 +88,7 @@ Codync/
 |---|---|
 | CLI and background service | `host/src/main.rs`, `service/`, `watchdog.rs` (a host that stops answering is restarted), `logging.rs` (the default log filter and `host.log` rotation, [logging](../guides/logging.md)); subcommands `cloud_cli.rs` (`ask.rs` reads a secret or a yes or no for them), `network_cli.rs` (+ `network_cli/setup.rs`, `setup/hooks.rs`: `network setup` writes the MCP server and hooks into each coding agent's config), `send_cli.rs` (+ `send_cli/events.rs`, `wait.rs`) |
 | API, caller permissions, event ordering | `host/src/api/`, `hub.rs` |
-| What a test's host goes without (Codync's own schedules, the agents' own MCP servers) | `host/src/test_host.rs`, `agent/own_servers.rs` |
+| What a sandbox's host goes without (Codync's own schedules, the agents' own MCP servers) | `host/src/test_host.rs`, `agent/own_servers.rs` |
 | Workflows (a graph on this computer, separate from a bot's routines) | `host/src/workflows/`; desktop `apps/desktop/src/renderer/views/workflows/`; iPhone `apps/ios/Kit/Sources/CodyncUI/Workflows/`; Android `apps/android/app/` workflow screens; terminal `host/src/tui/manage/workflows.rs`, `view/workflows.rs` |
 | SQLite transcript, bots, lanes and sessions | `host/src/store/` (`entries.rs`, `bots.rs`, `model.rs`, `devices.rs`, `schema.rs`, `rounds.rs`) |
 | Agent process, ACP, queue and session lifecycle | `host/src/agent/bot/` (`adopt.rs` a turn taken over from the last host, `launch.rs`, `queue.rs`, `session.rs`, `steer.rs`, `turn.rs`, `updates.rs`; how Codex and pi get Codync's MCP servers is `host/crates/agent/src/mcp_names.rs` and `pi.rs`), `acp.rs` (+ `acp/codebuddy.rs`, CodeBuddy's ACP extensions, and `acp/copilot.rs`, Copilot's raw events), `process.rs` (process-tree ownership; `process_unix.rs` on macOS and Linux, `process_windows.rs` on Windows); `host/src/agent/shim.rs` how bots' agents start under shims (+ `shim/kept.rs` the turns left to them as the host stopped; [agents that outlive a host restart](agent-shim.md)) |
@@ -114,8 +109,8 @@ Codync/
 | Codync Cloud computers (host side: self-claim, sleep, cloud updates, its name; the keeper that holds its secrets) | `host/src/remote/claim.rs`, `managed.rs`; `host/src/keeper/` (`store.rs` sealed secrets, `socket.rs` control socket, `proxy.rs` the local proxy that adds keys, `unlock.rs` its key from the cloud, `update.rs`, `client.rs` the host's side, `protocol.rs` what they say); Cloudflare Worker `cloud/src/routes/cloud-computers.ts`, `cloud-keeper.ts`, `cloud-host.ts`, `cloud-setup.ts`, providers in `cloud/machines/` |
 | OS sandbox for a process tree, with no agent or app in it (the `codync-sandbox` crate; [Codync sandbox](../features/codync-sandbox.md)) | `host/crates/sandbox/src/`: `lib.rs` (`wrap`, `exec`, `probe`, `Support`), `policy.rs` (`Policy`: writable, locked, hidden, readable, network), `env.rs` (`EnvFilter`), `locks.rs` (`Snapshot`: locked paths kept by copy where the kernel can't block them), `macos.rs` (Seatbelt profile), `linux.rs` (Landlock, and which Linux backend runs), `bwrap.rs` (bubblewrap arguments and the network-off seccomp filter), `restore.rs` (putting a locked path back without following a symlink); `vendor/codex/` (Codex's Seatbelt base rules, `UPSTREAM.md`); `tests/escapes.rs` (the known escapes, run for real); `.github/` the mirror's own CI, inert here |
 | Operating the computer, with no policy in it (the `codync-computer` crate, not published yet; [computer use](../features/computer-use.md)) | `host/crates/computer/src/`: `cua/` (the computer-use driver: `mod.rs` the tools offered, results as the agent reads them and the `Driver` trait, `daemon.rs` running it on Windows and Linux, `tools.json`), `atspi/` (the focused field on Linux), `uia/` (the focused field on Windows, and writing into it; `page.rs` which controls around it are web pages), `portal/` (feature `portal`, used by `apps/screen-linux`: GNOME's and KDE's sharing session and the input sent through it), `input.rs` (the input events), `session.rs` (which desktop session runs). Who may use the computer and what `type_login` may type where stay in `host/src/screen/` |
-| What the host and the screen helpers say on `screen.sock` (the `codync-screen-protocol` crate, never published; used by the host and `apps/screen-linux`) | `host/crates/screen-protocol/`: `src/` (requests with their replies, notifications, ICE candidates and their bounds), `fixtures.json` (a message of every kind), `schema.json` (written from the types, read by `apps/screen-macos-tests`) |
-| Handoff state a new host restores ([host handoff state](../plans/host-handoff-state.md#the-mechanism)) | `host/src/store/durable.rs` (the `durable` table, `Durable`, `Put`, older hosts' kv rows imported), `host/crates/handoff-derive/` (`#[derive(Handoff)]`: every field of `Actor`/`Conn` classified), the kinds in `host/src/agent/shim/kept.rs` (`actor`) and `host/src/agent/bot/inflight.rs` (`turn`); stored samples of every version in `host/tests/fixtures/durable/<kind>/v<N>.json` |
+| What the host and the screen helpers say on `screen.sock` (the `codync-screen-protocol` crate, never published; used by the host and `apps/screen-linux`) | `host/crates/screen-protocol/`: `src/` (requests with their replies, notifications, ICE candidates and their bounds) |
+| Handoff state a new host restores ([host handoff state](../plans/host-handoff-state.md#the-mechanism)) | `host/src/store/durable.rs` (the `durable` table, `Durable`, `Put`, older hosts' kv rows imported), `host/crates/handoff-derive/` (`#[derive(Handoff)]`: every field of `Actor`/`Conn` classified), the kinds in `host/src/agent/shim/kept.rs` (`actor`) and `host/src/agent/bot/inflight.rs` (`turn`) |
 | Running a plan thread's agent in the OS sandbox (host side) | `host/src/sandbox/`: `mod.rs` (`Profile`: off, plan and side read only, an outside app's thread; `prepare`, `wrap_command`, `support`), `policy.rs` (the read-only policy from the agent's footprint and Codync's lock and hide lists), `token.rs` (the scoped MCP token a sandboxed plan thread's servers get), `run.rs` (`codync-host sandbox-run`); `host/crates/agent/src/footprint.rs` (each agent's state folders, settings to lock, sign-in variables and how its own sandbox is turned off) |
 | The agents themselves, with no app in it (the `codync-agent` crate; the host calls `codync_agent::init` at start; every feature in [codync-agent](../features/codync-agent.md)) | `host/crates/agent/src/`: `setup.rs` what the host hands it (`init`), `backends.rs` (+ `backends/catalog.rs` the known harnesses, `backends/sign_in.rs`, `backends/search_path.rs`, `backends/install_info.rs` where an agent on this computer comes from, `backends/workbuddy.rs` the CLI inside the WorkBuddy app), `registry.rs`, `node.rs` Node.js for npm agents, `acp.rs` (+ `acp/capabilities.rs` what `initialize` says the agent can do, `acp/request.rs` the agent's requests, answered by themselves when dropped, `acp/session.rs` a session's prompt, cancel and steer, `acp/late_stop.rs` a stopped turn Kilo leaves unanswered, `acp/auth.rs` the sign-in methods it advertises, `acp/models.rs` its models and their settings, `acp/calls.rs` what it said of a tool call before, put back where a later message leaves it out, `acp/claude.rs` Claude's `_meta`, `acp/first_session.rs` oh-my-pi's first starts taking turns, `acp/codebuddy.rs`, `acp/provider_auth.rs` one OpenCode provider's refusal told from OpenCode signed out, `acp/exit.rs`, `acp/shimmed.rs` an agent reached through its shim, `acp/unshimmed.rs` the same calls on Windows), `shim.rs` (+ `shim/serve.rs`) the shim that keeps an agent through an app restart ([agent-shim.md](agent-shim.md)), `events.rs` the typed `session/update` events (+ `events/claude.rs` what Claude's adapter adds in `_meta.claudeCode`: a call's subagent launch and what it reported; `events/task.rs` the background work it reports; `events/devin.rs` what Devin's adds in `_meta["cognition.ai/subagent_…"]`: the subagent that made a call, and a subagent's start and end; `events/subagent.rs` a subagent as either reports it), `process.rs` (+ `process_unix.rs`, `process_windows.rs`) the tree an agent starts, `proxy.rs` (+ `proxy/macos.rs`, `proxy/windows.rs`) the proxy variables an agent starts with (loopback direct, the system proxy of macOS and Windows passed on), `modes.rs`, `config.rs`, `shell.rs` the platform shell, `mcp_names.rs` MCP servers renamed where Codex's or pi's own config would hide them, `pi.rs` the launcher that hands pi its servers and reports a failed turn, `own_memory.rs` each harness's own memory switch, `own_servers.rs` its own MCP servers left out of a launch, `accounts.rs` more than one login per agent (`accounts/agents.rs` how each agent keeps a login in a folder, `accounts/slot.rs` what the folder shares, `accounts/identity.rs` who it signs in), `codex_app.rs` Codex's own API (`codex app-server`), `usage.rs` each agent's plan limits (`usage` feature: `usage/<agent>.rs` one reader per agent, `usage/command.rs` running a CLI, `usage/acp_read.rs` an ACP slash command, `usage/reading.rs` one reading at a time and where one stopped) |
 | Claude Code and Codex, natively ([native adapters](native-adapters.md)) | `host/crates/agent/src/native.rs` (`run`, `Record`), `native/claude.rs` and `native/codex.rs` (readers), `native/to_acp.rs`, `native/serve.rs` (the ACP server side), `native/claude/` and `native/codex/` (one session each: `agent.rs`, `session.rs`, `config.rs`, …), `native/fixtures/`; the `agent-native` subcommand in `host/src/main.rs` |
@@ -148,7 +143,7 @@ Codync/
 - `CodyncUI` owns the iPhone app's observable stores and screens. App-specific lifecycle, OAuth configuration and device hooks belong in `apps/`.
 - Each `BotStore` (Swift, and its TypeScript port in the desktop app) talks to one computer. `AccountStore` aggregates stores and routes by `BotReference`; bare bot IDs are not globally unique.
 - The host owns routing, reply quotes, permissions and group turn scheduling. Clients render these results; they do not reimplement host policy.
-- `cloud/` transports encrypted chat traffic and manages account metadata. `relay/` delivers APNs pushes. The two Cloudflare Workers have separate configuration and tests. `private-relay/` is a single-process subset of the cloud relay protocol for a person's own computers. It is not the APNs Cloudflare Worker.
+- `cloud/` transports encrypted chat traffic and manages account metadata. `relay/` delivers APNs pushes. The two Cloudflare Workers have separate configuration. `private-relay/` is a single-process subset of the cloud relay protocol for a person's own computers. It is not the APNs Cloudflare Worker.
 
 ## Names
 

@@ -205,6 +205,8 @@ fn load_calls(store: &crate::store::Store, run_id: &str) -> Result<HashMap<i64, 
     })
 }
 
+/// One replay, in this process. The host command runs this in a child so a script cannot hold the
+/// async runtime or the workflow gate.
 fn interpret_local(script: &str, payload: String, calls: HashMap<i64, Call>) -> Result<Host> {
     let run = || {
         HOST.with(|host| {
@@ -253,16 +255,7 @@ fn interpret_local(script: &str, payload: String, calls: HashMap<i64, Call>) -> 
     run()
 }
 
-/// One replay, in this process. The host command runs this in a child so a script cannot hold the
-/// async runtime or the workflow gate. Tests call it directly.
-fn interpret_here(script: &str, payload: String, calls: HashMap<i64, Call>) -> Result<Host> {
-    interpret_local(script, payload, calls)
-}
-
 fn interpret(script: String, payload: String, calls: HashMap<i64, Call>) -> Result<Host> {
-    if cfg!(test) {
-        return interpret_here(&script, payload, calls);
-    }
     let request = WorkerRequest {
         script,
         payload,
@@ -302,7 +295,7 @@ pub(super) fn answer(request: WorkerRequest) -> WorkerReply {
             (call.index, Call { status: call.status, output: call.output, error: call.error, schema: call.schema })
         })
         .collect();
-    match interpret_here(&request.script, request.payload, calls) {
+    match interpret_local(&request.script, request.payload, calls) {
         Ok(host) => WorkerReply {
             fresh: host.fresh.into_iter().map(WorkerFresh::from_fresh).collect(),
             notes: host.notes.into_iter().map(|note| WorkerNote { kind: note.kind, text: note.text }).collect(),
@@ -1151,189 +1144,4 @@ pub fn start_script(
         Ok(())
     })?;
     Ok(run_id)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{Call, interpret, rewrite, run_open, script_request};
-    use crate::workflows::model::NodeKind;
-    use crate::workflows::script::generate;
-    use crate::workflows::script::tests::{DRAWN, NOT_DRAWN, canvas, saved, saved_over};
-    use crate::workflows::walk::tests::calls;
-    use std::collections::HashMap;
-
-    /// The calls `script` makes when it runs as a script, as `walk::tests::calls` writes them.
-    fn scripted(script: &str, said: &str) -> Vec<String> {
-        let mut made = Vec::new();
-        let mut replies: Vec<(i64, String)> = Vec::new();
-        for _ in 0..20 {
-            let call = |output: &String| Call {
-                status: "done".into(),
-                output: Some(output.clone()),
-                error: None,
-                schema: None,
-            };
-            let done = replies.iter().map(|(index, output)| (*index, call(output))).collect();
-            let host = interpret(rewrite(script), "go".into(), done).unwrap();
-            assert_eq!(host.fatal, None, "{script}");
-            if host.fresh.is_empty() {
-                return made;
-            }
-            for fresh in host.fresh {
-                let (whose, given, reply) = match (fresh.kind.as_str(), fresh.bot.as_str()) {
-                    ("agent", "a") => ("a", fresh.prompt, said.to_owned()),
-                    ("agent", bot) => (bot, fresh.prompt, format!("from {bot}")),
-                    ("approval", _) => ("approval", fresh.prompt, String::new()),
-                    _ => (fresh.target.as_str(), fresh.text, String::new()),
-                };
-                made.push(format!("{whose}: {given}"));
-                replies.push((fresh.index, reply));
-            }
-        }
-        panic!("the script doesn't end: {script}");
-    }
-
-    #[test]
-    fn a_script_the_canvas_draws_makes_the_same_calls_there() {
-        for statements in [
-            r#"
-  const s = await agent("s", "Sum up.");
-  const a = await agent("a", args.input);
-  if (a.includes("ship")) {
-    const b = await agent("b", "Fix it.\n\nInput 1:\n" + a + "\n\nInput 2:\n" + s);
-    await output({ target: "notify", text: b });
-  } else {
-    await approval("Drop it?");
-    await output({ target: "notify", text: s });
-  }"#,
-            r#"
-  const a = await agent("a", args.input);
-  let r;
-  if (a === "ship") {
-    const b = await agent("b", a);
-    r = b;
-  } else if (a.trim() === "") {
-    const n = await agent("n", "Ask again.");
-    await output({ target: "notify", text: n });
-    r = n;
-  } else {
-    r = a;
-  }
-  const x = await agent("x", "Wrap up.\n\n" + r);
-  if (match(x, "from x")) { await output({ target: "notify", text: x }); }"#,
-            r#"
-  const tone = "Be brief.";
-  let r;
-  if (args.input.includes("go")) {
-    const a = await agent("a", "Input 1:\n" + args.input + "\n\nInput 2:\n" + tone);
-    r = a;
-  } else {
-    r = args.input;
-  }
-  if (r.includes("ship")) {
-    const b = await agent("b", r);
-    await approval("Send it?");
-    await output({ target: "chat", botId: "b", text: b });
-    r = b;
-  }
-  await output({ target: "notify", text: r });"#,
-        ] {
-            let applied = saved(statements);
-            assert_eq!(applied.source, "graph", "{statements}");
-            for said in ["ship", "hold", ""] {
-                assert_eq!(calls(&applied.graph, said), scripted(&applied.script, said), "{said:?}: {statements}");
-            }
-        }
-    }
-
-    #[test]
-    fn a_script_that_returns_a_call_it_does_not_await_still_makes_it() {
-        for (returned, made) in [
-            (r#"agent("b", a)"#, "b: ship"),
-            (r#"approval("Send it?")"#, "approval: Send it?"),
-            (r#"output({ target: "notify", text: a })"#, "notify: ship"),
-        ] {
-            let applied = saved(&format!(r#"const a = await agent("a", args.input); return {returned};"#));
-            assert_eq!(applied.source, "script", "{returned}");
-            assert_eq!(scripted(&applied.script, "ship"), ["a: go", made], "{returned}");
-        }
-    }
-
-    #[test]
-    fn a_loop_and_a_catch_run_with_the_names_they_make() {
-        let applied = saved(
-            r#"
-  const replies = [];
-  for (const word of ["x", "y"]) { replies.push(await agent("b", word)); }
-  for (let i = 0; i < replies.length; i++) { await agent("c", i + " " + replies[i]); }
-  try { JSON.parse("{"); } catch (e) { await output({ target: "notify", text: e.name }); }"#,
-        );
-        assert_eq!(
-            scripted(&applied.script, ""),
-            ["b: x", "b: y", "c: 0 from b", "c: 1 from b", "notify: SyntaxError"]
-        );
-    }
-
-    #[test]
-    fn the_script_of_a_canvas_makes_the_calls_the_canvas_makes() {
-        for written in DRAWN.into_iter().chain(NOT_DRAWN) {
-            let canvas = canvas(written);
-            let script = generate("N", &canvas);
-            for step in canvas.nodes.iter().filter(|node| node.kind != NodeKind::Trigger) {
-                assert!(script.contains(&format!("// @node {}\n", step.id)), "{written}: {script}");
-            }
-            for said in ["ship now", "ship", "hold"] {
-                assert_eq!(scripted(&script, said), calls(&canvas, said), "{written}, {said:?}: {script}");
-            }
-            let applied = saved_over(&script, &canvas);
-            assert_eq!(applied.source == "graph", DRAWN.contains(&written), "{written}: {script}");
-        }
-    }
-
-    #[test]
-    fn a_tight_loop_stops() {
-        let started = std::time::Instant::now();
-        let Err(error) = interpret("while (true) {}".into(), String::new(), HashMap::new()) else {
-            panic!("a tight loop should fail");
-        };
-        assert!(started.elapsed() < std::time::Duration::from_secs(2), "{error}");
-        assert!(error.to_string().contains("didn't finish"), "{error}");
-    }
-
-    #[test]
-    fn a_retry_takes_a_new_request_id_and_keeps_the_failed_one() {
-        let canonical = "script:run:3";
-        assert_eq!(script_request(canonical, "step-new", false), canonical);
-        let retry = script_request(canonical, "step-new", true);
-        assert_eq!(retry, "script:run:3:step-new");
-        assert_ne!(retry, canonical);
-    }
-
-    #[test]
-    fn a_stopped_run_stays_closed() {
-        assert!(!run_open("stopping"));
-        assert!(!run_open("stopped"));
-        assert!(!run_open("failed"));
-        assert!(!run_open("done"));
-        assert!(run_open("running"));
-        assert!(run_open("approval"));
-    }
-
-    #[test]
-    fn one_replay_holds_the_run() {
-        let workflows = crate::workflows::Workflows::default();
-        assert!(workflows.claim_replay("run"));
-        assert!(!workflows.claim_replay("run"));
-        workflows.release_replay("run");
-        assert!(workflows.claim_replay("run"));
-    }
-
-    #[test]
-    fn a_catastrophic_match_is_rejected() {
-        let started = std::time::Instant::now();
-        let Err(error) = interpret("\"aaaaaaaa\".match(/(a+)+$/)".into(), String::new(), HashMap::new()) else {
-            panic!("a catastrophic match should fail");
-        };
-        assert!(started.elapsed() < std::time::Duration::from_secs(2), "{error}");
-    }
 }

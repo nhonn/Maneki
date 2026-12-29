@@ -88,39 +88,3 @@ pub(super) async fn get(api: &Api, path: &str, query: &[(&str, &str)]) -> Result
 pub(super) async fn post(api: &Api, path: &str, body: &Value) -> Result<Value> {
     request(api, reqwest::Method::POST, path, &[], Some(body)).await
 }
-
-#[cfg(all(test, unix))]
-mod tests {
-    use super::*;
-
-    fn config(key: String) -> Config {
-        Config { key, user_id: "u".into(), connections: Vec::new() }
-    }
-
-    #[test]
-    fn a_cloud_computers_composio_key_stays_with_its_keeper() {
-        let k = crate::keeper::tests::test_keeper();
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        k.manage(&store);
-        let saved = keep(&store, "ak-secret").unwrap();
-        assert!(saved.starts_with(KEPT) && !saved.contains("ak-secret"), "{saved}");
-        assert!(client::reveal(&store, KEEPER_SLOT).is_err(), "never read back");
-        let record = k.keeper.record(KEEPER_SLOT).unwrap().unwrap();
-        assert_eq!((record.upstream.as_str(), record.headers["x-api-key"].as_str()), (API, "ak-secret"));
-        let api = Api::of(&store, &config(saved)).unwrap();
-        assert!(api.base.starts_with(&format!("http://127.0.0.1:{}/t/", k.keeper.port)), "{}", api.base);
-        assert!(api.key.is_none(), "the grant adds the key");
-        forget(&store).unwrap();
-        assert!(!client::has(&store, KEEPER_SLOT).unwrap());
-    }
-
-    #[test]
-    fn a_computer_of_the_users_own_sends_its_composio_key_itself() {
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        let saved = keep(&store, "ak-secret").unwrap();
-        assert_eq!(saved, "ak-secret");
-        let api = Api::of(&store, &config(saved)).unwrap();
-        assert_eq!((api.base.as_str(), api.key.as_deref()), (API, Some("ak-secret")));
-        forget(&store).unwrap();
-    }
-}

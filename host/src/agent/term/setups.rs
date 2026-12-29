@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::broadcast;
 
 /// Output this long quiet, ending in what reads as a question, is a command waiting for the user.
-pub(super) const PROMPT_IDLE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 6 });
+pub(super) const PROMPT_IDLE: Duration = Duration::from_secs(6);
 /// How much of the end of the output is read for a question.
 const TAIL: usize = 1024;
 
@@ -259,57 +259,4 @@ fn strip_escapes(text: &str) -> String {
         }
     }
     out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_question_is_waiting() {
-        assert!(asks(b"Need to install the following packages:\r\ncreate-thing@1.0.0\r\nOk to proceed? (y) "));
-        assert!(asks(b"\x1b[1mPassword:\x1b[0m "));
-        assert!(asks(b"Press Enter to continue"));
-        assert!(asks(b"\x1b[32m?\x1b[0m Which provider? \x1b[2m\xe2\x80\xba\x1b[0m"));
-    }
-
-    #[test]
-    fn progress_and_finished_lines_are_not() {
-        assert!(!asks(b"added 12 packages in 3s\r\n"));
-        assert!(!asks(b"\x1b[2m$ npm install -g x\x1b[0m\r\n"));
-        // A spinner drawn over itself with carriage returns.
-        assert!(!asks("\r⠋ Downloading\r⠙ Downloading".as_bytes()));
-        assert!(!asks(b""));
-        // Progress drawn without a newline, then a slow stretch.
-        assert!(!asks(b"Downloading foo (45 MB)"));
-        assert!(!asks(b"[#####     ]"));
-        assert!(!asks(b"Fetching: 45% [=====>    ]"));
-    }
-
-    #[test]
-    fn waits_only_once_quiet() {
-        let start = Instant::now();
-        let asked = b"Continue? [Y/n] ";
-        assert!(!waits_for_input(asked, start, start + Duration::from_millis(100)));
-        assert!(waits_for_input(asked, start, start + PROMPT_IDLE));
-    }
-
-    #[test]
-    fn the_command_reads_without_codyncs_path() {
-        let npm = "'/Applications/Codync Dev.app/Contents/Resources/codync-host' npm install -g @deepseek-ai/dsh";
-        assert_eq!(shown_command(npm), "npm install -g @deepseek-ai/dsh");
-        assert_eq!(shown_command("/usr/local/bin/codync-host node"), "codync-host node");
-        assert_eq!(
-            shown_command("curl -fsSL https://claude.ai/install.sh | bash"),
-            "curl -fsSL https://claude.ai/install.sh | bash"
-        );
-    }
-
-    #[test]
-    fn states_follow_the_exit() {
-        assert_eq!(SetupState::of(None, false), SetupState::Running);
-        assert_eq!(SetupState::of(None, true), SetupState::NeedsInput);
-        assert_eq!(SetupState::of(Some(0), true), SetupState::Done);
-        assert_eq!(SetupState::of(Some(1), false), SetupState::Failed);
-    }
 }

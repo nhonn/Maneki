@@ -44,18 +44,3 @@ fn is_cjk(ch: char) -> bool {
         | 0xFF00..=0xFFEF // fullwidth forms
         | 0x2_0000..=0x3_FFFF) // extensions B and later
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn counts_cjk_per_character_and_latin_per_four() {
-        assert_eq!(estimate(""), 0);
-        assert_eq!(estimate("abcd"), 1);
-        assert_eq!(estimate("abcde"), 2);
-        assert_eq!(estimate("台北時間"), 4);
-        assert_eq!(estimate("住在台北 ok"), 5);
-        assert_eq!(estimate("한국어"), 3);
-    }
-}

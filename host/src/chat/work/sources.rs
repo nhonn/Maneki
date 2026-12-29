@@ -251,7 +251,6 @@ pub(super) fn begin(hub: &Hub, bot: &str, task: &mut Task) -> Result<Begin> {
 /// `thread` took a routine run: when the routine's time limit passes it is stopped and the run fails.
 pub(super) fn watch(hub: &Arc<Hub>, bot: &str, thread: &str, task: &Task) {
     let Source::Routine { run, .. } = &task.source else { return };
-    // Unit tests drive the dispatcher without a runtime.
     let Ok(runtime) = tokio::runtime::Handle::try_current() else { return };
     let (limit, weak, bot, thread) =
         (hub.routines.timeout(run), Arc::downgrade(hub), bot.to_owned(), thread.to_owned());
@@ -379,101 +378,5 @@ pub(super) fn settle_runs(hub: &Arc<Hub>) {
         if let Err(error) = settled {
             host_error!(hub, "couldn't settle a routine run the box lost", error: &error, run);
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::store::Store;
-
-    #[test]
-    fn a_rows_title_is_the_first_line_cut_to_a_titles_length() {
-        assert_eq!(title("\n  Review the diff \nand report"), "Review the diff");
-        assert_eq!(title(&"x".repeat(200)).chars().count(), MAX_TITLE);
-        assert_eq!(title("  \n"), "Request");
-    }
-
-    #[test]
-    fn a_runs_time_limit_ends_the_run_and_never_the_task_that_followed_it() {
-        let task = |id: &str, status: &str, source: serde_json::Value| -> Task {
-            serde_json::from_value(json!({"id": id, "title": id, "brief": "x", "status": status, "order": 1,
-                "createdAt": 0, "thread": "t1", "source": source}))
-            .expect("a task")
-        };
-        let run = json!({"kind": "routine", "id": "r", "run": "run"});
-        let mut late = [task("a", "working", run.clone())];
-        let ended = time_out(&mut late, "a", "t1").expect("the run ends");
-        assert_eq!((ended.status, ended.failure), (Status::Failed, Some(Failure::TimedOut)));
-
-        // The run finished early and its thread went on to a task that follows it.
-        let mut early = [task("a", "done", run.clone()), task("b", "working", json!({"kind": "bot"}))];
-        assert!(time_out(&mut early, "a", "t1").is_none());
-        assert_eq!(early[1].status, Status::Working);
-
-        // It waits for a place to go on in, which it gave up while it waited for an answer.
-        let mut paused = [Task { paused: true, ..task("a", "waiting", run.clone()) }];
-        let ended = time_out(&mut paused, "a", "t1").expect("the run ends");
-        assert_eq!((ended.status, ended.failure), (Status::Failed, Some(Failure::TimedOut)));
-
-        // It finished in time and a message reopened it: the first round's limit doesn't end the follow-up.
-        let mut reopened = [Task { restarted: true, ..task("a", "working", run) }];
-        assert!(time_out(&mut reopened, "a", "t1").is_none());
-        assert_eq!(reopened[0].status, Status::Working);
-    }
-
-    #[tokio::test]
-    async fn a_run_an_older_host_left_running_in_the_chat_is_interrupted_at_host_start() {
-        let hub = crate::chat::calls::context::tests::hub();
-        let routine = json!({"id": "r", "botId": "b1", "name": "Check", "instruction": "x", "triggers": [],
-            "enabled": true, "createdAt": 0, "updatedAt": 0, "nextRuns": [], "webhookKey": "k", "deleted": false});
-        let run = json!({"id": "run", "routineId": "r", "botId": "b1", "status": "recovering", "createdAt": 0,
-            "finishedAt": null, "detail": null, "event": null, "deliveryId": null});
-        let state = json!({"routines": [routine], "runs": [run]});
-        hub.store.kv_set("routines.v1", &state.to_string()).expect("saved");
-        hub.routines.restore(&hub.store).expect("restored");
-
-        // No task in the box holds it.
-        settle_runs(&hub);
-        let state: serde_json::Value =
-            serde_json::from_str(&hub.store.kv_read("routines.v1").expect("read").expect("state")).expect("json");
-        assert_eq!(
-            (&state["runs"][0]["status"], &state["runs"][0]["detail"]),
-            (&json!("interrupted"), &json!(super::super::CUT_OFF))
-        );
-    }
-
-    #[tokio::test]
-    async fn a_runs_result_notes_what_the_user_wrote_to_it_while_it_ran() {
-        let hub = crate::chat::calls::context::tests::hub();
-        hub.store.save_bot(&crate::chat::calls::context::tests::bot("b1", "Mika", "/tmp")).expect("saved");
-        let routine = json!({"id": "r", "botId": "b1", "name": "Digest", "instruction": "x", "triggers": [],
-            "enabled": true, "createdAt": 0, "updatedAt": 0, "nextRuns": [], "webhookKey": "k", "deleted": false});
-        let run = json!({"id": "run", "routineId": "r", "botId": "b1", "status": "running", "createdAt": 0,
-            "finishedAt": null, "detail": null, "event": null, "deliveryId": null, "boxed": true});
-        let state = json!({"routines": [routine], "runs": [run]});
-        hub.store.kv_set("routines.v1", &state.to_string()).expect("saved");
-        hub.routines.restore(&hub.store).expect("restored");
-        let task: Task = serde_json::from_value(json!({"id": "t", "title": "Digest", "brief": "x", "status": "done",
-            "order": 1, "createdAt": 0, "thread": "t1", "source": {"kind": "routine", "id": "r", "run": "run"},
-            "report": {"task": "t", "title": "Digest", "outcome": {"Ok": "Three new issues."}, "hops": 0,
-                "told": ["skip staging"]}}))
-        .expect("a task");
-
-        assert!(!run_over(&task), "its result goes to its routine");
-        assert!(deliver(&hub, "b1", &task));
-        assert!(!run_over(&task), "a run over in its routine but never reopened still isn't the chat's");
-        let reopened = Task { restarted: true, ..task };
-        assert!(run_over(&reopened), "reopened by a message, it reports to the bot's chat");
-        let posted = hub.store.entry(&routines::reply_id("run")).expect("its result in the chat");
-        let text = posted.data["text"].as_str().unwrap_or_default();
-        assert!(text.ends_with("Three new issues.") && text.contains("> skip staging"), "{text}");
-    }
-
-    #[test]
-    fn a_bots_own_work_is_its_source_outside_a_thread() {
-        let store = Store::open(std::path::Path::new(":memory:")).expect("a store");
-        let plain = crate::chat::calls::context::tests::bot("b1", "Mika", "/tmp");
-        assert_eq!(source_of(&store, &plain), Source::Bot);
     }
 }

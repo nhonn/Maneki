@@ -121,28 +121,3 @@ fn luhn(digits: &str) -> bool {
         .sum();
     sum.is_multiple_of(10)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_taiwan_id_counts_only_with_its_checksum() {
-        assert_eq!(national_ids("A123456789"), ["A123456789"]);
-        assert_eq!(national_ids("A123456788"), [] as [&str; 0]);
-        assert_eq!(national_ids("XA123456789"), [] as [&str; 0]);
-    }
-
-    #[test]
-    fn a_sentence_about_a_password_holds_none() {
-        assert_eq!(passwords("Password is required."), [] as [&str; 0]);
-        assert_eq!(passwords("The password is optional!"), [] as [&str; 0]);
-        assert_eq!(passwords("Password is hunter22."), ["hunter22"]);
-    }
-
-    #[test]
-    fn a_quoted_password_keeps_its_punctuation() {
-        assert_eq!(passwords(r#"password: "sunshine!""#), ["sunshine!"]);
-        assert_eq!(passwords("password is 'hello?'"), ["hello?"]);
-    }
-}

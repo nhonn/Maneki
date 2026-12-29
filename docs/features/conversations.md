@@ -467,8 +467,7 @@ values of the limits that went (`botRounds`, `threadMessages`) are dropped by th
 | `chat/team/conclusion.rs`, `store/rounds/records.rs` | What comes home, and how it is read once |
 | `agent/bot/side_turn.rs`, `lifecycle.rs` (`end_round`) | The fork's agent: kept across a restart, stopped when its round is over |
 
-Tests with stand-in agents: `chat/rounds/tests.rs`, `chat/team/tests.rs`, `host/tests/rounds_e2e.rs`. How real agents
-behave there, and what a talk costs them: [`tools/conversation-eval`](../../tools/conversation-eval/README.md).
+How real agents behave in a conversation, and what a talk costs them: [`tools/conversation-eval`](../../tools/conversation-eval/README.md).
 
 - **Sides are read, not stored.** A thread is a bot row, so a conversation's `members` are this computer's sides and
   `peer` the one elsewhere. `origin` names the task the conversation handed out.

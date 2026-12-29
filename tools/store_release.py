@@ -4,7 +4,7 @@ release they compare with, and change detection. The store's own rules stay in i
 
 Imported by tools/asc-submit.py (run from tools/, so a plain import works).
 Run by itself it checks the notes the checked-out version would ship with, before it is released:
-too long for a store fails, on the release PR into main (.github/workflows/tool-tests.yml). PRS as
+too long for a store fails, on the release PR into main (.github/workflows/repo-checks.yml). PRS as
 for the submissions; without it only the WhatsNew.md sections are checked.
 `--bullets` prints the What's New bullets of the PRs (PRS) merged since the last release, what the
 release branch writes its sections from. `--unwritten <base>` fails when the notes differ from the

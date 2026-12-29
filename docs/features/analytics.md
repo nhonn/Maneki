@@ -44,15 +44,14 @@ UI: *About usage analytics*) shows the same promise in the app, in one text per 
 - **Location, never the IP.** The project's GeoIP transformation turns the sender's IP into an
   approximate location (`$geoip_country_name`, `$geoip_city_name`, …), then the project's
   *Discard client IP data* drops the IP before storage.
-- `env` is `main` or `dev`; filter dev out in PostHog. Debug host builds (`cargo test`, `cargo run`)
-  send nothing: every e2e test starts a fresh host that would count as a new user. Test machines that run
+- `env` is `main` or `dev`; filter dev out in PostHog. Debug host builds (`cargo run`)
+  send nothing: every sandbox starts a fresh host that would count as a new user. Test machines that run
   release builds (Dev and end-to-end cloud computers) start with `CODYNC_ANALYTICS_ENV=dev`: their events say
   `env: dev`, so no chart counts them, and the mark is stored, so a release the machine updates to keeps it
   (releases from before the mark, such as 2.24.0, don't know it). CI runs that start a release host set it too (the
   Windows installer's smoke test in `release-desktop.yml`: before 2.65.0 it showed as dozens of new production
   computers in Azure cities on every run). The iPhone's analytics client sends only from the app itself
-  (`Analytics.sendsFrom`): a Kit test run's main bundle is Xcode's runner, whose version (16.0, 27.2) read as
-  `app_version`.
+  (`Analytics.sendsFrom`).
 
 ## Adding a feature
 
@@ -80,7 +79,7 @@ can be traced from the events around it:
   what was sent: `JSONExtractRaw(toString(properties), 'maxThreads')`.
 - The *Rules* above apply: feature use only, never content. List each new event and property in
   [analytics events](../reference/analytics-events.md), and check they arrive in PostHog
-  (`env = dev`) during the change's e2e test. `tools/repo-lint.mjs` (`analytics-catalogue`) fails an event a sender
+  (`env = dev`) while you walk the change. `tools/repo-lint.mjs` (`analytics-catalogue`) fails an event a sender
   names without a row there, a row nothing sends, and a desktop event that isn't an `analytics::Reported` variant
   (the host's `track` refuses it: the desktop's `plan_viewed` and `plan_tab_opened` never arrived before 2.65.0).
 

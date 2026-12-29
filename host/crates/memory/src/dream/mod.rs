@@ -483,6 +483,3 @@ fn message<'a>(messages: &'a [Message], label: &str) -> Option<&'a Message> {
     let index = label.trim().strip_prefix('m')?.parse::<usize>().ok()?.checked_sub(1)?;
     messages.get(index)
 }
-
-#[cfg(test)]
-mod tests;

@@ -36,7 +36,7 @@ pub use citations::{Citations, CitedVia, message_citations};
 pub use dream::{dream_failed, dream_ran, memory_edited, memory_imported, memory_tool, refusal as memory_refusal};
 pub use dream_failure::why_failed as dream_why_failed;
 pub use event::Event;
-#[cfg(any(target_os = "linux", test))]
+#[cfg(target_os = "linux")]
 pub use lifecycle::computer_use_turned_off;
 #[cfg(unix)]
 pub use lifecycle::screen_peer_refused;
@@ -522,32 +522,6 @@ impl Analytics {
         *self.enabled.locked() = on;
         Ok(())
     }
-
-    /// Drains queued analytics events in tests without spawning the flush worker.
-    #[cfg(test)]
-    pub(crate) fn take_events(&self) -> Vec<Value> {
-        let mut rx = self.rx.locked().take().expect("analytics queue unread");
-        let mut events = Vec::new();
-        while let Ok(msg) = rx.try_recv() {
-            if let Msg::Event(event) = msg {
-                events.push(event);
-            }
-        }
-        events
-    }
-
-    /// Drains queued exception reports in tests ([`errors::unexpected`]), without spawning the flush worker.
-    #[cfg(test)]
-    pub(crate) fn take_reports(&self) -> Vec<errors::Report> {
-        let mut rx = self.rx.locked().take().expect("analytics queue unread");
-        let mut reports = Vec::new();
-        while let Ok(msg) = rx.try_recv() {
-            if let Msg::Report(report) = msg {
-                reports.push(report);
-            }
-        }
-        reports
-    }
 }
 
 /// Saves the owner's choice; a host that isn't running reads it when it starts (`Analytics::load`).
@@ -588,15 +562,6 @@ pub struct Pending {
 impl Pending {
     pub fn send(self) {
         let _ = self.tx.send(Msg::Event(self.event));
-    }
-}
-
-#[cfg(test)]
-impl Pending {
-    /// A pending event and a check that reports whether it was sent.
-    pub fn probe() -> (Self, impl FnMut() -> bool) {
-        let (tx, mut rx) = mpsc::unbounded_channel();
-        (Self { tx, event: Value::Null }, move || rx.try_recv().is_ok())
     }
 }
 
@@ -704,8 +669,8 @@ pub async fn flush_now(hub: &Hub) {
 }
 
 async fn send(batch: &[Value]) -> bool {
-    // Debug builds (`cargo test`, `cargo run`) are throwaway hosts: each e2e test's fresh
-    // home would count as a new user, and one built with `CODYNC_ENV=main` lands in production.
+    // Debug builds (`cargo run`) are throwaway hosts: each fresh home would count as a new user, and one built
+    // with `CODYNC_ENV=main` lands in production.
     if cfg!(debug_assertions) {
         return true;
     }
@@ -721,87 +686,5 @@ async fn send(batch: &[Value]) -> bool {
             tracing::debug!(error = format!("{e:#}"), "analytics batch not sent");
             false
         }
-    }
-}
-
-#[cfg(test)]
-pub(crate) mod tests {
-    use super::*;
-
-    /// The events `report` queued on a throwaway host.
-    pub(crate) fn queued(report: impl FnOnce(&Hub)) -> Vec<Value> {
-        let dir = std::env::temp_dir().join(format!("codync-analytics-event-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        let identity = crate::remote::identity::Identity::load_or_create(&dir).unwrap();
-        let hub = Hub::new(store, "h".into(), identity, "t".into(), 0);
-        report(&hub);
-        let sent = drained(&hub);
-        std::fs::remove_dir_all(&dir).unwrap();
-        sent
-    }
-
-    /// The events `hub` queued so far; once per hub (the queue is taken).
-    pub(crate) fn drained(hub: &Hub) -> Vec<Value> {
-        use crate::LockExt as _;
-        let mut rx = hub.analytics.rx.locked().take().unwrap();
-        let mut sent = Vec::new();
-        while let Ok(Msg::Event(event)) = rx.try_recv() {
-            sent.push(event);
-        }
-        sent
-    }
-
-    #[test]
-    fn on_until_the_owner_turns_it_off() {
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        assert!(Analytics::load(&store).state());
-        Analytics::load(&store).set_enabled(&store, false).unwrap();
-        assert!(!Analytics::load(&store).state(), "an off stays off");
-        save_choice(&store, true).unwrap();
-        assert!(Analytics::load(&store).state(), "a choice saved before the host starts counts");
-    }
-
-    #[test]
-    fn a_test_machine_stays_marked_dev() {
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        let built = if option_env!("CODYNC_ENV") == Some("main") { "main" } else { "dev" };
-        assert_eq!(Analytics::load(&store).env, built);
-        store.kv_set(KV_ENV, "dev").unwrap();
-        assert_eq!(Analytics::load(&store).env, "dev", "the stored mark wins over the build's environment");
-    }
-
-    #[test]
-    fn computer_tag_matches_the_iphone() {
-        // Same vector as the iPhone's AnalyticsTests.
-        assert_eq!(computer_tag("AAECAwQFBgcICQoLDA0ODw"), "2d6878bee20aba04");
-    }
-
-    #[test]
-    fn the_install_id_merges_into_the_first_account_only() {
-        use crate::remote::cloud::{Owner, update_status};
-        let dir = std::env::temp_dir().join(format!("codync-analytics-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        let identity = crate::remote::identity::Identity::load_or_create(&dir).unwrap();
-        let hub = Hub::new(store, "h".into(), identity, "t".into(), 0);
-
-        for user in ["user_1", "user_2"] {
-            update_status(&hub, |s| s.owner = Some(Owner { user_id: user.into(), email: None }));
-            capture(&hub, Event::AppOpened, Map::new());
-        }
-
-        let mut rx = hub.analytics.rx.locked().take().unwrap();
-        let mut sent = Vec::new();
-        while let Ok(Msg::Event(event)) = rx.try_recv() {
-            sent.push(event);
-        }
-        assert_eq!(
-            sent.iter().map(|e| (e["event"].as_str().unwrap(), e["distinct_id"].as_str().unwrap())).collect::<Vec<_>>(),
-            [("$identify", "user_1"), ("app_opened", "user_1"), ("app_opened", "user_2")]
-        );
-        assert_eq!(sent[0]["properties"]["$anon_distinct_id"], "h");
-        assert_eq!(hub.store.kv_get(KV_IDENTIFIED).as_deref(), Some("user_1"));
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

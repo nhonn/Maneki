@@ -222,7 +222,3 @@ impl Actor {
         }
     }
 }
-
-#[cfg(all(test, unix))]
-#[path = "in_place_tests.rs"]
-mod tests;

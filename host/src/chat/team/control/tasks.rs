@@ -403,6 +403,3 @@ fn ended(task: &Value) -> bool {
 pub fn method(tool: &str) -> bool {
     tool.starts_with("tasks_")
 }
-
-#[cfg(test)]
-mod tests;

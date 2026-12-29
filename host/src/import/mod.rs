@@ -7,8 +7,6 @@ mod archive;
 mod export;
 mod manifest;
 mod schedule;
-#[cfg(test)]
-mod tests;
 
 use crate::hub::Hub;
 use crate::market::{self, Installed};

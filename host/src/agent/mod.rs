@@ -40,8 +40,7 @@ pub async fn refresh_search_path(hub: &crate::hub::Hub) -> Result<(), tokio::tas
     Ok(())
 }
 
-/// Gives the agent runtime the host's data directory, binary and HTTP client: `main` at start, and tests, which
-/// never run it.
+/// Gives the agent runtime the host's data directory, binary and HTTP client: `main` at start.
 pub fn init_runtime() {
     codync_agent::init(codync_agent::Setup {
         data_dir: crate::service::data_dir(),

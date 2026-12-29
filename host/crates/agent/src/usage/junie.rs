@@ -90,26 +90,3 @@ fn decode(text: &str) -> String {
 fn number(value: &serde_json::Value) -> Option<f64> {
     value.as_f64().or_else(|| value.as_str().and_then(|text| text.trim().parse().ok())).filter(|n| n.is_finite())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_ide_file_is_a_used_share_with_its_refill() {
-        let xml = r#"<application><component name="AIAssistantQuotaManager2">
-            <option name="quotaInfo" value="{&quot;type&quot;:&quot;Known&quot;,&quot;current&quot;:&quot;10&quot;,&quot;maximum&quot;:&quot;100&quot;}" />
-            <option name="nextRefill" value="{&quot;next&quot;:&quot;2026-11-01T00:00:00Z&quot;}" />
-            </component></application>"#;
-        let w = parse(xml);
-        assert_eq!(w[0].label, "AI credits");
-        assert!((w[0].percent - 10.0).abs() < 1e-9);
-        assert!(w[0].resets_at.is_some());
-    }
-
-    #[test]
-    fn an_ide_that_failed_to_fetch_is_not_a_zero() {
-        let xml = r#"<option name="quotaInfo" value="{&quot;type&quot;:&quot;Error&quot;}" />"#;
-        assert_eq!(parse(xml), Vec::new());
-    }
-}

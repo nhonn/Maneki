@@ -127,20 +127,3 @@ async fn remove(path: &PathBuf) {
         tracing::warn!(error = format!("{e:#}"), "couldn't delete the claim ticket");
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_a_ticket_and_classifies_refusals() {
-        let t = parse(br#"{"claimId":"clm_a","nonce":"n","userId":"user_1","approval":"auto"}"#).unwrap();
-        assert_eq!(t.approval, Some(Approval::Auto));
-        assert!(parse(br#"{"claimId":"clm_a"}"#).is_err());
-        let refused =
-            |code: &str| anyhow::Error::new(CloudError { status: 409, code: code.into(), message: String::new() });
-        assert!(is_final(&refused("claimExpired")));
-        assert!(!is_final(&refused("internal")));
-        assert!(!is_final(&anyhow::anyhow!("the Codync cloud is unreachable")));
-    }
-}

@@ -226,11 +226,11 @@ Build, install, restart and full checks: [development guide](docs/guides/develop
 The Xcode project is generated: `xcodegen generate --spec apps/project.yml`.
 
 ```bash
-cd host && cargo test            # host
-cd apps/desktop && npm test      # desktop app (also: npm run typecheck)
-# iPhone package: ../../../tools/xcodebuild.sh test -scheme CodyncKit-Package (from apps/ios/Kit, iOS Simulator)
-cd cloud && npm test            # cloud API / channel relay
-cd relay && npm test             # relay tickets
+cd host && cargo clippy --workspace --all-targets        # host
+cd apps/desktop && npm run typecheck && npm run lint     # desktop app
+# iPhone package: ../../../tools/xcodebuild.sh build -scheme CodyncKit-Package (from apps/ios/Kit, iOS Simulator)
+cd cloud && npm run typecheck                            # cloud API / channel relay
+cd relay && npm run typecheck                            # relay tickets
 ```
 
 ## Changelog

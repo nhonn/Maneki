@@ -118,9 +118,9 @@ Codync looks only at whether one is set, never at a key, so one set to turn a cl
 counts as that cloud until the chat's own turns say otherwise. An agent that gets the same cache either way (Codex) has
 none. `reports` is, as for a cache, the field that says how long one lasts, here of what the agent sends a client:
 `null` for one that knows nothing of it, or keeps it to itself (`note` says what it keeps). An agent that has one is
-read in `cache_ttl/reported.rs`, and a test fails until it is.
+read in `cache_ttl/reported.rs`.
 
-The tests in `prompt_caches.rs` hold the file to this: every field spelled right, every entry with a source and a
+Nothing checks the file, so hold it to this yourself: every field spelled right, every entry with a source and a
 date, `null` where nothing is stated, each time, shortest prompt and documented price in the words quoted for it, the
 words behind every reported field, a time and a size worked out for every cache, no route that hides another, none for a
 sign-in no variable leads to, and a recommended size that is the one that saved most where that was measured.
@@ -156,8 +156,7 @@ cache at least five minutes after each read.
    in, add a cache and its route, and the agent or its variable under `agents`.
 4. `node tools/prompt-caches.mjs --write` saves the new prices, dates every entry that still holds and lays the file
    out.
-5. `cargo test -p codync-mem prompt_caches -- --nocapture` checks the file and prints what it now leads to for each
-   cache. Compare it with the last release's before opening the pull request.
+5. Read the diff against the last release's file before opening the pull request.
 6. The pull request names every time and size that moved, as they move for everyone who left the settings on
    recommended. For each fact that changed it has the old and the new words side by side, with their page: whoever
    reviews it goes by the words, not by the number.

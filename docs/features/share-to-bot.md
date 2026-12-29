@@ -60,7 +60,7 @@ The `Share` app extension (`apps/ios/Share/`, `com.apple.share-services`, bundle
 only, like the widgets and the notification extension, with the App Group and Keychain group:
 
 - `SharedItems`: reads the item providers; what becomes a line of the message or a file, and a file's name, is decided
-  by `IncomingShare` (CodyncKit, tested in `ShareTargetsTests`). Files are copied into the extension's temporary folder
+  by `IncomingShare` (CodyncKit). Files are copied into the extension's temporary folder
   (a provider's file lasts only for its callback) and read `.mappedIfSafe`, so a 100 MB file never sits in the
   extension's ~120 MB of memory; the folder goes when the sheet closes.
 - `ShareModel` / `ShareSheet`: the sheet, from `ShareTargets` (CodyncKit: Recent, then each computer in the user's

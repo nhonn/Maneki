@@ -9,10 +9,7 @@ use std::time::Duration;
 use zeroize::Zeroizing;
 
 const PATH: &str = "/v1/keeper/vault-key";
-#[cfg(not(test))]
 const FIRST_WAIT: Duration = Duration::from_secs(2);
-#[cfg(test)]
-const FIRST_WAIT: Duration = Duration::from_millis(20);
 /// The longest wait while a new computer's claim may land any moment (the host waits 15 s for its keeper's key).
 const SOON: Duration = Duration::from_secs(5);
 /// How long the claim may take before the keeper asks less often.

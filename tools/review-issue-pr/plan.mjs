@@ -8,7 +8,7 @@ import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { classify } from '../after-code-change/plan.mjs'
 
-// Lite: a small change in one area. Counted without tests and docs, which add no behavior.
+// Lite: a small change in one area. Counted without docs, which add no behavior.
 export const LITE_CODE_LINES = 150
 export const LITE_TOTAL_LINES = 300
 export const LITE_FILES = 6
@@ -17,7 +17,7 @@ export const FULL_CODE_LINES = 400
 export const FULL_TOTAL_LINES = 1000
 
 // Paths that steer agents, or run on CI, on commit, or while building: the same patterns as tools/pr-security-scan.py's
-// STEERS_AGENTS and RUNS_CODE, which plan-test.mjs checks they stay.
+// STEERS_AGENTS and RUNS_CODE: change both together.
 export const STEERS_AGENTS = new RegExp(String.raw`(^|/)(CLAUDE\.md|AGENTS\.md|SKILL\.md|REVIEW\.md|greptile\.json|\.mcp\.json)$|(^|/)\.(claude|agents|codex|cursor|greptile)/|^\.github/copilot|^\.github/triagers\.json$`)
 export const RUNS_CODE = new RegExp(String.raw`^\.github/|^\.githooks/|(^|/)tools/|(^|/)package(-lock)?\.json$|(^|/)Cargo\.(toml|lock)$|` +
   String.raw`(^|/)[^/]+\.gradle(\.kts)?$|(^|/)gradle(-wrapper)?\.properties$|(^|/)libs\.versions\.toml$|(^|/)rust-toolchain(\.toml)?$|` +
@@ -33,12 +33,8 @@ const OUTSIDE_BLOCKED = new RegExp(`${STEERS_AGENTS.source}|${RUNS_CODE.source}`
 // tokens, accounts and logins, crypto, signing, the relay, the cloud and the network between computers; a word in
 // any folder or file name counts.
 const TRUST = /^(cloud|relay|private-relay|discord)\/|^host\/src\/(remote|vault)\/|^host\/crates\/network\/|(^|\/)[^/]*(device|vault|pair|crypto|approval|permission|auth|token|keychain|signing|secret|oauth|login|account|credential|(?<![a-z])key(s|store)?(?![a-z]))[^/]*(\/|$)/i
-// Tests add no behavior, nor do the end-to-end specs and flows: none of them count toward the size. Only a unit test
-// (hasTest) proves a problem without an app run.
-const isUnitTest = (path) => classify(path).area === 'unit-tests'
-const isTest = (path) => isUnitTest(path) || classify(path).area === 'desktop-e2e' || /^apps\/maestro\//.test(path)
 // after-code-change counts the website as inert (it ships on its own), but its code is code someone else wrote.
-const isCode = (path) => !isTest(path) && (!classify(path).inert || (/^web\//.test(path) && !/\.mdx?$/.test(path)))
+const isCode = (path) => !classify(path).inert || (/^web\//.test(path) && !/\.mdx?$/.test(path))
 // Item paths are named in the reasons only when they are plain, so no text from the item reaches an agent.
 const plain = (path) => /^[A-Za-z0-9._/-]{1,120}$/.test(path)
 
@@ -70,7 +66,7 @@ const shaped = (base, tier, reasons) => ({ steersAgents: false, ...base, tier, .
 
 /**
  * One item's plan. `meta`: for a PR {state, isDraft, headRefOid, files: [{path, additions, deletions}], additions, deletions, changedFiles}, for an issue
- * {state, closedByPullRequestsReferences: [{number, state}]}. Pure, so tests feed it canned input.
+ * {state, closedByPullRequestsReferences: [{number, state}]}.
  */
 export const planItem = (kind, number, meta) => {
   const item = { kind, number }
@@ -91,8 +87,7 @@ export const planItem = (kind, number, meta) => {
   const code = files.filter((f) => isCode(f.path))
   const codeLines = code.reduce((n, f) => n + lines(f), 0)
   const areas = [...new Set(code.map((f) => classify(f.path).area))]
-  const hasTest = paths.some(isUnitTest)
-  const size = `${files.length} files, ${total} changed lines (${codeLines} outside tests and docs), areas ${areas.join(', ') || 'none'}`
+  const size = `${files.length} files, ${total} changed lines (${codeLines} outside docs), areas ${areas.join(', ') || 'none'}`
   const why = fullBy(paths)
   if (codeLines > FULL_CODE_LINES || total > FULL_TOTAL_LINES) why.push(`large: ${size}`)
   if ((meta.changedFiles ?? 0) > files.length) why.push(`${meta.changedFiles} files, more than GitHub lists`)
@@ -101,7 +96,7 @@ export const planItem = (kind, number, meta) => {
   // What CI's outside-files check (tools/pr-outside-files.py) fails an outside PR on; a package.json there is read key by
   // key, so only CI can say, and its plain paths alone are named (no text from the item reaches an agent).
   const outsideBlocked = paths.filter((p) => plain(p) && !/(^|\/)package\.json$/i.test(p) && OUTSIDE_BLOCKED.test(p))
-  const base = { ...item, head_sha: meta.headRefOid, size, hasTest, steersAgents, outsideBlocked }
+  const base = { ...item, head_sha: meta.headRefOid, size, steersAgents, outsideBlocked }
   if (why.length) return shaped(base, 'full', why.map((w) => `full: ${w}`))
   if (codeLines <= LITE_CODE_LINES && total <= LITE_TOTAL_LINES && files.length <= LITE_FILES && areas.length <= 1) {
     return shaped(base, 'lite', [`lite: ${size}`])

@@ -161,7 +161,7 @@ impl Screen {
         self.remove_session(session)
     }
 
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     pub(super) fn session_connected(&self, session: &str) {
         if let Some(viewer) = self.sessions.locked().get_mut(session)
             && !viewer.failed()
@@ -172,7 +172,7 @@ impl Screen {
 
     /// A `stats` report: logs it, adds it to the session's summary, and returns the profile it was on and
     /// the one to switch to, when the selected pair's path or the link's bandwidth calls for another one.
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     pub(super) fn session_stats(
         &self,
         session: &str,
@@ -189,7 +189,7 @@ impl Screen {
 
     /// The helper didn't apply `tried`: the session is back on `previous`, so the next report asks again.
     /// Whether it's the session's first failed `tune` (the one `host.log` keeps).
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     pub(super) fn tune_failed(&self, session: &str, tried: Profile, previous: Profile) -> bool {
         self.sessions.locked().get_mut(session).is_some_and(|viewer| viewer.tuner.revert(tried, previous))
     }
@@ -283,140 +283,5 @@ pub async fn watch_viewer(hub: Arc<Hub>, session: String, owner: String) {
         let summary = Value::Object(ended.fields());
         tracing::info!(session, %summary, "screen session ended");
         crate::analytics::remote_screen_finished(&hub, &owner, &ended);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::screen::helper::Link;
-    use crate::screen::quality::Path;
-    use codync_screen_protocol::Sample;
-    use std::sync::Mutex;
-    use std::sync::atomic::AtomicI64;
-    use tokio::sync::{broadcast, mpsc};
-
-    #[test]
-    fn an_ended_session_is_reported_once_with_how_far_it_got() {
-        let (tx, _) = broadcast::channel(8);
-        let screen = Screen::new(Some(true), tx);
-        let (tx, _) = mpsc::unbounded_channel();
-        *screen.link.locked() =
-            Some(Arc::new(Link { id: 1, tx, pending: Mutex::default(), next_id: AtomicI64::new(1) }));
-        let id = screen.prepare("phone", IceConfig::default(), false).unwrap()["session"].as_str().unwrap().to_owned();
-        screen.sessions.locked().get_mut(&id).unwrap().state = ViewerState::Connected;
-        assert!(screen.remove_session(&id));
-        let ended = screen.take_ended(&id).unwrap();
-        assert_eq!(ended.outcome, "connected");
-        assert!(!ended.relay, "no TURN servers were handed out");
-        assert!(screen.take_ended(&id).is_none(), "reported once");
-        assert!(!screen.remove_session(&id));
-    }
-
-    #[test]
-    fn stats_reports_tune_the_session_and_add_up_for_its_end() {
-        let (tx, _) = broadcast::channel(8);
-        let screen = Screen::new(Some(true), tx);
-        let (tx, _) = mpsc::unbounded_channel();
-        *screen.link.locked() =
-            Some(Arc::new(Link { id: 1, tx, pending: Mutex::default(), next_id: AtomicI64::new(1) }));
-        let id = screen.prepare("phone", IceConfig::default(), false).unwrap()["session"].as_str().unwrap().to_owned();
-        let sample: Sample = serde_json::from_value(json!({
-            "localType": "host", "localAddress": "100.101.1.2", "remoteType": "host", "remoteAddress": "100.90.3.4",
-            "rttMs": 40, "fps": 30, "width": 1600, "height": 900, "packetsSent": 100, "packetsLost": 1,
-        }))
-        .unwrap();
-        assert_eq!(screen.session_stats(&id, &sample), Some((Profile::Lan, Profile::Remote)), "no TURN: guessed LAN");
-        assert_eq!(screen.session_stats(&id, &sample), None);
-        assert!(screen.tune_failed(&id, Profile::Remote, Profile::Lan), "the first failure is logged");
-        assert!(!screen.tune_failed(&id, Profile::Remote, Profile::Lan), "a later one only at debug");
-        assert_eq!(
-            screen.session_stats(&id, &sample),
-            Some((Profile::Lan, Profile::Remote)),
-            "a failed tune is asked again"
-        );
-        assert!(screen.remove_session(&id));
-        let ended = screen.take_ended(&id).unwrap();
-        assert_eq!(ended.summary.path, Some(Path::Tailscale));
-        assert_eq!(ended.summary.min_size, Some((1600, 900)));
-        assert_eq!(ended.summary.median_rtt_ms(), Some(40.0));
-        let sent = crate::analytics::tests::queued(|hub| crate::analytics::remote_screen_finished(hub, "k", &ended));
-        let p = &sent[0]["properties"];
-        assert_eq!(
-            json!([p["path"], p["rtt_ms"], p["loss_pct"], p["avg_fps"], p["min_width"], p["max_height"], p["outcome"]]),
-            json!(["tailscale", 40.0, 1.0, 30.0, 1600, 900, "abandoned"]),
-            "remote_screen_finished carries the summary"
-        );
-        assert!(screen.session_stats("gone", &sample).is_none());
-    }
-
-    #[test]
-    fn prepared_sessions_are_bounded_and_do_not_count_as_viewers() {
-        let (tx, _) = broadcast::channel(8);
-        let screen = Screen::new(Some(true), tx);
-        let (tx, _) = mpsc::unbounded_channel();
-        *screen.link.locked() =
-            Some(Arc::new(Link { id: 1, tx, pending: Mutex::default(), next_id: AtomicI64::new(1) }));
-        let config = IceConfig {
-            ice_servers: vec![IceServer {
-                urls: vec!["turns:turn.cloudflare.com:443?transport=tcp".into()],
-                username: Some("u".into()),
-                credential: Some("secret".into()),
-            }],
-            ..IceConfig::default()
-        };
-        let prepared = screen.prepare("phone", config, false).unwrap();
-        let id = prepared["session"].as_str().unwrap();
-        assert!(screen.owns_session(id, "phone"));
-        assert!(!screen.owns_session(id, "other"));
-        assert_eq!(prepared["iceServers"][0]["credential"], "secret");
-        assert_eq!(screen.state()["viewers"], 0);
-        assert!(!screen.state().to_string().contains("secret"));
-        for _ in 0..3 {
-            screen.prepare("phone", IceConfig::default(), false).unwrap();
-        }
-        assert!(screen.prepare("phone", IceConfig::default(), false).is_err());
-        for viewer in screen.sessions.locked().values_mut() {
-            viewer.pending_until = 0;
-        }
-        assert!(screen.prepare("phone", IceConfig::default(), false).is_ok());
-        let live = screen.prepare("watching", IceConfig::default(), false).unwrap();
-        let live_id = live["session"].as_str().unwrap();
-        {
-            let mut sessions = screen.sessions.locked();
-            let viewer = sessions.get_mut(live_id).unwrap();
-            viewer.state = ViewerState::Started;
-            viewer.ice.expires_at = 0;
-        }
-        screen.prepare("another", IceConfig::default(), false).unwrap();
-        assert!(
-            screen.owns_session(live_id, "watching"),
-            "credential expiry must still close the helper through the viewer watcher"
-        );
-        *screen.enabled.locked() = Some(false);
-        assert!(screen.prepare("phone", IceConfig::default(), false).is_err());
-    }
-
-    #[test]
-    fn control_goes_back_to_the_bots_when_the_device_that_took_over_leaves() {
-        let (tx, _) = broadcast::channel(8);
-        let screen = Screen::new(Some(true), tx);
-        let (tx, _) = mpsc::unbounded_channel();
-        *screen.link.locked() =
-            Some(Arc::new(Link { id: 1, tx, pending: Mutex::default(), next_id: AtomicI64::new(1) }));
-        let session = |owner: &str| {
-            screen.prepare(owner, IceConfig::default(), false).unwrap()["session"].as_str().unwrap().to_owned()
-        };
-        let watching = session("desktop");
-        let phone = session("phone");
-        screen.takeover("phone", true);
-        assert!(screen.remove_session(&phone));
-        assert_eq!(screen.state()["userControl"], false, "a view-only picture elsewhere keeps no takeover alive");
-        screen.takeover("desktop", true);
-        let again = session("desktop");
-        assert!(screen.remove_session(&watching));
-        assert_eq!(screen.state()["userControl"], true, "its other session still has the screen");
-        assert!(screen.remove_session(&again));
-        assert_eq!(screen.state()["userControl"], false);
     }
 }

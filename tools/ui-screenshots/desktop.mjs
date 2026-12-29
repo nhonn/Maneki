@@ -1,12 +1,12 @@
-// The desktop app's pictures: the renderer on made-up data in Chromium (apps/desktop/e2e/screenshots). Half a minute a side.
+// The desktop app's pictures: the renderer on made-up data in Chromium (apps/desktop/screenshots). Half a minute a side.
 import { existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { command } from './command.mjs'
 
-/** What can change a picture, or what its texts are measured on, and (`except`) what in there can't. */
+/** What can change a picture, and (`except`) what in there can't. */
 export const sources = ['apps/desktop', 'apps/ios/Kit/Sources/CodyncKit/Resources/Languages',
-  'apps/ios/Kit/Sources/CodyncUI/Resources/Announcements', 'web/public/demo/desktop/symbols', 'docs/reference/fixtures/long-words.json']
-export const except = ['apps/desktop/src/main', 'apps/desktop/src/preload', 'apps/desktop/e2e/*.ts', '**/*.test.ts']
+  'apps/ios/Kit/Sources/CodyncUI/Resources/Announcements', 'web/public/demo/desktop/symbols']
+export const except = ['apps/desktop/src/main', 'apps/desktop/src/preload']
 
 /**
  * The browser that draws both sides, the change's: a commit's pictures kept from another one (run.mjs) are not this run's.
@@ -26,19 +26,10 @@ const browser = ['npx', ['playwright', 'install', '--only-shell', 'chromium']]
 const runner = (app, signal) => (file, args, env) =>
   command(file, args, { cwd: app, signal, env, said: (output) => output.replace(/^.*A snapshot doesn't exist at .*\n/gm, '') })
 
-/** Measures the texts on the screens of the checkout at `root` (text-fit.spec.ts); a picture of what doesn't fit goes to `out`. */
-export async function measure(root, out, { signal } = {}) {
-  const app = join(root, 'apps/desktop')
-  const run = runner(app, signal)
-  if (!existsSync(join(app, 'node_modules'))) await run(...install)
-  await run(...browser)
-  await run('npm', ['run', '--silent', 'text-fit', '--', '--output', out])
-}
-
 /** Writes the pictures of the checkout at `root` to `out`; `head`, the checkout of the change, lends its browser. */
 export async function take(root, out, head, { signal } = {}) {
   const app = join(root, 'apps/desktop')
-  const suite = join(app, 'e2e/screenshots/playwright.config.ts')
+  const suite = join(app, 'screenshots/playwright.config.ts')
   if (!existsSync(suite)) return
   const run = runner(app, signal)
   const modules = join(app, 'node_modules')

@@ -142,11 +142,6 @@ the shortcut does nothing: the call has the microphone.
 
 ## Background verification
 
-Store regression tests cover sending a recognized utterance after backgrounding,
-delivering a final reply without view updates, returning to the foreground without
-restarting an active call's connection, ending the last call, and retiring the
-store. They do not simulate iOS audio or background scheduling.
-
 On a physical iPhone, start a voice call with a connected bot, return to the Home
 Screen, then speak a request. Verify that it sends successfully and the reply is
 read aloud while Codync remains backgrounded. Also start a long reply in Codync,
@@ -174,8 +169,7 @@ these navigation steps in App Review Information for future submissions.
 
 Simulator recordings are useful for UI checks but are not the physical-device
 evidence Apple requested. A `simctl io ... recordVideo` probe on 2026-09-30
-produced an H.264 video track with no audio track. Transport regression tests
-verify background reply delivery and retirement, not iOS audio behavior.
+produced an H.264 video track with no audio track.
 
 ## Realtime voice with your own key
 
@@ -473,9 +467,6 @@ carries audio and talks to these methods:
   reconnects, the first phase stuck too long (connecting or reconnecting over 20 s, or the stalled player), and why
   it failed (`microphone`, `connection`, `provider`). An on-device call's speech model download counts neither in the
   time until ready nor as stuck (`CallQuality.downloading`): it sends its own `speech_model_download`.
-- Tests replay recorded provider streams through the engines with a scripted socket, microphone and speaker: kit
-  `CallRecoveryTests`, desktop `call-recovery.test.ts`, Android `VoiceEnginesTest` (Gemini over MockWebServer, OpenAI
-  over a fake peer).
 
 ### The call outside the app
 
@@ -527,21 +518,7 @@ buffers never finished, so the phase stayed "speaking" and the bot's reply was n
 answer returned to listening, and several turns in English and Chinese followed, without Gemini hearing itself.
 A route change mid-call (AirPods) is not checked yet.
 
-Host tests (`chat::calls`) cover a call's flow (start, lines, `send_to_bot` with the user's words, the line at the
-end), the voice's instructions (the relay role and the bot's name first, each section present and within its cap,
-OpenAI's smaller share), transcript checks and dreaming over a call. `chat::calls::announce` tests cover what the
-voice hears: new replies, approvals and failures said once, a reply unfinished when the call began, a group's
-member named, the wording per call mode, progress rate-limited with a "still working" after a silence, a bot's tasks in
-the progress and their threads' cards naming their task, a choice card said, and the
-replies and notices kept for the device holding the call; `api::events` tests check that only that device gets
-them, and `calls_e2e` that an on-device call hears its approval and reply. `StoreTests` (iPhone) hand each cue to
-the call once, also when a reconnect replays it after an engine switch; the desktop tests parse cues
-(`parseCallCue`) and Android's decode them (`CallCue`). Each client tests hiding a call's messages and merging its
-conversation. On Android, `VoiceEnginesTest` (core, JVM) drives
-each engine through fake audio: utterance cutting and clip playback, OpenAI's event sequence and SDP
-exchange (MockWebServer), and a Gemini Live session over a real WebSocket (setup, audio both ways,
-a tool call, a close with the provider's reason). Provider audio isn't
-simulated: on a physical iPhone, check both engines with a real key (talk over a reply, ask "what
+On a physical iPhone, check both engines with a real key (talk over a reply, ask "what
 are you doing?", approve by voice, and turn Wi-Fi off for a moment mid-call: the bar shows Reconnecting, comes back
 to Listening and still says the replies; with no network at all, after three tries, the call falls back to on-device
 voice).

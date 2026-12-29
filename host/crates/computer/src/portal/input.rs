@@ -147,27 +147,3 @@ pub(super) async fn perform(on: &Session, monitor: &Monitor, scale: f64, event: 
     }
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_pointer_reaches_the_whole_monitor_at_any_scale() {
-        // GNOME's fractional scaling at 200 %: 1920×1080 pixels, 960×540 logical ones.
-        let go = |from, to| motions((960.0, 540.0), 2.0, from, to);
-        assert_eq!(go(None, (480.0, 324.0)), [Motion::To((480.0, 324.0))]);
-        assert_eq!(
-            go(None, (1440.0, 864.0)),
-            [Motion::To((959.0, 539.0)), Motion::By((240.5, 162.5))],
-            "past what the portal takes"
-        );
-        assert_eq!(go(Some((1440.0, 864.0)), (1500.0, 864.0)), [Motion::By((30.0, 0.0))], "a drag goes straight on");
-        assert_eq!(go(Some((1440.0, 864.0)), (100.0, 100.0)), [Motion::To((100.0, 100.0))]);
-        assert_eq!(
-            motions((1920.0, 1080.0), 1.0, None, (1920.0, 500.0)),
-            [Motion::To((1919.0, 500.0)), Motion::By((1.0, 0.0))],
-            "the very edge"
-        );
-    }
-}

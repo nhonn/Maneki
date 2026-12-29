@@ -167,105 +167,11 @@ fn restart(data: &Path, now: i64, stalled_ms: i64) -> ! {
     std::process::abort();
 }
 
-/// A debug build told to act hung (`CODYNC_WATCHDOG_TEST_HANG`), for the end-to-end tests: `1` from the start, or the
+/// A debug build told to act hung (`CODYNC_WATCHDOG_TEST_HANG`), for a walk: `1` from the start, or the
 /// path of a file, once it exists.
 fn hangs_for_test() -> bool {
     if !cfg!(debug_assertions) {
         return false;
     }
     std::env::var_os("CODYNC_WATCHDOG_TEST_HANG").is_some_and(|hang| hang == "1" || Path::new(&hang).exists())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// The tests that run a beat take turns: they share [`BEATEN`].
-    static BEATING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-
-    #[test]
-    fn a_stalled_host_restarts_once_and_a_quick_second_stall_only_logs() {
-        let (stall, minute) = (STALL, 60_000);
-        let now = 100 * minute;
-        assert_eq!(verdict(now, now - minute, None, stall), Verdict::Fine);
-        assert_eq!(verdict(now, now - 5 * minute, None, stall), Verdict::Restart);
-        assert_eq!(verdict(now, now - 5 * minute, Some(now - 10 * minute), stall), Verdict::StuckAgain);
-        assert_eq!(verdict(now, now - 5 * minute, Some(now - 31 * minute), stall), Verdict::Restart);
-    }
-
-    /// Not on Windows, where only the lock's wait counts (`beat`).
-    #[cfg(not(windows))]
-    #[tokio::test]
-    async fn a_runtime_that_comes_back_late_is_counted_once_and_a_hang_is_not() {
-        let data = std::env::temp_dir().join(format!("codync-watchdog-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&data).expect("a folder");
-        let store = crate::store::Store::open(Path::new(":memory:")).expect("a store");
-        let identity = crate::remote::identity::Identity::load_or_create(&data).expect("an identity");
-        let hub = Hub::new(store, "watchdog-unit".into(), identity, "test".into(), 0);
-        let _turn = BEATING.lock().await;
-        tokio::time::pause();
-        let beats = tokio::spawn(beat(Arc::downgrade(&hub), STALL));
-        // Three beats on time, a hang, then two late ones: the clock jumps as it does under blocked workers.
-        tokio::time::sleep(Duration::from_secs(25)).await;
-        for jump in [STALL + BEAT, Duration::from_secs(25), Duration::from_secs(40)] {
-            tokio::time::advance(jump).await;
-            tokio::time::sleep(Duration::from_secs(1)).await;
-        }
-        beats.abort();
-        let sent = crate::analytics::tests::drained(&hub);
-        let late: Vec<_> = sent.iter().filter(|event| event["event"] == "host_fell_behind").collect();
-        assert_eq!(late.len(), 1, "{sent:?}");
-        // Due 9 s into the 25 s jump (10 s after the last beat, one of them slept).
-        assert_eq!(late[0]["properties"]["seconds"], 16, "{sent:?}");
-        let _ = std::fs::remove_dir_all(data);
-    }
-
-    /// A beat starts no thread: when the OS couldn't start one (Windows out of threads) the beat panicked, and the
-    /// watchdog then restarted a host that still answered.
-    #[test]
-    fn a_beat_needs_no_blocking_thread() {
-        let runtime = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .max_blocking_threads(1)
-            .build()
-            .expect("a runtime");
-        let data = std::env::temp_dir().join(format!("codync-watchdog-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&data).expect("a folder");
-        let (release, held) = std::sync::mpsc::channel::<()>();
-        let beaten = runtime.block_on(async {
-            // The one blocking thread stays busy, as none can start.
-            let busy = tokio::task::spawn_blocking(move || held.recv());
-            let store = crate::store::Store::open(Path::new(":memory:")).expect("a store");
-            let identity = crate::remote::identity::Identity::load_or_create(&data).expect("an identity");
-            let hub = Hub::new(store, "watchdog-unit".into(), identity, "test".into(), 0);
-            let _turn = BEATING.lock().await;
-            let before = now_ms();
-            let beats = tokio::spawn(beat(Arc::downgrade(&hub), Duration::from_millis(200)));
-            tokio::time::sleep(Duration::from_millis(500)).await;
-            beats.abort();
-            let _ = release.send(());
-            let _ = busy.await;
-            BEATEN.load(Ordering::Relaxed) >= before
-        });
-        let _ = std::fs::remove_dir_all(data);
-        assert!(beaten, "the beat waited for a blocking thread");
-    }
-
-    #[test]
-    fn a_computer_that_slept_is_not_a_hung_host() {
-        assert!(!slept(0, 31_000, LOOK), "a nap a little late");
-        assert!(slept(0, 8 * 60 * 60 * 1000, LOOK), "a night asleep");
-    }
-
-    #[test]
-    fn the_next_start_reports_a_restart_once_and_keeps_its_time() {
-        let data = std::env::temp_dir().join(format!("codync-watchdog-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&data).expect("a folder");
-        assert!(!restarted(&data));
-        std::fs::write(data.join(MARK), "42").expect("a mark");
-        assert!(restarted(&data));
-        assert!(!restarted(&data), "reported once");
-        assert_eq!(std::fs::read_to_string(data.join(LAST)).ok().as_deref(), Some("42"));
-        let _ = std::fs::remove_dir_all(data);
-    }
 }

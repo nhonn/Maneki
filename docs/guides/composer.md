@@ -189,26 +189,11 @@ is left out of its draft, and `draft_files_restore_failed` counts it ([analytics
 
 ## Verification
 
-Run desktop type checking and unit tests, the iOS package tests, and host CI checks
-as described in [development](development.md#component-checks). Regression tests
-cover exact-text restoration, independent destinations, selective clearing,
-retired stores, and send acknowledgements arriving after new text is entered.
-
-The desktop's `e2e/command-capsules.spec.ts` walks the `/` list mid-text, picking, stepping over
-and removing a capsule, undo, Shift-Return, sending and `/plan`'s capsule in the box and the bubble.
-On the iPhone, `ComposerCapsuleTests.swift` puts the real box in a window and presses Backspace twice after `/new `:
-the first takes the space, the second the whole command, out of the box and its saved draft. On both phones the
-`command-chip` Maestro flow picks a skill, erases it, picks it again and sends it with words after it.
-
-`ComposerRowTests.swift` on the iPhone and `ComposerRowTest.kt` on Android (instrumented) lay out the real box and change
-its button from Stop to Call, Send and back: the microphone and its engine menu must not move, and an artifact's box must
-keep no room for Call. Android's also taps the capsule's end, over a layer that takes taps as the chat behind the box
-does, and the menu must open.
-
-The guard's own tests move its clock (`call-guard.test.ts`, `CallGuardTests.swift`, `CallGuardTest.kt`). On the real box,
-`StopBecomesCallTest.kt` (Android, instrumented) and the desktop's `e2e/stop-becomes-call.spec.ts` hold the button down
-while the reply ends and let go on Call. On the iPhone the `stop-becomes-call` Maestro flow does, with a script on the
-computer that ends the reply while the finger is down.
+[Walk](walking-a-change.md) what a change here touches in each app: a draft restored exactly, one per destination, cleared
+only by the send it belongs to (also when the acknowledgement arrives after new text is entered); the `/` list mid-text,
+picking, stepping over and removing a capsule (on the iPhone the first Backspace takes the space, the second the whole
+command), undo and Shift-Return; and the button changing from Stop to Call, Send and back without moving the microphone
+or its engine menu, and without starting a call when it is held as a reply ends.
 
 For a host-free visual check using the actual Electron renderer components:
 

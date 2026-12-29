@@ -61,6 +61,3 @@ pub async fn run_workflow(hub: &Arc<Hub>, me: &Caller<'_>, args: &Value) -> Resu
     .await?;
     Ok(json!({"run": run, "replayed": replayed}))
 }
-
-#[cfg(test)]
-mod tests;

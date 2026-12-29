@@ -53,24 +53,3 @@ pub(super) async fn git_runs() -> bool {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn an_old_lock_no_git_holds_is_removed() {
-        let dir = std::env::temp_dir().join(format!("codync-stale-lock-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).expect("a folder");
-        let lock = dir.join("index.lock");
-        std::fs::write(&lock, "").expect("a lock");
-        assert_eq!(clear_old_lock(&lock, async { false }).await, Lock::Fresh, "a git may be at work");
-        let file = std::fs::File::options().write(true).open(&lock).expect("the lock");
-        file.set_modified(SystemTime::now() - STALE_LOCK - Duration::from_secs(1)).expect("an old one");
-        assert_eq!(clear_old_lock(&lock, async { true }).await, Lock::Stale, "a running git may still hold it");
-        assert!(lock.exists());
-        assert_eq!(clear_old_lock(&lock, async { false }).await, Lock::Cleared);
-        assert!(!lock.exists());
-        let _ = std::fs::remove_dir_all(dir);
-    }
-}

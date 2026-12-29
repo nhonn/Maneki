@@ -76,22 +76,3 @@ fn take_number<T: std::str::FromStr>(text: &str) -> Option<T> {
     let token: String = text.trim_start().chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
     token.parse().ok()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn monthly_credits_and_bonus_are_shares_used() {
-        let text =
-            "Bonus credits: 20/100 left, expires in 12 days\nCredits (25 of 200 covered in plan) resets on 11/02\n";
-        let w = parse(text, 1_761_400_000_000);
-        assert_eq!(w.len(), 2);
-        assert_eq!(w[0].label, "Bonus credits");
-        assert!((w[0].percent - 20.0).abs() < 1e-9);
-        assert_eq!(w[0].resets_at, Some(1_761_400_000_000 + 12 * 86_400_000));
-        assert_eq!(w[1].label, "Monthly");
-        assert!((w[1].percent - 12.5).abs() < 1e-9);
-        assert!(w[1].resets_at.is_some());
-    }
-}

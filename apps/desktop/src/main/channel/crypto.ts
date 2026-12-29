@@ -5,7 +5,6 @@ import { ml_kem768_x25519 as xwing } from '@noble/post-quantum/hybrid.js'
 // The device side of the relay protocol's crypto (docs/reference/remote-relay.md §6), on node:crypto, except
 // ChaCha20-Poly1305 (Electron's BoringSSL-based node:crypto has no such cipher: @noble/ciphers) and X-Wing
 // (ML-KEM-768 + X25519, which node:crypto lacks: @noble/post-quantum's `ml_kem768_x25519` is X-Wing).
-// Checked against docs/reference/fixtures/remote-relay-vectors.json, like the iPhone's `RelayCrypto`.
 
 export const b64url = (b: Uint8Array) => Buffer.from(b).toString('base64url')
 export const unb64url = (s: string) => Buffer.from(s, 'base64url')

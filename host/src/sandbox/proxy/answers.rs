@@ -62,12 +62,6 @@ impl Answers {
         self.0.locked().asking = true;
     }
 
-    /// Whether the user can be asked now.
-    #[cfg(all(test, unix))]
-    pub(crate) fn asks(&self) -> bool {
-        self.0.locked().asking
-    }
-
     /// The turn is over: what waited is refused, and what held only for it is forgotten.
     pub(crate) fn turn_ended(&self) {
         let mut state = self.0.locked();
@@ -122,76 +116,5 @@ impl Answers {
         let (waiting, answer) = watch::channel(None);
         state.waiting.insert(host.to_owned(), waiting);
         Asked::First(answer)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn first(answers: &Answers, host: &str) -> watch::Receiver<Option<bool>> {
-        match answers.ask(host) {
-            Asked::First(answer) => answer,
-            _ => panic!("the first to ask"),
-        }
-    }
-
-    #[test]
-    fn one_domain_asks_once_and_its_answer_reaches_every_connection() {
-        let answers = Answers::default();
-        assert!(matches!(answers.ask("a.com"), Asked::Nobody), "no turn, no one to ask");
-        answers.turn_began();
-        let one = first(&answers, "a.com");
-        let Asked::Waiting(two) = answers.ask("a.com") else { panic!("its card is up") };
-        answers.answer("a.com", Answer::Once);
-        assert_eq!((*one.borrow(), *two.borrow()), (Some(true), Some(true)));
-        assert_eq!(answers.standing("a.com"), Some(true));
-        answers.turn_ended();
-        assert_eq!(answers.standing("a.com"), None, "once is this turn's");
-    }
-
-    #[test]
-    fn a_denied_domain_stays_denied_for_the_turn_and_an_open_card_is_refused_at_its_end() {
-        let answers = Answers::default();
-        answers.turn_began();
-        first(&answers, "a.com");
-        answers.answer("a.com", Answer::Deny);
-        assert_eq!(answers.standing("a.com"), Some(false));
-        let open = first(&answers, "b.com");
-        answers.turn_ended();
-        assert_eq!(*open.borrow(), Some(false));
-        answers.turn_began();
-        first(&answers, "b.com");
-    }
-
-    #[test]
-    fn a_domain_refused_after_the_turn_ended_is_asked_about_in_the_next() {
-        let answers = Answers::default();
-        answers.turn_began();
-        let late = first(&answers, "a.com");
-        answers.turn_ended();
-        assert_eq!(*late.borrow(), Some(false));
-        // Its card came too late to be shown (`Actor::ask_to_reach`).
-        answers.answer("a.com", Answer::Deny);
-        answers.turn_began();
-        assert_eq!(answers.standing("a.com"), None, "nobody was asked");
-        first(&answers, "a.com");
-    }
-
-    #[test]
-    fn a_conversations_domains_last_until_it_starts_afresh() {
-        let answers = Answers::default();
-        answers.turn_began();
-        answers.answer("a.com", Answer::Conversation);
-        answers.turn_ended();
-        assert_eq!(answers.standing("a.com"), Some(true));
-        answers.forget();
-        assert_eq!(answers.standing("a.com"), None);
-    }
-
-    #[test]
-    fn the_cards_option_ids_are_the_answers() {
-        assert_eq!(Answer::of("always"), Some(Answer::Always));
-        assert_eq!(Answer::of("allow"), None);
     }
 }

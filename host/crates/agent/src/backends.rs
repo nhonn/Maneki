@@ -26,8 +26,6 @@ pub use catalog::HARNESSES;
 pub(crate) use codex_login::codex_login;
 pub use install_info::install_info;
 pub(crate) use search_path::PATH_FIRST_VAR;
-#[cfg(any(test, feature = "test-support"))]
-pub use search_path::TestSearchPath;
 pub use search_path::{LoginPath, hydrate_path, on_path, which, which_in};
 pub use sign_in::{
     SignInCheck, agent_checks_off, apply_prompt_refusal, clear_prompt_refused, cli_signed_in, end_checks,
@@ -519,6 +517,3 @@ fn local_candidate(id: &str) -> Option<registry::Cmd> {
 fn adapted_natively(h: &Harness) -> bool {
     h.local.is_some_and(|l| l.starts_with(CODYNC))
 }
-
-#[cfg(test)]
-mod tests;

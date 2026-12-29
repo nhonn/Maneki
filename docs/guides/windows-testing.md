@@ -1,26 +1,14 @@
 ---
-description: Read before you test on real Windows, in CI or in the VM, or reproduce a Windows bug.
+description: Read before you try a change on real Windows, or reproduce a Windows bug.
 ---
 
 # Windows testing
 
-Codync ships x64 and ARM64 Windows apps (Electron + the matching bundled `codync-host.exe`). Real Windows behavior is
-checked in CI by default: `desktop-e2e.yml` runs the whole desktop Playwright suite, and the app's own host
-replacement, on a `windows-latest` runner on release pull requests, every night and on pull requests into `dev` that
-touch Windows ([Windows in CI](test-stack/desktop.md#windows-in-ci)); to run it on a branch before its pull request,
-`gh workflow run desktop-e2e.yml --ref <branch> -f windows_only=true`. Everyday end-to-end checks stay on the Mac
-(minimal e2e).
+Codync ships x64 and ARM64 Windows apps (Electron + the matching bundled `codync-host.exe`). CI builds them
+and checks that they install; nothing else is checked there, so walk a change to Windows code in the VM or on a real PC.
 
-The UTM virtual machine on the Mac below is optional: use it only for what a runner can't show (the packaged installer
-and its update, a real agent signed in with the user's account, Windows on ARM, the screen of a signed-in session), or
-to dig into a CI failure by hand. The VM slows the whole Mac down: start it for the check and stop it as soon as the
+The UTM virtual machine on the Mac is below. The VM slows the whole Mac down: start it for the check and stop it as soon as the
 check is done.
-
-Host CI runs `cargo nextest run --workspace --profile ci` on every OS (`host/.config/nextest.toml`), in an empty
-home of its own ([`tools/temp-home.mjs`](test-stack/host-tests.md#tests-never-see-the-real-home)):
-each test runs in its own process, so fixture hosts no longer contend on process-global memory scan
-locks and Windows runs them in parallel too. A test that fails and then passes on a retry is
-reported as FLAKY instead of failing the run: fix it rather than lean on the retry.
 
 Desktop release CI builds x64 on `windows-latest` and ARM64 on `windows-11-arm`, then smoke-tests
 each installed host after running the installer and checking the native app/host executable headers.
@@ -43,7 +31,7 @@ Windows architectures without requiring Mac signing secrets or running Linux pac
 - [Checking an agent by hand](#checking-an-agent-by-hand)
 - [Testing an unreleased host](#testing-an-unreleased-host)
 - [codync-network between the VM and the Mac](#codync-network-between-the-vm-and-the-mac)
-- [The sandbox's escape tests](#the-sandboxs-escape-tests)
+- [The sandbox](#the-sandbox)
 - [A sandboxed plan thread](#a-sandboxed-plan-thread)
 - [Reproducing Windows conditions on the Mac](#reproducing-windows-conditions-on-the-mac)
 - [Limits](#limits)
@@ -250,9 +238,9 @@ none), and the VM reaches every IPv4 address of the Mac. Run the standalone daem
 `RUST_LOG` needs a `tracing-subscriber` the daemon doesn't have: add one in a scratch worktree when a connection
 has to be traced (`iroh=debug,noq_proto=trace` shows each packet and why it was dropped).
 
-## The sandbox's escape tests
+## The sandbox
 
-They run only on a recent Windows 11, in the signed-in session. [Building and starting them](windows-testing/sandbox.md#the-sandboxs-escape-tests).
+It runs only on a recent Windows 11, in the signed-in session. [What it runs on](windows-testing/sandbox.md#what-it-runs-on).
 
 ## A sandboxed plan thread
 
@@ -263,7 +251,7 @@ The VM's agents can't reach a model, so aimock on the Mac answers them. [The ste
 When the VM can't run a check, reproduce the Windows condition in the worktree's desktop sandbox
 (`npm run dev -- --cdp`, [worktree sandboxes](dev-app/worktree-sandboxes.md)); the host and the
 agents it starts inherit the environment. With `--cdp` the host only checks an installed agent (its sign-in, its
-models) and [gives it no message](test-stack/stand-ins.md#no-message-to-an-installed-agent); for a condition that shows
+models) and [gives it no message](walking-a-change.md#the-desktop); for a condition that shows
 only once a bot answers, leave `--cdp` out, which opens the app's window and sends the message to the real agent:
 
 - **Signed out**: `CLAUDE_CONFIG_DIR=<empty folder> npm run dev -- --cdp`. Use a fresh folder per

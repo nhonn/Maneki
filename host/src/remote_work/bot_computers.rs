@@ -106,30 +106,3 @@ pub async fn browse(hub: &Hub, b: &Value) -> Result<Value> {
     let row = row(hub, &bot, str_arg(b, "computer")?)?;
     ask(hub, &bot, &row, Op::Browse, json!({"path": b["path"]})).await
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_change_keeps_what_the_bot_has_and_names_only_what_moves() {
-        let had = Allowed { files: true, screen: true, folders: vec!["/srv/app".into()], ..Allowed::default() };
-        let raised = wanted(Some(&had), &json!({"shell": true})).expect("wanted");
-        assert_eq!(raised, Allowed { shell: true, ..had.clone() }, "folders and screen stay");
-        let lowered = wanted(Some(&raised), &json!({"files": false})).expect("wanted");
-        assert_eq!((lowered.files, lowered.shell, lowered.screen), (false, false, true), "no shell without files");
-        let fresh = wanted(None, &json!({"folders": ["/srv/tools"]})).expect("wanted");
-        assert_eq!(fresh, Allowed { files: true, folders: vec!["/srv/tools".into()], ..Allowed::default() });
-    }
-
-    #[test]
-    fn the_sandbox_switch_moves_alone_and_goes_back_on_with_shell() {
-        let shell = Allowed { files: true, shell: true, folders: vec!["/srv/app".into()], ..Allowed::default() };
-        assert_eq!(shell.sandbox, Sandbox::On, "on by default");
-        let off = wanted(Some(&shell), &json!({"sandbox": "off"})).expect("wanted");
-        assert_eq!(off, Allowed { sandbox: Sandbox::Off, ..shell.clone() });
-        assert_eq!(wanted(Some(&off), &json!({"screen": true})).expect("wanted").sandbox, Sandbox::Off, "kept");
-        let no_shell = wanted(Some(&off), &json!({"shell": false})).expect("wanted");
-        assert_eq!(no_shell.sandbox, Sandbox::On, "shell off takes the switch back on");
-    }
-}

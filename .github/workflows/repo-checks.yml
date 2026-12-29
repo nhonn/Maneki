@@ -1,0 +1,53 @@
+name: Repository checks
+
+# What no part's own CI workflow checks: the images and videos a pull request adds, the store notes and the user manual.
+on:
+  pull_request:
+
+# A newer push to the same PR supersedes the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read # the store notes in merged pull requests' descriptions
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every commit of the pull request is checked for media.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Every commit, not only the files at the end: a picture deleted again stays in the history. The pull request's
+      # merge commit has its base first and its head second. A release PR's commits were checked on their way into dev.
+      - name: No images or videos added outside the asset folders
+        if: github.base_ref == 'dev'
+        run: node tools/media-check.mjs --range HEAD^1 HEAD^2
+      # Every PR adding a line to the same list conflicted with the others. The merge commit's first parent is dev.
+      - name: Store notes stay in the pull request's description
+        if: github.base_ref == 'dev'
+        run: python3 tools/store_release.py --unwritten HEAD^1
+      # What the release's tag would send the App Store and Google Play. Only here, not on the pull requests into dev:
+      # several add notes at once, and a file they made too long together would fail every other one.
+      - name: Store notes within the stores' limits
+        if: github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --state merged --limit 1000 --json body,mergeCommit > "$RUNNER_TEMP/prs.json"
+          PRS="$RUNNER_TEMP/prs.json" python3 tools/store_release.py
+      - name: User manual (pages compile, links and anchors)
+        working-directory: web
+        run: |
+          npm ci
+          npm run check:docs

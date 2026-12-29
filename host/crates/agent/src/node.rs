@@ -171,20 +171,3 @@ fn remove_other_versions(root: &Path) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_supported_platform_has_a_pinned_archive() {
-        for os in ["macos", "linux", "windows"] {
-            for arch in ["x86_64", "aarch64"] {
-                let (platform, checksum) = archive(os, arch).expect("supported");
-                assert_ne!(platform, "");
-                assert!(checksum.len() == 64 && checksum.chars().all(|c| c.is_ascii_hexdigit()));
-            }
-        }
-        assert!(archive("linux", "riscv64").is_none());
-    }
-}

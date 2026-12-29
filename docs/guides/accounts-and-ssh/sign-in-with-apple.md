@@ -135,6 +135,4 @@ with a private relay address. The subsequent native `/v1/devices` and
 contained the dashboard's abbreviated value. The complete key was verified
 against production JWKS and stored in the Cloudflare Worker. Relaunching the Release build
 on the physical iPhone restored the Apple session, and both endpoints returned
-200 without warnings. The cloud API regression tests
-cover native device registration and computer listing with both an absent email
-claim and an Apple relay address.
+200 without warnings.

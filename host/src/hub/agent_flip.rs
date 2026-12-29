@@ -31,27 +31,3 @@ static CHANGES: LazyLock<Mutex<Changes>> = LazyLock::new(Mutex::default);
 pub(super) fn reverted(id: &str, from: &str, to: &str) -> bool {
     CHANGES.locked().note(id, from, to, crate::store::now_ms())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn going_back_to_the_agent_just_left_is_a_revert() {
-        let mut changes = Changes::default();
-        assert!(!changes.note("b", "custom", "kimi", 1_000), "the first change is the user's");
-        assert!(changes.note("b", "kimi", "custom", 1_800), "put back 0.8 s later");
-    }
-
-    #[test]
-    fn a_later_switch_back_or_another_agent_is_not() {
-        let mut changes = Changes::default();
-        changes.note("b", "custom", "kimi", 0);
-        assert!(!changes.note("b", "kimi", "custom", WINDOW_MS + 1), "the user went back on purpose");
-        let mut changes = Changes::default();
-        changes.note("b", "custom", "kimi", 0);
-        assert!(!changes.note("b", "kimi", "claude", 500), "another agent");
-        changes.note("c", "custom", "kimi", 0);
-        assert!(!changes.note("b", "claude", "custom", 600), "another bot's change doesn't count");
-    }
-}

@@ -246,12 +246,6 @@ fn waiting_of(open: &[Question], bot: &str) -> usize {
     open.iter().filter(|q| q.waits() && !q.begun && q.letter.is_none() && q.back.bot() == Some(bot)).count()
 }
 
-/// [`waiting_of`], as the store has it now.
-#[cfg(test)]
-pub fn count_waiting(hub: &Hub, bot: &str) -> usize {
-    waiting_of(&hub.store.open_questions().expect("read"), bot)
-}
-
 /// What a side of a page may repeat in whatever it says there now.
 pub struct Heard {
     /// What was said in its round.

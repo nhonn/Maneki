@@ -20,22 +20,15 @@ through the same [steps](../issue-pr-review.md#steps) as an issue, with these di
   already fixed or superseded is answered and closed before its holds are looked at. One that changes
   what CI's outside-files check blocks (the plan's `outsideBlocked`) goes back to its author asking for an issue
   (outcome `changes`), approved or not.
-- **Its code runs in a VM.** Build scripts, tests, its tools and git hooks never run on this Mac until the maintainer has
-  read the diff and approved that on a card: before that, every build, test and walk of it runs in the
+- **Its code runs in a VM.** Build scripts, its tools and git hooks never run on this Mac until the maintainer has
+  read the diff and approved that on a card: before that, every build and walk of it runs in the
   `codync-untrusted` Lima VM, which holds none of this Mac's accounts
   ([running outside code](../security-check/outside-code.md#running-outside-code)), and its branch is checked out with its git hooks
   off. Steps only this Mac can do (the iPhone simulator, the macOS app) end it as `approve_mac`; on a yes, rerun with
   `runOnMac: [{number, head: <full sha read>}]` beside `mergePr`, and its result says the maintainer approved (`ranOn`).
-- **The proof.** A `fix:` PR that brings a unit test is proven by CI's [Prove check](../test-stack/ci-jobs.md#the-prove-check), with
-  no app run: the agent approves its CI, reads the check's report and counts it only when the failures without the fix
-  are the bug. Its head must be the security-checked commit, and `origin/dev` is merged into it, never rebased.
-- **The shortcut.** It is squash-merged as it is, with no reviewer and no app run, when it is a
-  [routine bug fix](tiers-and-outcomes.md#routine-or-excessive) in which neither the security check nor the judge found anything to fix, it
-  is not in the [full tier](tiers-and-outcomes.md#tiers), its Prove check passed (`pr-gate.py --require-proven --require-score`) and its **gate** passes on
-  the checked commit (`python3 tools/pr-gate.py <n>`, the [same gate as ours](../clean-code/pull-requests.md#into-dev-through-a-pull-request)),
-  with a Greptile score: while [Greptile is out of credits](../clean-code/pull-requests.md#when-greptile-is-out-of-credits) it goes the
-  next way, whose local reviewer reads it.
-- **Otherwise after-code-change finishes it**, with `untrusted: true` until it is approved for this Mac: one local
+- **The proof.** The agent reproduces the problem on `dev` in the apps before it checks the branch out. Its head must be the
+  security-checked commit, and `origin/dev` is merged into it, never rebased.
+- **after-code-change finishes it**, with `untrusted: true` until it is approved for this Mac: one local
   reviewer settles what the security check and the judge found, our commits are pushed to the PR's own branch, and it
   answers and resolves the reviewers' threads as on a pull request of ours. Over [the size limit](../after-code-change/splitting.md#the-limit)
   the workflow doesn't stop, but CI's `pr-size` fails on it too, and the workflow leaves the description alone: the author or the
@@ -97,7 +90,7 @@ item's `drafts` (an outside pull request's in its line of `list`).
 For a pull request they picked:
 
 > Thanks for the work you put into this. We've changed how we handle pull requests from outside: for security, and so we
-> can test every change in each app ourselves, we now usually write our own version instead of merging. So I'm closing
+> can check every change in each app ourselves, we now usually write our own version instead of merging. So I'm closing
 > this one, and it isn't a judgement on your work.
 >
 > The problem you raised is on our list. If we use your approach, our commit will name you as a co-author and link back

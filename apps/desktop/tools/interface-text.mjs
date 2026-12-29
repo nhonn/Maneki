@@ -35,7 +35,7 @@ const EITHER = new Set([SyntaxKind.QuestionQuestionToken, SyntaxKind.BarBarToken
 /** The fields that hold what someone or something is called. */
 const NAMES = /^(?:name|\w+Name)$/
 /** The files whose texts nobody reads in the app. */
-const UNCHECKED = /\.(?:test|spec)\.tsx?$|\/(?:demo|test-support|e2e)\//
+const UNCHECKED = /\/demo\//
 
 export const interfaceText = {
   meta: { type: 'problem', schema: [] },

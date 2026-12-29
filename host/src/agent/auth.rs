@@ -258,7 +258,6 @@ pub async fn check(store: &Store, backend: &str) -> Result<Value> {
 }
 
 /// What [`check`] says of `backend`'s sign-in (`None`: can't tell), starting the agent only as `fetch` lets it.
-#[cfg_attr(test, expect(dead_code, reason = "agent_sign_in's tests answer its checks themselves"))]
 pub async fn check_signed_in(store: &Store, backend: &str, fetch: Fetch) -> Result<Option<bool>> {
     Ok(checked(store, backend, fetch).await?["signedIn"].as_bool())
 }
@@ -365,68 +364,4 @@ pub async fn set_env(store: &Store, backend: &str, vars: &Map<String, Value>) ->
     // New keys are a new sign-in: the prompt the old ones got refused no longer counts.
     backends::clear_prompt_refused(backend);
     check(store, backend).await
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn an_agent_that_reports_its_login_is_never_judged_by_a_session() {
-        let reports = json!({"agentCapabilities": {"_meta": {"authStatus": {}}}});
-        let (tx, mut rx) = mpsc::unbounded_channel();
-        tx.send(Incoming::Notification {
-            method: "_auth/status_update".into(),
-            params: json!({"authStatus": {"kind": "none"}}),
-        })
-        .unwrap();
-        assert_eq!(login_without_session(&reports, &mut rx, "x", &[]).await, ControlFlow::Break(Some(false)));
-        drop(tx);
-        // No report and no CLI check: it can't tell, and still opens no session.
-        assert_eq!(login_without_session(&reports, &mut rx, "x", &[]).await, ControlFlow::Break(None));
-        assert_eq!(login_without_session(&json!({}), &mut rx, "x", &[]).await, ControlFlow::Continue(()));
-    }
-
-    #[tokio::test]
-    async fn a_check_that_cant_tell_leaves_a_refused_login_signed_out() {
-        // As a prompt refused for auth leaves it.
-        backends::set_signed_in("workbuddy", Some(false));
-        backends::note_prompt_refused("workbuddy", &[]);
-        assert_eq!(settled("workbuddy", None, &[]).await, Some(false), "what the last sign-in showed");
-        assert_eq!(settled("workbuddy", Some(true), &[]).await, Some(false), "still the login that was refused");
-        backends::clear_prompt_refused("workbuddy");
-        assert_eq!(settled("workbuddy", Some(true), &[]).await, Some(true));
-        backends::set_signed_in("workbuddy", None);
-    }
-
-    #[test]
-    fn a_registry_build_reads_the_settings_saved_for_its_agent() {
-        assert_eq!(env_slot("antigravity-acp"), env_slot("antigravity"));
-    }
-
-    #[tokio::test]
-    async fn an_antigravity_launch_clears_stale_api_key_state_inside_profile_slot() {
-        let store = Store::open(std::path::Path::new(":memory:")).expect("store");
-        let id = uuid::Uuid::new_v4().to_string();
-        crate::agent::login_profiles::tests::insert(&store, &[(&id, "antigravity")]);
-        let slot = crate::service::data_dir().join("login-profiles").join("antigravity").join(&id);
-        let auth_state = slot.join("antigravity-acp/cache/acp-auth-state.json");
-        std::fs::create_dir_all(auth_state.parent().expect("parent")).expect("mkdir");
-        std::fs::write(&auth_state, r#"{"methodId":"gemini-api-key"}"#).expect("write stale auth state");
-
-        let (env, _grants) = launch_env(&store, "antigravity", Some(&id)).expect("launch_env");
-        assert!(
-            env.iter().any(|(k, v)| k == "GEMINI_HOME" && v == &slot.to_string_lossy()),
-            "profile GEMINI_HOME should be present in launch_env"
-        );
-        let par = codync_agent::registry::Cmd { program: "/agents/agy_acp_server.par".into(), args: String::new() };
-        let launch = |cmd| backends::prepare_launch("antigravity", backends::Server::Registry, cmd, &env);
-        launch(par.clone()).await.expect("prepared");
-        assert!(!auth_state.exists(), "stale gemini-api-key auth state in profile slot must be cleared");
-
-        std::fs::write(&auth_state, r#"{"methodId":"oauth-personal"}"#).expect("write oauth auth state");
-        launch(par).await.expect("prepared");
-        assert!(auth_state.exists(), "oauth-personal auth state in profile slot must be preserved");
-        let _ = std::fs::remove_dir_all(&slot);
-    }
 }

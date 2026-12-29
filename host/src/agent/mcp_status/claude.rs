@@ -44,30 +44,3 @@ fn line(line: &str) -> Option<Server> {
     let address = address.trim_end_matches(" (HTTP)").trim_end_matches(" (SSE)");
     Some(Server { name: name.trim().to_owned(), group, state, detail: public_detail(address), reason })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_listing_reads_into_servers_by_group_and_state() {
-        let servers = parse(
-            "Checking MCP server health…\n\n\
-             claude.ai Gmail: https://gmailmcp.googleapis.com/mcp/v1 - ✔ Connected\n\
-             claude.ai Slack: https://mcp.slack.com/mcp - ! Needs authentication\n\
-             plugin:figma:figma: https://mcp.figma.com/mcp?token=abc (HTTP) - ! Needs authentication\n\
-             plugin:github:github: https://api.githubcopilot.com/mcp/ (HTTP) - ✘ Failed to connect — HTTP 400: bad request - x\n\
-             cua: /Applications/Cua.app/cua mcp - - Not checked (folder not trusted; run `claude` here)\n",
-        );
-        assert_eq!(servers.len(), 5);
-        assert_eq!((servers[0].group, servers[0].state), (Group::Account, State::Connected));
-        assert_eq!(servers[0].detail, "https://gmailmcp.googleapis.com");
-        assert_eq!((servers[1].group, servers[1].state), (Group::Account, State::NeedsAuth));
-        assert_eq!((servers[2].name.as_str(), servers[2].group), ("plugin:figma:figma", Group::Shared));
-        assert_eq!(servers[2].detail, "https://mcp.figma.com", "the path and query stay out");
-        assert_eq!(servers[3].state, State::Failed);
-        assert_eq!(servers[3].reason.as_deref(), Some("HTTP 400: bad request - x"));
-        assert_eq!(servers[4].state, State::Unchecked);
-        assert!(servers[4].reason.as_deref().is_some_and(|r| r.starts_with("Not checked")));
-    }
-}

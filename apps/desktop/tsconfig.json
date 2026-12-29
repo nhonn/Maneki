@@ -17,5 +17,5 @@
     "types": ["node"],
     "paths": { "@shared/*": ["./src/shared/*"] }
   },
-  "include": ["src", "e2e", "electron.vite.config.ts", "vite.demo.config.ts"]
+  "include": ["src", "screenshots", "electron.vite.config.ts", "vite.demo.config.ts"]
 }

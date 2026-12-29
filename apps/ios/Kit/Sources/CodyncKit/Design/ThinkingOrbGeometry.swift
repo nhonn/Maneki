@@ -2,8 +2,8 @@ import Foundation
 
 // The thinking orb: a halftone disc on the avatars' kind of dot grid. Dots never move; each state is
 // a field that sets how full every dot is, so the light flows across the grid. Line for line with the
-// desktop's lib/thinking-orb.ts and Android's ThinkingOrbGeometry.kt; all three are checked against
-// Tests/CodyncKitTests/Fixtures/thinking-orb-frames.json. Independent of SwiftUI so tests can run it.
+// desktop's lib/thinking-orb.ts and Android's ThinkingOrbGeometry.kt.
+// Nothing checks that they agree: change all three together.
 enum ThinkingOrbGeometry {
     struct Dot: Equatable {
         var x, y, radius, alpha: Double

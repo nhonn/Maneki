@@ -1608,12 +1608,12 @@ once per run (`host_fell_behind`), never restarted. On Windows, whose clock runs
 wait for the emit lock counts, not blocked workers.
 A nap of the thread that runs long by the wall clock means the computer slept: the wait starts over.
 `CODYNC_WATCHDOG_STALL_SECS` sets the stall and turns the watchdog on outside the service; a debug build with
-`CODYNC_WATCHDOG_TEST_HANG` stops beating (`watchdog_e2e`).
+`CODYNC_WATCHDOG_TEST_HANG` stops beating.
 
 **Analytics.** `watchdog_flagged`: `signal` (`looping`, `failing`, `quiet`, `card`), `action` (`woke`, `shown`,
 `reminded`, `skipped`) and, when skipped, `reason` (`cooldown`: the watchdog limit, `rests`, `near_limit`: the background brake); a skip is counted once
 per thread and reason in a row. `watchdog_looked`: what a look came to. Never a title or text. The fork's turn is `turn_finished` `source: watchdog`.
-`CODYNC_WORK_WATCH_SECS` sets the period for the end-to-end test (`work_e2e`), `CODYNC_WORK_HUNG_SECS` how long a
+`CODYNC_WORK_WATCH_SECS` sets the period, `CODYNC_WORK_HUNG_SECS` how long a
 report turn may hang.
 
 ## Limits of this version
@@ -1660,53 +1660,6 @@ report turn may hang.
 - A message in the chat never answers a thread's choice card; one in the thread does, so a client without buttons answers it there.
 - A thread's line for what it shared finds that entry only among the chat's messages the client has loaded,
   as a needs-you row does; an older one shows no line, and the line's tap leaves the chat where it was.
-
-Tests: `host/tests/work_e2e.rs` with `tests/fixtures/work_agent.py` (a task's session forked from the chat's and told its brief, a card with `data.task` answered
-from the chat, refusals in a thread from each server, the ceiling and the order, first, drop, cut in from the user and
-from the bot, new words for a waiting, a working and an ended task, `after` in the same session, stop one and all, retry, an
-agent that can't start, a stopped turn dropping the task it added, a deleted bot taking its box and threads, a host
-restart mid-task, one its agent keeps working on through the restart reporting once, cut in on a task that follows working one closing nothing, no `bot` or `entry` event for a thread
-bot; a routine's run as a task: its source on the wire, waiting for a free thread, its message posted once in its line's
-turn with no turn of the bot's, `(pass)`, its progress note, the refusals of a run, stop, a deleted routine's waiting
-run, try again, never giving way, an agent that can't start, a host restart mid-run; a task added while answering
-another bot reporting to their conversation and answering the request; a
-thread's choice card answered by a press, and by the user's message in its thread but not in the chat, a press while the thread works joining its turn or
-waiting behind it, taken back and handed over with Send now, ended by stopping its task and not by the chat's
-Stop, its file and artifact in the chat and kept with the bot; a run that never sees the chat; a thread's `edit_memory` adding and refused a removal while the user's own turn runs in the chat; a thread
-beside another in a repository working in its worktree, an untouched one removed with its branch, a touched one
-kept and named in the report, the switch off, a project folder that is no repository and a bot's own folder (a
-repository, never a worktree); a message to a working thread
-queued, sent twice as one, removed, delivered in the thread's session and in the task's one report, the refusals of a
-thread's own id, another bot's task, a waiting task and a routine's run; Send now stopping the turn for the message
-and joining it where the agent steers; a message to an ended task reopening it past the ceiling, `add_task` still
-refused there, its second report, and a new session told the work where the agent can't load one; a message
-waiting behind a thread's card without answering it; Stop dropping what waited; a host restart failing it and the
-thread taking a message afterwards; what waited going with a task that gives way; a thread's sign-in asked in the
-chat and its task going on in the same thread once signed in, a thread's offer to add a fallback in the chat and new fallbacks reaching a running thread, a thread
-that starts on a fallback never forking the chat's session, a thread moving past a signed-out agent told its own work and not the chat; the watchdog's turn in the chat for a thread that makes one
-call again and again, and its `(pass)` leaving nothing; `steer_task`, `recall_task` and `follow_up` refused in a
-thread); `watchdog_e2e` (a hung host aborted with its mark, the next start reporting it, a second stall within 30
-minutes only logged); `memory_files_e2e` (a line a
-routine's run in a thread takes out with a shell command is put back); unit tests of a worktree made, removed, kept,
-removed once merged and never touched when it isn't Codync's, the kept ones looked over again at a restart
-(`recheck`), the walk that removes only merged worktrees no task knows (`tidy_orphans`), and an inherited worktree
-known after its earlier task is gone (`known`) (`worktree.rs`), how a bot stands outside its chat (`tasks.rs`), a box stored before the rename read and saved under the new names (`tasks.rs`, `store/model.rs`) and schema 9's rewrite of stored entries (`store/schema.rs`), unit tests of the dispatch order and the `wait` reasons
-(`dispatch.rs`), the watchdog's signals (looping, failing, quiet, a card overdue), its hourly hold and its reasons,
-only the bot's own tasks and forks watched, a look dropped once its turn moved on and its analytics (`watch.rs`), what each look tells the chat (`rounds/tests/`), the host
-watchdog's verdict, a computer that slept and the mark reported once (`watchdog.rs`), `recall_task` by id, query and
-latest, its pages of steps and 30 days (`recall.rs`), whom a thread may ask and at which level (`asks.rs`), a task ended over a week ago leaving the box for the archive
-at host start (`mod.rs`), the archive, parked threads coming back in their session, `threadKeepDays`, paging and an
-older host's past tasks (`archive.rs`, `store/archive.rs`), the terminal's Delete old threads choices and older pages
-(`tui/app/thread_keep.rs`, `tui/manage/older.rs`), the user's words a dropped turn gave back heard once (`thread.rs`), the agent a new thread starts on (`agent/fallback/mod.rs`), a thread's held message sent again however
-old and not once its task ended (`market/agent_sign_in.rs`), a task's end and the restart rule, also for a run (`mod.rs`), a source on the wire (`tasks.rs`), a bot's own work's source (`sources.rs`), the waiting-tasks limit and the title and brief lengths (`tools.rs`), the prompts and the box's lines. Not
-covered by a test: a reopened task's kept worktree becoming its folder again and a removed one's thread moving to the bot's folder end to end (the unit test covers the folder), a message to a task whose thread is on a task that followed it, a message that arrives as the task's turn ends (the lock that orders them), a real agent resuming a reopened session, a replaced brief carrying what waited, a worktree reused by a task that starts again, one inherited by a task that follows, a
-stopped task's worktree looked over, a task stopped while it waits for a sign-in ending its thread, a worktree's dev server and artifact, git failing, a real agent in a worktree, the host-start reclaim end to end (`tidy` spawning
-`tidy_orphans`, `pick_up` settling what `recheck` took),
-the Live Activity push itself (the relay isn't in the tests), a routine's time limit in a thread, a lost run at the hourly look, a run the box lost at host start, `send_message` to `bot:<id>` from a run's thread, a thread's voice note, a choice card's timeout and its end at a host restart, the usage and in-a-row limits, the desktop's Add a fallback opening Settings, a report turn that fails, a
-thread's dev server, a task sent back to waiting by a restart end to end, a task moving to the past ones end to end,
-`recall_task` end to end, the card reminder's push, a thread's message given back to its task
-by a dropped turn end to end (`requeue_unheard` in a thread), and the box's lines in a
-known harness's prompt.
 
 ## Original messages in conversations
 

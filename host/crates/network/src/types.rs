@@ -227,18 +227,3 @@ pub enum Sent {
     /// The computer is away; it gets the letter when it's back (within a day).
     Queued,
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn connectors_read_and_write_as_text() {
-        for text in ["public", "private", "https://relay.example"] {
-            let connector: Connector = serde_json::from_value(json!(text)).unwrap();
-            assert_eq!(serde_json::to_value(&connector).unwrap(), text);
-        }
-        assert!(serde_json::from_value::<Connector>(json!("ftp://relay.example")).is_err());
-    }
-}

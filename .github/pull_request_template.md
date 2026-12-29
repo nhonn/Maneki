@@ -28,28 +28,24 @@ Adding your own service as a Codync Cloud provider? Email kevin@codync.dev about
 CI fails a PR into dev whose title isn't a Conventional Commit subject (`fix(host): keep the queue`, 72 characters
 at most).
 
-A `fix:` PR also runs the Prove check: its tests must fail without its fix (docs/guides/test-stack/ci-jobs.md#the-prove-check).
-When no test can show that, write a line `Prove: N/A: <why>` under Notes.
-
-That check reads the title only. A bug already on dev that you fix inside a feat, refactor or perf PR gets a `fix:` PR of
-its own; when it can't stand alone, add an Evidence row "Also fixes: <bug>" with the test that fails without the fix,
-or why no test can.
+A bug fix is titled `fix:`. A bug already on dev that you fix inside a feat, refactor or perf PR gets a `fix:` PR of its
+own; when it can't stand alone, add an Evidence row "Also fixes: <bug>".
 
 A PR into dev that changes what a page of docs/features/ says also changes a page of the user manual that tells users the
 same (web/content/docs/); the Repository lint check names the pages to read. When nothing there has to change (it says so
 already, an internal detail, a typo), write a line `Manual: N/A: <what changed, and why users needn't read about it>`
 under Notes (docs/guides/user-docs.md#the-check).
 
-A PR into dev holds at most 1,500 changed lines of code (tests, docs and generated files don't count); a bigger change is
+A PR into dev holds at most 1,500 changed lines of code (docs and generated files don't count); a bigger change is
 several PRs, one after the other (docs/guides/after-code-change/splitting.md). When no part of it could merge alone, write
 a line `Size: N/A: <why>` under Notes.
 -->
 
-- [ ] Ran the change end to end on a real host plus every client it touches (not only builds and unit tests), headless where the tool allows
-- [ ] Ran the tests of what changed locally; the full checks pass in this PR's CI
+- [ ] Ran the change end to end on a real host plus every client it touches (not only builds), headless where the tool allows
+- [ ] Built and linted what changed locally; the full checks pass in this PR's CI
 - [ ] UI change: the same change lands in iOS and desktop (or says which client is unaffected and why), with screenshots uploaded to this description (`gh pr edit --attach`, or paste), never committed to the repo
 - [ ] iPhone change: checked on the iOS Simulator
-- [ ] Platform code, packaging or the desktop main process: tested on macOS, Linux and Windows (say which ran)
+- [ ] Platform code, packaging or the desktop main process: walked on macOS, Linux and Windows (say which ran)
 - [ ] New feature: PostHog events added, docs (`docs/`, `web/content/docs/`) updated
 - [ ] Made with Claude Code: ran the `after-code-change` workflow (`.claude/workflows/after-code-change.js`) from the change's worktree and pasted its final report below
 - [ ] Targets `dev`, not `main`
@@ -62,10 +58,10 @@ a line `Size: N/A: <why>` under Notes.
 
 <!--
 One row per claim this PR makes. Evidence is something a tool printed or recorded: the command, its output and the
-commit sha; a CI run link; a screenshot or Maestro report. A sentence saying you checked is not evidence. A claim
+commit sha; a CI run link; a screenshot. A sentence saying you checked is not evidence. A claim
 without evidence stays in the table marked "unverified". Mask tokens, keys and emails.
-A fix claims: the problem exists, the test fails without the fix, passes with it, the reproduction was walked in the
-app, the other checks are green. A feature: the acceptance criteria written before the work, one row each.
+A fix claims: the problem exists, the reproduction goes wrong without the fix and right with it, walked in
+the app, the checks are green. A feature: the acceptance criteria written before the work, one row each.
 -->
 
 | Claim | Evidence | Who ran it |

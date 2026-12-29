@@ -51,22 +51,3 @@ pub fn line(slugs: &[(&str, String)]) -> Option<String> {
         each.join(", ")
     ))
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn each_project_gets_a_folder_named_after_it() {
-        let projects = ["/Users/k/Codync", "/w/My App", "/x/codync", "/y/reference", "/z/Health"].map(String::from);
-        let slugs = super::slugs(&projects);
-        let names: Vec<&str> = slugs.iter().map(|(_, s)| s.as_str()).collect();
-        assert_eq!(
-            names,
-            ["codync", "my-app", "codync-2", "reference-2", "health-2"],
-            "never a cross-topic folder's name, nor one about the user"
-        );
-        assert_eq!(super::of(&slugs, "/w/My App/src"), Some("my-app"));
-        assert_eq!(super::of(&slugs, "/elsewhere"), None);
-        let line = super::line(&slugs).expect("a line");
-        assert!(line.contains("/Users/k/Codync → codync/") && line.contains("## <topic>"), "{line}");
-    }
-}

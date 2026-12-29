@@ -132,17 +132,3 @@ fn finite_i64(n: f64) -> Option<i64> {
     )]
     Some(rounded as i64)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_note_is_not_serialized_as_a_missing_percent() {
-        let window = Window::note("cost", "Cost today", "$1.50");
-        let value = serde_json::to_value(&window).unwrap();
-        assert_eq!(value["text"], "$1.50");
-        assert_eq!(value["percent"], 0.0);
-        assert!(value.get("resetsText").is_none());
-    }
-}

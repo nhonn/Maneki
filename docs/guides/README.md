@@ -1,5 +1,5 @@
 ---
-description: Read to find the guide for a job such as building, testing, reviewing, releasing or deploying.
+description: Read to find the guide for a job such as building, walking, reviewing, releasing or deploying.
 ---
 # Guides
 
@@ -11,7 +11,8 @@ description: Read to find the guide for a job such as building, testing, reviewi
 | Write or refactor code | [Clean code](clean-code.md), [host logging levels](logging.md) |
 | Finish and land a change | [After code change](after-code-change.md), [pull request loops](pr-loops.md) |
 | Plan a change that may pass 1,500 lines of code | [Splitting a large change](after-code-change/splitting.md) |
-| Test a change, or find why a test failed | [Test stack](test-stack.md) |
+| Walk a change in the apps | [Walking a change](walking-a-change.md) |
+| Read a red check, or miss a macOS job | [CI jobs](ci-jobs.md) |
 | See what a change does to the screens | [UI screenshots](ui-screenshots.md) |
 | Work beside other agents, commit, open a pull request | [Working together](working-together.md) |
 | Answer someone else's issue or pull request | [Issue and PR review](issue-pr-review.md), [security check](security-check.md) |
@@ -26,7 +27,6 @@ description: Read to find the guide for a job such as building, testing, reviewi
 | Style the desktop app | [Desktop styles](desktop-styles.md) |
 | Change the composer | [Composer](composer.md) |
 | Set up accounts, approvals or desktop SSH | [Accounts and SSH](accounts-and-ssh.md) |
-| Check connectors against live services | [Connector verification](connector-verification.md) |
 | Look into an iPhone crash | [iPhone crash tracing](iphone-crash-tracing.md) |
 | Run the host on a Linux server or cloud VM | [Linux servers](linux-servers.md) |
 | Reproduce something on Windows | [Windows testing](windows-testing.md) |

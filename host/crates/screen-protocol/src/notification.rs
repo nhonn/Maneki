@@ -6,7 +6,6 @@ use serde::{Deserialize, Serialize};
 /// A helper's notification: `{"method", "params"}`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "method", content = "params", rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum Notification {
     /// On connecting, and whenever it changes.
     Status(Status),
@@ -30,7 +29,6 @@ pub enum Notification {
 /// What the helper reports about itself.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Status {
     /// [`crate::PROTOCOL`], as this helper speaks it.
     #[serde(default = "first_protocol")]
@@ -62,7 +60,6 @@ pub struct Status {
 /// What became of asking the desktop for screen and control.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum PortalGrant {
     /// This session has no such portals, and no X display either.
     Missing,
@@ -80,7 +77,6 @@ fn first_protocol() -> u32 {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Display {
     pub id: u32,
     #[serde(default)]
@@ -97,7 +93,6 @@ pub struct Display {
 
 /// A display on the whole desktop, in the desktop's logical pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Placement {
     pub x: f64,
     pub y: f64,
@@ -108,7 +103,6 @@ pub struct Placement {
 /// How a viewer's session stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "state", rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum SessionState {
     Connected,
     Closed,
@@ -121,7 +115,6 @@ pub enum SessionState {
 /// What broke a session's stream: a fixed kind, never the helper's own words, which can name paths and devices.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum StreamFailure {
     /// The screen's capture (Linux: `PipeWire`, the X display, or the shared X capture feeding the stream).
     Capture,
@@ -135,7 +128,6 @@ pub enum StreamFailure {
 /// Why one side of `screen.sock` hung up on the other, as `screen_peer_refused` reports it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum Refusal {
     /// The kernel couldn't say who the peer is (it may have quit already).
     Unidentified,
@@ -148,7 +140,6 @@ pub enum Refusal {
 /// One `stats` report; any field may be missing (the Linux helper has fewer).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Sample {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub local_type: Option<String>,

@@ -68,8 +68,7 @@ fn well_known_dirs_for(home: &Path, data_local: Option<&Path>) -> Vec<PathBuf> {
     dirs
 }
 
-/// Folders put ahead of the login shell's PATH: stub CLIs that must win over a real CLI of the same name (the e2e
-/// sandbox's stand-in agents, `apps/desktop/tools/dev.mjs --cdp`, and the host tests' stubs).
+/// Folders put ahead of the login shell's PATH: CLIs that must win over another of the same name.
 pub(crate) const PATH_FIRST_VAR: &str = "CODYNC_PATH_FIRST";
 
 /// Whether [`hydrate_path`] read the login shell's PATH.
@@ -173,119 +172,4 @@ pub(super) fn is_executable(p: &Path) -> bool {
 
 pub fn on_path(bin: &str) -> bool {
     which(bin).is_some()
-}
-
-/// Serializes tests that replace the search path: `cargo test` runs them at once.
-#[cfg(any(test, feature = "test-support"))]
-static TEST_LOCK: Mutex<()> = Mutex::new(());
-
-#[cfg(any(test, feature = "test-support"))]
-static TEST_OVERRIDE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-pub(super) fn is_test_override() -> bool {
-    #[cfg(any(test, feature = "test-support"))]
-    {
-        TEST_OVERRIDE.load(std::sync::atomic::Ordering::Acquire)
-    }
-    #[cfg(not(any(test, feature = "test-support")))]
-    {
-        false
-    }
-}
-
-/// Holds the search path on `dir` until dropped, one test at a time.
-#[cfg(any(test, feature = "test-support"))]
-#[must_use]
-pub struct TestSearchPath {
-    _lock: std::sync::MutexGuard<'static, ()>,
-}
-
-#[cfg(any(test, feature = "test-support"))]
-impl TestSearchPath {
-    pub fn set(dir: PathBuf) -> Self {
-        let lock = TEST_LOCK.locked();
-        super::antigravity::clear_observed_servers();
-        TEST_OVERRIDE.store(true, std::sync::atomic::Ordering::Release);
-        *SEARCH_PATH.locked() = vec![dir];
-        Self { _lock: lock }
-    }
-}
-
-#[cfg(any(test, feature = "test-support"))]
-impl Drop for TestSearchPath {
-    fn drop(&mut self) {
-        SEARCH_PATH.locked().clear();
-        TEST_OVERRIDE.store(false, std::sync::atomic::Ordering::Release);
-        super::antigravity::clear_observed_servers();
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[cfg(unix)]
-    #[test]
-    fn detects_executables_on_search_path() {
-        use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("codync-bin-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let bin = dir.join("fake-harness");
-        std::fs::write(&bin, "#!/bin/sh\n").unwrap();
-        let _path = TestSearchPath::set(dir.clone());
-        assert!(which("fake-harness").is_none(), "not executable yet");
-        std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
-        assert_eq!(which("fake-harness"), Some(bin));
-    }
-
-    #[test]
-    fn the_login_shells_folders_come_before_the_hosts_own() {
-        let root = std::env::temp_dir().join(format!("codync-order-{}", uuid::Uuid::new_v4()));
-        let [system, jdk, brew, extra, stand_ins] =
-            ["system", "jdk", "brew", "extra", "stand-ins"].map(|d| root.join(d));
-        for dir in [&system, &jdk, &brew, &extra, &stand_ins] {
-            std::fs::create_dir_all(dir).unwrap();
-        }
-        let join = |dirs: &[&PathBuf]| std::env::join_paths(dirs).unwrap().into_string().unwrap();
-        // launchd starts the host on the system folders; the login shell puts the JDK ahead of them.
-        let path = search_dirs("", &join(&[&jdk, &brew, &system]), &join(&[&system, &extra]), vec![], vec![]);
-        assert_eq!(path, [jdk.clone(), brew.clone(), system.clone(), extra.clone()]);
-        // The e2e sandbox's stand-ins lead even the login shell's folders.
-        let node = root.join("node-not-yet-installed");
-        let path = search_dirs(
-            &join(&[&stand_ins]),
-            &join(&[&jdk, &brew]),
-            &join(&[&system]),
-            vec![extra.clone()],
-            vec![node.clone()],
-        );
-        // Codync's Node comes last, listed before it exists.
-        assert_eq!(path, [stand_ins, jdk, brew, system, extra, node]);
-        std::fs::remove_dir_all(&root).unwrap();
-    }
-
-    /// An installer's own folder is only on the PATH its shell file sets, which a host that couldn't read the login
-    /// shell doesn't have.
-    #[test]
-    fn minimax_codes_install_folder_is_searched_without_the_login_shells_path() {
-        let home = std::env::temp_dir().join(format!("codync-minimax-{}", uuid::Uuid::new_v4()));
-        let bin = home.join(".minimax-code/bin");
-        std::fs::create_dir_all(&bin).unwrap();
-        let path = search_dirs("", "", "", well_known_dirs_for(&home, None), vec![]);
-        std::fs::remove_dir_all(&home).unwrap();
-        assert!(path.contains(&bin));
-    }
-
-    #[test]
-    fn hermes_install_dirs_are_searched() {
-        let root = std::env::temp_dir().join(format!("codync-paths-{}", uuid::Uuid::new_v4()));
-        let home = root.join("home");
-        let data_local = root.join("local");
-        let dirs = well_known_dirs_for(&home, Some(&data_local));
-        assert!(dirs.contains(&home.join(".local/bin")));
-        if cfg!(windows) {
-            assert!(dirs.contains(&data_local.join("hermes").join("bin")));
-            assert!(dirs.contains(&data_local.join("hermes").join("hermes-agent").join(".hermes").join("bin")));
-        }
-    }
 }

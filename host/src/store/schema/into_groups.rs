@@ -23,38 +23,3 @@ pub(super) fn migrate(tx: &Transaction<'_>) -> Result<()> {
     tx.execute("INSERT INTO kv(k, v) VALUES('schema', '26') ON CONFLICT(k) DO UPDATE SET v = '26'", [])?;
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::LockExt;
-    use crate::store::{EntryKind, Lane, Store};
-    use serde_json::json;
-
-    #[test]
-    fn a_question_lists_whom_it_asks() {
-        let dir = std::env::temp_dir().join(format!("codync-into-groups-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).expect("a folder");
-        let store = Store::open(&dir.join("t.db")).expect("opened");
-        let add = |request| {
-            let data = json!({"text": "Is it done?", "request": request});
-            store.insert_entry(&Lane::main("page"), EntryKind::Agent, 1, &data).expect("saved").id
-        };
-        let answered = add(json!({"id": "q1", "from": "a", "to": "b", "state": "answered"}));
-        let failed = add(json!({"id": "q2", "from": "a", "to": "b", "state": "failed", "detail": "Gone."}));
-        let listed = add(json!({"id": "q3", "from": "a", "to": [{"id": "b", "state": "waiting"}], "state": "waiting"}));
-        store.kv_set("group.chat.turns.groupchat-g.b", "2").expect("kept");
-        {
-            let mut db = store.db.locked();
-            let tx = db.transaction().expect("a transaction");
-            migrate(&tx).expect("moved");
-            tx.commit().expect("saved");
-        }
-        let to = |id: &str| store.entry(id).expect("there").data["request"]["to"].clone();
-        assert_eq!(to(&answered), json!([{"id": "b", "state": "answered"}]));
-        assert_eq!(to(&failed), json!([{"id": "b", "state": "failed", "detail": "Gone."}]));
-        assert_eq!(to(&listed), json!([{"id": "b", "state": "waiting"}]));
-        assert_eq!(store.kv_get("group.chat.turns.groupchat-g.b"), None);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-}

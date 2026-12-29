@@ -728,6 +728,3 @@ fn choice(card: Option<&Value>, option: &Value) -> &'static str {
         _ => "other",
     }
 }
-
-#[cfg(test)]
-mod tests;

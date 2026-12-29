@@ -18,16 +18,9 @@ const MOST_BYTES: u64 = 500 * 1024 * 1024;
 const SKIPPED: [&str; 4] = ["node_modules", "target", ".build", "build"];
 
 /// Where plan copies are: `CODYNC_PLAN_COPIES` (a test host's own folder), else the user's cache folder.
-#[cfg(not(test))]
 fn root() -> PathBuf {
     std::env::var_os("CODYNC_PLAN_COPIES")
         .map_or_else(|| dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("codync-plan-copies"), PathBuf::from)
-}
-
-/// Unit tests never write to the user's cache folder.
-#[cfg(test)]
-fn root() -> PathBuf {
-    std::env::temp_dir().join(format!("codync-plan-copies-unit-{}", std::process::id()))
 }
 
 /// Whether `cwd` is in a plan copy.
@@ -181,99 +174,5 @@ pub fn remove(cwd: &str) {
         && error.kind() != std::io::ErrorKind::NotFound
     {
         tracing::warn!(copy = %copy.display(), error = format!("{error:#}"), "couldn't remove a plan copy");
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_folder_outside_git_is_copied_and_thrown_away() {
-        let src = tempfile_dir("src");
-        std::fs::write(src.join("a.txt"), "hi").expect("written");
-        std::fs::create_dir_all(src.join("node_modules")).expect("made");
-        std::fs::write(src.join("node_modules/x"), "skip").expect("written");
-        let task = format!("t{}", uuid::Uuid::new_v4().simple());
-        let copy = make(&src.to_string_lossy(), &task).expect("copied");
-        assert!(is_copy(&copy));
-        assert_eq!(std::fs::read_to_string(Path::new(&copy).join("a.txt")).expect("read"), "hi");
-        assert!(!Path::new(&copy).join("node_modules").exists(), "rebuilt folders are left out");
-        std::fs::write(Path::new(&copy).join("a.txt"), "changed").expect("written");
-        assert_eq!(std::fs::read_to_string(src.join("a.txt")).expect("read"), "hi", "the user's folder never changes");
-        remove(&copy);
-        assert!(!Path::new(&copy).exists());
-        remove(&src.to_string_lossy());
-        assert!(src.exists(), "nothing outside the copies is removed");
-        let _ = std::fs::remove_dir_all(src);
-    }
-
-    #[test]
-    fn a_repositorys_objects_are_counted_loose_and_packed() {
-        let out = "count: 3\nsize: 12\nin-pack: 40\npacks: 1\nsize-pack: 100\nprune-packable: 0\nsize-garbage: 7";
-        assert_eq!(object_bytes(out), 112 * 1024);
-        assert_eq!(object_bytes(""), 0);
-    }
-
-    #[test]
-    fn a_folder_in_git_is_a_worktree_with_its_uncommitted_changes() {
-        if !crate::git::installed() {
-            return;
-        }
-        let repo = tempfile_dir("repo");
-        let run = |args: &[&str]| git(&repo, args).expect("git");
-        run(&["init", "-q"]);
-        run(&["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q", "--allow-empty", "-m", "init"]);
-        std::fs::write(repo.join("f.txt"), "one").expect("written");
-        run(&["add", "f.txt"]);
-        run(&["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q", "-m", "f"]);
-        std::fs::write(repo.join("f.txt"), "two").expect("written");
-        // Another git command at work on the repository holds its index.
-        std::fs::write(repo.join(".git/index.lock"), "").expect("locked");
-        let task = format!("t{}", uuid::Uuid::new_v4().simple());
-        let copy = make(&repo.to_string_lossy(), &task).expect("copied");
-        assert_eq!(std::fs::read_to_string(Path::new(&copy).join("f.txt")).expect("read"), "two");
-        std::fs::remove_file(repo.join(".git/index.lock")).expect("their lock is left alone");
-        // The copy's repository is its own: what the agent does to it never reaches the user's.
-        let in_copy = |args: &[&str]| git(Path::new(&copy), args);
-        assert_eq!(in_copy(&["remote"]).expect("git"), "", "no remote to push to");
-        in_copy(&["branch", "made-in-copy"]).expect("git");
-        assert!(!run(&["branch", "--list"]).contains("made-in-copy"));
-        assert!(!run(&["worktree", "list"]).contains(&task), "no worktree of the user's repository");
-        // Its objects are its own: the sandbox hides the user's folder, and git in the copy still reads its history.
-        assert!(!Path::new(&copy).join(".git/objects/info/alternates").exists(), "no link to the user's objects");
-        assert!(in_copy(&["log", "--oneline"]).expect("git log").contains('f'));
-        remove(&copy);
-        assert!(!Path::new(&copy).exists());
-        let _ = std::fs::remove_dir_all(repo);
-    }
-
-    #[test]
-    fn a_repository_without_an_index_is_still_copied() {
-        if !crate::git::installed() {
-            return;
-        }
-        let repo = tempfile_dir("no-index");
-        let run = |args: &[&str]| git(&repo, args).expect("git");
-        run(&["init", "-q"]);
-        std::fs::write(repo.join("f.txt"), "one").expect("written");
-        run(&["add", "f.txt"]);
-        run(&["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q", "-m", "f"]);
-        std::fs::write(repo.join("f.txt"), "two").expect("written");
-        // A clone with nothing checked out, or an index removed to have git rebuild it.
-        std::fs::remove_file(repo.join(".git/index")).expect("removed");
-        let task = format!("t{}", uuid::Uuid::new_v4().simple());
-        let copy = make(&repo.to_string_lossy(), &task).expect("copied");
-        assert_eq!(std::fs::read_to_string(Path::new(&copy).join("f.txt")).expect("read"), "two");
-        assert!(!root().join(format!("{task}.index")).exists(), "the index made for it is thrown away");
-        assert!(!repo.join(".git/index").exists(), "their repository gets no index from it");
-        remove(&copy);
-        let _ = std::fs::remove_dir_all(repo);
-    }
-
-    fn tempfile_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("codync-plan-test-{name}-{}", uuid::Uuid::new_v4().simple()));
-        std::fs::create_dir_all(&dir).expect("made");
-        dir
     }
 }

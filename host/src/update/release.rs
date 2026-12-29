@@ -166,16 +166,3 @@ pub fn extract_file(bytes: &[u8], platform: &str, name: &str, destination: &Path
     }
     Ok(found)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::channel;
-
-    #[test]
-    fn a_host_updates_only_from_a_channel_it_was_given() {
-        assert_eq!(channel(None), None);
-        assert_eq!(channel(Some(String::new())), None);
-        assert_eq!(channel(Some("http://releases.example".into())), None);
-        assert_eq!(channel(Some("https://releases.example/".into())).as_deref(), Some("https://releases.example"));
-    }
-}

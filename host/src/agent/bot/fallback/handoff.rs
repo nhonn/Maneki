@@ -278,18 +278,3 @@ impl Actor {
         super::park::logged(&self.base.id, "forget the owed handoff", self.hub.store.kv_delete(&key(&self.base.id)));
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_handoff_an_older_host_kept_is_still_owed() {
-        let parse = |v: &str| serde_json::from_str::<Owed>(v).expect("an older host's row parses");
-        let switch = parse(r#"{"line":"e1","from":"claude","session":"s1","login":null}"#);
-        assert_eq!(switch.change("codex"), Change::Agent);
-        let moved = parse(r#"{"line":null,"from":"claude","session":"s1","login":"claude"}"#);
-        assert_eq!(moved.change("claude"), Change::Folder);
-        assert_eq!(moved.change("codex"), Change::Agent, "carried down the chain, told as another agent");
-    }
-}

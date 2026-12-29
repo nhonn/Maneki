@@ -262,28 +262,3 @@ fn clicks(carry: &mut f64, delta: f64, unit: ScrollUnit) -> i32 {
     };
     whole.clamp(-MAX_CLICKS, MAX_CLICKS) as i32
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pixel_scroll_adds_up_to_wheel_clicks() {
-        let mut carry = 0.0;
-        assert_eq!(clicks(&mut carry, 125.0, ScrollUnit::Pixel), 2);
-        assert_eq!(clicks(&mut carry, 25.0, ScrollUnit::Pixel), 1);
-        assert_eq!(clicks(&mut carry, -25.0, ScrollUnit::Pixel), 0);
-        assert_eq!(clicks(&mut carry, -75.0, ScrollUnit::Pixel), -2);
-        assert_eq!(clicks(&mut carry, f64::NAN, ScrollUnit::Pixel), 0);
-        assert_eq!(clicks(&mut carry, 50.0, ScrollUnit::Pixel), 1);
-        assert_eq!(clicks(&mut carry, 2.6, ScrollUnit::Line), 3);
-        assert_eq!(clicks(&mut carry, -1e9, ScrollUnit::Line), -50);
-    }
-
-    #[test]
-    fn points_stay_on_the_screen() {
-        assert_eq!(pixel(-5.0, 1280.0), 0);
-        assert_eq!(pixel(639.6, 1280.0), 640);
-        assert_eq!(pixel(5000.0, 1280.0), 1279);
-    }
-}

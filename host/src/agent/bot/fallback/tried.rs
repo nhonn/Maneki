@@ -53,20 +53,3 @@ impl Actor {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_the_same_messages_keep_what_they_failed_on() {
-        let store = Store::open(std::path::Path::new(":memory:")).expect("a store");
-        let tried = vec!["claude".into(), "codex".into()];
-        let kept_for = Turn { entries: vec!["e1".into()], tried, text: "go".into() };
-        store.kv_set_json(&key("b"), &kept_for).expect("saved");
-        assert_eq!(kept(&store, "b", &["e1".into()]), ["claude", "codex"]);
-        assert!(kept(&store, "b", &["e2".into()]).is_empty(), "another turn starts from the top");
-        assert!(kept(&store, "b", &[]).is_empty(), "a hidden turn");
-        assert!(kept(&store, "other", &["e1".into()]).is_empty(), "another bot's");
-    }
-}

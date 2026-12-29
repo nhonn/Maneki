@@ -45,7 +45,7 @@ If you open one:
 - Open it against `dev`, never `main`.
 - Give it a [Conventional Commit](https://www.conventionalcommits.org/) title, such as `fix(host): keep the queue`,
   and fill in the template's *Validation* section: CI checks both.
-- Read [AGENTS.md](AGENTS.md) for how the code is laid out and what a change has to include (tests, every client a UI
+- Read [AGENTS.md](AGENTS.md) for how the code is laid out and what a change has to include (every client a UI
   change reaches, docs).
 
 Every pull request and issue gets a security check first, then we read it and decide whether to build our own version

@@ -36,12 +36,6 @@ class, media query or the page's own value takes effect. The style sheet it adds
 with text or an address in it: the data of a picture or a font written there has a "5vh" in it sooner or later, and would
 break. A script that reads `innerHeight` gets the whole window too (on the iPhone, what is below the bar).
 
-**Tests.** Every kind of page is in [artifact-pages.json](../../reference/fixtures/artifact-pages.json), each with a
-button `#last` at its end that must stay clear, and is run once in each engine: `artifact-layouts.spec.ts` (Chromium) and
-`ArtifactPageTests.swift` (WebKit). `style` goes in before the page's own, `gap` is how far above the box the button ends
-(0 when left out), a `long` page shows its button only once scrolled there, and one with `quirks` has no doctype. The
-desktop spec also runs one the way an old Android WebView does, which knows neither `lvh` nor `:where`.
-
 ## iPhone
 
 - WebKit is told of the bar only (`obscuredContentInsets`), which starts the page below it. The bottom is left to the

@@ -8,26 +8,26 @@ The remote channel, account approval and relay implementation exist. You can beg
 
 ## Contents
 
-- [Which cloud a change is tested on](#which-cloud-a-change-is-tested-on)
+- [Which cloud a change is walked on](#which-cloud-a-change-is-walked-on)
 - [Prerequisites](#prerequisites)
 - [Prove traffic uses the relay](#prove-traffic-uses-the-relay)
 - [Scenario checklist](#scenario-checklist)
-- [Repeatable local integration](#repeatable-local-integration)
+- [Real phones against a local cloud](#real-phones-against-a-local-cloud)
 - [Troubleshooting](#troubleshooting)
 
-## Which cloud a change is tested on
+## Which cloud a change is walked on
 
 `dev-api.codync.dev` is shared: every session's sandboxes started with `--cloud`, the owner's Codync Dev on the Mac
 and phones, and the Dev cloud computers use it. So it runs only code merged into `dev`, and a branch never deploys
 there.
 
-| What changed | Tested against | How |
+| What changed | Walked against | How |
 |---|---|---|
-| `cloud/` on a branch (a worktree) | that worktree's own local Cloudflare Worker (`wrangler dev --env local`, a local D1, its own port); `npm run dev` in `apps/desktop` starts one for the sandbox by itself | `npm run e2e` (a real host, a fake agent, test tokens), [real phones against a local cloud](#real-phones-against-a-local-cloud), and for cloud computers `npm run e2e:cloud` or `npm run cloud:stack` ([cloud computer testing](cloud-computer-testing.md)) |
+| `cloud/` on a branch (a worktree) | that worktree's own local Cloudflare Worker (`wrangler dev --env local`, a local D1, its own port); `npm run dev` in `apps/desktop` starts one for the sandbox by itself | [real phones against a local cloud](#real-phones-against-a-local-cloud), and for cloud computers `npm run cloud:stack` ([cloud computer testing](cloud-computer-testing.md)) |
 | only the apps or the host | the dev cloud as deployed | Codync Dev builds, or a worktree sandbox with `npm run dev -- --cloud` |
 | `cloud/` merged into `dev` | `dev-api.codync.dev` | CI deploys it after the push to `dev` (migrations first, routes checked: `cloudflare-deploy.yml`), so `dev-api` always runs what `dev` has ([deploying from CI](environments-and-deployment/deploying-from-ci.md#deploying-from-ci)) |
 | `cloud/` released | `api.codync.dev` | CI deploys it after the merge into `main`, and Auto Tag tags the release only once that succeeded, so no host ships ahead of its cloud |
-| `relay/` (push) or `discord/` | their tests (`npm test`); each has one production Cloudflare Worker that dev phones and hosts share too, with no dev env | CI deploys them after the merge into `main` (the same run as `cloud/`), then check the real path ([releasing Cloudflare Worker changes](environments-and-deployment.md#releasing-cloudflare-worker-changes)); nothing deploys them after a merge into `dev` |
+| `relay/` (push) or `discord/` | nothing before the merge: each has one production Cloudflare Worker that dev phones and hosts share too, with no dev env | CI deploys them after the merge into `main` (the same run as `cloud/`), then check the real path ([releasing Cloudflare Worker changes](environments-and-deployment.md#releasing-cloudflare-worker-changes)); nothing deploys them after a merge into `dev` |
 
 - **A worktree sandbox picks by itself**: `npm run dev` gives the sandbox its own local cloud when the branch changes
   `cloud/` against `origin/dev` (committed or not; not on Windows yet), and leaves the dev cloud off otherwise; `--local-cloud` and `--cloud`
@@ -87,22 +87,7 @@ Record app/host versions, cloud environment, route, network, scenario and observ
 
 Mailbox is for eligible offline `send` messages, not general offline RPC. Retry/deduplication uses `clientNonce`; do not infer mailbox success merely from a local pending bubble. APNs uses the separate `relay/` service, so relay chat passing does not prove push delivery.
 
-## Repeatable local integration
-
-```sh
-cargo build --manifest-path host/Cargo.toml
-cd cloud
-npm ci
-npm test
-npm run typecheck
-env -u CODYNC_CLOUD npm run e2e
-```
-
-The integration runner starts an isolated Wrangler service and real host with temporary state, generated test authentication and a fake ACP agent. `CODYNC_HOST_BIN` can select the host binary; `CODYNC_E2E_CLOUD_PORT` selects the local cloud port. It covers relay pairing/chat/reconnect, mailbox cancellation/deduplication, account claims/approval/revocation, direct channels and bearer access boundaries. Non-loopback rejection coverage can be skipped when no suitable interface exists; inspect the output.
-
-This runner does not validate a deployed Cloudflare Worker, actual Google consent, APNs or iOS background behavior. Cloud CI runs unit/type checks; run this integration command explicitly for the complete local scenario.
-
-### Real phones against a local cloud
+## Real phones against a local cloud
 
 To walk a cloud change on the iPhone and Android apps before it is deployed (for example the device certificates and short pairing codes of 2.36.0), run Wrangler so it trusts the dev Clerk instance's tokens, and point a host and the debug apps at it. Debug builds of both apps accept plain `http` to `127.0.0.1`/`localhost` as a cloud.
 
