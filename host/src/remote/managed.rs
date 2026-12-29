@@ -12,7 +12,6 @@
 
 use crate::LockExt;
 use crate::analytics::{self, SleepOutcome};
-use crate::environment::Environment;
 use crate::hub::Hub;
 use crate::remote::cloud::{self, CloudError};
 use crate::store::Store;
@@ -129,7 +128,7 @@ pub fn update_to(hub: &Hub, order: UpdateOrder) {
     if !newer(&order.version, env!("CARGO_PKG_VERSION")) {
         return;
     }
-    if let Err(e) = Environment::current().require_release_updates() {
+    if let Err(e) = update::require_updates() {
         tracing::warn!(version = order.version, error = format!("{e:#}"), "ignoring the cloud's update");
         return;
     }

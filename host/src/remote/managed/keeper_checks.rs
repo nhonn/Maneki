@@ -5,7 +5,6 @@
 use super::{is_managed, newer};
 use crate::agent::bot::Cmd;
 use crate::analytics::{self, KeeperState};
-use crate::environment::Environment;
 use crate::hub::Hub;
 use crate::keeper::client;
 use std::sync::Arc;
@@ -86,7 +85,7 @@ async fn sudo_works() -> bool {
 /// The keeper updates only when asked: a host newer than it (a release the cloud ordered) has it follow.
 async fn follow_host(hub: &Arc<Hub>, keeper: &str) {
     let host = env!("CARGO_PKG_VERSION");
-    if Environment::current().require_release_updates().is_err() || !newer(host, keeper) {
+    if crate::update::require_updates().is_err() || !newer(host, keeper) {
         return;
     }
     let asked = hub.clone();

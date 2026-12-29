@@ -93,10 +93,9 @@ impl Environment {
         }
     }
 
-    /// Refuses on a development build, and on one with no release channel (`update::release::releases`).
     pub fn require_release_updates(self) -> anyhow::Result<()> {
         anyhow::ensure!(self == Self::Main, "a development build does not install production updates; rebuild it");
-        crate::update::release::releases().map(|_| ())
+        Ok(())
     }
 }
 
@@ -125,6 +124,6 @@ mod tests {
             assert_ne!(main, dev);
         }
         assert!(Dev.require_release_updates().is_err());
-        assert!(Main.require_release_updates().is_err(), "no release channel is built in");
+        assert!(Main.require_release_updates().is_ok());
     }
 }
