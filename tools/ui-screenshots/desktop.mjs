@@ -29,8 +29,9 @@ const runner = (app, signal) => (file, args, env) =>
 /** Writes the pictures of the checkout at `root` to `out`; `head`, the checkout of the change, lends its browser. */
 export async function take(root, out, head, { signal } = {}) {
   const app = join(root, 'apps/desktop')
-  const suite = join(app, 'screenshots/playwright.config.ts')
-  if (!existsSync(suite)) return
+  // A base from before the suite moved out of `e2e` still has it there.
+  const suite = ['screenshots', 'e2e/screenshots'].map((dir) => join(app, dir, 'playwright.config.ts')).find((file) => existsSync(file))
+  if (!suite) return
   const run = runner(app, signal)
   const modules = join(app, 'node_modules')
   const lent = join(head, 'apps/desktop')

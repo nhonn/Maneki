@@ -100,7 +100,9 @@ export async function take(root, out, head, { signal = new AbortController().sig
     // A call shows what it says without the microphone, instead of iOS asking for it.
     await run('xcrun', ['simctl', 'privacy', udid, 'revoke', 'microphone', APP])
     await steady(udid, signal, resetTimeout, patience)
-    await run('xcodebuild', ['test-without-building', '-xctestrun', built, '-destination', `id=${udid}`, '-parallel-testing-enabled', 'NO', '-resultBundlePath', join(own, 'result.xcresult')], {
+    // Only the pictures: a base may still have tests beside them.
+    const only = ['testLight', 'testDark'].map((test) => `-only-testing:Screenshots/Screenshots/${test}`)
+    await run('xcodebuild', ['test-without-building', '-xctestrun', built, '-destination', `id=${udid}`, '-parallel-testing-enabled', 'NO', ...only, '-resultBundlePath', join(own, 'result.xcresult')], {
       TEST_RUNNER_CODYNC_SCREENSHOTS_DIR: out,
       TEST_RUNNER_CODYNC_UI_STORY: join(root, 'docs/reference/fixtures/ui-story.json'),
       TEST_RUNNER_CODYNC_STORY_CLOCK: clock,
