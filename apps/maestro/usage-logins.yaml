@@ -18,12 +18,6 @@ tags:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - tapOn: "Settings"
 - tapOn: "Usage limits.*"
 - assertVisible: "Work"

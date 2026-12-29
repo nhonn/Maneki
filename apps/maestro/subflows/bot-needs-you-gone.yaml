@@ -8,11 +8,3 @@ appId: com.pokai.Codync.ios.dev
       - assertNotVisible:
           id: "dot-needsYou"
           text: ".*${BOT}.*"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertNotVisible:
-          id: "dot-needsYou"
-          childOf:
-            containsChild: "${BOT}"

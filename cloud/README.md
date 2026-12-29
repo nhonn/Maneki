@@ -87,7 +87,7 @@ Every secret across the Workers, GitHub and local files, and what to do when one
 | `HOST_RELEASES_URL` | var, dev only | the release channel cloud computers install and update from; unset: GitHub's releases ([dev release channel](../docs/guides/development.md#dev-release-channel)) |
 | `CLOUD_HOST_ENV`, `CLOUD_HOST_BINARY_URL`, `CLOUD_MACHINE_PREFIX` | var, dev/e2e only | a cloud computer's host service environment (`CODYNC_…=value`, e.g. its cloud URL, analytics off); a host build to boot instead of the release; the machine name prefix ([cloud computer testing](../docs/guides/cloud-computer-testing.md)) |
 | `HOST_FLOOR`, `HOST_FLOOR_REASON` | var, emergencies only | cloud hosts below it update at once; self-hosted ones below it get `426 hostUpdateRequired` at registration |
-| `APP_FLOOR_IOS`, `APP_FLOOR_ANDROID`, `APP_FLOOR_DESKTOP`, `APP_FLOOR_REASON` | var, emergencies only | apps below their platform's floor get `426 appUpdateRequired` on every request |
+| `APP_FLOOR_IOS`, `APP_FLOOR_DESKTOP`, `APP_FLOOR_REASON` | var, emergencies only | apps below their platform's floor get `426 appUpdateRequired` on every request |
 
 Cloud computers (`src/routes/cloud-computers.ts`, provider calls in the sans-I/O `machines/` package) are
 tested end to end on a real Boat sandbox with `npm run e2e:cloud`, and with the real apps against a local cloud with

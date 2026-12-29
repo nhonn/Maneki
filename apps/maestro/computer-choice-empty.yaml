@@ -2,9 +2,9 @@
 # Needs a phone that hasn't finished setup, signed in with `npm run phone-account` to a sandbox whose account has no
 # computer (`npm run dev` without `--cloud`, docs/guides/dev-app.md), so it keeps the app's state: run it apart from
 # `smoke`, whose welcome flow clears that state.
-# One flow for iPhone and Android (docs/guides/test-stack.md):
+# How it runs (docs/guides/test-stack.md):
 #   node tools/maestro-run.mjs --flows computer-choice-empty.yaml
-# maestro-run: not in CI: needs a phone signed in to an account; tools/ci-e2e-account.sh runs it, on Android only.
+# maestro-run: not in CI: needs a phone signed in to an account.
 appId: com.pokai.Codync.ios.dev
 tags:
   - computer-choice-empty
@@ -15,12 +15,6 @@ tags:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - extendedWaitUntil:
     visible: "Install Codync.*"
     timeout: 20000

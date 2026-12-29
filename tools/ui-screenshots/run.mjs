@@ -2,7 +2,7 @@
 // Takes the pictures of a platform's screens before and after this checkout's change, and compares them
 // (docs/guides/ui-screenshots.md):
 //
-//   node tools/ui-screenshots/run.mjs <desktop|android|ios> [--base <commit>]
+//   node tools/ui-screenshots/run.mjs <desktop|ios> [--base <commit>]
 //
 // "After" is the checkout as it is, uncommitted changes included; "before" is its merge base with origin/dev, checked
 // out beside it, unless --base names another commit. Both are drawn on this computer: pictures of two computers differ.
@@ -23,7 +23,7 @@ const root = resolve(import.meta.dirname, '../..')
 const KEPT = 12
 
 const { positionals: [platform], values } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' } } })
-if (!Object.hasOwn(platforms, platform)) throw new Error('run.mjs needs a platform: desktop, android or ios')
+if (!Object.hasOwn(platforms, platform)) throw new Error('run.mjs needs a platform: desktop or ios')
 const app = await import(`./${platform}.mjs`)
 const { drawnBy = () => '' } = app
 const out = join(import.meta.dirname, 'out', platform)

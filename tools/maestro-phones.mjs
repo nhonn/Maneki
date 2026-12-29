@@ -1,12 +1,10 @@
 // What a phone needs from maestro-run.mjs, by its kind (docs/guides/test-stack/maestro.md): how Maestro reaches
-// that phone and no other, and what an iPhone simulator needs around flows that an Android emulator doesn't. A phone here
-// is {kind: 'ios' | 'android', id: its udid or adb serial, device: its name when it is the sandbox's own}.
+// that phone and no other, and what an iPhone simulator needs around flows. A phone here is {kind: 'ios', id: its udid,
+// device: its name when it is the sandbox's own}.
 import { execFile } from 'node:child_process'
 import { connect } from 'node:net'
 import { promisify } from 'node:util'
-import { adbPath } from './android-emulator.mjs'
 import { phones as kinds, runningSerial } from './sandbox-phones.mjs'
-import { until } from './until.mjs'
 
 /** The iPhone app the flows drive (`appId` in their headers). */
 const IOS_APP = 'com.pokai.Codync.ios.dev'
@@ -31,10 +29,10 @@ export function sandboxPhones(sandbox, names) {
   })
 }
 
-/** The phone of this udid or adb serial. */
-export const phoneOf = (id) => ({ kind: /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/i.test(id) ? 'ios' : 'android', id })
+/** The phone of this udid. */
+export const phoneOf = (id) => ({ kind: 'ios', id })
 
-/** Throws once the sandbox's phone isn't this one any more: it was stopped, or its serial went to another emulator. */
+/** Throws once the sandbox's phone isn't this one any more: it was stopped. */
 export function mustStillRun({ kind, id, device }) {
   if (device && kinds[kind].serialOf(device) !== id) throw new Error(`"${device}" no longer runs as ${id}: start it again and rerun.`)
 }
@@ -46,63 +44,31 @@ const inUse = (port) => new Promise((resolve) => {
   socket.once('error', () => resolve(false))
 })
 
-/** How long an Android phone may stay out of adb's reach: a cold boot on a busy computer takes minutes. */
-const ADB_REACH = 300_000
-
-/**
- * Waits until the adb server reaches every Android phone it lists. Maestro asks each of them before it starts on its own,
- * and finds none at all while one is `offline` (an emulator that boots or shuts down) or `unauthorized`.
- */
-async function adbReachesAll(signal) {
-  let silent = []
-  await until(async () => {
-    signal.throwIfAborted()
-    const { stdout } = await run(adbPath(), ['devices'], { encoding: 'utf8' })
-    silent = stdout.split('\n').slice(1).filter((line) => /\t(?!device$)/.test(line.trim())).map((line) => line.trim().replace('\t', ' '))
-    return !silent.length
-  }, { timeout: ADB_REACH, every: 500 }).catch((error) => {
-    throw silent.length && !signal.aborted ? new Error(`adb doesn't reach ${silent.join(', ')}, and Maestro finds no phone at all until it does: stop or unplug that one.`) : error
-  })
-}
-
 /**
  * What points Maestro at this phone alone: the options beside its `--device`. `lane` is a number no other run's
- * phone has.
- *
- * iPhone: the simulators share the Mac's network, so each driver gets a port of its own. A driver still there from a
+ * phone has. The simulators share the Mac's network, so each driver gets a port of its own. A driver still there from a
  * killed run is passed over: Maestro would take it for its own and drive that other simulator.
- *
- * Android: through the adb server, once that reaches every phone it lists. The emulator's own adb port would pass that
- * list over, but the emulator drops a connection there in the middle of a large file, and Maestro reads the whole app off
- * the phone each time it opens it (2026-12-23). With `--host`, a phone that isn't listed ends Maestro at once; without it,
- * Maestro takes whichever phone it finds first.
  */
-export async function reach({ kind, id }, lane, signal) {
-  if (kind === 'ios') {
-    let port = DRIVER_PORT + lane
-    while (await inUse(port)) port += 100
-    return ['--driver-host-port', String(port)]
-  }
-  await adbReachesAll(signal)
-  return ['--host', 'localhost']
+export async function reach(lane) {
+  let port = DRIVER_PORT + lane
+  while (await inUse(port)) port += 100
+  return ['--driver-host-port', String(port)]
 }
 
 /**
- * Answers what iOS would ask or show over the flows (Android has neither), as a person's tap would.
+ * Answers what iOS would ask or show over the flows, as a person's tap would.
  * - "Open in “Codync Dev”?", before the flows open their links. Left to a flow, it can come up after the flow has stopped
  *   looking for it, and then covers the screen for every flow after that one too.
  * - "Speed up your typing by sliding your finger …", which takes the keyboard's place the first time a new simulator is
  *   typed on, so no key was there for the flow that typed first (cloud-assistants on GitHub's Mac, 2026-12-25).
  */
-export async function answerSystem({ kind, id }) {
-  if (kind !== 'ios') return
+export async function answerSystem({ id }) {
   await simctl('spawn', id, 'defaults', 'write', ...LINK_ANSWER)
   await simctl('spawn', id, 'defaults', 'write', ...TYPING_TIP_SHOWN)
 }
 
-/** Boots the simulator again after Maestro's driver went away (an emulator is left as it is). */
-export async function bootAgain({ kind, id }) {
-  if (kind !== 'ios') return
+/** Boots the simulator again after Maestro's driver went away. */
+export async function bootAgain({ id }) {
   console.log(`\n== Maestro's driver is gone: booting simulator ${id} again`)
   await simctl('shutdown', id).catch((error) => console.error(error.message))
   await simctl('bootstatus', id, '-b').catch((error) => console.error(error.message))
@@ -116,16 +82,13 @@ export function reduceMotionBack(before) {
 /**
  * Readies the phone for flows that clear the app's state; resolves to what undoes it.
  *
- * iPhone: its Keychain is emptied. Clearing an app's state reinstalls it, and iOS keeps an app's Keychain across a
+ * Its Keychain is emptied. Clearing an app's state reinstalls it, and iOS keeps an app's Keychain across a
  * reinstall, so a simulator signed in before came back signed in ("Connect a computer" in place of the welcome). The app
  * is stopped first, so a running one can't write its session back. And Reduce Motion goes on: these flows sit on the
  * welcome screen, whose bots never stop moving, and without a GPU (CI's macOS runners) drawing them took the whole
  * machine, and one look at that screen up to three minutes (sign-in-cancel, 2026-12-16). Apps read it at launch.
- *
- * Android: nothing. Its clear takes the sign-in with it.
  */
-export async function readyToClear({ kind, id }) {
-  if (kind !== 'ios') return () => {}
+export async function readyToClear({ id }) {
   console.log(`\n== Emptying simulator ${id}'s Keychain, so the cleared app starts signed out`)
   // It may not be running.
   await simctl('terminate', id, IOS_APP).catch(() => {})

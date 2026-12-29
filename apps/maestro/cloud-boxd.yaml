@@ -18,12 +18,6 @@ env:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # An account with no computer starts on first-run setup's install page, which it skips to reach the bots.
 - extendedWaitUntil:
     visible: "(Install Codync.*|Skip|No bots yet|Manage computers|.*Filter conversations.*)"

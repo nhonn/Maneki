@@ -33,11 +33,6 @@ onFlowComplete:
       # A tap on the chat closes the keyboard (Maestro's hideKeyboard swipes, which scrolls the chat).
       - tapOn:
           point: "50%,30%"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - waitForAnimationToEnd
 - assertVisible: "Reply 60"
 # Scrolled up, the message being read stays while the keyboard comes and goes and a reply arrives.
@@ -56,11 +51,6 @@ onFlowComplete:
       # A tap on the chat closes the keyboard (Maestro's hideKeyboard swipes, which scrolls the chat).
       - tapOn:
           point: "50%,30%"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - waitForAnimationToEnd
 - assertVisible: "Message 50"
 - takeScreenshot: chat-keyboard-scrolled
@@ -89,8 +79,3 @@ onFlowComplete:
       # A tap on the chat closes the keyboard (Maestro's hideKeyboard swipes, which scrolls the chat).
       - tapOn:
           point: "50%,30%"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard

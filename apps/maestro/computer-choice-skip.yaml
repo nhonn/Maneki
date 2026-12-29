@@ -2,7 +2,7 @@
 # doesn't come back after a relaunch.
 # Starts where computer-choice.yaml does (a phone that hasn't finished setup, `npm run phone-account`, `npm run dev -- --cloud` or its own local cloud, then **Add to account** in its window).
 # Skipping finishes setup, so it runs on its own fresh setup, apart from `smoke` and computer-choice.
-# One flow for iPhone and Android (docs/guides/test-stack.md):
+# How it runs (docs/guides/test-stack.md):
 #   node tools/maestro-run.mjs --flows computer-choice-skip.yaml
 # maestro-run: not in CI: needs an account that has a computer.
 appId: com.pokai.Codync.ios.dev
@@ -15,12 +15,6 @@ tags:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - extendedWaitUntil:
     visible: "Connect a computer"
     timeout: 20000
@@ -35,13 +29,6 @@ tags:
       - stopApp: com.pokai.Codync.ios.dev
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - stopApp: com.pokai.Codync.android.dev
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - extendedWaitUntil:
     visible: "Settings"
     timeout: 20000

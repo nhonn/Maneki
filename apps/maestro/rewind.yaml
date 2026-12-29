@@ -26,12 +26,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # A bot made a moment ago can take a while to reach the phone's list.
 - extendedWaitUntil:
     visible: ${output.bot.name}
@@ -52,11 +46,6 @@ onFlowComplete:
       - longPressOn:
           text: "rw-two"
           point: "85%,50%"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - longPressOn: "rw-two"
 - tapOn: "Rewind to here"
 - assertVisible: "Rewind to this message?"
 - assertVisible: ".*Messages to other bots, tasks, routines and files made since stay.*"

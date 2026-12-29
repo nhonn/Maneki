@@ -22,16 +22,6 @@ tags:
           visible: "Chain ios"
           timeout: 60000
       - tapOn: "Chain ios"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-      - extendedWaitUntil:
-          visible: "Chain android"
-          timeout: 60000
-      - tapOn: "Chain android"
 - extendedWaitUntil:
     visible: "This work paused because its agent is near its usage limit. Continue to let it go on."
     timeout: 20000

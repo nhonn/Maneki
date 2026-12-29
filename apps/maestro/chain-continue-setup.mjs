@@ -1,10 +1,10 @@
-// The computer's side of `chain-continue.yaml`: for each phone, two bots on host/tests/fixtures/team_agent.py hand a
+// The computer's side of `chain-continue.yaml`: two bots on host/tests/fixtures/team_agent.py hand a
 // chain back and forth (each folder's handoff.json names the other), past the 8 handoffs that once stopped it, until
 // the first bot's agent (Claude Code, the scripted agent standing in) nears its usage limit, which leaves a Continue
 // notice in the first bot's chat. The agent reads handoff.json from its folder, which a flow's script can't
 // write, so this runs before the Maestro run and stays up; Ctrl-C deletes the bots and their folders.
 //   node apps/maestro/chain-continue-setup.mjs <sandbox port> "$(cat ~/.codync-dev-<sandbox name>/token)" &
-// Once it prints the `-e CHAIN_IOS=… -e CHAIN_ANDROID=…` line, pass that to the Maestro run.
+// Once it prints the `-e CHAIN_IOS=…` line, pass that to the Maestro run.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { until } from '../../tools/until.mjs'
@@ -39,9 +39,9 @@ leavingNothing(async () => {
 
 // A reading left by an earlier run that never cleaned up (it lasts an hour) would pause the chain at once.
 await claudeUsage(0)
-// The flow opens "Chain ios" / "Chain android" by the phone's platform.
+// The flow opens "Chain ios".
 const ids = {}
-for (const platform of ['ios', 'android']) {
+for (const platform of ['ios']) {
   const first = await bot(`Chain ${platform}`, 'claude')
   // The usage brake is off unless the user turns it on.
   await api('updateBot', { id: first.id, pauseNearLimit: true })
@@ -63,6 +63,6 @@ for (const platform of ['ios', 'android']) {
   await claudeUsage(95)
   await until(async () => (await history()).some((e) => e.data.continueChain === true), { timeout: 60_000, what: `the Continue notice for ${platform}` })
 }
-console.log(`-e CHAIN_IOS=${ids.ios} -e CHAIN_ANDROID=${ids.android}`)
+console.log(`-e CHAIN_IOS=${ids.ios}`)
 // Stay up until Ctrl-C, whose handler deletes the bots and clears the usage reading.
 setInterval(() => {}, 1 << 30)

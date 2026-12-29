@@ -163,12 +163,12 @@ export const CHECKS = [
   {
     name: 'agent-brands',
     run: (src) => drift(src, BRAND_TABLES),
-    message: "Keep the agents' brand tables the same (ids, colors, gradient stops and directions) in desktop `components/agent-brands.ts`, CodyncKit `Design/AgentBrand.swift` and Android `AgentIcon.kt`, each row written like the table's others (docs/design/visual-language.md#agent-logos).",
+    message: "Keep the agents' brand tables the same (ids, colors, gradient stops and directions) in desktop `components/agent-brands.ts` and CodyncKit `Design/AgentBrand.swift`, each row written like the table's others (docs/design/visual-language.md#agent-logos).",
   },
   {
     name: 'design-scale',
     run: (src) => [...drift(src, SPACING_TABLES), ...drift(src, RADIUS_TABLES)],
-    message: "Keep the design's spacing steps and corner radii the same in the visual language's tables (Spacing, Shape) and in every client's tokens (desktop `styles/theme.css` and the type `Space` in `lib/design-values.ts`, CodyncKit `Design/DesignValues.swift`, Android `design/DesignValues.kt`). A new step needs a job that repeats on every client and that no neighbour does (docs/design/visual-language.md#spacing).",
+    message: "Keep the design's spacing steps and corner radii the same in the visual language's tables (Spacing, Shape) and in every client's tokens (desktop `styles/theme.css` and the type `Space` in `lib/design-values.ts`, CodyncKit `Design/DesignValues.swift`). A new step needs a job that repeats on every client and that no neighbour does (docs/design/visual-language.md#spacing).",
   },
   {
     name: 'design-values',
@@ -296,7 +296,6 @@ const ANALYTICS_SENDERS = [
   { file: 'apps/desktop/src/shared/analytics.ts', name: /event: '([a-z0-9_]+)'/g },
   { file: 'apps/desktop/src/main/analytics.ts', name: /send\('([a-z0-9_]+)'/g },
   { file: 'apps/ios/Kit/Sources/CodyncKit/Analytics/AnalyticsEvent.swift', name: /case \.\w+(?:\([^)]*\))?: "([a-z0-9_$]+)"/g },
-  { file: 'apps/android/app/src/main/kotlin/com/codync/android/AnalyticsEvent.kt', name: /AnalyticsEvent\("([a-z0-9_$]+)"\)/g },
   { file: 'cloud/src/analytics.ts', name: /event: "([a-z0-9_]+)"/g },
   { file: 'web/app/analytics.tsx', name: /event: "([a-z0-9_]+)"/g, mentioned: true },
 ]
@@ -358,7 +357,6 @@ const trackRefusals = (src, desktopEvents) => {
 
 /** A gradient's direction as `start>end`, in iOS `UnitPoint` names. */
 const DEFAULT_DIRECTION = 'bottomLeading>topTrailing'
-const lowerFirst = (word) => word[0].toLowerCase() + word.slice(1)
 /** CSS `to top right` as `bottomLeading>topTrailing`. */
 const cssDirection = (to) => {
   const words = to.replace(/^to /, '').split(' ')
@@ -385,17 +383,14 @@ const BRAND_TABLES = {
   'apps/ios/Kit/Sources/CodyncKit/Design/AgentBrand.swift': (text) => brandRows(text,
     /"([\w-]+)": AgentBrand\(color: (0x\w+)(?:, gradient: \[([^\]]+)\](?:, start: \.(\w+), end: \.(\w+))?)?\)/g,
     ([, id, color, stops, start, end]) => ({ id, color, stops, direction: start ? `${start}>${end}` : DEFAULT_DIRECTION })),
-  'apps/android/app/src/main/kotlin/com/codync/android/AgentIcon.kt': (text) => brandRows(text,
-    /"([\w-]+)" to AgentBrand\((0x\w+)(?:, listOf\(([^)]+)\)(?:, Direction\.(\w+))?)?\)/g,
-    ([, id, color, stops, direction]) => ({ id, color, stops, direction: direction ? direction.split(/To(?=[A-Z])/).map(lowerFirst).join('>') : DEFAULT_DIRECTION })),
 }
 
 /** The spacing steps and the corner radii, where the page says what each is for and where the clients name them. */
 const VISUAL_LANGUAGE = 'docs/design/visual-language.md'
 const THEME = 'apps/desktop/src/renderer/styles/theme.css'
 const section = (text, title) => text.split(/^## /m).find((part) => part.startsWith(`${title}\n`)) ?? ''
-/** What the iPhone's and Android's token files name in one group, each token written as a `row` of the tables. */
-const phoneTables = (group, row) => Object.fromEntries(Object.values(PHONES).map((phone) => [phone.tokens, (text) => phoneTokens(text, phone, group).flatMap(row)]))
+/** What the iPhone's token file names in one group, each token written as a `row` of the tables. */
+const phoneTables = (group, row) => ({ [PHONES.swift.tokens]: (text) => phoneTokens(text, PHONES.swift, group).flatMap(row) })
 const SPACING_TABLES = {
   [VISUAL_LANGUAGE]: (text) => [...section(text, 'Spacing').matchAll(/^\| (\d+) \|/gm)].map(([, step]) => step),
   [THEME]: (text) => [...text.matchAll(/--space-(\d+): \1px;/g)].map(([, step]) => step),
@@ -406,7 +401,7 @@ const SPACING_TABLES = {
 const RADIUS_TABLES = {
   [VISUAL_LANGUAGE]: (text) => [...section(text, 'Shape').matchAll(/^\| `radius-(\w+)` \| (\d+) \|/gm)].map(([, name, px]) => `${name} ${px}`),
   [THEME]: (text) => [...text.matchAll(/--radius-(?!pill)(\w+): (\d+)px;/g)].map(([, name, px]) => `${name} ${px}`),
-  // The phones' chat bubble has a corner of its own, which is no step.
+  // The phone's chat bubble has a corner of its own, which is no step.
   ...phoneTables('Radius', ({ name, value }) => (name === 'Radius.bubble' ? [] : `${name.replace('Radius.', '')} ${value}`)),
 }
 
@@ -435,9 +430,9 @@ const suppressWithoutReason = (src) => {
 }
 
 /** The e2e code: tests and the scripts that boot and drive them. Playwright's `waitForTimeout` is ESLint's (apps/desktop). */
-const E2E_PATHS = ['tools/ci-e2e-*.sh', 'tools/ci-ios-hang-samples.sh', 'tools/maestro-*.mjs', 'tools/android-emulator.mjs',
+const E2E_PATHS = ['tools/ci-e2e-*.sh', 'tools/ci-ios-hang-samples.sh', 'tools/maestro-*.mjs',
   'tools/ios-simulator.mjs', 'tools/sandbox-phones*.mjs', 'tools/phone-stand-ins.mjs', 'tools/test-phone.mjs', 'tools/until.mjs',
-  'tools/agent-upstream', 'apps/maestro/*.mjs', 'apps/maestro/*.js', 'apps/desktop/e2e', 'apps/android/app/src/androidTest',
+  'tools/agent-upstream', 'apps/maestro/*.mjs', 'apps/maestro/*.js', 'apps/desktop/e2e',
   '.github/workflows/*e2e*.yml']
 const FIXED_SLEEP = String.raw`(^|[^A-Za-z0-9_.])(sleep [0-9$"(]|sleep\(|setTimeout\()|\.sleep\(|SystemClock\.sleep|Thread\.sleep|(^|[^A-Za-z0-9_.])delay\(|usleep|Task\.sleep`
 /** The lines in `paths` matching `pattern` with no `<excuse>` reason on them or on the line above. */

@@ -25,13 +25,6 @@ appId: com.pokai.Codync.ios.dev
                   - assertVisible:
                       text: "Sort by last active"
                       selected: true
-            - runFlow:
-                when:
-                  platform: Android
-                commands:
-                  - assertVisible:
-                      containsChild: "Sort by last active"
-                      checked: true
       - runFlow:
           when:
             true: ${ON !== 'true'}
@@ -43,11 +36,4 @@ appId: com.pokai.Codync.ios.dev
                   - assertNotVisible:
                       text: "Sort by last active"
                       selected: true
-            - runFlow:
-                when:
-                  platform: Android
-                commands:
-                  - assertNotVisible:
-                      containsChild: "Sort by last active"
-                      checked: true
       - runFlow: close-menu.yaml

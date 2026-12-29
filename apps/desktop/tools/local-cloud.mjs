@@ -70,7 +70,6 @@ export async function sandboxCloud({ mode, root, home, port }) {
     note: `, its own cloud at ${url} (log: ${log})`,
     hints: [
       `  iPhone on its cloud        SIMCTL_CHILD_CODYNC_CLOUD_URL=${url} xcrun simctl launch <udid> com.pokai.Codync.ios.dev`,
-      `  Android on its cloud       adb reverse tcp:${cloudPort} tcp:${cloudPort}; build with -PcodyncCloudUrl=${url} plus -PcodyncClerkPublishableKey and -PcodyncPushRelayUrl`,
     ],
     stop,
   }

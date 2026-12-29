@@ -3,11 +3,6 @@ appId: com.pokai.Codync.ios.dev
 ---
 - runFlow:
     when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
       platform: iOS
     commands:
       - tapOn:

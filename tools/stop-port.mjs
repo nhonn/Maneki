@@ -4,7 +4,7 @@
 //   node tools/stop-port.mjs <port> [<port>…]   the processes listening on each port
 //   node tools/stop-port.mjs --sandbox [--dir <worktree>] [--name <name>]
 //                                               this worktree's `npm run dev` sandbox: its host (whose exit stops the
-//                                               app and local cloud with it), iPhone simulator and Android emulator
+//                                               app and local cloud with it), iPhone simulator
 // Exits 0 once every port is free, 1 when one is still taken after SIGKILL.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'

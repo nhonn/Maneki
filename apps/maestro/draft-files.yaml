@@ -30,15 +30,6 @@ onFlowComplete:
       - tapOn:
           text: "chart.png"
           index: 0
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible: "chart.png, .*"
-          timeout: 20000
-      - tapOn:
-          point: "25%,31%"
 - extendedWaitUntil:
     visible: "Copy image"
     timeout: 10000

@@ -13,7 +13,6 @@ The status a page gives itself counts over this list.
 - [Other computers, and groups across them](remote-computers-and-groups.md): part A built, part B being built
 - [Personal agent](personal-agent-experience.md): the roadmap's first milestone, in progress
 - [Cloud review and CI](review-and-ci-flow.md), [its retrospective on 2026-12-27](review-retro-2026-12-27.md)
-- [Android parity](android-app.md), beside [its status](../../apps/android/README.md)
 - [Auto agent routing](agent-auto-routing.md): decided, not built
 - [Codync sandbox](codync-sandbox.md): what isn't built, every decision; [outside sources](external-sandbox.md); [research on upstream sandboxes](codync-sandbox-upstream.md)
 - [Idle stop and the prompt cache](idle-and-prompt-cache.md): partly built

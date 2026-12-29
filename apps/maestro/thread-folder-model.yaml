@@ -25,13 +25,6 @@ onFlowComplete:
           stopApp: true
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          stopApp: true
 - tapOn: "Threads(, .*)?"
 - waitForAnimationToEnd
 - tapOn: "New thread"
@@ -62,11 +55,6 @@ onFlowComplete:
       platform: iOS
     commands:
       - tapOn: "Search"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn: "Search models"
 - inputText: "e2e-thread"
 - tapOn: "(?-i).*Model ID"
 - runFlow: subflows/model-panel-close.yaml
@@ -94,11 +82,6 @@ onFlowComplete:
       platform: iOS
     commands:
       - tapOn: "Search"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn: "Search models"
 - inputText: "e2e-switched"
 - tapOn: "(?-i).*Model ID"
 - runFlow: subflows/model-panel-close.yaml

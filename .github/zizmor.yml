@@ -27,7 +27,6 @@ rules:
       # request runs can't write those scopes.
       - release-desktop.yml
       - host.yml
-      - android-submit.yml
   artipacked:
     ignore:
       # Pushes the release tag with the job's token, so its checkout keeps the credentials.

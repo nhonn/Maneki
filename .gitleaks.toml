@@ -23,7 +23,7 @@ regexes = [
   '''Signing\.PrivateKey''',
   # A PEM header written around a key the test generates at run time.
   '''BEGIN PRIVATE KEY-----\\n" \+ btoa''',
-  # Made-up keys in cloud and Android tests: boat_live_ plus a padded counter, not the real key shape.
+  # Made-up keys in cloud tests: boat_live_ plus a padded counter, not the real key shape.
   '''boat_live_[a-z]+0+1''',
   # A made-up GitHub token in the MCP fixture agent, too short to be a real one.
   '''ghp_secret123''',
@@ -36,6 +36,4 @@ description = "Files that hold key material on purpose"
 paths = [
   # Published test vectors for the relay's key exchange (docs/reference/remote-relay.md): their keys protect nothing.
   '''^docs/reference/fixtures/remote-relay-vectors\.json$''',
-  # Vendored minified xterm.js: its identifiers trip the generic-key rule.
-  '''^apps/android/app/src/main/assets/terminal/xterm\.js$''',
 ]

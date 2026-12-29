@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""What the App Store and Google Play submissions share: release notes and their length limits, the
-release they compare with, and change detection. Each store's own rules stay in its script.
+"""What the App Store submission is made of: release notes and their length limits, the
+release they compare with, and change detection. The store's own rules stay in its script.
 
-Imported by tools/asc-submit.py and tools/play-submit.py (run from tools/, so a plain import works).
+Imported by tools/asc-submit.py (run from tools/, so a plain import works).
 Run by itself it checks the notes the checked-out version would ship with, before it is released:
 too long for a store fails, on the release PR into main (.github/workflows/tool-tests.yml). PRS as
 for the submissions; without it only the WhatsNew.md sections are checked.
@@ -19,9 +19,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Each phone app's notes file and its store's limit, in characters per language.
-NOTES = {"iPhone": ROOT / "apps/ios/WhatsNew.md", "Android": ROOT / "apps/android/WhatsNew.md"}
-LIMITS = {"iPhone": 4000, "Android": 500}
+# The phone app's notes file and its store's limit, in characters per language.
+NOTES = {"iPhone": ROOT / "apps/ios/WhatsNew.md"}
+LIMITS = {"iPhone": 4000}
 
 # For a release with neither a WhatsNew.md section nor PR bullets.
 GENERIC_NOTES = {"en-US": "Bug fixes and improvements.", "zh-Hant": "錯誤修正與改進。"}

@@ -1,13 +1,13 @@
 # Codync
 
-Bot-based remote for coding agents: persistent named bots on your computer, messaged from the iPhone. This file and the folder files below are the repository's one set of agent instructions: Codex and Claude Code both read `AGENTS.md`, so there is no `CLAUDE.md`.
+Bot-based remote for coding agents: persistent named bots on your computer, messaged from the iPhone or the desktop app. This file and the folder files below are the repository's one set of agent instructions: Codex and Claude Code both read `AGENTS.md`, so there is no `CLAUDE.md`.
 
 **Before you work on a folder, open its own `AGENTS.md`**, also when you only plan or review a change there. From the repository root neither agent is sure to load it (Codex never does, Claude Code only when it opens a file there with its Read tool):
 
 | What you touch | Read first |
 | --- | --- |
-| `host/` (the Rust daemon, its crates, the terminal UI) | [host/AGENTS.md](host/AGENTS.md) |
-| Any app or any UI: `apps/`, the terminal UI, what the website pictures | [apps/AGENTS.md](apps/AGENTS.md) |
+| `host/` (the Rust daemon and its crates) | [host/AGENTS.md](host/AGENTS.md) |
+| Any app or any UI: `apps/`, what the website pictures | [apps/AGENTS.md](apps/AGENTS.md) |
 | `cloud/`, `relay/`, `private-relay/`, `discord/` | [cloud/AGENTS.md](cloud/AGENTS.md) |
 | `web/` | [web/AGENTS.md](web/AGENTS.md) |
 
@@ -17,7 +17,7 @@ Bot-based remote for coding agents: persistent named bots on your computer, mess
 
 ## Project structure
 
-- `host/`: **codync-host**, the Rust daemon that owns the logic, and its terminal UI. `apps/ios`, `apps/android`, `apps/desktop` (Electron: macOS, Linux, Windows): clients. `cloud/`: accounts, relay, D1 on Cloudflare; `relay/`: push worker; `private-relay/`: self-run relay; `web/`: website; `packaging/`; `docs/` ([index](docs/README.md)).
+- `host/`: **codync-host**, the Rust daemon that owns the logic. `apps/ios`, `apps/desktop` (Electron: macOS, Linux, Windows): clients. `cloud/`: accounts, relay, D1 on Cloudflare; `relay/`: push worker; `private-relay/`: self-run relay; `web/`: website; `packaging/`; `docs/` ([index](docs/README.md)).
 - Folders, file naming, shared terms: [file structure](docs/architecture/file-structure.md); follow it when adding or moving files. How each part works: [subsystems at a glance](docs/architecture/overview.md#subsystems-at-a-glance).
 
 ## Clean code
@@ -52,7 +52,7 @@ Full rules: [clean code](docs/guides/clean-code.md).
 
 ## Cross-platform UI changes
 
-- A UI change in any client lands in all of them in the same change: iOS, Android, desktop, terminal UI, and the site where it pictures that UI. Every change to the iPhone or Android app, not only UI, lands in the other too. A client left out needs a concrete reason in the summary. How, and the UI rules: [apps/AGENTS.md](apps/AGENTS.md).
+- A UI change in any client lands in all of them in the same change: iOS, desktop, and the site where it pictures that UI. A client left out needs a concrete reason in the summary. How, and the UI rules: [apps/AGENTS.md](apps/AGENTS.md).
 
 ## End-to-end test every change
 

@@ -39,12 +39,6 @@ onFlowComplete:
                 appId: com.pokai.Codync.ios.dev
                 arguments:
                   "-reviewInvitationOff": true
-      - runFlow:
-          when:
-            platform: Android
-          commands:
-            - launchApp:
-                appId: com.pokai.Codync.android.dev
       - extendedWaitUntil:
           visible: ${output.profiles.name}
           timeout: 60000
@@ -99,11 +93,6 @@ onFlowComplete:
             platform: iOS
           commands:
             - pressKey: Enter
-      - runFlow:
-          when:
-            platform: Android
-          commands:
-            - tapOn: "Save"
       - assertVisible: ${output.profiles.renamed}
       - runScript:
           file: login-profiles.js

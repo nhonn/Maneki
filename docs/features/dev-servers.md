@@ -140,13 +140,9 @@ white, and color comes from the bots.
   interfaces opens at its first `remote` address, which this device may not reach (a Tailscale address, without Tailscale
   here), so with several the menu lists each one to open, in place of `Open`.
 - **Logs:** a sheet with the last 200 lines and a refresh button; for a failed server, its exit code.
-- **Terminal:** `/servers` or a click on the port opens a sheet instead of a section; keys in `tui/manage/dev_servers.rs`,
-  the footer listing those that apply to the selected server. `codync-host tui --url` may be a tunnel, which looks local,
-  so its sheet lists the selected server's addresses, one line each, instead of opening a browser.
 
 Each client: desktop `views/chat/DevServersSection.tsx` and `src/shared/dev-servers.ts`; iPhone
-`CodyncUI/Bots/DevServersSection.swift`; Android `DevServersSection.kt`; terminal `tui/manage/dev_servers.rs` and
-`tui/view/dev_servers.rs`.
+`CodyncUI/Bots/DevServersSection.swift`.
 
 ## What a bot leaves running
 

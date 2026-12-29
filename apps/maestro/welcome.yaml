@@ -1,5 +1,5 @@
 # A fresh install opens on the welcome screen with every sign-in choice.
-# One flow for iPhone and Android (docs/guides/test-stack.md):
+# How it runs (docs/guides/test-stack.md):
 #   node tools/maestro-run.mjs --flows welcome.yaml
 appId: com.pokai.Codync.ios.dev
 tags:
@@ -12,13 +12,6 @@ tags:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-          clearState: true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
           clearState: true
 # A fresh install's welcome brings its buttons in a beat after launch, and on a busy CI simulator the tap's one read of
 # the screen (19-47 s) came before them, so it gave up with them on screen (2026-12-13): wait for them first.

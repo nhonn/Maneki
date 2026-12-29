@@ -6,7 +6,7 @@ root=$(cd "$(dirname "$0")/.." && pwd -P)
 home="$HOME/.codync-dev-$(basename "$root")"
 port=19300
 cloud="http://127.0.0.1:$((port + 20000))"
-# The workflow's host job has built it already (android-e2e.yml, ios-e2e.yml); else it is built here.
+# The workflow's host job has built it already (ios-e2e.yml); else it is built here.
 [ -x "$root/host/target/debug/codync-host" ] || (cd "$root/host" && cargo build --locked)
 mkdir -p "$home"
 # tools/maestro-run.mjs runs flows only where the host refuses the agents installed on the computer, which this file

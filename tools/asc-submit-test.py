@@ -35,14 +35,10 @@ prs = [
     # an empty template followed by a PR footer (shipped as "🤖 ..." in v2.4.3) adds nothing
     {"body": template + "\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/x",
      "mergeCommit": {"oid": "c"}},
-    # Android's bullets never reach the App Store, nor the iPhone's Google Play
-    {"body": fill("Android", "通知改經由 Firebase 送達", "Notifications arrive through Firebase"), "mergeCommit": {"oid": "c"}},
 ]
 assert store_release.pr_notes(prs, {"a", "b", "c"}, "iPhone") == {
     "zh-Hant": "- 例行任務改用同一個表單", "en-US": "- Routines use one form"}, store_release.pr_notes(prs, {"a", "b", "c"}, "iPhone")
 assert store_release.pr_notes(prs, {"c"}, "iPhone") == {}
-assert store_release.pr_notes(prs, {"a", "b", "c"}, "Android") == {
-    "zh-Hant": "- 通知改經由 Firebase 送達", "en-US": "- Notifications arrive through Firebase"}
 print("ok")
 
 # A version's WhatsNew.md section, split by locale.
@@ -61,19 +57,18 @@ def too_long(section, prs=()):
         notes.write_text(section)
         listed.write_text(json.dumps(list(prs)))
         with mock.patch.dict(os.environ, PRS=str(listed)), mock.patch.object(store_release, "ROOT", pathlib.Path(tmp)), \
-                mock.patch.object(store_release, "NOTES", {"iPhone": notes, "Android": notes}), \
+                mock.patch.object(store_release, "NOTES", {"iPhone": notes}), \
                 mock.patch.object(store_release, "git", lambda *args: "a"):
             return store_release.too_long("3.0.0", "v2.0.0", "HEAD")
 
 
-assert too_long(f"## 3.0.0\n### en-US\n{'x' * 500}\n### zh-Hant\n{'字' * 500}\n## 2.0.0\n### en-US\n{'x' * 5000}\n") == []
-errors = too_long(f"## 3.0.0\n### en-US\n{'x' * 4001}\n### zh-Hant\n{'字' * 501}\n")
+assert too_long(f"## 3.0.0\n### en-US\n{'x' * 4000}\n### zh-Hant\n{'字' * 4000}\n## 2.0.0\n### en-US\n{'x' * 5000}\n") == []
+errors = too_long(f"## 3.0.0\n### en-US\n{'x' * 4001}\n### zh-Hant\n{'字' * 4001}\n")
 assert [e.split(":")[0] for e in errors] == [
-    "iPhone 3.0.0 en-US notes (from WhatsNew.md)", "Android 3.0.0 en-US notes (from WhatsNew.md)",
-    "Android 3.0.0 zh-Hant notes (from WhatsNew.md)"], errors
+    "iPhone 3.0.0 en-US notes (from WhatsNew.md)", "iPhone 3.0.0 zh-Hant notes (from WhatsNew.md)"], errors
 assert "4001 characters, 1 over the store's 4000; shorten it in WhatsNew.md" in errors[0], errors
-errors = too_long("", [{"body": fill("Android", "短", "x" * 500), "mergeCommit": {"oid": "a"}}])
-assert len(errors) == 1 and "(from PRs): 502 characters, 2 over the store's 500; write a shorter `## 3.0.0` section" in errors[0], errors
+errors = too_long("", [{"body": fill("iPhone", "短", "x" * 4000), "mergeCommit": {"oid": "a"}}])
+assert len(errors) == 1 and "(from PRs): 4002 characters, 2 over the store's 4000; write a shorter `## 3.0.0` section" in errors[0], errors
 # Should longer ones reach the upload anyway, they are cut at a whole line.
 assert store_release.fit("- a\n" + "x" * 3996, "iPhone", "en-US") == "- a\n" + "x" * 3996
 assert store_release.fit("- a\n" + "x" * 3997, "iPhone", "en-US") == "- a"
@@ -81,17 +76,17 @@ print("ok")
 
 # The bullets a release branch writes its sections from, and the check that keeps PRs into dev out of those sections.
 assert store_release.bullets(prs, {"a", "b", "c"}) == (
-    "## iPhone\n### zh-Hant\n- 例行任務改用同一個表單\n\n## iPhone\n### en-US\n- Routines use one form\n\n"
-    "## Android\n### zh-Hant\n- 通知改經由 Firebase 送達\n\n## Android\n### en-US\n- Notifications arrive through Firebase")
+    "## iPhone\n### zh-Hant\n- 例行任務改用同一個表單\n\n## iPhone\n### en-US\n- Routines use one form")
 with tempfile.TemporaryDirectory() as tmp:
     root = pathlib.Path(tmp)
-    ios, android = root / "ios.md", root / "android.md"
-    ios.write_text("<!-- new words -->\n## 1.0.0\n### en-US\n- One\n")
-    android.write_text("## 1.0.0\n### en-US\n- One\n- Two\n")
+    ios = root / "ios.md"
     with mock.patch.object(store_release, "ROOT", root), \
-            mock.patch.object(store_release, "NOTES", {"iPhone": ios, "Android": android}), \
+            mock.patch.object(store_release, "NOTES", {"iPhone": ios}), \
             mock.patch.object(store_release, "git", lambda *args: "<!-- old words -->\n\n## 1.0.0\n### en-US\n- One"):
-        assert store_release.written("HEAD^1") == ["android.md"]  # only the comment differs in the other
+        ios.write_text("<!-- new words -->\n## 1.0.0\n### en-US\n- One\n")
+        assert store_release.written("HEAD^1") == []  # only the comment differs
+        ios.write_text("## 1.0.0\n### en-US\n- One\n- Two\n")
+        assert store_release.written("HEAD^1") == ["ios.md"]
 print("ok")
 
 # The App Store rejects emoji: v2.19.2's ❤️ and 🎉 failed the submission after 2.19.1 was pulled back.

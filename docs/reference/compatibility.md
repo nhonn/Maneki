@@ -14,7 +14,7 @@ always equal). There is no separate protocol number.
 | Floor | Lives in | Meaning |
 |---|---|---|
 | `minApp` | `host/src/compat.rs` `MIN_APP`, sent in `hello` | The oldest client this host serves correctly. |
-| `minHost` | `apps/ios/Kit/.../Models/Compatibility.swift` `VersionMismatch.minHost`, `apps/desktop/src/shared/compat.ts` `MIN_HOST`, `apps/android/core/.../Compatibility.kt` `VersionMismatch.MIN_HOST`, `host/src/compat.rs` `MIN_HOST` (terminal client) | The oldest host this client works with. |
+| `minHost` | `apps/ios/Kit/.../Models/Compatibility.swift` `VersionMismatch.minHost`, `apps/desktop/src/shared/compat.ts` `MIN_HOST` | The oldest host this client works with. |
 
 On every (re)connect the client reads `hello` and decides, in this order:
 
@@ -28,12 +28,12 @@ reason to lock someone out.
 
 ## What each client does
 
-| | iPhone and desktop (`BotStore.mismatch`); Android (`AppState.mismatch`, `AppStoreConnection.kt`) | Terminal client |
-|---|---|---|
-| Notice | `UpdateNeededCard` above the computer's bots and in place of the composer; status reads *Needs update* | *Needs update* in the status line, with the reason |
-| Update this app | iPhone: App Store page. Desktop: electron-updater check (`apps/desktop/src/main/updates.ts`). Android: text only | Text only |
-| Update the host | Desktop on macOS and Windows, its own computer: the bundled host is reinstalled (**Update now**). Any computer whose `hello` has `canUpdate` (the Linux desktop's own too): **Update now** calls `installHostUpdate` ([updates](../guides/updates/standalone-hosts.md)), and the notice reads *Updating Codync on …* until the host comes back newer, or for 10 minutes; then it offers the update again with why. Otherwise: instructions for that computer. The phones also offer it, and any newer release (`hello.latestVersion`), on the Codync row of the computer's card in Computer management; the desktop on SSH computers' cards on the Computers page | `^k` → Check for updates |
-| Sync while mismatched | Stopped; `hello` is asked again every 30 s (5 s while an update asked from here runs) and on every reconnect | Continues; sending is blocked |
+| | iPhone and desktop (`BotStore.mismatch`) |
+|---|---|
+| Notice | `UpdateNeededCard` above the computer's bots and in place of the composer; status reads *Needs update* |
+| Update this app | iPhone: App Store page. Desktop: electron-updater check (`apps/desktop/src/main/updates.ts`). |
+| Update the host | Desktop on macOS and Windows, its own computer: the bundled host is reinstalled (**Update now**). Any computer whose `hello` has `canUpdate` (the Linux desktop's own too): **Update now** calls `installHostUpdate` ([updates](../guides/updates/standalone-hosts.md)), and the notice reads *Updating Codync on …* until the host comes back newer, or for 10 minutes; then it offers the update again with why. Otherwise: instructions for that computer. The iPhone also offers it, and any newer release (`hello.latestVersion`), on the Codync row of the computer's card in Computer management; the desktop on SSH computers' cards on the Computers page |
+| Sync while mismatched | Stopped; `hello` is asked again every 30 s (5 s while an update asked from here runs) and on every reconnect |
 
 Update notices name which side needs updating and its minimum version: this app, Codync on the named computer, or a cloud computer updating itself.
 
@@ -73,13 +73,6 @@ that stays undecodable after the one rewind, or a `hello` whose other fields can
   everything again from rev 0 underneath what's shown and, once that catch-up has all arrived (`hello.catchUp`
   events), keep exactly what the computer sent again; a refetch the link cut short starts over. A bot field a
   host update adds shows once that bot next changes.
-- Android stores each row as the computer sent it, so a new app or host version keeps the whole conversation: it
-  only reads the bots again. Its event cursor stays where it was: a catch-up from rev 0 brings only each chat's
-  newest entries, and onto the rows held it could leave a gap paging never fills. The one exception is a change of `hello.schema` (the host's store
-  schema), since a migration may rewrite or delete rows in place; a host that sends no `schema` is judged by its
-  version. The conversation is dropped then and the chats are empty until the catch-up fills them: refetching
-  underneath, as the iPhone does, isn't built on Android
-  ([Android parity](../plans/android-app.md#different-from-the-iphone-on-purpose-or-by-platform)).
 
 Apps older than 2.41.0 on a computer in no account lose the relay: `hello.cloud` is null there, which they save, and they have no **Add to account** row. They reach it over Wi-Fi or Tailscale until the computer joins an account some other way, and `hello.joinAccount` stays `false` so they never call `joinAccount`, which takes a certificate now. It raises no floor: a computer in an account is unchanged for them.
 

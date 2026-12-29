@@ -2,11 +2,11 @@
 // Runs the Maestro flows of some tags on a sandbox's phones, set up the way the flows need
 // (docs/guides/test-stack/maestro.md):
 //
-//   node tools/maestro-run.mjs --tags smoke,tasks [--phones ios,android | --devices "<udid>,<serial>"] [--dry-run]
+//   node tools/maestro-run.mjs --tags smoke,tasks [--phones ios | --devices "<udid>,<udid>"] [--dry-run]
 //   node tools/maestro-run.mjs --flows tasks.yaml,new-session.yaml   (those flows only, set up the same way)
 //   (--name <sandbox>: on that sandbox of this worktree; by default the one named after the worktree's folder;
 //   --minutes <n>: stop that long after the run got its phones, however long it waited for them)
-//   CI (.github/workflows/android-e2e.yml, whose shards name their --flows) and longer runs add: --all (every flow),
+//   CI and longer runs add: --all (every flow),
 //   --ci (leave out the flows whose header says `# maestro-run: not in CI`), --state clearing|keeping (only the flows
 //   that do or don't clear the app's state),
 //   --shard 2/6 (every sixth flow, from the second), --retries 1 (run the flows that failed once more),
@@ -52,10 +52,9 @@ import { answerSystem, bootAgain, mustStillRun, phoneOf, reach, readyToClear, sa
 import { endLeftover, GOODBYE, outputFolder, runMaestro } from './maestro-process.mjs'
 import { watchRefusals } from './maestro-real-agents.mjs'
 import { takeTurn } from './work-queue.mjs'
-import { coveredPhone } from './sandbox-phones.mjs'
 
 const root = resolve(import.meta.dirname, '..')
-const USAGE = 'Usage: node tools/maestro-run.mjs --tags smoke,<area>[,…] | --flows <file>.yaml[,…] | --all [--name <sandbox>] [--phones ios,android | --devices "<udid>,<serial>"] [--minutes <n>] [--dry-run]'
+const USAGE = 'Usage: node tools/maestro-run.mjs --tags smoke,<area>[,…] | --flows <file>.yaml[,…] | --all [--name <sandbox>] [--phones ios | --devices "<udid>,<udid>"] [--minutes <n>] [--dry-run]'
 
 /** The names of the flows a Maestro JUnit report marks as failed. */
 export function failedFlows(report) {
@@ -116,7 +115,7 @@ const shown = (args) => `maestro ${args.map((a) => (a.startsWith('HOST_TOKEN=') 
 async function maestroOn({ phone, lane, mark }, files, envArgs, { sandbox, bin, signal, refusals }) {
   signal.throwIfAborted()
   mustStillRun(phone)
-  const options = await reach(phone, lane, signal)
+  const options = await reach(lane)
   await endLeftover(phone.id)
   await answerSystem(phone)
   const output = outputFolder(sandbox, phone)
@@ -333,8 +332,7 @@ async function main() {
   const retries = retryCount(values.retries)
   const minutes = minuteLimit(values.minutes)
   const box = sandbox(values.name)
-  // By default the phone this computer covers; CI covers the other (docs/guides/test-stack/e2e-checks.md#minimal-e2e-by-the-computers-os).
-  const phones = values.devices ? list(values.devices).map(phoneOf) : sandboxPhones(box.name, list(values.phones ?? coveredPhone))
+  const phones = values.devices ? list(values.devices).map(phoneOf) : sandboxPhones(box.name, list(values.phones ?? 'ios'))
   if (!phones.length) throw new Error('No phone to run on: --phones and --devices take at least one.')
   const runs = repeated(planRuns(flows, phones.length), values.repeat)
   if (values['dry-run']) {

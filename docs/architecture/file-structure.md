@@ -6,7 +6,7 @@ This is the map of the current repository. Paths below are repository-relative. 
 
 ```text
 Codync/
-├── host/                      # Rust daemon and terminal client
+├── host/                      # Rust daemon
 │   ├── src/
 │   │   ├── main.rs            # CLI entry, shared helpers (LockExt, http)
 │   │   ├── *_cli.rs           # Subcommands with their own module: cloud, network (+ network_cli/setup.rs: `network setup`), send (+ send_cli/: event feed, --wait)
@@ -19,13 +19,12 @@ Codync/
 │   │   ├── chat/              # Groups, bot-to-bot requests, prompt snapshots, memory
 │   │   ├── remote/            # Identity, wire crypto, E2E channel, cloud, relay socket, push
 │   │   ├── market/            # Marketplace (registry.rs, install.rs, skills.rs; runtime.rs: is a connector's command here; unavailable.rs: a connector a chat goes without), Composio, MCP OAuth
-│   │   └── tui/               # Terminal client (app/: state and input, the bot form in forms.rs + approvals.rs, the group form in group_form.rs; view/: drawing; manage/ + sheets.rs: settings; connections.rs: secure connection requests)
 │   └── tests/                 # Host integration tests and scripted ACP agents
 ├── apps/
 │   ├── project.yml            # XcodeGen source of truth for every Apple target
 │   ├── Codync.xcodeproj/      # Generated Xcode project
 │   ├── ci_scripts/            # Xcode Cloud hooks (ci_post_clone.sh: trusts the package plugins we reviewed); must sit beside Codync.xcodeproj
-│   ├── shared/Config/         # {dev,main}.plist: environment for the iPhone, Android and desktop apps
+│   ├── shared/Config/         # {dev,main}.plist: environment for the iPhone and desktop apps
 │   ├── ios/                   # App/, Views/, Resources/, Widgets/, NotificationService/, Share/ (share sheet), WhatsNew.md (App Store notes)
 │   │   └── Kit/               # The iPhone app's Swift package
 │   │       ├── Sources/
@@ -53,7 +52,6 @@ Codync/
 │   │   ├── src/preload/       # window.codync bridge
 │   │   ├── src/renderer/      # React UI: store/, components/, views/
 │   │   └── native/            # codync-speech (macOS on-device speech helper)
-│   ├── android/               # Android phone app (Kotlin, Compose), ported from the iPhone app; WhatsNew.md (Google Play notes)
 │   │   ├── core/              # JVM models, crypto, pairing, encrypted channel, host and cloud clients
 │   │   ├── design/            # Codync's components: palette, type, motion, glass, sheets, menus, dialogs, controls, symbols
 │   │   ├── app/               # Screens, the stores (AccountStore, one AppStore per computer), notifications, Live updates, Glance widgets
@@ -69,7 +67,7 @@ Codync/
 ├── relay/                     # Separate APNs push Cloudflare Worker; src/ and test/
 ├── discord/                   # Discord GitHub-role Cloudflare Worker (discord.codync.dev)
 ├── docs/                      # Architecture, features, design, guides, reference, upstream agent bugs, plans, investigations, archive
-├── tools/                     # Release, App Store and Google Play submission (store_release.py: what both share), font scripts, xcodebuild.sh (shared compile cache), install-dev.sh (Codync Dev on this Mac, the iPhone and the Mac mini), ios-ota.sh (publishes the iOS Dev build for over-the-air install over the tailnet; called by install-dev.sh), after-code-change/ (the after-code-change tier plan), ui-screenshots/ (the apps' main screens before and after a change, [UI screenshots](../guides/ui-screenshots.md); each app's suite is in its own folder), stop-port.mjs (stop by port, never `pkill -f`), ios-simulator.mjs and android-emulator.mjs (a sandbox's own test phones, which test-phone.mjs gives one command line and sandbox-phones.mjs finds for the other tools, [worktree sandboxes](../guides/dev-app/worktree-sandboxes.md)), hooks/ (Claude Code hooks: bash-guard.mjs, edit-guard.mjs), run-long.py (runs a long command in the background and waits for it in pieces of 4 minutes: [waiting for anything else](../guides/clean-code/waiting.md#waiting-for-anything-else)), step-clock.py (what a workflow step worked, its waits for a turn left out: [time limits](../guides/after-code-change/time-limits.md)), repo-lint.mjs (rules no language linter reaches), media-check.mjs with media-policy.json (where git may hold images and videos, [screenshots](../guides/after-code-change.md#screenshots)), check-pins.py (the Swift package and tool pins Dependabot can't read, [dependency updates](../guides/dependency-updates.md#swift-packages-in-appsprojectyml)), work-queue.mjs (heavy work's turns), maestro-run.mjs (the phones' flows, with the other maestro-*.mjs), security-scan.py (the security scanners on a pull request's changes, [security check](../guides/security-check.md#tools)), semgrep/ (Codync's own Semgrep rules and their test fixtures, [new capabilities](../guides/security-check.md#new-capabilities)), post-comment.py (posts a comment to an issue's or pull request's author once, [comments to authors](../guides/issue-pr-review/comments-to-authors.md)) and commit-msg.mjs (the commit message check, and the pull request title check `pr-validation.py` and `pr-gate.py` run), seed-worktree.py (clones build folders into a new worktree from `.githooks/post-checkout`; what it clones: the root `.worktreeinclude`, [build cache](../guides/build-cache.md))
+├── tools/                     # Release, App Store submission (store_release.py), font scripts, xcodebuild.sh (shared compile cache), install-dev.sh (Codync Dev on this Mac, the iPhone and the Mac mini), ios-ota.sh (publishes the iOS Dev build for over-the-air install over the tailnet; called by install-dev.sh), after-code-change/ (the after-code-change tier plan), ui-screenshots/ (the apps' main screens before and after a change, [UI screenshots](../guides/ui-screenshots.md); each app's suite is in its own folder), stop-port.mjs (stop by port, never `pkill -f`), ios-simulator.mjs and android-emulator.mjs (a sandbox's own test phones, which test-phone.mjs gives one command line and sandbox-phones.mjs finds for the other tools, [worktree sandboxes](../guides/dev-app/worktree-sandboxes.md)), hooks/ (Claude Code hooks: bash-guard.mjs, edit-guard.mjs), run-long.py (runs a long command in the background and waits for it in pieces of 4 minutes: [waiting for anything else](../guides/clean-code/waiting.md#waiting-for-anything-else)), step-clock.py (what a workflow step worked, its waits for a turn left out: [time limits](../guides/after-code-change/time-limits.md)), repo-lint.mjs (rules no language linter reaches), media-check.mjs with media-policy.json (where git may hold images and videos, [screenshots](../guides/after-code-change.md#screenshots)), check-pins.py (the Swift package and tool pins Dependabot can't read, [dependency updates](../guides/dependency-updates.md#swift-packages-in-appsprojectyml)), work-queue.mjs (heavy work's turns), maestro-run.mjs (the phones' flows, with the other maestro-*.mjs), security-scan.py (the security scanners on a pull request's changes, [security check](../guides/security-check.md#tools)), semgrep/ (Codync's own Semgrep rules and their test fixtures, [new capabilities](../guides/security-check.md#new-capabilities)), post-comment.py (posts a comment to an issue's or pull request's author once, [comments to authors](../guides/issue-pr-review/comments-to-authors.md)) and commit-msg.mjs (the commit message check, and the pull request title check `pr-validation.py` and `pr-gate.py` run), seed-worktree.py (clones build folders into a new worktree from `.githooks/post-checkout`; what it clones: the root `.worktreeinclude`, [build cache](../guides/build-cache.md))
 ├── packaging/                 # Distribution templates
 ├── marketing/app-store-screenshots/ # App Store screenshot editor (bun dev; Export bundle → out/)
 ├── web/                       # Website (Next.js static export)
@@ -87,7 +85,6 @@ Codync/
 - `apps/screen-linux/` — `codync-screen` (Rust, GStreamer + xdg portals, or `ximagesrc` + XTest on a plain X display: `control/`, `x11/`; viewers in `viewer/`), the Linux Remote screen helper
 - `Widgets` (`apps/ios/Widgets/`) — usage widget + bot Live Activity (bundle id `com.pokai.Codync.ios.LiveActivity`)
 - `Screenshots` (`apps/ios-screenshots/`) — the UI test behind the iPhone's pictures: the way to each main screen ([UI screenshots](../guides/ui-screenshots.md))
-- `apps/android/` — Android app (`com.pokai.Codync.android`, Dev `.dev`; Gradle modules `app`, `core`, `design`; CI `.github/workflows/android.yml`)
 - `CodyncKit` (`apps/ios/Kit/`) — the iPhone app's Swift package: `CodyncKit` + `CodyncUI` libraries (tests: `../../../tools/xcodebuild.sh test -scheme CodyncKit-Package` from `apps/ios/Kit` on an iOS simulator)
 
 ## Where to make a change
@@ -144,10 +141,6 @@ Codync/
 | MCP access (outside apps driving threads, routines and workflows) | `host/src/chat/team/control/` (tool classes and the checks `access.rs`, levels from the access rules above, apps and tokens `clients.rs`, tools `threads.rs`, `runs/`, `capabilities.rs`, schemas `schema.rs`), `host/src/chat/work/external.rs` (threads an app starts), `host/src/api/mcp.rs` (the management methods); desktop `apps/desktop/src/renderer/views/settings/McpAccessSection.tsx` + `lib/mcp-access.ts`; terminal `host/src/tui/manage/mcp_access.rs` + `tui/view/mcp_access.rs`; the cloud copy of the tools `cloud/src/routes/assistant-tools.ts` |
 | Push encryption / APNs delivery / decryption | `host/src/remote/push.rs`, `relay/src/`, `apps/ios/NotificationService/` |
 | Widget and activity rendering | `apps/ios/Kit/Sources/CodyncKit/Design/`, `apps/ios/Widgets/` |
-| Android screens (one file per iOS view: `BotListView.kt`, `ChatScreen.kt`, `BotDetailsView.kt` (+ `BotSettingsForm.kt`, `BotTemplateView.kt`), `ChooseComputerView.kt`, `PairingView.kt`, `SettingsView.kt`, `ComputersView.kt`, …) | `apps/android/app/src/main/kotlin/com/codync/android/` |
-| Android components and glass | `apps/android/design/` (`Controls.kt`, `Chrome.kt`, `Sheet.kt`, `Menus.kt`, `SystemDialogs.kt` (`ConfirmationDialog`, `NoticeDialog`), `Dialog.kt` (`TextPrompt`), `Glass.kt`) |
-| Android transport, pairing and wire models | `apps/android/core/` (`EncryptedChannel.kt`, `HostConnector.kt`, `Pairing.kt`, `Compatibility.kt`) |
-| Android widgets, Live updates, push | `apps/android/app/` (`CodyncWidgets.kt`, `WidgetCards.kt`, `LiveUpdateGallery.kt`, `PushService.kt`) |
 
 ## Dependency rules
 
@@ -155,7 +148,6 @@ Codync/
 - `CodyncUI` owns the iPhone app's observable stores and screens. App-specific lifecycle, OAuth configuration and device hooks belong in `apps/`.
 - Each `BotStore` (Swift, and its TypeScript port in the desktop app) talks to one computer. `AccountStore` aggregates stores and routes by `BotReference`; bare bot IDs are not globally unique.
 - The host owns routing, reply quotes, permissions and group turn scheduling. Clients render these results; they do not reimplement host policy.
-- Android: `core` is plain JVM (no Android or Compose imports) and `design` holds no I/O; `app` uses both. Like the other clients it renders host state and sends intents, never product logic.
 - `cloud/` transports encrypted chat traffic and manages account metadata. `relay/` delivers APNs pushes. The two Cloudflare Workers have separate configuration and tests. `private-relay/` is a single-process subset of the cloud relay protocol for a person's own computers. It is not the APNs Cloudflare Worker.
 
 ## Names

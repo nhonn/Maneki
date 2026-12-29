@@ -16,11 +16,6 @@ onFlowComplete:
         platform: iOS
       commands:
         - stopApp: com.apple.mobilesafari
-  - runFlow:
-      when:
-        platform: Android
-      commands:
-        - stopApp: com.android.chrome
   - runScript:
       file: markdown-link.js
       env:
@@ -35,12 +30,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - extendedWaitUntil:
     visible: ${output.bot.name}
     timeout: 30000
@@ -85,13 +74,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - stopApp: com.android.chrome
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - extendedWaitUntil:
     visible: ${output.bot.name}
     timeout: 30000

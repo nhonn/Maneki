@@ -21,14 +21,12 @@ Each step is safe to run again, and daily as a routine:
 2. Processes still running out of a worktree folder that is gone, or working there (a sandbox's `npm run dev`, host
    and app, a watch build). Never an agent, what an agent runs itself, a shell, or a device every session shares.
 3. `npm run dev -- --prune` (dry run: `--list`): the sandboxes whose worktree is gone, with their Clerk test account,
-   iPhone simulator and Android emulator.
-4. iPhone simulators named `Codync <task id>` and Android emulators (AVDs) named `codync-<task id>` with no sandbox
-   folder (a sandbox that still has one is step 3's), no worktree of that name left and not running (booted).
+   iPhone simulator.
+4. iPhone simulators named `Codync <task id>` with no sandbox folder (a sandbox that still has one is step 3's), no worktree of that name left and not running (booted).
 5. Test devices no session holds (docs/guides/dev-app.md#worktree-sandboxes): the Lima VMs `codync-linux` and
    `codync-untrusted` stop once their lock is free or stale (the lock is taken while stopping them; `codync-untrusted`
    first deletes pull request copies unused for a week, `tools/untrusted-vm.py prune`); a `Codync <name>`
-   simulator or `codync-<name>` Android emulator that is booted while its sandbox's host isn't running shuts down.
-   Gradle and Kotlin daemons are only listed: they end by themselves when idle.
+   simulator that is booted while its sandbox's host isn't running shuts down.
 6. Temporary e2e output untouched for --stale-hours: Playwright's artifacts, tracing and profile folders and the e2e
    runs' own (`codync-e2e-*`) in the temporary folder, and Maestro's test output in ~/.maestro/tests.
 
@@ -79,7 +77,7 @@ CODYNC_FILES = {"skills/system/run-workflow/SKILL.md"}
 INTERPRETERS = {"node", "python3", "python", "bun", "deno"}
 SHELLS = {"sh", "bash", "zsh", "fish", "dash"}
 # What every session on this computer shares, whoever started it: never a leftover of one worktree.
-SHARED = ("emulator", "qemu-system", "adb", "limactl", "sccache", "ssh")
+SHARED = ("limactl", "sccache", "ssh")
 # Test devices sessions take turns on, each with its lock folder (docs/guides/dev-app.md#worktree-sandboxes).
 LOCKS = Path(f"/private/tmp/claude-{os.getuid()}") if sys.platform == "darwin" else Path(f"/tmp/claude-{os.getuid()}")
 # The Linux e2e VM, and the one outside pull requests run in (tools/untrusted-vm.py), with their lock folders.
@@ -350,7 +348,7 @@ def borrowed(proc, roots, exists=os.path.exists):
 def stray_processes(procs, roots, exists=os.path.exists):
     """Processes left by a worktree folder that is gone: its program is there (a sandbox's host and app, its esbuild,
     a watch build) and it isn't [`borrowed`], or it works there (`npm run dev`, Electron run from the main checkout's
-    node_modules). Never one [`spared`] keeps: a worktree's Android emulator, adb or an agent's shell, started in a
+    node_modules). Never one [`spared`] keeps: a Lima VM or an agent's shell, started in a
     folder that went since."""
     keep = spared(procs)
     return [
@@ -367,7 +365,7 @@ def stray_processes(procs, roots, exists=os.path.exists):
 def device_keep(name, worktrees, running):
     """Why the test device of the sandbox `name` (a task id) with no sandbox folder stays, "" for an orphan: a worktree
     of that name is still there (`worktrees`: a task that tests a phone without `npm run dev` has no sandbox, and
-    tools/ios-simulator.mjs and android-emulator.mjs name its phone after the worktree's folder), or it is running
+    tools/ios-simulator.mjs names its phone after the worktree's folder), or it is running
     (`running`: a test is using it)."""
     if name in worktrees:
         return "its worktree is still there"
@@ -637,12 +635,11 @@ def worktree_names():
 
 
 class Device(NamedTuple):
-    """A worktree's own test phone: its name, the sandbox it is named after, its udid or adb serial (None while adb
-    doesn't list it) and whether it runs."""
+    """A worktree's own test phone: its name, the sandbox it is named after, its udid and whether it runs."""
 
     name: str
     sandbox: str
-    id: str | None
+    id: str
     running: bool
 
 
@@ -665,44 +662,15 @@ class Simulators:
         run(["xcrun", "simctl", "delete", device.id])
 
 
-class Emulators:
-    """The worktrees' Android emulators, `codync-<sandbox name>` (tools/android-emulator.mjs); `codync_api36` is yours."""
-
-    kind, prefix = "Android emulator", "codync-"
-
-    def home(self):
-        return Path(os.environ.get("ANDROID_AVD_HOME") or HOME / ".android/avd")
-
-    def devices(self):
-        """Those that run are the ones adb lists and the ones an emulator process was started with (`-avd <name>`), so a
-        missing or failing adb never makes a running one look stopped."""
-        tool = adb()
-        serials = {avd: serial for serial, avd in (running_emulators(tool) if tool else {}).items()}
-        started = {m.group(1) for p in processes() if (m := re.search(r"(?:^|\s)-avd\s+(\S+)", p["command"]))}
-        made = {p.name.removesuffix(".ini") for p in self.home().glob("*.ini")}
-        ours = sorted(avd for avd in made | set(serials) if avd.startswith(self.prefix))
-        return [Device(avd, avd.removeprefix(self.prefix), serials.get(avd), avd in serials or avd in started) for avd in ours]
-
-    def stop(self, device):
-        tool = adb()
-        if running_emulators(tool).get(device.id) != device.name:
-            raise RuntimeError(f"{device.id} changed before shutdown")
-        run([tool, "-s", device.id, "emu", "kill"])
-
-    def delete(self, device):
-        shutil.rmtree(self.home() / f"{device.name}.avd", ignore_errors=True)
-        (self.home() / f"{device.name}.ini").unlink(missing_ok=True)
-
-
-PHONES = (Simulators(), Emulators())
+PHONES = (Simulators(),)
 
 
 def each_phone(r, step):
-    """Runs `step(phone, its devices)` for both phones: one's failure doesn't stop the other."""
+    """Runs `step(phone, its devices)` for each kind of phone: a failure is reported and doesn't stop the rest."""
     for phone in PHONES:
         try:
             step(phone, phone.devices())
-        except Exception as error:  # noqa: BLE001 — reported, and the other phone still gets its turn
+        except Exception as error:  # noqa: BLE001 — reported, and the run goes on
             r.fail(phone.kind, error)
 
 
@@ -772,21 +740,6 @@ def with_lock(name, action, busy=lambda owner: False):
         shutil.rmtree(lock, ignore_errors=True)
 
 
-def adb():
-    sdk = os.environ.get("ANDROID_HOME") or str(HOME / "Library/Android/sdk")
-    found = Path(sdk) / "platform-tools" / "adb"
-    return str(found) if found.exists() else shutil.which("adb")
-
-
-def running_emulators(tool):
-    """serial: AVD name of every emulator adb lists."""
-    listed = run([tool, "devices"], check=False).stdout.splitlines()[1:]
-    return {
-        serial: run([tool, "-s", serial, "emu", "avd", "name"], check=False).stdout.split("\n")[0].strip()
-        for serial in [line.split()[0] for line in listed if line.startswith("emulator-")]
-    }
-
-
 def clean_lima(r, busy):
     if not shutil.which("limactl"):
         return
@@ -835,17 +788,6 @@ def sandbox_port(name):
     return json.loads(record.read_text()).get("port", 0) if record.exists() else None
 
 
-def list_daemons():
-    """Gradle and Kotlin daemons: listed only, they end by themselves after a while idle (Gradle: 3 hours)."""
-    daemons = [p for p in processes() if re.search(r"GradleDaemon|KotlinCompileDaemon", p["command"])]
-    for proc in daemons:
-        elapsed = run(["ps", "-o", "etime=", "-p", str(proc["pid"])], check=False).stdout.strip()
-        kind = "Gradle" if "GradleDaemon" in proc["command"] else "Kotlin"
-        print(f"  {kind} daemon {proc['pid']}, running {elapsed} (left: it ends by itself when idle)")
-    if daemons:
-        print("  to stop them now: (cd apps/android && ./gradlew --stop)")
-
-
 def clean_devices(r):
     procs = processes()
 
@@ -857,7 +799,6 @@ def clean_devices(r):
             step(r, busy)
         except Exception as error:  # noqa: BLE001 — one device's failure doesn't stop the others
             r.fail(step.__name__, error)
-    list_daemons()
 
 
 def temp_dir():

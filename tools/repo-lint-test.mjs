@@ -45,7 +45,6 @@ try {
   const brands = {
     desktop: ['apps/desktop/src/renderer/components/agent-brands.ts', (gemini) => `  'claude-acp': { color: '#D97757' },\n  gemini: { color: '#9178C7', gradient: 'linear-gradient(to ${gemini}, #4796E3, #9178C7, #C96673)' },\n`],
     ios: ['apps/ios/Kit/Sources/CodyncKit/Design/AgentBrand.swift', () => '"claude-acp": AgentBrand(color: 0xD97757),\n"gemini": AgentBrand(color: 0x9178C7, gradient: [0x4796E3, 0x9178C7, 0xC96673]),\n'],
-    android: ['apps/android/app/src/main/kotlin/com/codync/android/AgentIcon.kt', () => '"claude-acp" to AgentBrand(0xFFD97757),\n"gemini" to AgentBrand(0xFF9178C7, listOf(0xFF4796E3, 0xFF9178C7, 0xFFC96673)),\n'],
   }
   for (const [path, text] of Object.values(brands)) write(path, text('top right'))
   const scale = {
@@ -53,9 +52,10 @@ try {
     theme: ['apps/desktop/src/renderer/styles/theme.css', ':root {\n  --space-2: 2px;\n  --space-8: 8px;\n  --radius-s: 10px;\n  --radius-pill: 999px;\n}\n'],
     type: ['apps/desktop/src/renderer/lib/design-values.ts', 'export type Space = 0 | 2 | 8\n'],
     swift: [PHONES.swift.tokens, 'public enum Space {\n    public static let s2: CGFloat = 2\n    public static let s8: CGFloat = 8\n}\npublic enum Radius {\n    public static let s: CGFloat = 10\n    public static let bubble: CGFloat = 18\n    public static func tile(_ size: CGFloat) -> CGFloat { size * 0.28 }\n}\n'],
-    kotlin: [PHONES.kotlin.tokens, 'object Space {\n    val s2 = 2.dp\n    val s8 = 8.dp\n}\nobject Radius {\n    val s = 10.dp\n    val bubble = 18.dp\n}\n'],
   }
   for (const [path, text] of Object.values(scale)) write(path, text)
+  const kotlinTokens = 'object Space {\n    val s2 = 2.dp\n    val s8 = 8.dp\n}\nobject Radius {\n    val s = 10.dp\n    val bubble = 18.dp\n}\n'
+  write(PHONES.kotlin.tokens, kotlinTokens)
   write('host/src/prompt/tag.rs', '    Handoff => "handoff",\n    CodyncNote => "codync_note",\n')
   write('host/src/tui/a.rs', 'let day = at.format("%Y-%m-%d");\n')
   write('host/src/prompt/element.rs', 'format!("<{name}>[Codync: x]")\n')
@@ -103,7 +103,6 @@ try {
     'apps/desktop/src/shared/analytics.ts': "  | { event: 'app_opened' }\n  | { event: 'plan_viewed'; version: number }\n",
     'apps/desktop/src/main/analytics.ts': "  send('host_setup_failed', analyticsId(), {})\n",
     'apps/ios/Kit/Sources/CodyncKit/Analytics/AnalyticsEvent.swift': '        case .planViewed: "plan_viewed"\n        case .linkOpened(let link): "link_opened"\n',
-    'apps/android/app/src/main/kotlin/com/codync/android/AnalyticsEvent.kt': '    data class PlanViewed(val version: Int) : AnalyticsEvent("plan_viewed") {\n',
     'cloud/src/analytics.ts': '  | { event: "cloud_computer_woken"; outcome: WokenOutcome }\n',
     'web/app/analytics.tsx': 'export function track(event: "download_clicked", props: { platform: Platform }): void;\n',
   }
@@ -163,7 +162,7 @@ try {
   rmSync(join(repo, 'host/src/d.rs'))
   // The page's spacing steps and corner radii are every client's tokens.
   for (const [[path, text], from, to] of [[scale.page, '| 8 |', '| 9 |'], [scale.theme, '--space-8: 8px', '--space-8: 9px'], [scale.type, '| 8', '| 8 | 12'], [scale.theme, '--radius-s: 10px', '--radius-s: 9px'],
-    [scale.swift, 's8: CGFloat = 8', 's8: CGFloat = 9'], [scale.swift, ' s: CGFloat = 10', ' s: CGFloat = 9'], [scale.kotlin, 's8 = 8.dp', 's9 = 9.dp'], [scale.kotlin, 's = 10.dp', 's = 9.dp']]) {
+    [scale.swift, 's8: CGFloat = 8', 's8: CGFloat = 9'], [scale.swift, ' s: CGFloat = 10', ' s: CGFloat = 9']]) {
     write(path, text.replace(from, to))
     check(names().join() === 'design-scale,tracing-error-format', `flags ${to} in ${path}: ${names()}`)
     write(path, text)
@@ -234,7 +233,7 @@ try {
         'Modifier.wrapContentHeight(Alignment.Top, unbounded = true)'],
     },
   }
-  const tokensOf = (language) => Object.fromEntries(['Space', 'Radius'].map((group) => [group.toLowerCase(), phoneTokens(scale[language][1], PHONES[language], group)]))
+  const tokensOf = (language) => Object.fromEntries(['Space', 'Radius'].map((group) => [group.toLowerCase(), phoneTokens(language === 'kotlin' ? kotlinTokens : scale[language][1], PHONES[language], group)]))
   const rules = [['design-values', phones, (text, language) => designValues(text, language, tokensOf(language))], ['text-fit', texts, textFit]]
   for (const [rule, cases, read] of rules) {
     for (const [language, { view, wrong, right }] of Object.entries(cases)) {
@@ -281,10 +280,9 @@ try {
   write('tools/ci-e2e-x.sh', 'until curl -sf "$url"; do\n  sleep 1\ndone\n')
   check(names().includes('fixed-sleep'), `flags a bare sleep in e2e code: ${names()}`)
   write('tools/ci-e2e-x.sh', 'until curl -sf "$url"; do\n  sleep 1 # sleep-ok: poll interval\ndone\n')
-  write('apps/android/app/src/androidTest/T.kt', '// sleep-ok: the IME animation has no event\nSystemClock.sleep(500)\n')
   write('tools/pr-gate.py', 'time.sleep(30)\n')
   check(!names().includes('fixed-sleep'), `lets a reasoned sleep and other code sleep: ${names()}`)
-  for (const path of ['tools/ci-e2e-x.sh', 'apps/android/app/src/androidTest/T.kt', 'tools/pr-gate.py']) rmSync(join(repo, path))
+  for (const path of ['tools/ci-e2e-x.sh', 'tools/pr-gate.py']) rmSync(join(repo, path))
   // What the system writes names the app's locale on its line; a literal one is another language than the app's too.
   const formats = {
     'apps/ios/Kit/Sources/CodyncUI/D.swift': {

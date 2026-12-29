@@ -35,7 +35,7 @@ Who may reach a computer, how, and what each state is called. Agreed 2026-11-02;
 | In person / remote | The two ways a device gets to use a computer: QR (or short code) at the computer, or the account list plus a 6-digit check | `DeviceSource::Local` / `Account` |
 | Route | Direct (LAN, Tailscale), Codync relay, private relay, SSH tunnel. A path, not a relationship | `HostRoute` |
 
-The terminal UI and the CLI are the computer's own console, not apps in this sense: they never sign in.
+The CLI is the computer's own console, not an app in this sense: it never signs in.
 
 ## Relationships
 
@@ -115,7 +115,7 @@ A computer with only the host (SSH-only server, VPS) never signs in. It joins an
 - A manager's desktop app adds it over SSH: add the SSH computer, install the host in one click, then answer **Add to account** when the app asks.
 - A signed-in phone scans `codync-host pair` (or types its short code) and the terminal confirms, or a phone already paired taps **Add to account** and `codync-host access approve <code>` confirms.
 
-`codync-host cloud` says which account the computer is in, or how to add it to one, and `--leave` takes it out (`unclaim`, after a yes in a terminal); the terminal UI's pair sheet says when it is in no account, and opens on its own when a phone asks.
+`codync-host cloud` says which account the computer is in, or how to add it to one, and `--leave` takes it out (`unclaim`, after a yes in a terminal).
 
 ### Using a Linux VPS
 
@@ -142,7 +142,7 @@ The agents themselves (Claude Code, Codex, …) always sign in over SSH, as the 
 | 4 | Phone (signed in) | Scan, or type the code in the paste field. The terminal asks to add the VPS to this account and let this phone in, with a matching code; answer `y` | Built (2.36.0) |
 | 5 | Later | Other phones of the same account scan once and are in. Phones that ask remotely are approved with `codync-host access approve` over SSH, or by turning on **Skip the 6-digit check** (`codync-host cloud approval auto`) | Built (2.36.0) |
 
-In an account the VPS uses the Codync relay, with no port to open; in no account, or with Tailscale on both ends, phones take a direct route. A headless VPS has no remote screen, and its new bots start without connectors (no credential store). `codync-host tui` over SSH chats on the VPS itself.
+In an account the VPS uses the Codync relay, with no port to open; in no account, or with Tailscale on both ends, phones take a direct route. A headless VPS has no remote screen, and its new bots start without connectors (no credential store).
 
 ## States
 

@@ -8,8 +8,3 @@ appId: com.pokai.Codync.ios.dev
     commands:
       - assertVisible: "Close"
       - assertVisible: "Search"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertVisible: "Search models"

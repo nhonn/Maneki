@@ -29,12 +29,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - extendedWaitUntil:
     visible: ${output.bot.name}
     timeout: 30000
@@ -108,11 +102,6 @@ onFlowComplete:
             platform: iOS
           commands:
             - assertVisible: ".*Plan, ${output.bot.topic}.*"
-      - runFlow:
-          when:
-            platform: Android
-          commands:
-            - assertVisible: "Plan(, .*)?"
       # Grouped by bot, the plan is under its bot, above its working thread under the bot's small Plans label; then back to
       # the default grouping, by folder.
       - tapOn: "Computers, .*Filter conversations"
@@ -132,11 +121,6 @@ onFlowComplete:
             platform: iOS
           commands:
             - assertNotVisible: ".*Plan, ${output.bot.topic}.*"
-      - runFlow:
-          when:
-            platform: Android
-          commands:
-            - assertNotVisible: "Plan(, .*)?"
       - takeScreenshot: plans-under-their-bot
       - tapOn: "Computers, .*Filter conversations"
       - tapOn: "Group by folder"

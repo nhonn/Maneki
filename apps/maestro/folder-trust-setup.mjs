@@ -1,7 +1,7 @@
 // The computer's side of `folder-trust.yaml`: puts the stand-in cursor-agent (host/tests/fixtures/trust_agent.py, which
 // refuses a folder it wasn't told to trust, the way cursor-agent 2026.12.15 does) first on the sandbox host's search
-// path (host/tests/fixtures/bin, `npm run dev -- --cdp`), makes a Cursor bot for each phone and sends it a message, so
-// each chat holds a folder trust card. A flow's script can't write the stand-in, so this runs before the Maestro run
+// path (host/tests/fixtures/bin, `npm run dev -- --cdp`), makes a Cursor bot and sends it a message, so
+// its chat holds a folder trust card. A flow's script can't write the stand-in, so this runs before the Maestro run
 // and stays up; Ctrl-C deletes the bots and the stand-in.
 //   node apps/maestro/folder-trust-setup.mjs <sandbox port> "$(cat ~/.codync-dev-<sandbox name>/token)" &
 import { chmodSync, rmSync, writeFileSync } from 'node:fs'
@@ -19,8 +19,8 @@ leavingNothing(async () => {
 
 writeFileSync(standIn, `#!/bin/sh\nexec python3 -X utf8 -u '${join(root, 'host/tests/fixtures/trust_agent.py')}' "$@"\n`)
 chmodSync(standIn, 0o755)
-// The flow opens "Trust ios" / "Trust android" by the phone's platform.
-for (const platform of ['ios', 'android']) {
+// The flow opens "Trust ios".
+for (const platform of ['ios']) {
   const { bot } = await api('createBot', { name: `Trust ${platform}`, backend: 'cursor', connectors: [], skills: [], notify: false })
   made.push(bot.id)
   await api('send', { botId: bot.id, text: 'Hello' })

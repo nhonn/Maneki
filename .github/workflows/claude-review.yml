@@ -61,8 +61,8 @@ jobs:
         catch, no praise. Finding nothing is a good result.
 
         Severity: P1 when merging would bypass a permission or leak a secret, lose or corrupt data, break an older app
-        or host, break a main user flow, or leave a client behind (a change that reaches one of iOS, Android, desktop,
-        terminal UI and not the others it should, unless AGENTS.md allows that capability on one platform and the
+        or host, break a main user flow, or leave a client behind (a change that reaches one of iOS and desktop
+        and not the other when it should, unless AGENTS.md allows that capability on one platform and the
         description says why). P2 when it would ship wrong behavior that is none of those; the body says what the
         person or agent then sees. nit for anything else worth a line (at most 3): a missing test or PostHog event,
         code that is hard to change safely. pre_existing for a bug that was already in the base branch and that the

@@ -25,12 +25,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # A bot made a moment ago can take a while to reach the phone's list.
 - extendedWaitUntil:
     visible: ${output.bot.name}
@@ -49,13 +43,6 @@ onFlowComplete:
       - tapOn:
           text: "chart.png"
           index: 0
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertVisible: "chart.png, .*"
-      - tapOn:
-          point: "25%,31%"
 - extendedWaitUntil:
     visible: "Copy image"
     timeout: 10000
@@ -71,34 +58,6 @@ onFlowComplete:
 - assertVisible: "Copy image"
 - tapOn: "Copy name"
 - assertNotVisible: "Copy name"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn: "Share chart.png"
-      # The system share sheet (its title isn't on screen in every Android version).
-      - extendedWaitUntil:
-          visible:
-            id: "com.android.intentresolver:id/chooser_headline_row"
-          timeout: 20000
-      - back
-      - tapOn: "Download chart.png"
-      - extendedWaitUntil:
-          visible: ".*Saved to Downloads"
-          timeout: 20000
-      - tapOn: "Close"
-      - assertVisible: ".*Saved to Downloads"
-      # Holding the card offers Share too.
-      - longPressOn: "chart.png, .*"
-      - assertVisible: "Share"
-      - back
-      # The Library's row for the file holds Download and Share.
-      - tapOn: "${output.bot.name}, view details"
-      - tapOn: "Library"
-      - longPressOn: "chart.png.*"
-      - assertVisible: "Download"
-      - assertVisible: "Share"
-      - back
 - runFlow:
     when:
       platform: iOS

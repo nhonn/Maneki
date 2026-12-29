@@ -64,7 +64,7 @@ assert media("docs/screenshots/new.png") and media("apps/desktop/src/shot.JPG") 
 for kept in ("web/public/screens/a.webp", "marketing/app-store-screenshots/public/a.png", "docs/images/releases/a.png",
              "apps/ios/Resources/Assets.xcassets/AppIcon.appiconset/image.png", "apps/desktop/resources/icon.png",
              "apps/desktop/src/renderer/assets/gmail.png", "host/crates/agent/assets/icon.png",
-             "apps/android/app/src/main/res/drawable/a.webp", "apps/ios/Kit/Sources/CodyncUI/Resources/a.mp4"):
+             "apps/ios/Kit/Sources/CodyncUI/Resources/a.mp4"):
     assert media(kept) == [], kept
 assert media("docs/screenshots/new.webm") and media("marketing/app-store-screenshots/shot.png")
 assert media("docs/screenshots/old.png", "modified") == [] and media("docs/screenshots/old.png", "removed") == []
@@ -94,12 +94,12 @@ assert mod.screenshot_problems(fenced_crlf, view), "an image in a fenced block o
 assert mod.screenshot_problems(ticked + "\n```\ncode\n```\n![after](https://example.com/a.png)", view) == []
 bold = ticked.replace("- [x] UI change", "- [x] **UI change**", 1)
 assert bold != ticked and mod.screenshot_problems(bold, view), "an emphasised UI item is still checked"
-for other in ("host/src/hub.rs", "host/src/tui/app/tests.rs", "host/src/tui/l10n_tests.rs",
+for other in ("host/src/hub.rs",
               "docs/guides/a.md", "apps/desktop/src/renderer/client/host.ts",
               "apps/desktop/src/renderer/lib/a.test.ts", "apps/ios/Kit/Tests/CodyncKitTests/a.swift",
-              "apps/android/app/src/test/kotlin/A.kt", "web/content/docs/a.mdx"):
+              "web/content/docs/a.mdx"):
     assert mod.screenshot_problems(ticked, [{"filename": other, "status": "modified"}]) == [], other
-for ui in ("apps/android/design/src/main/kotlin/a/Controls.kt", "apps/desktop/src/renderer/views/Chat.tsx",
-           "host/src/tui/app/bot.rs", "web/app/components/phone.tsx", "apps/ios/Widgets/A.swift"):
+for ui in ("apps/desktop/src/renderer/views/Chat.tsx",
+           "web/app/components/phone.tsx", "apps/ios/Widgets/A.swift"):
     assert mod.screenshot_problems(ticked, [{"filename": ui, "status": "modified"}]), ui
 print("ok")

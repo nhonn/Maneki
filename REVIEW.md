@@ -13,9 +13,8 @@ Merging this diff would:
 - break an older app or host still in use: a wire field renamed or removed without raising `minApp` / `minHost`
   (docs/reference/compatibility.md);
 - break a main user flow;
-- leave a client behind: a user-visible change, or any change to the iPhone or Android app, that doesn't reach the
-  other clients it applies to (iOS, Android, desktop, terminal UI), or a UI change the site (`web/`) still pictures
-  the old way. Not a finding when the capability exists on one platform only (AGENTS.md: Apple-only or Android-only)
+- leave a client behind: a user-visible change that doesn't reach the other client it applies to (iOS, desktop), or a
+  UI change the site (`web/`) still pictures the old way. Not a finding when the capability exists on one platform only
   and the pull request description says so and why.
 
 Everything else is a P2 or a nit.

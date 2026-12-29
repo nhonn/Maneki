@@ -51,7 +51,7 @@ check(p.tier === 'standard' && p.subagents === 2, `a bigger view change is stand
 p = run(['apps/desktop/src/renderer/views/chat/ThreadPr.tsx', 'apps/ios/Kit/Sources/CodyncUI/ThreadPr.swift'])
 check(p.tier === 'standard', `two clients are standard: ${p.tier}`)
 check(p.e2e.specs.includes('thread-pr.spec.ts') && p.e2e.maestro.includes('thread-pr') && p.e2e.maestro.includes('smoke'), `named specs and flows: ${p.e2e.specs} ${p.e2e.maestro}`)
-p = run(['apps/ios/Kit/Sources/CodyncUI/Settings.swift', 'apps/android/app/src/main/Settings.kt'])
+p = run(['apps/ios/Kit/Sources/CodyncUI/Settings.swift', 'apps/ios/Kit/Sources/CodyncUI/Rows.swift'])
 check(p.e2e.specs.length === 0 && !p.e2e.wholeSuite && p.e2e.maestro.join() === 'smoke', `phone-only change runs no desktop spec: ${p.e2e.specs}`)
 p = run([{ path: 'host/src/chat/manage.rs', lines: 80 }])
 check(!p.e2e.wholeSuite && p.e2e.specs.join() === 'smoke.spec.ts' && p.e2e.unmapped.length === 1, `an unmapped standard path runs smoke, not the whole suite: ${p.e2e.specs}`)
@@ -59,7 +59,7 @@ const history = [['host/src/chat/manage.rs', 'apps/desktop/e2e/thread-pr.spec.ts
 p = run([{ path: 'host/src/chat/manage.rs', lines: 80 }], { history })
 check(JSON.stringify(p.e2e.specs) === '["smoke.spec.ts","thread-pr.spec.ts"]' && p.e2e.maestro.includes('thread-pr'), `co-changed tests map a path: ${p.e2e.specs} ${p.e2e.maestro}`)
 for (const path of ['apps/ios/Kit/Sources/CodyncUI/Screen/ScreenView.swift', 'apps/ios/Kit/Sources/CodyncUI/Chrome.swift',
-  'apps/android/app/src/main/kotlin/com/codync/android/ScreenView.kt', 'apps/desktop/e2e/screen-helper-stand-in.mjs']) {
+  'apps/desktop/e2e/screen-helper-stand-in.mjs']) {
   p = run([{ path, lines: 80 }])
   check(p.e2e.maestro.includes('remote-screen') && !p.e2e.wholeSuite, `${path} runs the remote-screen flow alone: ${p.e2e.maestro} ${p.e2e.wholeSuite}`)
 }
@@ -90,8 +90,6 @@ p = run(['host/src/api/events.rs'], { atLeast: 'full' })
 check(p.e2e.platforms === 'all', `asking for full gets every platform even when the diff already is full: ${p.e2e.platforms}`)
 p = run(['host/src/remote/crypto.rs'])
 check(p.tier === 'full', `the host's handshake, push and mailbox crypto is the wire: ${p.tier}`)
-p = run(['apps/android/core/src/main/kotlin/com/codync/android/core/EncryptedChannel.kt'])
-check(p.tier === 'full', `Android's client is the wire: ${p.tier}`)
 p = run([{ path: 'host/src/import/export-skill.md', lines: 100 }])
 check(p.tier === 'standard' && p.e2e.walk, `Markdown compiled into the host is code: ${p.tier}`)
 p = run([{ path: 'relay/src/push.ts', lines: 300 }])
@@ -155,13 +153,13 @@ try {
 const src = readFileSync(new URL('../../.claude/workflows/after-code-change.js', import.meta.url), 'utf8').replace('export const meta', 'const meta')
 const AsyncFunction = (async () => {}).constructor
 const body = new AsyncFunction('args', 'agent', 'parallel', 'phase', 'log', src)
-// The phone and desktop walked here follow the computer's OS; CI covers the other phone.
+// The phone and desktop walked here follow the computer's OS; only a Mac has the iPhone simulator.
 p = run(['apps/maestro/welcome.yaml'], { os: 'darwin' })
 check(p.e2e.phone === 'ios' && p.e2e.desktop === 'macos', `a Mac walks the iPhone and the macOS app: ${p.e2e.phone} ${p.e2e.desktop}`)
 p = run(['apps/maestro/welcome.yaml'], { os: 'linux' })
-check(p.e2e.phone === 'android' && p.e2e.desktop === 'linux', `Linux walks Android and the Linux app: ${p.e2e.phone} ${p.e2e.desktop}`)
+check(p.e2e.phone === 'none' && p.e2e.desktop === 'linux', `Linux walks the Linux app alone: ${p.e2e.phone} ${p.e2e.desktop}`)
 p = run(['apps/maestro/welcome.yaml'], { os: 'win32' })
-check(p.e2e.phone === 'android' && p.e2e.desktop === 'windows', `Windows walks Android and the Windows app: ${p.e2e.phone} ${p.e2e.desktop}`)
+check(p.e2e.phone === 'none' && p.e2e.desktop === 'windows', `Windows walks the Windows app alone: ${p.e2e.phone} ${p.e2e.desktop}`)
 
 const head = 'a'.repeat(40)
 const passed = { checks: [{ platform: 'macOS', flow: 'x', result: 'pass', detail: '', evidence: 'npm test: ok @abc' }], fixes: [], head }
@@ -207,7 +205,7 @@ check(w.prompts['e2e:1'].includes('connector-detail.spec.ts') && !w.prompts['e2e
 check(/web\/content\/docs/.test(w.prompts.docs) && /WhatsNew/.test(w.prompts.docs) && /--no-verify/.test(w.prompts.docs), 'the docs step covers the manual and What\'s New')
 check([w.prompts.docs, w.r.next].every((text) => /manual-behind/.test(text) && /Manual: N\/A: </.test(text)), `whoever opens the pull request or writes its docs knows what repo-lint asks: ${w.r.next}`)
 w = await flow({ change: 'fix' }, run(['apps/maestro/welcome.yaml'], { os: 'linux' }))
-check(/only the Android emulator/.test(w.prompts['e2e:1']) && !/only the iPhone simulator/.test(w.prompts['e2e:1']), 'a Linux walk names only the emulator')
+check(/no Maestro run \(the iPhone simulator needs a Mac\)/.test(w.prompts['e2e:1']), 'a Linux walk names no phone')
 w = await flow({ change: 'fix' }, { ...small, e2e: { ...small.e2e, phone: undefined, maestro: ['smoke'] } })
 check(/uname/.test(w.prompts['e2e:1']) && !/only the iPhone simulator,/.test(w.prompts['e2e:1']), 'with no phone from the plan, the walker reads its own OS')
 w = await flow({ change: 'fix' }, small, { 'e2e:1': failing })

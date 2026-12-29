@@ -24,12 +24,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # A bot made a moment ago can take a while to reach the phone's list.
 - extendedWaitUntil:
     visible: ${output.bot.name}
@@ -47,15 +41,6 @@ onFlowComplete:
       - tapOn:
           text: "chart.png"
           index: 0
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible: "chart.png, .*"
-          timeout: 20000
-      - tapOn:
-          point: "25%,31%"
 - extendedWaitUntil:
     visible: "Copy image"
     timeout: 10000
@@ -73,12 +58,6 @@ onFlowComplete:
     timeout: 10000
 # Text still pastes as text and attaches nothing: copy a word typed in the field, clear it, paste it back.
 - inputText: "pastedword"
-# Android's keyboard suggests the word too: with it up, the long press can land on the suggestion, which selects nothing.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - longPressOn: "pastedword"
 - tapOn: "Select All"
 - tapOn: "Copy"

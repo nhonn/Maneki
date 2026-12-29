@@ -18,7 +18,7 @@ export const LIGHT_FILES = 3
 export const SIZE_LIMIT = 1500
 
 // A file of unit tests, by its path alone.
-const UNIT_TESTS = /(\.test\.[cm]?[jt]sx?$|(^|\/|_)tests?\.rs$|\/src\/(.+\/)?tests\/[^/]+\.rs$|^host\/(crates\/[^/]+\/)?tests\/|Tests?\/[^/]+\.swift$|\/src\/(test|androidTest)\/)/
+const UNIT_TESTS = /(\.test\.[cm]?[jt]sx?$|(^|\/|_)tests?\.rs$|\/src\/(.+\/)?tests\/[^/]+\.rs$|^host\/(crates\/[^/]+\/)?tests\/|Tests?\/[^/]+\.swift$)/
 
 // What a path is, first match wins. `full` names why it needs the full tier; `platforms: 'all'` adds Linux (Windows is CI's).
 // `specs: 'all'` reaches every view (the whole Playwright suite in the full tier, else the specs that name the path),
@@ -44,7 +44,7 @@ export const RULES = [
   { area: 'platform', test: /^apps\/speech-apple\//, full: 'platform code', specs: 'match', phones: 'match', tags: ['dictation', 'call'] },
   {
     area: 'wire',
-    test: /^(host\/src\/(compat\.rs|api\/events\.rs|api\/mod\.rs|hub\/sync\.rs|remote\/(channel|relay|crypto|identity|push))|apps\/desktop\/src\/(shared\/ipc\.ts|renderer\/client\/)|apps\/ios\/Kit\/Sources\/CodyncKit\/Client\/|apps\/android\/core\/src\/main\/.*\/(HostClient|ChannelSocket|EncryptedChannel|Handshake|Frames|Compatibility|RelayCrypto|XWing)\.kt$)/,
+    test: /^(host\/src\/(compat\.rs|api\/events\.rs|api\/mod\.rs|hub\/sync\.rs|remote\/(channel|relay|crypto|identity|push))|apps\/desktop\/src\/(shared\/ipc\.ts|renderer\/client\/)|apps\/ios\/Kit\/Sources\/CodyncKit\/Client\/)/,
     full: 'protocol / wire',
     specs: 'all',
   },
@@ -54,7 +54,7 @@ export const RULES = [
   // The remote screen viewer, the layer it opens in (FadeLayer) and the stand-in screen helper its flow runs on.
   {
     area: 'phones',
-    test: /^apps\/(ios\/Kit\/Sources\/CodyncUI\/(Screen\/|Chrome\.swift$)|android\/app\/src\/main\/kotlin\/com\/codync\/android\/Screen[A-Z][^/]*\.kt$|desktop\/e2e\/screen-helper-stand-in\.mjs$)/,
+    test: /^apps\/(ios\/Kit\/Sources\/CodyncUI\/(Screen\/|Chrome\.swift$)|desktop\/e2e\/screen-helper-stand-in\.mjs$)/,
     specs: 'none',
     phones: 'match',
     tags: ['remote-screen'],
@@ -64,13 +64,12 @@ export const RULES = [
   { area: 'desktop', test: /^apps\/desktop\/src\/renderer\/demo\//, specs: 'none' },
   { area: 'desktop', test: /^apps\/desktop\/src\/(renderer\/views|shared)\//, specs: 'match' },
   { area: 'desktop', test: /^apps\/desktop\//, specs: 'all' },
-  { area: 'tui', test: /^host\/src\/tui\//, specs: 'none' },
   // Host paths every chat goes through: their own names pick no meaningful spec.
   { area: 'host', test: /^host\/(Cargo\.(toml|lock)|crates\/agent\/|src\/(main\.rs|hub\.rs|hub\/|store\/|agent\/(mod\.rs|bot\/)))/, specs: 'all', phones: 'smoke' },
   { area: 'host', test: /^host\//, specs: 'match', phones: 'match' },
   { area: 'cloud', test: /^cloud\//, specs: 'match', phones: 'match' },
   { area: 'phones', test: /^apps\/maestro\/[^/]+\.ya?ml$/, specs: 'none', phones: 'self' },
-  { area: 'phones', test: /^apps\/(ios|android|maestro|shared)\//, specs: 'none', phones: 'match' },
+  { area: 'phones', test: /^apps\/(ios|maestro|shared)\//, specs: 'none', phones: 'match' },
 ]
 // Files a tool writes or a translator fills: nobody reads their diff line by line.
 const GENERATED = /(^|\/)(package-lock\.json|Cargo\.lock|Package\.resolved|gradle\.lockfile|bun\.lock|project\.pbxproj)$|\/Languages\/|\/values[^/]*\/strings[^/]*\.xml$|^web\/public\/demo\/|(^|\/)fixtures\/|\.svg$/i
@@ -81,7 +80,7 @@ const OTHER = { area: 'other', specs: 'all', phones: 'smoke' }
 
 // Words in a path that name no feature.
 const STOP = new Set(`src renderer view views component components store lib main index app apps host crate crates test tests
-  spec ts tsx js mjs rs swift kt kts yaml yml json css desktop ios android kit codync codyncui codynckit ui core java kotlin
+  spec ts tsx js mjs rs swift yaml yml json css desktop ios kit codync codyncui codynckit ui core
   pokai com dev sources source mod util utils helper helpers type types model models screen screens shared e2e api
   the and of to on in a an new`.split(/\s+/))
 
@@ -210,8 +209,8 @@ const pickTags = (runtime, tier, flows, history) => {
   return [...tags].filter((t) => known.has(t)).sort()
 }
 
-/** The phone a computer on `os` (a `process.platform`) walks: the iPhone simulator only on a Mac. */
-export const localPhone = (os) => (os === 'darwin' ? 'ios' : 'android')
+/** The phone a computer on `os` (a `process.platform`) walks: the iPhone simulator, only on a Mac. */
+export const localPhone = (os) => (os === 'darwin' ? 'ios' : 'none')
 
 /** The desktop app a computer on `os` walks: its own. */
 export const localDesktop = (os) => ({ darwin: 'macos', win32: 'windows' })[os] ?? 'linux'
@@ -245,8 +244,7 @@ export const plan = ({ files, specs, flows, history = [], force, atLeast, os = p
       walk: (asked !== null && asked !== 'light') || runtime.some((k) => k.specs !== 'none' || k.phones !== 'none'),
       platforms,
       // The phone and desktop this computer walks (docs/guides/test-stack/e2e-checks.md#minimal-e2e-by-the-computers-os): a Mac the
-      // iPhone simulator and the macOS app, Linux and Windows the Android emulator and their own app. CI covers the
-      // other phone: Android on every pull request, the iPhone on the release pull request into main.
+      // iPhone simulator and the macOS app, Linux and Windows their own app alone.
       phone: localPhone(os),
       desktop: localDesktop(os),
       wholeSuite: desktop.whole,

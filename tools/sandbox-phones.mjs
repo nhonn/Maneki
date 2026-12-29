@@ -1,15 +1,10 @@
-// A worktree sandbox's two test phones, found, stopped and deleted here the same way by all that handle a sandbox:
+// A worktree sandbox's test phone, found, stopped and deleted here the same way by all that handle a sandbox:
 // `npm run dev` (its hints and `--prune`), `npm run phone-account`, stop-port.mjs and maestro-run.mjs.
-import { localPhone } from './after-code-change/plan.mjs'
-import { androidEmulator } from './android-emulator.mjs'
 import { iosSimulator } from './ios-simulator.mjs'
 import { isOurs } from './test-phone.mjs'
 
 /** By the platform's name, as a flow's `when: platform` and `phone-account --ios` say it. */
-export const phones = { ios: iosSimulator, android: androidEmulator }
-
-/** The phone this computer covers (docs/guides/test-stack/e2e-checks.md#minimal-e2e-by-the-computers-os). */
-export const coveredPhone = localPhone(process.platform)
+export const phones = { ios: iosSimulator }
 
 /** The phones this computer can run: no iPhone without a Mac and Xcode. */
 export const phonesHere = () => Object.values(phones).filter((phone) => !phone.problem())

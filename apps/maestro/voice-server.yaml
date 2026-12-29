@@ -21,15 +21,6 @@ onFlowComplete:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      # Android asks for the microphone before it looks for the key.
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          permissions:
-            microphone: allow
 # A phone can take longer to reconnect after its launch than a tap waits.
 - extendedWaitUntil:
     visible: ${output.bot.name}
