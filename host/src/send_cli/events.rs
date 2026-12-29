@@ -272,7 +272,7 @@ fn disconnected(why: &str) -> Failure {
 
 /// Reads events into `sender` until the stream ends, and says why it did.
 async fn read_events(response: reqwest::Response, sender: &watch::Sender<State>) -> String {
-    let mut events = std::pin::pin!(crate::tui::net::sse_values(response));
+    let mut events = std::pin::pin!(super::stream::sse_values(response));
     // Catch-up events still to come, once `hello` has said how many.
     let mut left = None;
     while let Some(event) = events.next().await {

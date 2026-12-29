@@ -1,6 +1,5 @@
 // What the install sheet says (views/marketplace/InstallSheet.tsx): one phase from what the host and the terminal
-// told this app, and its words. The iPhone and Android apps say the same (InstallSheet.swift, InstallSheet.kt); the
-// terminal app shows only a row status and a toast (host/src/tui/app/setups.rs).
+// told this app, and its words. The iPhone app says the same (InstallSheet.swift).
 
 import type { AgentSetupState } from './agent-setups'
 

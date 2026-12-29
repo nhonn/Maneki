@@ -8,7 +8,7 @@
 // DevTools protocol on the sandbox port + 10000, gives the host the stand-in agent CLIs and keeps
 // the app's windows off the screen (--headed shows them), --onboarding shows the welcome flow (a
 // sandbox starts past it), --list shows every sandbox (and Clerk test accounts no sandbox here owns),
-// --prune --name <name> stops just that sandbox and its iPhone simulator and Android emulator, keeping data.
+// --prune --name <name> stops just that sandbox and its iPhone simulator, keeping data.
 // --prune alone first cleans up merged worktrees, what removals cut short left, what removed worktrees left running and
 // the test devices no session holds (tools/cleanup-dev-leftovers.py), then deletes the sandboxes whose worktree is gone
 // with their Clerk test accounts and test phones, then those ownerless accounts, and exits 1 unless every
@@ -226,7 +226,6 @@ async function sandbox() {
   console.log(`\nCodync Dev (${name}): a sandbox on port ${port}, data in ${home}${cloud.note}`)
   console.log(`  pair a phone or simulator  ${command} pair --port ${port}`)
   for (const phone of phonesHere()) console.log(`${`  its ${phone.kind}`.padEnd(29)}${phoneHint(phone, name)}`)
-  console.log(`  terminal UI                ${command} tui --port ${port}`)
   if (cdp) console.log(`  DevTools protocol          127.0.0.1:${cdp}`)
   for (const hint of cloud.hints) console.log(hint)
   console.log('')
@@ -243,7 +242,7 @@ async function sandbox() {
   if (account) {
     appEnv.CODYNC_DEV_SIGN_IN_TICKET = account.token
     console.log(`  test account               ${account.email}`)
-    console.log(`  sign a phone into it       npm run phone-account -- --ios | --android --name ${name}\n`)
+    console.log(`  sign a phone into it       npm run phone-account -- --ios --name ${name}\n`)
   }
   app = startApp(appEnv)
   if (cdp && !windows) saveRecord(hostProcess.pid, app.child.pid)

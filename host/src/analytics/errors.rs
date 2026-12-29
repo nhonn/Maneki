@@ -46,7 +46,6 @@ pub struct Report {
 #[serde(rename_all = "kebab-case")]
 pub enum Process {
     Host,
-    Tui,
     DesktopMain,
     DesktopRenderer,
 }
@@ -104,7 +103,7 @@ impl Report {
     /// The `$exception` properties (`PostHog`'s generic `custom` frames), with paths cut down.
     fn properties(self) -> Map<String, Value> {
         let lang = match self.process {
-            Process::Host | Process::Tui => "rust",
+            Process::Host => "rust",
             Process::DesktopMain | Process::DesktopRenderer => "javascript",
         };
         let skip = self.frames.len().saturating_sub(MAX_FRAMES);
@@ -141,7 +140,7 @@ impl Report {
     }
 }
 
-/// `reportError`: an exception this computer's own app or terminal UI caught.
+/// `reportError`: an exception this computer's own app caught.
 pub fn report(hub: &Hub, body: &Value) -> anyhow::Result<()> {
     let report = Report::deserialize(body)?;
     anyhow::ensure!(report.process != Process::Host, "unknown process");
@@ -386,7 +385,7 @@ mod tests {
         let sink = caught.clone();
         let previous = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
-            sink.locked().push(Report::panic(info, Process::Tui));
+            sink.locked().push(Report::panic(info, Process::Host));
         }));
         let secret = "/Users/kevin/secret.txt";
         let _ = std::panic::catch_unwind(|| panic!("literal"));

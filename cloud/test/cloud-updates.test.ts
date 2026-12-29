@@ -34,7 +34,7 @@ describe("app versions", () => {
     expect(old.status).toBe(426);
     expect(old.body.error).toMatchObject({ code: "appUpdateRequired", message: "A security fix." });
     expect((await callWith(floor, "GET", "/v1/health", { app: "ios/2.21.0" })).status).toBe(200);
-    expect((await callWith(floor, "GET", "/v1/health", { app: "android/1.0.0" })).status).toBe(200);
+    expect((await callWith(floor, "GET", "/v1/health", { app: "desktop/1.0.0" })).status).toBe(200);
     expect((await callWith(floor, "GET", "/v1/health", {})).status).toBe(200);
   });
 });

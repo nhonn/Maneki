@@ -4,7 +4,7 @@
 //!
 //! The tokens live on this computer. The sign-in page redirects to one of two places:
 //! - `http://127.0.0.1:<port>/oauth/callback`, served by this host, when the user signs
-//!   in on this computer (desktop app, TUI);
+//!   in on this computer (desktop app);
 //! - `<cloud>/v1/oauth/callback`, a stateless page that bounces to `codync://oauth?…`,
 //!   which the phone's sign-in sheet catches and hands back with `connectorSignInFinish`.
 //!

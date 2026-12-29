@@ -29,8 +29,8 @@ protocols:
     schemes: [codync, com.pokai.Codync]
 publish:
   provider: github
-  owner: leepokai
-  repo: Codync
+  owner: nhonn
+  repo: Maneki
   releaseType: release
 
 mac:

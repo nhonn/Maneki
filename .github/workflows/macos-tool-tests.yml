@@ -1,12 +1,12 @@
 name: macOS tool tests
 
-# The tool tests that need macOS: the worktree seeding hook (APFS clones) and the dev leftovers cleanup (macOS
+# The tool tests that need macOS: the dev leftovers cleanup (macOS
 # process listing). Release pull requests only, as every macOS job
 # (docs/guides/test-stack/ci-jobs.md#macos-only-on-release-pull-requests).
 on:
   pull_request:
     branches: [main]
-    paths: ["tools/seed-worktree*", ".githooks/post-checkout", "tools/cleanup-dev-leftovers*", ".github/workflows/macos-tool-tests.yml"]
+    paths: ["tools/cleanup-dev-leftovers*", ".github/workflows/macos-tool-tests.yml"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,5 +27,4 @@ jobs:
       - run: |
           git config --global user.name ci
           git config --global user.email ci@invalid
-          python3 tools/seed-worktree-test.py
           python3 tools/cleanup-dev-leftovers-test.py

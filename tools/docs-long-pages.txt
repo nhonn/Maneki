@@ -35,7 +35,6 @@ docs/features/routines.md
 docs/features/usage-limits.md
 docs/features/voice-call.md
 docs/features/work.md
-docs/plans/android-app.md
 docs/plans/bots-projects-threads.md
 docs/plans/cloud-assistant-addresses.md
 docs/plans/codync-cloud-providers.md

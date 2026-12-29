@@ -24,14 +24,6 @@ onFlowComplete:
             notifications: allow
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          permissions:
-            all: allow
 - extendedWaitUntil:
     visible: "${output.bot.name}.*"
     timeout: 60000

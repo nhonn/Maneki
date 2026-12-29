@@ -8,8 +8,8 @@ import { updaterFixture } from './test-support/updater.ts'
 
 const release = { version: '2.11.3' }
 
-for (const options of [{ packaged: false }, { main: false }]) {
-  test(`development builds never check, download or install: ${JSON.stringify(options)}`, async () => {
+for (const options of [{ packaged: false }, { releases: false }]) {
+  test(`builds without release updates never check, download or install: ${JSON.stringify(options)}`, async () => {
     const f = updaterFixture(options)
     f.updates.check()
     await f.emit('update-downloaded', release)

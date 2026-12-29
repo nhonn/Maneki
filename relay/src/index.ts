@@ -11,10 +11,9 @@
 //
 // `mutableContent: true` sets `mutable-content: 1` so the Notification Service Extension can replace the
 // generic alert with the host's end-to-end encrypted title/body (`data.sealed`).
-// A previous host may still mark a filtered alert silent. Acknowledge it without contacting either provider.
+// A previous host may still mark a filtered alert silent. Acknowledge it without contacting APNs.
 
 import { ApnsClient, Notification, PushType, Priority } from "@fivesheepco/cloudflare-apns2";
-import { FcmError, fcmClient } from "./fcm.ts";
 
 export interface Env {
   APNS_TEAM_ID: string;
@@ -22,15 +21,11 @@ export interface Env {
   APNS_SIGNING_KEY: string;
   /** base64 of 32 random bytes: `openssl rand -base64 32` */
   TICKET_KEY: string;
-  /** JSON service account with Firebase Cloud Messaging API Admin permission. */
-  FCM_SERVICE_ACCOUNT?: string;
 }
 
 type ApnsEnv = "sandbox" | "production";
 type Kind = "alert" | "liveactivity";
-interface ApnsTicket { p?: "apns"; t: string; e: ApnsEnv; k: Kind; b?: string }
-interface FcmTicket { p: "fcm"; t: string; k: Kind; c: string; h: string; b?: string; r?: string }
-type TicketPayload = ApnsTicket | FcmTicket;
+interface TicketPayload { t: string; e: ApnsEnv; k: Kind; b?: string }
 
 const BUNDLE_ID = "com.pokai.Codync.ios";
 
@@ -108,20 +103,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 async function register(req: Request, env: Env): Promise<Response> {
   const parsed = await req.json().catch(() => null);
-  const body = parsed as { provider?: string; token?: string; env?: string; kind?: string; ctx?: string; computerId?: string; botId?: string; taskId?: string; bundleId?: string } | null;
-  if (body?.provider === "fcm") {
-    if (typeof body.token !== "string" || !/^[A-Za-z0-9_:.-]{20,4096}$/.test(body.token)) return json({ error: "invalid token" }, 400);
-    if (body.kind !== "alert" && body.kind !== "liveactivity") return json({ error: "invalid kind" }, 400);
-    if (typeof body.ctx !== "string" || !/^(local|[a-f0-9]{64})$/.test(body.ctx) ||
-        typeof body.computerId !== "string" || !/^[A-Za-z0-9_-]{22}$/.test(body.computerId) ||
-        (body.kind === "liveactivity" && (typeof body.botId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(body.botId) ||
-          typeof body.taskId !== "string" || !/^[a-f0-9-]{36}$/.test(body.taskId)))) {
-      return json({ error: "invalid context" }, 400);
-    }
-    const ticket = await sealTicket(env, { p: "fcm", t: body.token, k: body.kind, c: body.ctx, h: body.computerId,
-      ...(body.kind === "liveactivity" ? { b: body.botId, r: body.taskId } : {}) });
-    return json({ ticket });
-  }
+  const body = parsed as { provider?: string; token?: string; env?: string; kind?: string; bundleId?: string } | null;
   if (body?.provider !== undefined && body.provider !== "apns") return json({ error: "invalid provider" }, 400);
   if (typeof body?.token !== "string" || !/^(?:[0-9a-fA-F]{2}){16,100}$/.test(body.token)) return json({ error: "invalid token" }, 400);
   if (body.env !== "production" && body.env !== "sandbox") return json({ error: "invalid environment" }, 400);
@@ -189,13 +171,6 @@ async function push(req: Request, env: Env): Promise<Response> {
   if (t.k === "alert" && body.silent === true) return json({ ok: true }, 200);
   // ponytail: no per-ticket rate limit; add a Durable Object counter if tickets get abused.
   try {
-    if (t.p === "fcm") {
-      const data = fcmData(t, body);
-      const urgent = t.k === "alert" || body.liveActivity?.event === "end" || body.liveActivity?.contentState?.status === "needsInput";
-      const sender = fcmClient(env.FCM_SERVICE_ACCOUNT);
-      await sender.push(t.t, data, urgent);
-      return json({ ok: true });
-    }
     if (t.k === "alert") {
       if (!body.alert || typeof body.alert !== "object" ||
           (body.alert.title !== undefined && typeof body.alert.title !== "string") ||
@@ -230,8 +205,6 @@ async function push(req: Request, env: Env): Promise<Response> {
     }
     return json({ ok: true });
   } catch (err) {
-    if (err instanceof FcmError) return json({ error: err.reason, gone: err.gone }, err.gone ? 410 : err.reason === "payload too large" ? 413 : 502);
-    if (err instanceof InvalidFcmPayload) return json({ error: "invalid FCM payload" }, 400);
     // ApnsError carries APNs' `reason` (e.g. "Unregistered") and `statusCode`.
     const e = err as { reason?: string; statusCode?: number; message?: string };
     const reason = e.reason ?? e.message ?? String(err);
@@ -247,36 +220,9 @@ async function push(req: Request, env: Env): Promise<Response> {
 export function latestTicketIndices(tickets: Array<TicketPayload | null>): Set<number> {
   const latest = new Map<string, number>();
   tickets.forEach((ticket, index) => {
-    if (ticket?.p === "fcm") latest.set(`fcm:${ticket.k}:${ticket.b ?? ""}:${ticket.t}`, index);
-    else if (ticket) latest.set(`apns:${ticket.b ?? BUNDLE_ID}:${ticket.e}:${ticket.k}:${ticket.t.toLowerCase()}`, index);
+    if (ticket) latest.set(`apns:${ticket.b ?? BUNDLE_ID}:${ticket.e}:${ticket.k}:${ticket.t.toLowerCase()}`, index);
   });
   return new Set(latest.values());
-}
-
-class InvalidFcmPayload extends Error {}
-
-/** Data-only messages let Android open sealed text locally even in the background. */
-export function fcmData(ticket: FcmTicket, body: PushBody): Record<string, string> {
-  if (ticket.k === "alert") {
-    const data = body.data;
-    if (!body.alert || typeof body.alert.title !== "string" || typeof body.alert.body !== "string" ||
-        !data || (data.sealed !== undefined && typeof data.sealed !== "string") || typeof data.botId !== "string" ||
-        data.ctx !== ticket.c || data.computerId !== ticket.h) throw new InvalidFcmPayload();
-    // An alert names where its tap opens: a workflow, its run or a step run on its own; or a thread (`threadId`).
-    const link = Object.fromEntries(["workflowId", "runId", "stepId", "threadId"].flatMap(key => {
-      const value = data[key];
-      return typeof value === "string" && value.length <= 64 ? [[key, value]] : [];
-    }));
-    const sealed: Record<string, string> = typeof data.sealed === "string" ? { sealed: data.sealed } : {};
-    return { kind: "alert", ctx: ticket.c, computerId: ticket.h, botId: data.botId, ...sealed,
-      title: body.alert.title.slice(0, 120), body: body.alert.body.slice(0, 400), category: body.category ?? "", ...link };
-  }
-  if (!body.liveActivity || !ticket.b || !ticket.r) throw new InvalidFcmPayload();
-  let aps: Record<string, unknown>;
-  try { aps = liveActivityAps(body.liveActivity); } catch { throw new InvalidFcmPayload(); }
-  return { kind: "task", ctx: ticket.c, computerId: ticket.h, botId: ticket.b, taskId: ticket.r,
-    event: String(aps.event), timestamp: String(aps.timestamp),
-    staleDate: String(aps["stale-date"] ?? aps["dismissal-date"]), status: String(body.liveActivity.contentState?.status) };
 }
 
 export async function pushBatch(req: Request, env: Env, deliver = push): Promise<Response> {

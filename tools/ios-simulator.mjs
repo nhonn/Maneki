@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A worktree's own iPhone simulator, `Codync <sandbox name>` (docs/guides/dev-app.md#worktree-sandboxes), with the
-// commands of its Android twin (android-emulator.mjs): `node tools/ios-simulator.mjs start [name]` makes it when missing
+// commands of test-phone.mjs: `node tools/ios-simulator.mjs start [name]` makes it when missing
 // (an iPhone 17 on the newest iOS installed), boots it headless and prints its udid; `serial`, `stop` and `delete` do
 // what they say. `name` is the sandbox's, by default this worktree's folder name. Never touches another simulator.
 import { execFileSync } from 'node:child_process'
@@ -77,7 +77,7 @@ export const iosSimulator = {
     } catch {
       return process.platform === 'darwin'
         ? 'The iPhone simulator needs Xcode: xcrun finds no simctl.'
-        : 'The iPhone simulator needs a Mac with Xcode. This computer tests on the Android emulator (tools/android-emulator.mjs).'
+        : 'The iPhone simulator needs a Mac with Xcode.'
     }
   },
   exists: (simulator) => named(simulator).length > 0,

@@ -11,7 +11,7 @@
 # cloud computer, and BOAT_KEY, a key its Boat takes. An account saves at most 5 keys a minute: run the phones one after
 # another, or on accounts of their own.
 # Run it apart from `smoke`, whose welcome flow clears the sign-in.
-# One flow for iPhone and Android (docs/guides/test-stack.md):
+# How it runs (docs/guides/test-stack.md):
 #   BOAT_KEY=<key> node tools/maestro-run.mjs --flows cloud-key.yaml
 # maestro-run: -e BOAT_KEY=<key>
 # maestro-run: not in CI: needs a real provider key.
@@ -27,13 +27,6 @@ env:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-          stopApp: false
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
           stopApp: false
 # An account with no computer starts on first-run setup's install page, which it skips to reach the bots.
 - extendedWaitUntil:
@@ -145,11 +138,6 @@ env:
       platform: iOS
     commands:
       - tapOn: "(Boat API key|boat_…)"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - doubleTapOn: "(Boat API key|boat_…)"
 - eraseText
 - inputText: ${BOAT_KEY}
 - tapOn: "Save"

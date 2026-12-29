@@ -23,14 +23,6 @@ onFlowComplete:
           arguments:
             "-reviewInvitationOff": true
             "-appLanguage": "it"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          arguments:
-            appLanguage: "it"
 - extendedWaitUntil:
     visible: ${output.bot.name}
     timeout: 30000
@@ -86,12 +78,6 @@ onFlowComplete:
 - inputText: "Nightly notes"
 - tapOn: "Descrivi cosa deve fare questo bot ogni volta che viene eseguito."
 - inputText: "Write the notes"
-# Android leaves out of its tree what the keyboard covers, the schedule's sentence included.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - scrollUntilVisible:
     element: "Prossima esecuzione: .*"
     timeout: 10000

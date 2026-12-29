@@ -6,7 +6,6 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{fmt::Write as _, io::Read, path::Path, sync::LazyLock, time::Duration};
 
-const GITHUB_RELEASES: &str = "https://github.com/leepokai/Codync/releases";
 pub const MAX_ARCHIVE: usize = 128 * 1024 * 1024;
 const MAX_UNPACKED: u64 = 256 * 1024 * 1024;
 const PUBLIC_KEY: &str = include_str!("../../../packaging/updates/host-public-key.txt");
@@ -21,19 +20,21 @@ pub struct Release {
     pub size: u64,
 }
 
-/// Where releases come from: GitHub's, or the channel in `CODYNC_RELEASES_URL` (dev cloud computers use the dev
-/// channel: docs/guides/development.md#dev-release-channel). Every channel has GitHub's layout:
+/// Where releases come from: the channel in `CODYNC_RELEASES_URL`. There is no built-in one, so without it this host
+/// never looks for or installs an update. A channel has the layout of GitHub's releases:
 /// `<base>/latest/download/<asset>` and `<base>/download/v<version>/<asset>`.
-pub fn releases() -> &'static str {
-    static BASE: LazyLock<String> = LazyLock::new(|| match std::env::var("CODYNC_RELEASES_URL") {
-        Ok(url) if url.starts_with("https://") => url.trim_end_matches('/').to_owned(),
-        Ok(url) => {
-            tracing::warn!(url, "CODYNC_RELEASES_URL must be https; using GitHub's releases");
-            GITHUB_RELEASES.to_owned()
-        }
-        Err(_) => GITHUB_RELEASES.to_owned(),
-    });
-    &BASE
+pub fn releases() -> Result<&'static str> {
+    static BASE: LazyLock<Option<String>> = LazyLock::new(|| channel(std::env::var("CODYNC_RELEASES_URL").ok()));
+    BASE.as_deref().context("this host has no release channel to update from; install a newer build yourself")
+}
+
+fn channel(url: Option<String>) -> Option<String> {
+    let url = url.filter(|url| !url.is_empty())?;
+    if !url.starts_with("https://") {
+        tracing::warn!(url, "CODYNC_RELEASES_URL must be https; updates are off");
+        return None;
+    }
+    Some(url.trim_end_matches('/').to_owned())
 }
 
 pub fn platform() -> Result<String> {
@@ -101,7 +102,7 @@ pub async fn download(url: &str, limit: usize) -> Result<Vec<u8>> {
 pub async fn latest() -> Result<Release> {
     // Only the version from the latest manifest, then that version's own files: fetching manifest and signature
     // through separate latest redirects could straddle two releases.
-    let url = format!("{}/latest/download/codync-host-{}.update.json", releases(), platform()?);
+    let url = format!("{}/latest/download/codync-host-{}.update.json", releases()?, platform()?);
     let latest: Release =
         serde_json::from_slice(&download(&url, 16 * 1024).await?).context("reading the latest release manifest")?;
     tagged(&semver::Version::parse(&latest.version)?).await
@@ -111,10 +112,10 @@ pub async fn latest() -> Result<Release> {
 /// the version an app needs).
 pub async fn tagged(version: &semver::Version) -> Result<Release> {
     let platform = platform()?;
-    let url = format!("{}/download/v{version}/codync-host-{platform}.update.json", releases());
+    let url = format!("{}/download/v{version}/codync-host-{platform}.update.json", releases()?);
     let bytes = download(&url, 16 * 1024).await.context("this release has no valid signed host update manifest")?;
     let signature = download(&format!("{url}.sig"), 1024).await?;
-    let release = verify_manifest(&bytes, std::str::from_utf8(&signature)?, PUBLIC_KEY, &platform, releases())?;
+    let release = verify_manifest(&bytes, std::str::from_utf8(&signature)?, PUBLIC_KEY, &platform, releases()?)?;
     ensure!(release.version == version.to_string(), "manifest version differs from the selected release");
     Ok(release)
 }
@@ -164,4 +165,17 @@ pub fn extract_file(bytes: &[u8], platform: &str, name: &str, destination: &Path
         found = true;
     }
     Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::channel;
+
+    #[test]
+    fn a_host_updates_only_from_a_channel_it_was_given() {
+        assert_eq!(channel(None), None);
+        assert_eq!(channel(Some(String::new())), None);
+        assert_eq!(channel(Some("http://releases.example".into())), None);
+        assert_eq!(channel(Some("https://releases.example/".into())).as_deref(), Some("https://releases.example"));
+    }
 }

@@ -14,9 +14,8 @@ https://codync.dev/terms.
 Codync 2.11.0 and earlier were released under the MIT License.
 
 Third-party: the pull request glyphs (git-pull-request, git-pull-request-draft,
-git-merge, git-pull-request-closed) in apps/desktop/src/renderer/views/chat/pull-glyphs.ts,
-apps/ios/Kit/Sources/CodyncUI/Resources/PullIcons.xcassets and
-apps/android/design/src/main/res/drawable/pull_*.xml are from Octicons
+git-merge, git-pull-request-closed) in apps/desktop/src/renderer/views/chat/pull-glyphs.ts and
+apps/ios/Kit/Sources/CodyncUI/Resources/PullIcons.xcassets are from Octicons
 (https://github.com/primer/octicons), used under the MIT License:
 
 MIT License

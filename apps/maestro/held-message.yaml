@@ -22,26 +22,10 @@ tags:
           stopApp: false
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          stopApp: false
 - extendedWaitUntil:
     visible: ${BOT_NAME}
     timeout: 60000
 - tapOn: ${BOT_NAME}
-# Android says it can't load the chat's history, 20 seconds after it opens.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible: "Something went wrong"
-          timeout: 30000
-      - tapOn: "OK"
 - tapOn: "Ask ${BOT_NAME}"
 - inputText: "take back ${maestro.platform}"
 - tapOn: "Send"

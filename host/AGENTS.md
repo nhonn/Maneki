@@ -1,10 +1,10 @@
 # Host
 
-Rules for `host/`, on top of the root [AGENTS.md](../AGENTS.md). The terminal UI (`src/tui/`) is one of the apps: a change to what it shows also follows [apps/AGENTS.md](../apps/AGENTS.md).
+Rules for `host/`, on top of the root [AGENTS.md](../AGENTS.md).
 
 ## Structure
 
-- **codync-host** is the Rust daemon (macOS + Linux + Windows; platform differences in `service/` and `crates/agent/src/shell.rs`): ACP integration, SQLite storage, HTTP/SSE API, terminal UI (`codync-host tui`, `src/tui/`, ratatui; layout and state vocabulary modeled on herdr). Unit tests live beside the modules in `src/`.
+- **codync-host** is the Rust daemon (macOS + Linux + Windows; platform differences in `service/` and `crates/agent/src/shell.rs`): ACP integration, SQLite storage, HTTP/SSE API. Unit tests live beside the modules in `src/`.
 - The agents themselves (finding, installing and starting them, ACP, their process trees, more than one login) are the `codync-agent` crate in `crates/agent/`, with no Codync logic in it; it turns what an agent says into typed events (`crates/agent/src/events.rs`, an unknown kind kept as `Event::Other`) and drives Claude Code and Codex through Codync's own adapter on their native protocols ([native adapters](../docs/architecture/native-adapters.md)). One actor per bot (`src/agent/bot/`) owns the agent process + session; agent facts (capabilities, adapter quirks) belong in the crate, bot policy in the host.
 - Every upstream agent bug, patched around or not, has a row on that agent's page in [upstream agent bugs](../docs/upstream-agents/README.md), added or removed in the same change.
 

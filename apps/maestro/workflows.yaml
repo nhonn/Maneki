@@ -24,12 +24,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - tapOn: "Workflows(, .*)?"
 - extendedWaitUntil:
     visible: ".*${output.workflow.title}.*"
@@ -70,17 +64,3 @@ onFlowComplete:
     file: workflows.js
     env:
       SOLO: "true"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - openLink: ${output.soloLink}
-      - extendedWaitUntil:
-          visible: "Approve"
-          timeout: 15000
-      - assertVisible: "Reject"
-      - takeScreenshot: workflows-step-approval
-      - tapOn: "Approve"
-      - extendedWaitUntil:
-          notVisible: "Approve"
-          timeout: 15000

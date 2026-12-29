@@ -30,14 +30,6 @@ onFlowComplete:
             "-speechStandIn": "words"
           permissions:
             microphone: allow
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          permissions:
-            microphone: allow
 # A phone can take longer to reconnect after its launch than a tap waits.
 - extendedWaitUntil:
     visible: ${output.bot.name}

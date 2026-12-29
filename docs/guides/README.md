@@ -7,7 +7,7 @@ description: Read to find the guide for a job such as building, testing, reviewi
 |---|---|
 | Build, install, restart, run checks, release | [Development](development.md) |
 | Run Codync Dev beside production, or a worktree's sandbox | [Codync Dev](dev-app.md) |
-| Want faster builds in a new worktree | [Build cache](build-cache.md), [Xcode build cache](xcode-build-cache.md) |
+| Want faster builds in a new worktree | [Xcode build cache](xcode-build-cache.md) |
 | Write or refactor code | [Clean code](clean-code.md), [host logging levels](logging.md) |
 | Finish and land a change | [After code change](after-code-change.md), [pull request loops](pr-loops.md) |
 | Plan a change that may pass 1,500 lines of code | [Splitting a large change](after-code-change/splitting.md) |

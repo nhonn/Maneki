@@ -768,11 +768,8 @@ fn step_json(step: &StepRow, graph: &Graph) -> Value {
     })
 }
 
-/// What a step without words of its own is called ([`step_title`]): a phrase in every app, while a prompt's first line or an
-/// approval's question stays as written. The three apps have the same list (`STEP_TITLES`, the iPhone's `shownTitle`).
-pub const STEP_NAMES: [&str; 10] =
-    ["Agent", "Approval", "Chat", "Condition", "Manual", "Note", "Notification", "Prompt", "Schedule", "Webhook"];
-
+/// What a step without words of its own is called: a phrase in every app, while a prompt's first line or an approval's
+/// question stays as written. The apps have the same list (`STEP_TITLES`, the iPhone's `shownTitle`).
 pub fn step_title(node: &Node) -> String {
     match node.kind {
         NodeKind::Trigger => match field_str(&node.fields, "trigger") {
@@ -1462,6 +1459,18 @@ mod tests {
 
     #[test]
     fn a_step_without_words_of_its_own_has_a_name_the_apps_translate() {
+        const STEP_NAMES: [&str; 10] = [
+            "Agent",
+            "Approval",
+            "Chat",
+            "Condition",
+            "Manual",
+            "Note",
+            "Notification",
+            "Prompt",
+            "Schedule",
+            "Webhook",
+        ];
         let kinds = ["trigger", "prompt", "agent", "condition", "approval", "output", "text", "note", "shape"];
         let bare = kinds.map(|kind| (kind, json!({})));
         let said = [

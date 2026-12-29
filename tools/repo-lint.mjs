@@ -9,13 +9,15 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { changedFiles } from './after-code-change/plan.mjs'
 import { docsLinks, docsPages, LINE_LIMIT, LONG_PAGES, TOKEN_LIMIT } from './docs-pages.mjs'
-import { PACKAGE_CHECKS_OFF } from './hooks/bash-guard.mjs'
 import { interfaceText } from './interface-text.mjs'
 import { MEDIA_FIX, isMedia, mediaProblem } from './media-check.mjs'
 import { PHONES, phoneDesignValues, phoneTokens } from './phone-design-values.mjs'
 import { phoneTextFit } from './phone-text-fit.mjs'
 import { GUIDE as SIZE_GUIDE, prSize, sizeNote } from './pr-size.mjs'
 import { GUIDE as MANUAL_GUIDE, manualBehind, manualMap } from './user-docs.mjs'
+
+/** What stops Xcode or SwiftPM from checking, or confining, the code a package runs while it builds. For git grep's -E, so no `\w` or `\s`. */
+const PACKAGE_CHECKS_OFF = 'skipPackagePluginValidation|skipMacroValidation|skipPackageSignatureValidation|IDESkip(PackagePlugin|Macro|PackageSignature)|IDEPackageSupportDisable[A-Za-z]*Sandbox|packageFingerprintPolicy[ =]+warn|swift (build|test|run|package) .*--disable-sandbox'
 
 /** What a flow never waits for: notices that show for a moment (iOS `ImageViewer`'s `Copied`, the copy buttons' label). */
 const MAESTRO_TRANSIENT = ['Copied', "Couldn't copy image"]
@@ -122,7 +124,7 @@ export const CHECKS = [
     name: 'package-checks-off',
     pattern: PACKAGE_CHECKS_OFF,
     // Where the names are listed and tried.
-    paths: ['.', ':(exclude)tools/hooks/bash-guard.mjs', ':(exclude)tools/hooks/bash-guard-test.mjs', ':(exclude)tools/repo-lint-test.mjs'],
+    paths: ['.', ':(exclude)tools/repo-lint.mjs', ':(exclude)tools/repo-lint-test.mjs'],
     message: 'Leave Xcode\'s and SwiftPM\'s checks on package code on: a plugin or macro runs code on the computer that builds. Read what it runs, list it in tools/swift-plugins.json, and run tools/trust-swift-plugins.py before the build (tools/xcodebuild.sh does): docs/guides/dependency-updates.md#package-plugins.',
   },
   {
@@ -163,12 +165,12 @@ export const CHECKS = [
   {
     name: 'agent-brands',
     run: (src) => drift(src, BRAND_TABLES),
-    message: "Keep the agents' brand tables the same (ids, colors, gradient stops and directions) in desktop `components/agent-brands.ts`, CodyncKit `Design/AgentBrand.swift` and Android `AgentIcon.kt`, each row written like the table's others (docs/design/visual-language.md#agent-logos).",
+    message: "Keep the agents' brand tables the same (ids, colors, gradient stops and directions) in desktop `components/agent-brands.ts` and CodyncKit `Design/AgentBrand.swift`, each row written like the table's others (docs/design/visual-language.md#agent-logos).",
   },
   {
     name: 'design-scale',
     run: (src) => [...drift(src, SPACING_TABLES), ...drift(src, RADIUS_TABLES)],
-    message: "Keep the design's spacing steps and corner radii the same in the visual language's tables (Spacing, Shape) and in every client's tokens (desktop `styles/theme.css` and the type `Space` in `lib/design-values.ts`, CodyncKit `Design/DesignValues.swift`, Android `design/DesignValues.kt`). A new step needs a job that repeats on every client and that no neighbour does (docs/design/visual-language.md#spacing).",
+    message: "Keep the design's spacing steps and corner radii the same in the visual language's tables (Spacing, Shape) and in every client's tokens (desktop `styles/theme.css` and the type `Space` in `lib/design-values.ts`, CodyncKit `Design/DesignValues.swift`). A new step needs a job that repeats on every client and that no neighbour does (docs/design/visual-language.md#spacing).",
   },
   {
     name: 'design-values',
@@ -296,7 +298,6 @@ const ANALYTICS_SENDERS = [
   { file: 'apps/desktop/src/shared/analytics.ts', name: /event: '([a-z0-9_]+)'/g },
   { file: 'apps/desktop/src/main/analytics.ts', name: /send\('([a-z0-9_]+)'/g },
   { file: 'apps/ios/Kit/Sources/CodyncKit/Analytics/AnalyticsEvent.swift', name: /case \.\w+(?:\([^)]*\))?: "([a-z0-9_$]+)"/g },
-  { file: 'apps/android/app/src/main/kotlin/com/codync/android/AnalyticsEvent.kt', name: /AnalyticsEvent\("([a-z0-9_$]+)"\)/g },
   { file: 'cloud/src/analytics.ts', name: /event: "([a-z0-9_]+)"/g },
   { file: 'web/app/analytics.tsx', name: /event: "([a-z0-9_]+)"/g, mentioned: true },
 ]
@@ -358,7 +359,6 @@ const trackRefusals = (src, desktopEvents) => {
 
 /** A gradient's direction as `start>end`, in iOS `UnitPoint` names. */
 const DEFAULT_DIRECTION = 'bottomLeading>topTrailing'
-const lowerFirst = (word) => word[0].toLowerCase() + word.slice(1)
 /** CSS `to top right` as `bottomLeading>topTrailing`. */
 const cssDirection = (to) => {
   const words = to.replace(/^to /, '').split(' ')
@@ -385,17 +385,14 @@ const BRAND_TABLES = {
   'apps/ios/Kit/Sources/CodyncKit/Design/AgentBrand.swift': (text) => brandRows(text,
     /"([\w-]+)": AgentBrand\(color: (0x\w+)(?:, gradient: \[([^\]]+)\](?:, start: \.(\w+), end: \.(\w+))?)?\)/g,
     ([, id, color, stops, start, end]) => ({ id, color, stops, direction: start ? `${start}>${end}` : DEFAULT_DIRECTION })),
-  'apps/android/app/src/main/kotlin/com/codync/android/AgentIcon.kt': (text) => brandRows(text,
-    /"([\w-]+)" to AgentBrand\((0x\w+)(?:, listOf\(([^)]+)\)(?:, Direction\.(\w+))?)?\)/g,
-    ([, id, color, stops, direction]) => ({ id, color, stops, direction: direction ? direction.split(/To(?=[A-Z])/).map(lowerFirst).join('>') : DEFAULT_DIRECTION })),
 }
 
 /** The spacing steps and the corner radii, where the page says what each is for and where the clients name them. */
 const VISUAL_LANGUAGE = 'docs/design/visual-language.md'
 const THEME = 'apps/desktop/src/renderer/styles/theme.css'
 const section = (text, title) => text.split(/^## /m).find((part) => part.startsWith(`${title}\n`)) ?? ''
-/** What the iPhone's and Android's token files name in one group, each token written as a `row` of the tables. */
-const phoneTables = (group, row) => Object.fromEntries(Object.values(PHONES).map((phone) => [phone.tokens, (text) => phoneTokens(text, phone, group).flatMap(row)]))
+/** What the iPhone's token file names in one group, each token written as a `row` of the tables. */
+const phoneTables = (group, row) => ({ [PHONES.swift.tokens]: (text) => phoneTokens(text, PHONES.swift, group).flatMap(row) })
 const SPACING_TABLES = {
   [VISUAL_LANGUAGE]: (text) => [...section(text, 'Spacing').matchAll(/^\| (\d+) \|/gm)].map(([, step]) => step),
   [THEME]: (text) => [...text.matchAll(/--space-(\d+): \1px;/g)].map(([, step]) => step),
@@ -406,7 +403,7 @@ const SPACING_TABLES = {
 const RADIUS_TABLES = {
   [VISUAL_LANGUAGE]: (text) => [...section(text, 'Shape').matchAll(/^\| `radius-(\w+)` \| (\d+) \|/gm)].map(([, name, px]) => `${name} ${px}`),
   [THEME]: (text) => [...text.matchAll(/--radius-(?!pill)(\w+): (\d+)px;/g)].map(([, name, px]) => `${name} ${px}`),
-  // The phones' chat bubble has a corner of its own, which is no step.
+  // The phone's chat bubble has a corner of its own, which is no step.
   ...phoneTables('Radius', ({ name, value }) => (name === 'Radius.bubble' ? [] : `${name.replace('Radius.', '')} ${value}`)),
 }
 
@@ -435,9 +432,9 @@ const suppressWithoutReason = (src) => {
 }
 
 /** The e2e code: tests and the scripts that boot and drive them. Playwright's `waitForTimeout` is ESLint's (apps/desktop). */
-const E2E_PATHS = ['tools/ci-e2e-*.sh', 'tools/ci-ios-hang-samples.sh', 'tools/maestro-*.mjs', 'tools/android-emulator.mjs',
+const E2E_PATHS = ['tools/ci-e2e-*.sh', 'tools/ci-ios-hang-samples.sh', 'tools/maestro-*.mjs',
   'tools/ios-simulator.mjs', 'tools/sandbox-phones*.mjs', 'tools/phone-stand-ins.mjs', 'tools/test-phone.mjs', 'tools/until.mjs',
-  'tools/agent-upstream', 'apps/maestro/*.mjs', 'apps/maestro/*.js', 'apps/desktop/e2e', 'apps/android/app/src/androidTest',
+  'tools/agent-upstream', 'apps/maestro/*.mjs', 'apps/maestro/*.js', 'apps/desktop/e2e',
   '.github/workflows/*e2e*.yml']
 const FIXED_SLEEP = String.raw`(^|[^A-Za-z0-9_.])(sleep [0-9$"(]|sleep\(|setTimeout\()|\.sleep\(|SystemClock\.sleep|Thread\.sleep|(^|[^A-Za-z0-9_.])delay\(|usleep|Task\.sleep`
 /** The lines in `paths` matching `pattern` with no `<excuse>` reason on them or on the line above. */

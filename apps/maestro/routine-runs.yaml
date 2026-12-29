@@ -23,14 +23,6 @@ onFlowComplete:
           arguments:
             "-reviewInvitationOff": true
             "-appLanguage": "en"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          arguments:
-            appLanguage: "en"
 - extendedWaitUntil:
     visible: ${output.bot.name}
     timeout: 30000

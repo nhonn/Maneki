@@ -1,4 +1,4 @@
-// A local cloud for the real Codync Dev apps (iOS simulator, Android emulator, desktop sandbox), isolated from the
+// A local cloud for the real Codync Dev apps (iOS simulator, desktop sandbox), isolated from the
 // shared dev cloud (docs/guides/cloud-computer-testing.md): it accepts dev Clerk sign-ins and creates cloud computers
 // on the provider each tester gives a key in the app. Boat machines (BOAT_API_KEY or BOAT_API_KEY_FILE, as for
 // `npm run e2e:cloud`) boot the host under test and are forwarded to this computer; InstaBox machines
@@ -87,7 +87,6 @@ console.log(`
 Local cloud for Codync Dev apps: ${cloud.url} (dev Clerk sign-ins; test account: any name+clerk_test@example.com, code 424242)
   iOS simulator:    SIMCTL_CHILD_CODYNC_CLOUD_URL=${cloud.url} xcrun simctl launch <udid> com.pokai.Codync.ios.dev
   Desktop sandbox:  CODYNC_CLOUD_URL=${cloud.url} CODYNC_DEVICE_CERT_KEY=${cloud.certPub} npm run dev -- --cloud   (in apps/desktop)
-  Android emulator: adb -s <serial> reverse tcp:${port} tcp:${port}, built with -PcodyncCloudUrl=${cloud.url} plus -PcodyncClerkPublishableKey and -PcodyncPushRelayUrl
 ${
   providers
     ? `Cloud computers: ${HOST_LINUX_BIN ? `boot ${HOST_LINUX_BIN}` : "boot the released host"}; ${tunneled ? `they reach this cloud at ${hostCloudUrl}` : "each new one is forwarded here"}.

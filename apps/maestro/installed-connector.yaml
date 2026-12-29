@@ -17,12 +17,6 @@ tags:
           arguments:
             "-reviewInvitationOff": true
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-- runFlow:
     file: subflows/open-link.yaml
     env:
       LINK: codync-dev://plugins

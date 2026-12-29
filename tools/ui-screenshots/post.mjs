@@ -7,7 +7,7 @@
 //   node tools/ui-screenshots/post.mjs <pr> [--from <dir>] --meant '<screens>: <why>' [--not-meant '<screens>: <why>']   posts it
 //
 // The options repeat. <screens> are names with commas between them, `*` standing for anything ("chat-*, thread"), one
-// platform's alone with it in front ("android/chat-*"); a screen goes to the first reason that names it, and every
+// platform's alone with it in front ("ios/chat-*"); a screen goes to the first reason that names it, and every
 // changed one needs a reason. The pictures come from the *UI screenshots* run on the pull request's head; --from adds a
 // report run.mjs made here (the iPhone's: docs/guides/ui-screenshots.md#the-iphone), which is posted also when it found
 // nothing, so that the pull request says so.

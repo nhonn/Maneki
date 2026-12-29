@@ -12,7 +12,7 @@ pub enum Event {
     /// A `PageUp` in the desktop message box found the conversation's view keyboard-scrollable: the
     /// composer-scroll bug has returned (the fix clips the hidden measuring copy).
     ComposerPageupScrolledChat,
-    /// A desktop or terminal UI draft came back without some of its files (`reported::Reported`).
+    /// A desktop draft came back without some of its files (`reported::Reported`).
     DraftFilesRestoreFailed,
     /// ⌘V attached files to a desktop message box (`reported::Reported`).
     ComposerFilesPasted,
@@ -32,7 +32,7 @@ pub enum Event {
     HostFellBehind,
     /// An older host's database was brought up to date at start (`from`, `seconds`, `megabytes`).
     DatabaseUpgraded,
-    /// A program on this computer sent the API a token this host doesn't hold, such as another user's terminal UI
+    /// A program on this computer sent the API a token this host doesn't hold, such as another user's app
     /// on the same port; once per host run.
     LocalTokenRejected,
     /// The login shell's PATH couldn't be read (`stage`: `startup` or `refresh`), so agents miss the tools a fresh
@@ -540,10 +540,10 @@ pub enum Event {
     PushTrimmed,
     /// A computer refused this app's encrypted channel for a version (`needs`: `host`, a computer from before the
     /// X-Wing handshake; `app`, this app is below the computer's `minApp`). Reported by the desktop through `track`,
-    /// and by iOS and Android themselves.
+    /// and by iOS itself.
     ChannelVersionRefused,
     /// A Codync Cloud computer stayed behind this app's `minHost` for the whole wait for its update (10 minutes while
-    /// connected, #802): the app stopped showing it as updating. Desktop through `track`, iOS and Android themselves.
+    /// connected, #802): the app stopped showing it as updating. Desktop through `track`, iOS itself.
     CloudUpdateStalled,
     /// The desktop's channel to a Codync Cloud computer gave up on its relay socket (`cause`: `silent`, nothing heard
     /// past its heartbeat's limit; `wake`, dropped when the computer woke from sleep, #1459). Desktop through `track`.
@@ -770,13 +770,13 @@ pub enum Event {
     /// An added cloud computer's setup moved the bots of the host it ran before to Codync's (`codync-host import
     /// --moved`).
     CloudBotsMoved,
-    /// A Ko-fi invitation (desktop and terminal UI only; at 3, 30 and 90 active days) was shown; on the desktop, then
+    /// A Ko-fi invitation (desktop only; at 3, 30 and 90 active days) was shown; on the desktop, then
     /// opened or dismissed.
     KofiInviteShown,
     KofiInviteAnswered,
     /// The notice that a bot would keep two memories (its harness's own and Codync's), answered: turned on or not.
     MemoryBothOnAnswered,
-    /// An important release's highlights were on screen (docs/features/whats-new.md; desktop and terminal UI here,
+    /// An important release's highlights were on screen (docs/features/whats-new.md; desktop here,
     /// phones send their own).
     WhatsNewShown,
     /// A save would have overwritten an edit undone while that save was in flight.
@@ -815,7 +815,7 @@ pub enum Event {
     /// The Bots list's Hidden section was folded or unfolded; a hidden bot was shown again from the list or the palette.
     HiddenSectionToggled,
     BotUnhidden,
-    /// A desktop app or terminal UI picked how much it notifies (`level`).
+    /// A desktop app picked how much it notifies (`level`).
     NotificationLevelSet,
     /// A desktop system notification was clicked, opening its chat.
     DesktopNotificationOpened,

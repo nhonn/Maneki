@@ -1,6 +1,6 @@
 name: Final run
 
-# Whether a slow workflow (desktop-e2e.yml, android-e2e.yml, agent-upstream.yml, and host.yml's whole test suite) runs
+# Whether a slow workflow (desktop-e2e.yml, agent-upstream.yml, and host.yml's whole test suite) runs
 # its jobs now, called first by each: the outer loop of docs/guides/pr-loops.md. A pull request into dev from a branch
 # of this repository (or into the part before it in a chain, which never gets a final run until it points at dev:
 # docs/guides/after-code-change/splitting.md) runs them only on its final run, the `labeled` event of the label ready-to-merge, which

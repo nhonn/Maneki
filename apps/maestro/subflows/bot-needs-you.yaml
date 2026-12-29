@@ -12,13 +12,3 @@ appId: com.pokai.Codync.ios.dev
             id: "dot-needsYou"
             text: ".*${BOT}.*"
           timeout: 20000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible:
-            id: "dot-needsYou"
-            childOf:
-              containsChild: "${BOT}"
-          timeout: 20000

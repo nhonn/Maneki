@@ -40,7 +40,7 @@ const fn on() -> bool {
 /// A release build of a standalone binary that the installed service runs: the hosts that
 /// update themselves (app bundles and Homebrew own their binaries).
 fn require_self_updating(executable: &Path) -> Result<()> {
-    crate::environment::Environment::current().require_release_updates()?;
+    require_updates()?;
     install::require_standalone(executable)?;
     ensure!(
         service::installed(),
@@ -88,7 +88,7 @@ fn route(executable: &Path) -> Result<Route> {
         release::platform()?;
         return Ok(Route::Worker);
     }
-    crate::environment::Environment::current().require_release_updates()?;
+    require_updates()?;
     ensure!(
         recent(APP_POLLED.load(Ordering::Acquire), crate::store::now_ms(), APP_POLL_TTL_MS).is_some(),
         "Codync isn't open on this computer. Open it, then try again."
@@ -111,13 +111,17 @@ pub fn latest_version() -> Option<String> {
     LATEST.locked().clone().filter(|_| !homebrew)
 }
 
+/// Refuses on a development build, and on a host with no release channel (`release::releases`).
+pub fn require_updates() -> Result<()> {
+    crate::environment::Environment::current().require_release_updates()?;
+    release::releases().map(|_| ())
+}
+
 /// Looks up the latest release at start and every 6 hours, for `latest_version`; a failed lookup (offline
-/// at login, GitHub unreachable) is tried again sooner, from a minute up to every 30 minutes. Release builds
-/// on platforms with releases only: a development host never offers one.
+/// at login, GitHub unreachable) is tried again sooner, from a minute up to every 30 minutes. Only release
+/// builds with a release channel, on platforms with releases.
 pub async fn release_watch() {
-    if crate::environment::Environment::current() != crate::environment::Environment::Main
-        || release::platform().is_err()
-    {
+    if require_updates().is_err() || release::platform().is_err() {
         return;
     }
     let mut retry = Duration::from_mins(1);
@@ -312,7 +316,7 @@ fn status_at(executable: &Path) -> Result<Value> {
 pub fn set_automatic(enabled: bool) -> Result<Value> {
     let executable = service::current_exe()?;
     if enabled {
-        crate::environment::Environment::current().require_release_updates()?;
+        require_updates()?;
         install::require_standalone(&executable)?;
         ensure!(service::installed(), "Install the background service first: run `codync-host install`.");
         service::require_executable(&executable)?;
@@ -327,7 +331,7 @@ pub async fn check() -> Result<Value> {
 
 /// A check; `trigger`: one that installs what it finds, so a failed lookup is that update's failure.
 async fn check_for(trigger: Option<Trigger>) -> Result<Value> {
-    crate::environment::Environment::current().require_release_updates()?;
+    require_updates()?;
     let _lock = lock()?;
     let mut state: State = read("update-state.json")?;
     ensure!(!awaiting_worker(&state), "An update is already starting.");
@@ -357,7 +361,7 @@ async fn check_for(trigger: Option<Trigger>) -> Result<Value> {
 
 /// Installs the latest release, or release `wanted` when given (never one older than the running host).
 pub async fn apply(port: u16, force: bool, worker: bool, wanted: Option<&str>) -> Result<Value> {
-    crate::environment::Environment::current().require_release_updates()?;
+    require_updates()?;
     let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
     let _lock = loop {
         match lock() {
@@ -420,7 +424,7 @@ pub async fn apply(port: u16, force: bool, worker: bool, wanted: Option<&str>) -
 /// The updater must live outside the daemon's job/cgroup. Otherwise stopping
 /// the host would also kill the process responsible for starting its replacement.
 pub fn spawn_worker(port: u16, force: bool, target: Option<&str>, trigger: Trigger) -> Result<()> {
-    crate::environment::Environment::current().require_release_updates()?;
+    require_updates()?;
     let _lock = lock()?;
     let previous: State = read("update-state.json")?;
     ensure!(!awaiting_worker(&previous), "An update is already starting.");
@@ -478,18 +482,17 @@ fn spawn_job(executable: &Path, args: &[String]) -> Result<()> {
         // an active worker holds update.lock, acquired by our caller above.
         let _ = std::process::Command::new("launchctl").args(["remove", "com.pokai.codync.update"]).output();
     }
-    let output = job_command(executable, args).output().context("launching the independent host updater")?;
+    let output = job_command(executable, args, release::releases()?)
+        .output()
+        .context("launching the independent host updater")?;
     ensure!(output.status.success(), "could not launch updater: {}", String::from_utf8_lossy(&output.stderr).trim());
     Ok(())
 }
 
 /// The worker runs under the user manager or launchd, not the host's service, so it gets the service's data folder and
 /// release channel from here.
-fn job_command(executable: &Path, args: &[String]) -> std::process::Command {
-    let env = [
-        format!("CODYNC_HOME={}", service::data_dir().display()),
-        format!("CODYNC_RELEASES_URL={}", release::releases()),
-    ];
+fn job_command(executable: &Path, args: &[String], releases: &str) -> std::process::Command {
+    let env = [format!("CODYNC_HOME={}", service::data_dir().display()), format!("CODYNC_RELEASES_URL={releases}")];
     let mut command;
     if cfg!(target_os = "linux") {
         command = std::process::Command::new("systemd-run");
@@ -536,7 +539,7 @@ async fn install_available(port: u16, trigger: Trigger) {
 }
 
 pub async fn automatic_loop(hub: Arc<Hub>) {
-    if crate::environment::Environment::current() != crate::environment::Environment::Main {
+    if require_updates().is_err() {
         return;
     }
     let mut last_check = None;

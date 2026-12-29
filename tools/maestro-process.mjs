@@ -14,11 +14,11 @@ export const GOODBYE = 30_000
 /**
  * A home folder for one Maestro process. Two that share one lose each other's driver: Maestro notes the phones it
  * drives there and doesn't open a second driver beside one it finds, and it writes its own tools there at every start.
- * The adb key an emulator trusts and the crash reports stay this computer's.
+ * The crash reports stay this computer's.
  */
 function maestroHome() {
   const home = mkdtempSync(join(tmpdir(), 'codync-e2e-maestro-'))
-  for (const kept of ['.android/adbkey', '.android/adbkey.pub', 'Library/Logs/DiagnosticReports']) {
+  for (const kept of ['Library/Logs/DiagnosticReports']) {
     if (!existsSync(join(homedir(), kept))) continue
     mkdirSync(dirname(join(home, kept)), { recursive: true })
     symlinkSync(join(homedir(), kept), join(home, kept))
@@ -27,7 +27,7 @@ function maestroHome() {
 }
 
 const environment = (home) => ({
-  // Ten minutes: Maestro's own limits (15 s on Android, two minutes on the iPhone) run out on a busy computer ("iOS
+  // Ten minutes: Maestro's own limit (two minutes) runs out on a busy computer ("iOS
   // driver not ready in time"). On CI's Mac just after a simulator's first boot the driver came up in 5 min 25 s.
   MAESTRO_DRIVER_STARTUP_TIMEOUT: '600000',
   ...process.env,
@@ -36,11 +36,8 @@ const environment = (home) => ({
   MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DISABLE_UPDATE_CHECK: 'true', MDEV_CI: 'codync',
 })
 
-/**
- * What Maestro says when it never got to the phone, which is before any flow: the iPhone's driver, then Android's, then an
- * Android phone it didn't find, since another one began to boot or shut down just then (maestro-phones.mjs, `reach`).
- */
-const NEVER_UP = /iOS driver not ready in time|Android driver did not start up in time|instrumentation could not be initialized|is not connected|No Android device found with id/
+/** What Maestro says when it never got to the phone, which is before any flow. */
+const NEVER_UP = /iOS driver not ready in time|is not connected/
 
 /**
  * Runs `maestro <args>` to its end, its lines starting with `mark`; resolves to whether everything `passed` and whether

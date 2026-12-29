@@ -18,12 +18,6 @@ onFlowComplete:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - tapOn: "Settings"
 - tapOn: "Usage limits.*"
 - tapOn: "Choose and arrange"
@@ -54,15 +48,6 @@ onFlowComplete:
                 from:
                   text: "Reorder ${output.dragged}(,.*)?"
                 direction: DOWN
-                duration: 1500
-      - runFlow:
-          when:
-            platform: Android
-          commands:
-            - swipe:
-                from:
-                  text: "Move ${output.dragged}"
-                direction: UP
                 duration: 1500
       - runScript:
           file: usage-chooser.js

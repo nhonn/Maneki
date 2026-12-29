@@ -68,7 +68,6 @@ export interface Env {
   HOST_FLOOR?: string;
   HOST_FLOOR_REASON?: string;
   APP_FLOOR_IOS?: string;
-  APP_FLOOR_ANDROID?: string;
   APP_FLOOR_DESKTOP?: string;
   APP_FLOOR_REASON?: string;
   /** PostHog's ingestion host for Codync Cloud's own events (`analytics.ts`); unset = nothing is sent. `ANALYTICS_ENV`

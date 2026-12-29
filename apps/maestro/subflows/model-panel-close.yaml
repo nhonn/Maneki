@@ -9,8 +9,3 @@ appId: com.pokai.Codync.ios.dev
       - swipe:
           from: "Sheet Grabber"
           direction: DOWN
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back

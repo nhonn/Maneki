@@ -1,6 +1,6 @@
 // A computer to test the phone tools and the Maestro runner on (sandbox-phones-test.mjs, maestro-run-test.mjs): a home
-// folder of its own and stand-ins for `xcrun`, `adb` and the emulator that keep their devices in a file, so the tests run
-// on Linux too and never ask the real ones.
+// folder of its own and a stand-in for `xcrun` that keeps its devices in a file, so the tests run on Linux too and never
+// ask the real one.
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -19,7 +19,7 @@ function replaceFile(file, text) {
   renameSync(next, file)
 }
 
-/** What both stand-ins share: `devices` is the file's list ({ name, serial, on }), `log` notes a change made to one. */
+/** What the stand-ins share: `devices` is the file's list ({ name, serial, on }), `log` notes a change made to one. */
 const STAND_IN = `#!${process.execPath}
 const { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } = require('node:fs')
 const { spawn, spawnSync } = require('node:child_process')
@@ -57,62 +57,28 @@ else if (command === 'spawn') log(args.slice(4).join(' ') + ' on ' + args[2])
 else fail('unexpected: ' + args.join(' '))
 `
 
-const ADB = STAND_IN.replaceAll('KIND', "'android'") + `
-const asked = process.env.HOME + '/asked'
-const command = args.slice(2).join(' ')
-const device = devices.find((d) => d.serial === args[1] && d.on)
-const stopped = !devices.find((d) => d.name === 'codync-a')?.on
-if (args[0] === 'devices') {
-  if (process.env.FAIL === 'poll' && stopped) fail('adb devices broke')
-  console.log(['List of devices attached', ...devices.filter((d) => d.on).map((d) => d.serial + '\\t' + (d.state ?? 'device'))].join('\\n'))
-} else if (command === 'emu avd name') {
-  const swapped = process.env.SWAP && device.name === 'codync-a' && existsSync(asked)
-  if (device.name === 'codync-a') writeFileSync(asked, '')
-  console.log((swapped ? 'codync-b' : device.name) + '\\nOK')
-} else if (command === 'emu kill') {
-  if (process.env.FAIL === 'kill') fail('emu kill broke')
-  log('stopped ' + args[1]); device.on = false; save(devices)
-} else if (command === 'shell getprop sys.boot_completed') console.log('1')
-else if (command.startsWith('shell run-as ')) {
-  // As on the phone, a shell of the app's own reads the rest, in the folder of its data.
-  process.exitCode = spawnSync('/bin/sh', ['-c', args.slice(5).join(' ')], { cwd: process.env.HOME, stdio: 'inherit' }).status
-} else if (command.startsWith('shell am start ')) openApp(readFileSync(process.env.HOME + '/files/dev-sign-in-ticket', 'utf8'), 'files')
-else if (!command.startsWith('shell am force-stop ')) fail('unexpected: ' + args.join(' '))
-`
-
-const EMULATOR = STAND_IN.replaceAll('KIND', "'android'") + `
-const name = args[args.indexOf('-avd') + 1]
-if (!args.includes('-no-window')) log('opened a window')
-if (args.includes('-wipe-data')) log('made ' + name)
-save([...devices.filter((d) => d.name !== name), { name, serial: 'emulator-5560', on: true }])
-`
-
 const OPEN = STAND_IN.replaceAll('KIND', "'ios'") + "log('opened ' + args.join(' '))\n"
 
-/** A computer of its own: its home, the stand-ins, and these devices on each phone. */
-export function computer({ ios = [], android = [], xcrun = true } = {}) {
+/** A computer of its own: its home, the stand-ins, and these simulators. */
+export function computer({ ios = [], xcrun = true } = {}) {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'sandbox-phones-')))
   homes.push(home)
-  const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
-  for (const dir of ['bin', 'platform-tools', 'emulator', 'avd', `system-images/android-36/google_apis/${abi}`]) mkdirSync(join(home, dir), { recursive: true })
+  mkdirSync(join(home, 'bin'))
   const script = (path, text) => writeFileSync(join(home, path), text, { mode: 0o755 })
   if (xcrun) script('bin/xcrun', XCRUN)
   script('bin/open', OPEN)
   for (const nothingListens of ['lsof', 'ss']) script(`bin/${nothingListens}`, '#!/bin/sh\nexit 1\n')
-  script('platform-tools/adb', ADB)
-  script('emulator/emulator', EMULATOR)
   const setDevices = (kind, devices) => replaceFile(join(home, `${kind}.json`), JSON.stringify(devices))
   setDevices('ios', ios)
-  setDevices('android', android)
-  // Nothing but the stand-ins and /bin: the computer's own xcrun and adb are never asked.
-  const env = { HOME: home, PATH: `${home}/bin:/bin`, ANDROID_HOME: home, ANDROID_AVD_HOME: join(home, 'avd') }
+  // Nothing but the stand-ins and /bin: the computer's own xcrun is never asked.
+  const env = { HOME: home, PATH: `${home}/bin:/bin` }
   const node = (args, extra) => {
     const { status, stdout, stderr } = spawnSync(process.execPath, args, { env: { ...env, ...extra }, encoding: 'utf8', timeout: 60_000 })
     return { status, stdout, stderr }
   }
   return {
     home,
-    /** Gives the computer these devices of a kind (`ios` or `android`), also while a run asks for them. */
+    /** Gives the computer these devices of a kind (`ios`), also while a run asks for them. */
     setDevices,
     on: (kind) => JSON.parse(readFileSync(join(home, `${kind}.json`), 'utf8')).filter((d) => d.on).map((d) => d.name),
     log: (kind) => readFileSync(join(home, `${kind}.log`), 'utf8').trim().split('\n'),

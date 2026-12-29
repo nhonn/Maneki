@@ -31,14 +31,14 @@ check(!prSize({ description: '' }).length, 'a release into main has no base, so 
 for (const path of [
   'docs/features/work.md', 'AGENTS.md', 'web/content/docs/chats.mdx', 'host/tests/work_e2e.rs', 'host/src/chat/team/tests.rs',
   'apps/desktop/src/renderer/views/Chat.test.tsx', 'apps/desktop/e2e/work.spec.ts', 'apps/maestro/chat.yaml', 'tools/pr-gate-test.py',
-  'apps/android/app/src/androidTest/kotlin/ChatLayoutTest.kt', 'apps/ios/Kit/Tests/CodyncKitTests/ChatTests.swift', 'host/Cargo.lock',
+  'apps/ios/Kit/Tests/CodyncKitTests/ChatTests.swift', 'host/Cargo.lock',
   'web/package-lock.json', 'apps/Codync.xcodeproj/project.pbxproj', 'apps/ios/Kit/Sources/CodyncKit/Resources/Languages/ja.json',
-  'apps/android/app/src/main/res/values/strings.xml', 'web/public/demo/desktop/index.js', 'host/crates/agent/src/native/fixtures/turn.json',
+  'web/public/demo/desktop/index.js', 'host/crates/agent/src/native/fixtures/turn.json',
   // Tests in a folder an earlier rule of the plan names, and what stands beside them.
   'relay/test/push.test.ts', 'private-relay/test/harness.ts', 'discord/test/claim.test.ts', 'cloud/test/e2e/relay.e2e.ts', 'web/lib/docs.test.ts',
   'apps/desktop/src/main/channel/relay-channel.test.ts', 'apps/desktop/src/renderer/client/event-batch.test.ts', 'apps/desktop/src/shared/test-support/updater.ts',
-  'apps/desktop/native/speech-macos/Tests/HearingTests.swift', 'apps/screen-macos-tests/Sources/Driver.swift', 'apps/android/core/src/testFixtures/kotlin/HostSide.kt',
-  'host/src/remote/relay/tests.rs', 'host/src/remote/channel/tests/accounts.rs', 'host/src/screen/helper/tests.rs', 'apps/android/tools/agent_icons_test.py',
+  'apps/desktop/native/speech-macos/Tests/HearingTests.swift', 'apps/screen-macos-tests/Sources/Driver.swift',
+  'host/src/remote/relay/tests.rs', 'host/src/remote/channel/tests/accounts.rs', 'host/src/screen/helper/tests.rs',
 ]) check(sizeOf([code(9000, path)]).lines === 0, `${path} doesn't count`)
 for (const path of ['tools/pr-gate.py', '.github/workflows/host.yml', 'web/app/page.tsx', 'cloud/src/index.ts', 'host/src/prompts/lead.md', '.claude/workflows/release-pr.js',
   'relay/src/push.ts', 'apps/desktop/src/main/channel/relay-channel.ts', 'host/src/remote/relay/mod.rs', 'apps/desktop/src/renderer/lib/latest-only.ts', 'tools/test-phone.mjs']) {

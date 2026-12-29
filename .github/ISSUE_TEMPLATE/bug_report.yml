@@ -9,9 +9,7 @@ body:
       multiple: true
       options:
         - iPhone
-        - Android
         - Desktop app
-        - Terminal UI
         - Other
     validations:
       required: true

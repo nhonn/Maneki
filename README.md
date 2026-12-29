@@ -33,7 +33,6 @@ Bring your own agent and subscription — Claude Code, Codex, Gemini CLI, Cursor
 <img src="docs/screenshots/desktop-macos.png" width="760" alt="Codync desktop app on macOS: bots on two computers in the sidebar, one waiting for approval, and a group chat where three bots answer about shipping a change">
 
 <a href="https://apps.apple.com/app/codync/id6760984418"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" height="40" alt="Download on the App Store"></a>
-<a href="https://play.google.com/store/apps/details?id=com.pokai.Codync.android"><img src="web/public/google-play-badge.svg" height="40" alt="Get it on Google Play"></a>
 <a href="https://github.com/leepokai/Codync/releases/latest/download/codync-macos.dmg"><img src="https://img.shields.io/badge/macOS-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white" height="40" alt="Download for macOS"></a>
 <a href="https://github.com/leepokai/Codync/releases/latest/download/codync-windows-x64.exe"><img src="https://img.shields.io/badge/Windows_x64-000000?style=for-the-badge&amp;logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg==&amp;logoColor=white" height="40" alt="Download for Windows x64"></a>
 <a href="https://github.com/leepokai/Codync/releases/latest/download/codync-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux_x86__64-000000?style=for-the-badge&amp;logo=linux&amp;logoColor=white" height="40" alt="Download for Linux x86_64"></a>
@@ -58,7 +57,7 @@ Codync turns the coding agents on your computer — Claude Code, Codex, Cursor, 
 - **Many bots, one team.** Run as many bots as you like side by side, each with its own agent, folders and approvals, all working at once. Put several in a **group chat** and choose who answers with `@name`: one, several at the same time, or `@all`. The last one you name reads the others and sums up. **Reply** to any message, yours or a bot's, right in the chat.
 - **Long work runs in threads.** A bot hands long work to threads of its own, each with its own agent session (and its own git worktree when two would touch one checkout), so its chat keeps answering; each thread reports back when it's done. Open a thread to follow it, write to it, switch its model, stop it or try it again, and start threads yourself, with a bot or without one.
 - **Built in Rust.** `codync-host` is one small, fast Rust binary for macOS, Windows and Linux (static on Linux, runs on any distro) that drives every agent, keeps the transcripts and serves every client.
-- **One app per kind of device.** Native SwiftUI on the iPhone, one desktop app for Mac, Windows and Linux (Electron), and a terminal UI for SSH.
+- **One app per kind of device.** Native SwiftUI on the iPhone and one desktop app for Mac, Windows and Linux (Electron).
 - **A Grok Bot, Muse and Dots alternative.** Persistent named bots, group chats, quote replies, bots asking each other for help, approval cards, per-bot memory, remote screen, voice calls and "needs you / done" notifications — the same features, without being tied to one model or one subscription.
 - **Reach your computer from anywhere, free.** The hosted Cloudflare relay is included at no cost: no Tailscale, no VPN, no port forwarding. Traffic is end-to-end encrypted between your phone and your computer, so the relay only forwards ciphertext. Same Wi-Fi or Tailscale? The phone connects directly instead.
 - **Every computer, one app.** Sign in and your iPhone lists every computer on your account (Mac, Windows PC, Linux desktop, server or cloud VM); open Computers and tap **Ask for access**, confirm a 6-digit code on that computer, and its bots show up next to the others. A new bot can live on any of them, and the desktop app on Mac, Windows and Linux reaches your SSH machines too. Each computer approves each device itself, so an account alone never unlocks a computer.
@@ -74,7 +73,6 @@ Codync turns the coding agents on your computer — Claude Code, Codex, Cursor, 
 | 💻 | **macOS** | Desktop app (Electron), menu bar + window | Runs the host, chat window, usage in the menu bar, iPhone pairing |
 | 🪟 | **Windows** | Desktop app (Electron), tray + window | Runs the host, chat window, iPhone pairing (no remote screen yet) |
 | 🐧 | **Linux** | Desktop app (Electron), tray + window | Chat window, iPhone pairing; the host runs on desktops and headless servers |
-| ⌨️ | **Terminal** | `codync-host tui` | Message your bots from any terminal, over SSH too |
 
 The host (`codync-host`, Rust) runs on macOS, Windows and Linux; every client talks to it, so all your bots and chats are the same everywhere.
 
@@ -120,9 +118,9 @@ Open Codync: it sets up the host on first launch. **Open Codync** opens the full
 
 **Windows** — [download codync-windows-x64.exe](https://github.com/leepokai/Codync/releases/latest/download/codync-windows-x64.exe) and run it. It installs for your user and starts the host at sign-in. The installer isn't code-signed yet, so SmartScreen asks you to confirm it once (**More info → Run anyway**). Not on Windows yet: remote screen, on-device speech and the Claude Code status line hook. Details: [desktop app](docs/architecture/desktop-app.md#platform-notes).
 
-**iPhone and Android** — [get Codync on the App Store](https://apps.apple.com/app/codync/id6760984418) (iOS 26+, free) or [on Google Play](https://play.google.com/store/apps/details?id=com.pokai.Codync.android) (Android 10+, free), then scan the QR code from **Pair phone…** on the Mac, the Windows or Linux app, or `codync-host pair`.
+**iPhone** — [get Codync on the App Store](https://apps.apple.com/app/codync/id6760984418) (iOS 26+, free), then scan the QR code from **Pair phone…** on the Mac, the Windows or Linux app, or `codync-host pair`.
 
-> **Why the iPhone app can be a version behind:** every iPhone release goes through Apple's App Review first, which usually takes a day or more, so the App Store version can trail the Mac, Windows, Linux and host releases. Your computer accounts for that: an update that needs a newer phone app waits until the App Store has the iPhone version and Google Play has the Android version, then installs, and the iPhone app shows a reminder when a newer version is available.
+> **Why the iPhone app can be a version behind:** every iPhone release goes through Apple's App Review first, which usually takes a day or more, so the App Store version can trail the Mac, Windows, Linux and host releases. Your computer accounts for that: an update that needs a newer phone app waits until the App Store has that version, then installs, and the iPhone app shows a reminder when a newer version is available.
 
 **Linux** — the host, plus the desktop app:
 
@@ -160,7 +158,6 @@ and computer identity; do not use **Reset all data**, a cleanup utility, or Home
 | Command | |
 |---|---|
 | `codync-host install` / `uninstall` | background service (launchd on macOS, systemd `--user` on Linux, the sign-in Run key on Windows) |
-| `codync-host tui [--url … --token …]` | message your bots from a terminal (this computer by default; SSH-friendly) |
 | `codync-host send --bot <id-or-name> [--wait] [--json] <text>...` | send from a script, optionally waiting for the final reply |
 | `codync-host import <file> [--dry-run] [--only a,b] [--skill]` | import bots from another app's export file; `--skill` prints the skill that writes one |
 | `codync-host export <file>` | write this computer's bots and group chats to a .zip another computer imports |
@@ -204,7 +201,7 @@ Data lives in `~/.codync`. The local bearer token authorizes loopback helpers an
 
 **Do I need an account?** No. Without one, your phone pairs by scanning a QR code and connects over Wi-Fi or Tailscale. A free account (Apple, Google or GitHub) adds the relay, which needs the computer and the phone in the same account. An account alone never unlocks a computer: you still pair by scanning a QR code, or approve a 6-digit code on the computer.
 
-**Which computers can run it?** A Mac, a Windows PC, or a Linux desktop or headless server. The iPhone app and the terminal UI over SSH talk to the same host.
+**Which computers can run it?** A Mac, a Windows PC, or a Linux desktop or headless server. The iPhone and desktop apps talk to the same host.
 
 ## Repository
 

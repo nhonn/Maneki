@@ -240,9 +240,9 @@ const FALLBACK = {
 // The phone this computer walks (docs/guides/test-stack/e2e-checks.md#minimal-e2e-by-the-computers-os). Without the plan's answer
 // (FALLBACK), the walker reads its own OS: the script has no way to.
 const PHONE = {
-  ios: { name: 'the iPhone simulator', other: 'Android, which CI\'s Android e2e runs on every pull request' },
-  android: { name: 'the Android emulator', other: 'the iPhone, which CI runs on the release pull request into main' },
-  unknown: { name: 'the iPhone simulator on a Mac, the Android emulator on Linux or Windows (check `uname`)', other: 'the other phone, which CI runs' },
+  ios: { name: 'the iPhone simulator' },
+  none: { name: 'no phone (the iPhone simulator needs a Mac)' },
+  unknown: { name: 'the iPhone simulator on a Mac, no phone elsewhere (check `uname`)' },
 }
 
 phase('Plan')
@@ -252,7 +252,7 @@ const planPrompt = `Run this one command and return the JSON it prints, field fo
 If it fails, return this JSON with the error as the only reason: ${JSON.stringify(FALLBACK)}`
 const planned = (await withLimit(LIMITS.plan, 'plan', agent(planPrompt, { label: 'plan', phase: 'Plan', schema: PLAN, model: 'haiku', effort: 'low' }))) ?? FALLBACK
 const { tier, e2e, subagents } = planned
-// A caller with a reproduction to walk gets that walk, even for a change no app test covers (a TUI-only fix).
+// A caller with a reproduction to walk gets that walk, even for a change no app test covers.
 if (input.walk === true) e2e.walk = true
 log(`Tier: ${tier}. ${planned.reasons.join(' ')}`)
 // Too much code for one review: said before anything is walked, since CI's `pr-size` would fail its pull request anyway.
@@ -585,9 +585,9 @@ const remoteScreenText = e2e.maestro.includes('remote-screen')
   ? ' The `remote-screen` flow needs the stand-in screen helper on the sandbox\'s `screen.sock` and `-e HOST_PORT=… -e HOST_TOKEN=…`, as the top of apps/maestro/remote-screen.yaml says.'
   : ''
 const phone = PHONE[e2e.phone] ?? PHONE.unknown
-const phonesText = e2e.maestro.length
-  ? `Phones: only ${phone.name}, the phone this computer covers; not ${phone.other} (docs/guides/test-stack/e2e-checks.md#minimal-e2e-by-the-computers-os). Sign it in and pair it with the sandbox first (below), then \`${long(commandSeconds, `node tools/maestro-run.mjs --minutes ${Math.min(commandSeconds, 1800) / 60} --tags ${e2e.maestro.join(',')}`)}\`: it may first wait for its turn on this computer's phones (it says what for; that doesn't count towards its minutes), gives each flow the sandbox's HOST_PORT/HOST_TOKEN and the stand-in agents its header names (split into several Maestro runs where flows need different ones), and runs the flows that clear the apps' state (\`smoke\`: welcome, continue-without-account) last, since they sign the phone out (the runner picks this computer's phone by itself); never the whole Maestro suite, and never one \`maestro --include-tags\` run mixing them.${remoteScreenText}`
-  : 'Phones: no Maestro run (the change reaches no phone flow).'
+const phonesText = e2e.maestro.length && e2e.phone !== 'none'
+  ? `Phones: only ${phone.name}, the phone this computer covers (docs/guides/test-stack/e2e-checks.md#minimal-e2e-by-the-computers-os). Sign it in and pair it with the sandbox first (below), then \`${long(commandSeconds, `node tools/maestro-run.mjs --minutes ${Math.min(commandSeconds, 1800) / 60} --tags ${e2e.maestro.join(',')}`)}\`: it may first wait for its turn on this computer's phones (it says what for; that doesn't count towards its minutes), gives each flow the sandbox's HOST_PORT/HOST_TOKEN and the stand-in agents its header names (split into several Maestro runs where flows need different ones), and runs the flows that clear the apps' state (\`smoke\`: welcome, continue-without-account) last, since they sign the phone out (the runner picks this computer's phone by itself); never the whole Maestro suite, and never one \`maestro --include-tags\` run mixing them.${remoteScreenText}`
+  : `Phones: no Maestro run (${e2e.maestro.length ? 'the iPhone simulator needs a Mac' : 'the change reaches no phone flow'}).`
 // CI draws the iPhone's screens only for a release (docs/guides/ui-screenshots.md#the-iphone); their pictures are kept, so
 // the step that posts them needn't draw them again.
 const screensText = e2e.phone === 'ios' && !untrusted

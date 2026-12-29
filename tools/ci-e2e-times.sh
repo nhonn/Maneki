@@ -2,7 +2,7 @@
 # Brings how long each Maestro flow took in the last runs, as flow-times.json here: the newest `flow-times-<phone>`
 # artifact of a run of dev, of main (the nightly) or of this branch (docs/guides/test-stack/ci-jobs.md#phone-shards-that-end-together).
 #
-#   tools/ci-e2e-times.sh ios|android      (GH_TOKEN: the job's token, which reads a public repository's artifacts)
+#   tools/ci-e2e-times.sh ios              (GH_TOKEN: the job's token, which reads a public repository's artifacts)
 #
 # Without one there is no file and the flows are dealt out in turn, so nothing here fails a run.
 set -uo pipefail

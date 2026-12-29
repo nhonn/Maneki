@@ -22,11 +22,3 @@ appId: com.pokai.Codync.ios.dev
             - swipe:
                 start: "50%, 65%"
                 end: "50%, 45%"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - scrollUntilVisible:
-          element: ${FIRST}
-          centerElement: true
-          timeout: 120000

@@ -8,19 +8,18 @@ import electronUpdater, { type UpdateInfo } from 'electron-updater'
 import type { AnalyticsEvent } from '../shared/analytics'
 import type { UpdateState } from '../shared/ipc'
 import { updateFailure, type AppUpdateStage } from '../shared/update-failure'
-import { isMainEnvironment } from './account'
 import { identity } from './environment'
 import { prefs, type HostController } from './host-controller'
 
 const { autoUpdater } = electronUpdater
 
 /**
- * The app's own updates (electron-updater, GitHub releases; packaged `main` builds only, so a
- * local `dev` build never replaces itself with a release). Codync
+ * The app's own updates (electron-updater, GitHub releases; packaged builds whose
+ * profile has `releaseUpdates` only: none until this project publishes releases). Codync
  * coordinates its background services before the installer replaces the app: the host is
  * stopped first, and a restart marker makes the next launch reinstall it from the new bundle.
  */
-const enabled = app.isPackaged && isMainEnvironment()
+const enabled = app.isPackaged && identity.releaseUpdates
 const shipIt = `${identity.appId}.ShipIt`
 
 const bundlePath = () => join(app.getPath('exe'), '../../..')

@@ -22,12 +22,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # A working row's spinner never lets the screen settle: tap without waiting for it. Android still takes 40 s or so
 # to find the Threads tab beside that spinner, so the workflow runs for 90 s.
 - tapOn:

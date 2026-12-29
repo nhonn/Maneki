@@ -186,7 +186,7 @@ commit. Our builds can't answer its prompt, so the answers come from the reposit
   compiled. Macros have the same check, with nothing trusted: no package we build has one.
 - **`tools/check-pins.py`** fails a pull request whose `Package.resolved` holds a listed plugin's package at
   another commit, before anything builds.
-- **The lint** (`package-checks-off` in `tools/repo-lint.mjs`, and Claude Code's `bash-guard.mjs`) refuses the options
+- **The lint** (`package-checks-off` in `tools/repo-lint.mjs`) refuses the options
   that turn these checks or SwiftPM's sandbox off, anywhere in the repository.
 
 **A build or the pin check stopped at a plugin?** Read what it runs, at the commit in `Package.resolved` (the pin

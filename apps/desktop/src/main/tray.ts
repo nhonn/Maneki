@@ -205,7 +205,7 @@ export class Tray {
       { label: this.tr('Automatically check for updates'), type: 'checkbox', checked: u.autoCheck, enabled: u.supported, click: () => updates.emit('setAutoCheck', !u.autoCheck) },
       { label: this.tr('Automatically download and install'), type: 'checkbox', checked: u.autoDownload, enabled: u.supported, click: () => updates.emit('setAutoDownload', !u.autoDownload) },
     ]
-    if (!u.supported) items.push({ label: this.tr('Updates are available in release builds.'), enabled: false })
+    if (!u.supported) items.push({ label: this.tr("This build doesn't update itself."), enabled: false })
     items.push({ label: this.tr('Version {version}').replaceAll('{version}', app.getVersion()), enabled: false })
     if (u.lastCheck) {
       const when = appFormat.dateTime(u.lastCheck, intlLocale(this.summary?.language ?? 'system', app.getLocale()))

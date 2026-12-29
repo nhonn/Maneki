@@ -60,12 +60,6 @@ onFlowComplete:
     commands:
       - tapOn:
           point: "50%,90%"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          point: "50%,45%"
 - runScript:
     file: memory-settings.js
     env:

@@ -59,7 +59,7 @@ export async function pairAsSignedOutPhone(port: number, computerId: string, cod
         const shared = xwing.decapsulate(ct, ephemeral.secretKey)
         const key = (info: string) => Buffer.from(hkdfSync('sha256', shared, th, info, 32))
         receiveKey = key('codync/h2d/v2')
-        const body = { id: 1, m: 'pair', b: { code, name, platform: 'android' } }
+        const body = { id: 1, m: 'pair', b: { code, name, platform: 'ios' } }
         socket.send(JSON.stringify({ t: 'f', c: 0, d: b64(sealFrame(key('codync/d2h/v2'), 0, JSON.stringify(body))) }))
       } else if (message.t === 'f') {
         resolve(JSON.parse(openFrame(receiveKey, message.c as number, unb64(message.d as string))))

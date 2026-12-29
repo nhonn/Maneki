@@ -4,10 +4,6 @@ node_modules/
 target/
 dist/
 build/
-# Vendored minified xterm.js and its addons (vendor-manifest.json); bridge.js and guard.js beside them are ours and scanned.
-apps/android/app/src/main/assets/terminal/xterm.js
-apps/android/app/src/main/assets/terminal/addon-fit.js
-apps/android/app/src/main/assets/terminal/addon-web-links.js
 # Built web demo bundle and static assets.
 web/public/
 *.min.js
@@ -19,5 +15,4 @@ tools/semgrep/capabilities.ts
 tools/semgrep/capabilities.py
 tools/semgrep/capabilities.rs
 tools/semgrep/capabilities.swift
-tools/semgrep/capabilities.kt
 tools/semgrep/capabilities.sh

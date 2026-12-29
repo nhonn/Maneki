@@ -19,14 +19,6 @@ tags:
           arguments:
             "-reviewInvitationOff": true
             "-whatsNewSeen": "0.0.0"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          arguments:
-            whatsNewSeen: "0.0.0"
 - extendedWaitUntil:
     visible: "What's new"
     timeout: 30000
@@ -49,12 +41,6 @@ tags:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # Past the launch: the window would have come by now.
 - extendedWaitUntil:
     visible: "What's new"

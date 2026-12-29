@@ -1,7 +1,6 @@
 /**
  * Active days (days this computer sent a prompt on) at which the Ko-fi invitation comes: three times at most, at the
- * next opening of the chat window once the count is reached. The terminal UI keeps the same days
- * (`host/src/tui/app/kofi.rs`). Desktop and terminal only: the stores' rules on external tip links keep it off the phones.
+ * next opening of the chat window once the count is reached. Desktop only: the stores' rules on external tip links keep it off the phone.
  */
 export const KOFI_ASK_DAYS = [3, 30, 90] as const
 

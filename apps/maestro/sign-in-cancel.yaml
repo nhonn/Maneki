@@ -12,13 +12,6 @@ tags:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
           clearState: true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          clearState: true
 # The sign-in buttons stay disabled until the sign-in service has loaded (`AccountSession.isReady`), over the network:
 # a tap before that does nothing, and the system's question never comes (CI, "Cancel" not found).
 - extendedWaitUntil:
@@ -37,18 +30,6 @@ tags:
           visible: "Cancel"
           timeout: 60000
       - tapOn: "Cancel"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      # A fresh emulator's Chrome (CI's) first offers to sign in to it: declined, the page opens.
-      - runFlow:
-          when:
-            visible: "Use without an account"
-          commands:
-            - tapOn: "Use without an account"
-      # The page opens in a browser tab over the app (Back would only hide its keyboard).
-      - tapOn: "Close tab"
 - extendedWaitUntil:
     visible: "Continue with Google"
     timeout: 10000

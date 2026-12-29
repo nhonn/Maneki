@@ -7,11 +7,3 @@ appId: com.pokai.Codync.ios.dev
     commands:
       - tapOn:
           id: "BackButton"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      # The topmost one: the keyboard, when it's still open, has a Back of its own, which only closes the keyboard.
-      - tapOn:
-          text: "Back"
-          index: 0

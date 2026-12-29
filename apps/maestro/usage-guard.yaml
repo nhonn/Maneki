@@ -81,14 +81,6 @@ onFlowComplete:
           id: "Increment"
           childOf:
             id: "brake-slow"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          text: "Increase"
-          childOf:
-            id: "brake-slow"
 - assertVisible: "80%"
 - tapOn: "Slow down near usage limit.*"
 # The section's title sits above: checked last, as scrolling up to it can push the rows above off a shorter screen.

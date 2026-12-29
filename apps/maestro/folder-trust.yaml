@@ -23,16 +23,6 @@ tags:
           visible: "Trust ios"
           timeout: 60000
       - tapOn: "Trust ios"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-      - extendedWaitUntil:
-          visible: "Trust android"
-          timeout: 60000
-      - tapOn: "Trust android"
 - extendedWaitUntil:
     visible: "Not now"
     timeout: 30000

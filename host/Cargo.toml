@@ -36,7 +36,7 @@ codync-screen-protocol = { path = "crates/screen-protocol" }
 codync-network = { path = "crates/network", default-features = false, features = ["tls-aws-lc-rs"] }
 clap = { version = "4.6.7", features = ["derive", "env"] }
 croner = "5"
-crossterm = { version = "0.29", features = ["event-stream"] }
+crossterm = "0.29"
 dirs = "7.0.0"
 # A real path without Windows' `\\?\` prefix, as other programs key folders (Codex's trusted projects).
 dunce = "1.0.5"
@@ -53,7 +53,6 @@ if-addrs = "0.15.0"
 percent-encoding = "2.3"
 portable-pty = "0.9.0"
 qrcode = { version = "0.15.0", default-features = false, features = ["std"] }
-ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
 regex = "1.12.3"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "stream"] }
 rusqlite = { version = "0.41.0", features = ["bundled"] }
@@ -63,11 +62,8 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["preserve_order"] }
 sha2 = "0.11.0"
 hmac = "0.13.0"
-# Already built for reqwest's URL handling; the TUI folds accents out of section names to sort them.
 # Walks a remote folder for another computer's bot (`remote_work::files`), `.gitignore` respected, as ripgrep does.
 ignore = "0.4"
-# 2.0, not newer: boa_engine 0.21 requires icu_normalizer ~2.0.
-icu_normalizer = { version = "2.0", default-features = false, features = ["compiled_data"] }
 shlex = "2.0.1"
 tar = "0.4.46"
 tokio = { version = "1.53.1", features = ["full"] }
@@ -78,9 +74,6 @@ tower = { version = "0.5.3", default-features = false, features = ["util"] }
 toml_edit = { version = "0.25.15", default-features = false, features = ["parse", "display"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-unicode-width = "0.2"
-# Bare web addresses in a reply (the terminal UI underlines them), with GFM's trailing punctuation rule.
-linkify = "0.12.0"
 url = "2.5.8"
 uuid = { version = "1.26.1", features = ["v4", "v7"] }
 x-wing = "0.1.1"

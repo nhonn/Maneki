@@ -1,8 +1,7 @@
-// `npm run phone-account -- --ios | --android [<udid or adb serial>] [--name <sandbox>]`: signs the Codync Dev on this
-// worktree sandbox's iPhone simulator or Android emulator (or on another one, by its udid or serial) into the sandbox's
-// Clerk test account, the one `npm run dev` signs the desktop app into, so a phone and the sandbox share an account. The
-// app trades the one-time token only while it is signed out (iOS: the CODYNC_DEV_SIGN_IN_TICKET launch variable;
-// Android: a file only adb's run-as can write), and this returns once the app says it is in that account: restarted
+// `npm run phone-account -- --ios [<udid>] [--name <sandbox>]`: signs the Codync Dev on this worktree sandbox's iPhone
+// simulator (or on another one, by its udid) into the sandbox's Clerk test account, the one `npm run dev` signs the
+// desktop app into, so a phone and the sandbox share an account. The app trades the one-time token (the
+// CODYNC_DEV_SIGN_IN_TICKET launch variable) only while it is signed out, and this returns once the app says it is in that account: restarted
 // during the trade, by a flow that comes next, it would lose the token. The main checkout's Codync Dev keeps your own
 // account: there this needs an explicit --name.
 import { spawnSync } from 'node:child_process'
@@ -12,15 +11,13 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { mintTicket } from './dev-account.mjs'
-import { adbPath } from '../../../tools/android-emulator.mjs'
 import { phones, runningSerial } from '../../../tools/sandbox-phones.mjs'
 import { until } from '../../../tools/until.mjs'
 import { SANDBOX_PREFIX, sandboxName } from '../src/shared/dev-sandbox.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
-const { values: flags, positionals: [named] } = parseArgs({ allowPositionals: true, options: { ios: { type: 'boolean' }, android: { type: 'boolean' }, name: { type: 'string' } } })
+const { values: flags, positionals: [named] } = parseArgs({ allowPositionals: true, options: { ios: { type: 'boolean' }, name: { type: 'string' } } })
 const IOS_APP = 'com.pokai.Codync.ios.dev'
-const ANDROID_APP = 'com.pokai.Codync.android.dev'
 /** The file the app leaves in its data once the trade has ended: the signed-in account's email, else what went wrong. */
 const OUTCOME = 'dev-sign-in-outcome'
 
@@ -44,15 +41,6 @@ function signInOnIphone(device, token) {
   return () => existsSync(file) && readFileSync(file, 'utf8').trim()
 }
 
-/** The same on Android. */
-function signInOnAndroid(device, token) {
-  const shell = (args, options) => run(adbPath(), ['-s', device, 'shell', ...args], options)
-  shell(['am', 'force-stop', ANDROID_APP])
-  shell(['run-as', ANDROID_APP, 'sh', '-c', `'mkdir -p files && rm -f files/${OUTCOME} && cat > files/dev-sign-in-ticket'`], { input: token })
-  shell(['am', 'start', '-n', `${ANDROID_APP}/com.codync.android.MainActivity`])
-  return () => spawnSync(adbPath(), ['-s', device, 'shell', 'run-as', ANDROID_APP, 'cat', `files/${OUTCOME}`], { encoding: 'utf8' }).stdout.trim()
-}
-
 /** The phone to sign in: the one named, else the sandbox's own. */
 function serial(phone, sandbox) {
   try {
@@ -62,8 +50,8 @@ function serial(phone, sandbox) {
   }
 }
 
-if (!flags.ios === !flags.android) fail('Pick one phone: --ios or --android.')
-const phone = flags.ios ? phones.ios : phones.android
+if (!flags.ios) fail('Name the phone: --ios.')
+const phone = phones.ios
 const problem = phone.problem()
 if (problem) fail(problem)
 if (statSync(join(root, '.git')).isDirectory() && !flags.name) {
@@ -76,7 +64,7 @@ const device = serial(phone, name)
 const account = await mintTicket(name)
 if (!account) fail('No Clerk test key: set CODYNC_CLERK_SECRET_KEY in the main checkout\'s .env.development (see docs/guides/dev-app.md).')
 
-const readOutcome = (flags.ios ? signInOnIphone : signInOnAndroid)(device, account.token)
+const readOutcome = signInOnIphone(device, account.token)
 const outcome = await until(readOutcome, { timeout: 120_000, every: 500, what: `The app on ${phone.kind} ${device} saying who is signed in` })
   .catch((e) => fail(`${e.message} Is this worktree's build installed there?`))
 if (outcome.toLowerCase() !== account.email.toLowerCase()) fail(`The ${phone.kind} ${device} isn't in ${account.email}. Its app says: ${outcome}`)

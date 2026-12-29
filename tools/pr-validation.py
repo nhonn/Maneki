@@ -116,11 +116,11 @@ def unscanned(files):
             if f["status"] != "removed" and f.get("changes") and "patch" not in f and not MEDIA.search(f["filename"])]
 
 
-# What a person sees in a client: the views, widgets and design code of each app, the terminal UI, and the site's pictures
+# What a person sees in a client: the views, widgets and design code of each app, and the site's pictures
 # of the apps (AGENTS.md "Cross-platform UI changes"). The host client and tests are not.
 UI_PATHS = re.compile(
     r"^(apps/ios/(App|Views|Widgets|Share|Resources)/|apps/ios/Kit/Sources/(CodyncUI/|CodyncKit/(Design|Resources)/)"
-    r"|apps/android/(app|design)/src/main/|apps/desktop/src/renderer/(?!client/)|host/src/tui/"
+    r"|apps/desktop/src/renderer/(?!client/)"
     r"|web/app/components/|web/public/(screens|demo)/)"
 )
 NOT_UI = re.compile(r"(\.test\.[jt]sx?$|/Tests?/|/tests?/|(^|/|_)tests\.rs$)")

@@ -25,7 +25,7 @@ flowchart LR
     Phone[iPhone] -->|Encrypted WebSocket| Cloud[cloud/ Cloudflare Worker + ComputerRelay DO]
     Phone -->|Encrypted direct channel| Host[codync-host]
     Cloud <-->|Encrypted frames| Host
-    Local[Desktop app / TUI] -->|Loopback HTTP + SSE| Host
+    Local[Desktop app] -->|Loopback HTTP + SSE| Host
     SSH[Desktop SSH tunnel] -->|Forwarded loopback HTTP + SSE| Host
     Host -->|ACP over stdio| Agents[Coding agents]
     Host --> DB[(Local SQLite)]
@@ -56,7 +56,7 @@ Cloud account metadata includes names, public keys, ownership and access state. 
 
 ## Host owns the logic
 
-Product logic and heavy work run once, in the Rust host. The iPhone app, the desktop app and the terminal UI are views over host state: logic in one client would need a copy in the others, and the copies drift.
+Product logic and heavy work run once, in the Rust host. The iPhone app and the desktop app are views over host state: logic in one client would need a copy in the others, and the copies drift.
 
 The host owns:
 
@@ -100,7 +100,7 @@ A relay link whose channel is busy (still sending a long catch-up) waits for roo
 - Account changes retire the old stores (iOS waits there for their queued disk writes, `BackgroundWrite.flush`); late responses must not update the new context. Signing out keeps that context (its key, computers and caches) and only stops its alerts; Start over and Delete account erase it.
 - The desktop app (`apps/desktop/`) has its own TypeScript `BotStore` and attaches its local host and configured SSH hosts through loopback only ([desktop app](desktop-app.md)). iPhone connections use device identities.
 
-Several computers per account are supported: the iPhone and Android apps pair several, with a heading per computer in the roster, Computer management for each, and each computer's push, usage and widgets; the desktop app attaches its local host and configured SSH hosts. Account-scoped aggregation and SSH build on the same structure (`AccountStore`, `BotReference`).
+Several computers per account are supported: the iPhone app pairs several, with a heading per computer in the roster, Computer management for each, and each computer's push, usage and widgets; the desktop app attaches its local host and configured SSH hosts. Account-scoped aggregation and SSH build on the same structure (`AccountStore`, `BotReference`).
 
 ## Service boundaries
 

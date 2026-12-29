@@ -12,13 +12,3 @@ appId: com.pokai.Codync.ios.dev
             id: "${ID}"
             text: ".*${TITLE}.*"
           timeout: 20000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible:
-            id: "${ID}"
-            containsDescendants:
-              - text: ".*${TITLE}.*"
-          timeout: 20000

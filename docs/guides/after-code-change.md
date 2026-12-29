@@ -59,7 +59,6 @@ gh pr edit <n> --body-file body.md --attach ./after.png       # ![…](./after.p
 
 | Where | What it refuses |
 |---|---|
-| `.githooks/pre-push` (`tools/media-check.mjs`) | A push to `pr-assets/…`, and any new commit with an image or video outside those folders or over the limit, even one a later commit deletes |
 | `tools/repo-lint.mjs` (`committed-media`) | The same files in a commit (pre-commit) and in the tree (CI's *Repository lint*) |
 | CI's *Tool tests* | The same as the hook, over every commit of a pull request into `dev` |
 | *PR validation* | Added images and videos outside those folders, outside pull requests too |
@@ -135,6 +134,6 @@ Every step has one, in its prompt and in the script, and so has every shell comm
 
 Only when replacing the installed macOS Dev app, run `tools/stop-desktop.sh "/Applications/Codync Dev.app"`. A name match can also stop phone tests. Keep the shared install running during sandbox tests.
 
-Use Bash syntax with balanced quotes. Claude Code's Bash hook returns zsh-only `${(f)…}` and mismatched quotes for correction before a permission prompt. For line-by-line input use `while IFS= read -r f; do …; done`. Keep genuine approval requests for the user.
+Use Bash syntax with balanced quotes. For line-by-line input use `while IFS= read -r f; do …; done`. Keep genuine approval requests for the user.
 
-By port or PID only: `node tools/stop-port.mjs <port>` stops what listens on a port (SIGTERM, then SIGKILL after 10 s; never itself or its parents), `node tools/stop-port.mjs --sandbox` stops this worktree's `npm run dev` (its host, whose exit takes the app and the local cloud with it, and the sandbox's iPhone simulator and Android emulator; add `--name <name>` to select a specific sandbox when several share the worktree). `pkill -f <pattern>` is out: the pattern is also in the command line of the shell running it, so it kills that shell and the tool call never returns (one agent waited 7.7 hours on `pkill -f "serve --port 19398"`). `.claude/settings.json` runs `tools/hooks/bash-guard.mjs` before every Bash command in Claude Code, which refuses `pkill -f` and `pgrep -f … | kill` where a command starts (a commit message or an `echo` that only mentions them passes) and names these fixes; a pattern whose first letter is bracketed (`pkill -f "[s]erve --port 19398"`) can't match itself and passes. The same guard refuses `git commit --no-verify`, `git push --no-verify`, Apple builds outside `tools/xcodebuild.sh` and `build/dd`, and builds with Xcode's check of package plugins off ([lint rules](clean-code/lint-rules.md)).
+By port or PID only: `node tools/stop-port.mjs <port>` stops what listens on a port (SIGTERM, then SIGKILL after 10 s; never itself or its parents), `node tools/stop-port.mjs --sandbox` stops this worktree's `npm run dev` (its host, whose exit takes the app and the local cloud with it, and the sandbox's iPhone simulator and Android emulator; add `--name <name>` to select a specific sandbox when several share the worktree). `pkill -f <pattern>` is out: the pattern is also in the command line of the shell running it, so it kills that shell and the tool call never returns (one agent waited 7.7 hours on `pkill -f "serve --port 19398"`).

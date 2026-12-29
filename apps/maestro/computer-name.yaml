@@ -25,12 +25,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 - extendedWaitUntil:
     visible: "(Settings|Skip)"
     timeout: 20000
@@ -64,11 +58,6 @@ onFlowComplete:
       platform: iOS
     commands:
       - eraseText: 255
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - eraseText
 - inputText: "Phone Mac"
 - tapOn: "Save"
 - extendedWaitUntil:

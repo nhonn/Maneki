@@ -70,12 +70,6 @@ onFlowComplete:
           appId: com.pokai.Codync.ios.dev
           arguments:
             "-reviewInvitationOff": true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # The list settles first: a tap while it still loads can miss the row.
 - waitForAnimationToEnd
 - tapOn: ${output.bot.name}

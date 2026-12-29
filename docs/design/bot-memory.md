@@ -13,8 +13,6 @@ user edits memory in them again, and what they take out there is forgotten. How 
 
 Deferred release issues identified on 2026-10-18:
 
-- ~~The Android app's memory screen errors.~~ Ported on 2026-10-31: the same screen as the iPhone's
-  ([the Android plan](../plans/android-app.md#coverage)).
 - **Full e2e on Linux and Windows** hasn't run; only macOS has.
 - **Bots inherit the owner's own Claude Code setup** (`~/.claude/CLAUDE.md`, permission mode, claude.ai
   connectors); isolating them waits for the owner's decision ([evaluation](#evaluation)).

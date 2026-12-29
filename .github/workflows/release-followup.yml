@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   workflow_run: # zizmor: ignore[dangerous-triggers] -- runs no code of the run: it only opens an issue, for this repository's own runs
-    workflows: ["Cloudflare deploy", "Auto Tag", "codync-host", "Release desktop", "Submit iOS", "Submit Android", "Release gate"]
+    workflows: ["Cloudflare deploy", "Auto Tag", "codync-host", "Release desktop", "Submit iOS", "Release gate"]
     types: [completed]
 
 permissions:

@@ -21,12 +21,6 @@ tags:
     commands:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
 # Opening the app connects, which wakes the cloud computer: the header says so instead of offline.
 - extendedWaitUntil:
     visible: "Waking the computer.*"

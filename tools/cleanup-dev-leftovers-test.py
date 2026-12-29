@@ -86,8 +86,8 @@ dev = proc("node --experimental-strip-types tools/dev.mjs --cdp", cwd=f"{gone}/a
 electron = proc("/repo/apps/desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron .", cwd=f"{gone}/apps/desktop")
 # A removed worktree a host moved to its trash.
 trashed = proc("node server.js", cwd="/h/.codync-dev/worktrees-trash/1234/web")
-# A worktree's Android emulator, started from a worktree that went since: its program is the SDK's.
-emulator = proc("/u/Library/Android/sdk/emulator/qemu/qemu-system-aarch64-headless -avd codync-gone", cwd=gone)
+# A Lima VM, started from a worktree that went since: its program is Homebrew's.
+vm = proc("/opt/homebrew/bin/limactl start codync-linux", cwd=gone)
 shell = proc(f"/bin/zsh -c cd {gone}; ls", cwd=gone)
 # An agent whose worktree went, and the MCP server it runs itself.
 agent = proc("/opt/bin/claude --print", cwd=gone)
@@ -97,13 +97,13 @@ kept = proc("/repo/.claude/worktrees/kept/x")
 app = proc("/Applications/Codync Dev.app/Contents/Resources/codync-host serve")
 # A sandbox of a worktree that is still there, run from the gone one's build (`CODYNC_HOST_BIN`).
 borrower = proc(f"{gone}/apps/desktop/build/native/codync-host serve --port 19327", cwd=f"{there}/apps/desktop")
-everything = [host, helper, vite, claude_wt, npm, dev, electron, trashed, emulator, shell, agent, mcp, alive, kept, app, borrower]
+everything = [host, helper, vite, claude_wt, npm, dev, electron, trashed, vm, shell, agent, mcp, alive, kept, app, borrower]
 mod.HOST_HOMES = (P("/h/.codync"), P("/h/.codync-dev"))
 found = mod.stray_processes(everything, roots, exists)
 assert found == [host, helper, vite, claude_wt, npm, dev, electron, trashed], [p["command"] for p in found]
 assert mod.gone_worktree(gone, roots, exists) and not mod.gone_worktree(there, roots, exists), "its top folder too"
 assert mod.program(dev["command"], dev["cwd"]) == f"{gone}/apps/desktop/tools/dev.mjs"
-assert mod.runs_from(host, gone) and not mod.runs_from(emulator, gone) and mod.works_in(emulator, gone)
+assert mod.runs_from(host, gone) and not mod.runs_from(vm, gone) and mod.works_in(vm, gone)
 assert mod.leftovers_in(everything, P(gone), roots, exists) == [host, helper, vite, npm, dev, electron]
 assert mod.leftovers_in(everything, P(there), roots, exists) == [alive, borrower], "it goes with the worktree it works in"
 
@@ -161,10 +161,10 @@ mod.stop_lima(type("R", (), {"fail": lambda self, what, why: failed.append((what
 mod.run = real_run
 assert ran == [prune, ["limactl", "stop", "codync-untrusted"]] and failed == [("prune codync-untrusted", "disk error")], (ran, failed)
 
-# The test phones, both by the same rules: a computer of its own with these simulators and emulators.
+# The test phones: a computer of its own with these simulators.
 # A running one stops once its sandbox isn't running. One named after a task id is deleted once it has no sandbox folder,
-# no worktree and doesn't run (a running task's emulator was deleted mid-test: a task that tests a phone without
-# `npm run dev` has no sandbox folder). Your own (iPhone 17, codync_api36) is never listed.
+# no worktree and doesn't run (a running task's phone was deleted mid-test: a task that tests a phone without
+# `npm run dev` has no sandbox folder). Your own (iPhone 17) is never listed.
 running_task, worktree_task, sandbox_task, gone_task = (f"0a1b2c3d-0000-4000-8000-00000000000{i}" for i in range(1, 5))
 PORTS = {"up": 1, "down": 2, "off": 3}
 RUNNING = ["up", "down", "none", running_task]
@@ -177,16 +177,9 @@ class PhoneComputer:
     def __init__(self, home):
         self.home, self.ran = P(home), []
         self.simulators = {f"Codync {n}": n in RUNNING for n in MADE} | {"iPhone 17": True, "Codync-icons": False}
-        self.emulators = {f"emulator-{5556 + 2 * i}": f"codync-{n}" for i, n in enumerate(RUNNING)} | {"emulator-5554": "codync_api36"}
-        self.avds = self.home / "avd"
-        self.avds.mkdir()
-        for name in ["codync_api36", *(f"codync-{n}" for n in MADE)]:
-            (self.avds / f"{name}.ini").write_text("")
-            (self.avds / f"{name}.avd").mkdir()
         (self.home / f".codync-dev-{sandbox_task}").mkdir()
         self.patched = {
-            "HOME": self.home, "adb": lambda: "adb", "processes": lambda: [], "run": self.run,
-            "running_emulators": lambda tool: dict(self.emulators), "worktree_names": lambda: {worktree_task},
+            "HOME": self.home, "processes": lambda: [], "run": self.run, "worktree_names": lambda: {worktree_task},
             "sandbox_port": PORTS.get, "answers": lambda port: port == 1,
         }
 
@@ -204,8 +197,6 @@ class PhoneComputer:
     def __enter__(self):
         self.saved = {name: getattr(mod, name) for name in self.patched}
         self.platform, sys.platform = sys.platform, "darwin"
-        self.avd_env = os.environ.get("ANDROID_AVD_HOME")
-        os.environ["ANDROID_AVD_HOME"] = str(self.avds)
         for name, value in self.patched.items():
             setattr(mod, name, value)
         return self
@@ -214,26 +205,19 @@ class PhoneComputer:
         sys.platform = self.platform
         for name, value in self.saved.items():
             setattr(mod, name, value)
-        os.environ.pop("ANDROID_AVD_HOME")
-        if self.avd_env is not None:
-            os.environ["ANDROID_AVD_HOME"] = self.avd_env
-
-    def avd_names(self):
-        return {p.name.removesuffix(".ini") for p in self.avds.glob("*.ini")}
 
 
 with tempfile.TemporaryDirectory() as home, PhoneComputer(home) as computer:
     r = mod.Run(True)
     mod.clean_idle_phones(r, None)
-    assert computer.ran == ["xcrun simctl shutdown Codync down", "adb -s emulator-5558 emu kill"] and not r.failed, computer.ran
+    assert computer.ran == ["xcrun simctl shutdown Codync down"] and not r.failed, computer.ran
 
 with tempfile.TemporaryDirectory() as home, PhoneComputer(home) as computer:
-    simulators, avds = set(computer.simulators), computer.avd_names()
+    simulators = set(computer.simulators)
     r = mod.Run(True)
     mod.clean_phones(r)
     assert simulators - set(computer.simulators) == {f"Codync {gone_task}"}, computer.simulators
-    assert avds - computer.avd_names() == {f"codync-{gone_task}"}, computer.avd_names()
-    assert not (computer.avds / f"codync-{gone_task}.avd").exists() and not r.failed and len(computer.ran) == 1, computer.ran
+    assert not r.failed and len(computer.ran) == 1, computer.ran
 
 
 def refused(action, why):
@@ -244,35 +228,22 @@ def refused(action, why):
     return False
 
 
-# A phone that starts, or whose serial another emulator takes, after it was listed is left alone.
+# A phone that starts after it was listed is left alone.
 with tempfile.TemporaryDirectory() as home, PhoneComputer(home) as computer:
-    [(simulator, _), (avd, down)] = [
-        [next(d for d in phone.devices() if d.sandbox == name) for name in (gone_task, "down")] for phone in mod.PHONES
-    ]
+    simulator = next(d for d in mod.PHONES[0].devices() if d.sandbox == gone_task)
     computer.simulators[simulator.name] = True
-    computer.emulators |= {"emulator-5570": avd.name, down.id: "codync_api36"}
     assert refused(lambda: mod.delete_phone(mod.PHONES[0], simulator), "started meanwhile")
-    assert refused(lambda: mod.delete_phone(mod.PHONES[1], avd), "started meanwhile")
-    assert refused(lambda: mod.PHONES[1].stop(down), "changed before shutdown")
-    assert not computer.ran and avd.name in computer.avd_names(), computer.ran
+    assert not computer.ran, computer.ran
 
-# One phone whose tool fails leaves the other its turn, and the run says it failed.
+# A phone whose tool fails doesn't end the run, which says it failed.
 with tempfile.TemporaryDirectory() as home, PhoneComputer(home) as computer:
-    works = computer.run
-    mod.run = lambda argv, **kw: works(argv, **kw) if argv[0] == "adb" else 1 / 0
+    mod.run = lambda argv, **kw: 1 / 0
     r = mod.Run(True)
     mod.clean_idle_phones(r, None)
-    assert r.failed and computer.ran == ["adb -s emulator-5558 emu kill"], computer.ran
-
-# An emulator started with `-avd` runs even when adb doesn't list it (nor can it be stopped through adb).
-with tempfile.TemporaryDirectory() as home, PhoneComputer(home) as computer:
-    mod.adb, mod.processes = lambda: None, lambda: [{"command": f"/sdk/emulator/qemu/qemu-system-aarch64 -avd codync-{gone_task} -no-window"}]
-    [device] = [d for d in mod.PHONES[1].devices() if d.running]
-    assert (device.sandbox, device.id) == (gone_task, None), device
-    assert mod.idle_phones([device._replace(sandbox="down")], PORTS.get, lambda port: False) == []
+    assert r.failed and not computer.ran, computer.ran
 
 # The names are the tools' own.
-for phone, tool in zip(mod.PHONES, ("ios-simulator", "android-emulator")):
+for phone, tool in zip(mod.PHONES, ("ios-simulator",)):
     source = (ROOT / f"tools/{tool}.mjs").read_text()
     assert f"kind: '{phone.kind}'" in source and f"prefix: '{phone.prefix}'" in source, phone.kind
 

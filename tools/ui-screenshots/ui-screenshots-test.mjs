@@ -119,7 +119,7 @@ function run(script, args, answers = {}, env = {}) {
 
 const same = compared({ 'light/a': drawn(9, 9) }, { 'light/a': drawn(9, 9) }).report
 const one = compared({ 'light/chat': drawn(400, 400), 'dark/chat': drawn(400, 400), 'light/usage': drawn(400, 400) }, { 'light/chat': drawn(400, 400, [[1, 1]]), 'dark/chat': drawn(400, 400, [[1, 1], [2, 2]]), 'light/usage': drawn(400, 400, [[5, 5]]) })
-const twice = compared({ 'light/chat': drawn(400, 400) }, { 'light/chat': drawn(400, 400, [[7, 7]]) }, { platform: 'android' })
+const twice = compared({ 'light/chat': drawn(400, 400) }, { 'light/chat': drawn(400, 400, [[7, 7]]) }, { platform: 'ios' })
 
 // CI's comment: none while nothing changed, one when something did, and the same one brought up to date after.
 {
@@ -155,9 +155,9 @@ const twice = compared({ 'light/chat': drawn(400, 400) }, { 'light/chat': drawn(
   const runs = (status) => JSON.stringify({ workflow_runs: [{ id: 2, status: 'completed', path: '.github/workflows/host.yml' }, { id: 3, status, path: '.github/workflows/ui-screenshots.yml', html_url: 'https://example.com/run' }] })
   const answers = {
     runs: runs('completed'),
-    artifacts: 'desktop.html\nui-screenshots-desktop\nui-screenshots-android\n',
+    artifacts: 'desktop.html\nui-screenshots-desktop\nui-screenshots-ios\n',
     'ui-screenshots-desktop': { dir: one.out },
-    'ui-screenshots-android': { dir: twice.out },
+    'ui-screenshots-ios': { dir: twice.out },
   }
   const post = (...args) => run('post.mjs', ['7', ...args], answers)
   const listed = post()
@@ -168,16 +168,16 @@ const twice = compared({ 'light/chat': drawn(400, 400) }, { 'light/chat': drawn(
 
   const missing = post('--meant', 'desktop/chat: new sides')
   assert.notEqual(missing.status, 0)
-  assert.match(missing.stderr, /nobody said why these changed: (android\/chat, desktop\/usage|desktop\/usage, android\/chat)/)
+  assert.match(missing.stderr, /nobody said why these changed: (ios\/chat, desktop\/usage|desktop\/usage, ios\/chat)/)
   assert.match(post('--meant', '*: all', '--meant', 'thread: x').stderr, /no changed screen is left for 'x'/)
   assert.match(post('--meant', 'chat').stderr, /a reason reads/)
 
-  const posted = post('--not-meant', 'android/ch*: a font on the runner', '--meant', 'chat, usage: new sides: 8')
+  const posted = post('--not-meant', 'ios/ch*: a font on the runner', '--meant', 'chat, usage: new sides: 8')
   assert.equal(posted.status, 0, posted.stderr)
   const call = posted.calls.find(({ args }) => args[0] === 'pr' && args[1] === 'comment').args
   const body = readFileSync(call[call.indexOf('--body-file') + 1], 'utf8')
   assert.equal(body.split('\n')[0], marker([one.report, twice.report], true))
-  assert.match(body, /\*\*Not meant\*\*: a font on the runner\nSeen on `android\/chat`\./)
+  assert.match(body, /\*\*Not meant\*\*: a font on the runner\nSeen on `ios\/chat`\./)
   assert.match(body, /\*\*Meant\*\*: new sides: 8\nSeen on `desktop\/(chat|usage)`, `desktop\/(chat|usage)`\./)
   const attached = call.filter((_, i) => call[i - 1] === '--attach')
   assert.equal(attached.length, 3)
@@ -272,7 +272,7 @@ export async function take(root, out, head) {
   writeFileSync(out + '/light/screen.png', PNG.sync.write(png))
 }
 `)
-  for (const phone of ['android', 'ios']) write(join(tools, `${phone}.mjs`), `export const sources = ['app', '${phone}']\nexport const except = ['app/screen', '**/*.test']`)
+  for (const phone of ['ios']) write(join(tools, `${phone}.mjs`), `export const sources = ['app', '${phone}']\nexport const except = ['app/screen', '**/*.test']`)
   const commit = (text) => {
     write(join(repo, 'app/screen'), text)
     git('add', '.')
@@ -299,11 +299,11 @@ export async function take(root, out, head) {
   }
   assert.deepEqual(changed(first), [])
   write(join(repo, 'ios/deep/unit.test'), 'x')
-  write(join(repo, 'android/Screen.kt'), 'x')
-  assert.deepEqual(changed(first), ['android'])
+  write(join(repo, 'ios/Screen.swift'), 'x')
+  assert.deepEqual(changed(first), ['ios'])
   write(join(repo, 'app/screen'), 'two')
-  assert.deepEqual(changed(first), ['desktop', 'android'])
-  rmSync(join(repo, 'android'), { recursive: true })
+  assert.deepEqual(changed(first), ['desktop', 'ios'])
+  rmSync(join(repo, 'ios'), { recursive: true })
   write(join(repo, 'app/screen'), 'one')
 
   write(join(repo, 'app/unit.test'), 'x')

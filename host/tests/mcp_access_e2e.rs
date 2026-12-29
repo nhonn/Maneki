@@ -34,7 +34,7 @@ async fn task(host: &Host, bot: &str, id: &str, check: impl Fn(&Value) -> bool) 
     }
 }
 
-/// Gives an app access as the desktop app and the terminal UI do (the host's defaults: every bot, threads without
+/// Gives an app access as the desktop app does (the host's defaults: every bot, threads without
 /// one too) at `access`.
 async fn app(host: &Host, label: &str, access: &str) -> (String, Value) {
     let made = host.call("mcpClientCreate", json!({"label": label, "access": access})).await;

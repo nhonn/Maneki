@@ -20,13 +20,6 @@ tags:
       - launchApp:
           appId: com.pokai.Codync.ios.dev
           stopApp: false
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - launchApp:
-          appId: com.pokai.Codync.android.dev
-          stopApp: false
 - extendedWaitUntil:
     visible: "Install Codync.*"
     timeout: 20000

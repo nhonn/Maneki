@@ -388,7 +388,7 @@ fn rows_of(view: &Value, kind: &str) -> Vec<Value> {
     groups.iter().find(|g| g["kind"] == kind).unwrap()["rows"].as_array().unwrap().clone()
 }
 
-/// The whole table as a client sends it back: the terminal UI every row as it came, an older desktop app its three
+/// The whole table as a client sends it back: a newer one every row as it came, an older desktop app its three
 /// parts alone.
 fn sent_back(view: &Value, stripped: bool) -> Vec<Value> {
     let rows = view.as_array().unwrap().iter().flat_map(|g| g["rows"].as_array().unwrap().clone());
@@ -495,7 +495,7 @@ async fn an_app_without_its_own_level_follows_the_default_and_one_with_its_own_s
     }
 }
 
-/// The terminal UI sets an app's level with `mcpClientUpdate`, then may send the table back with the row as it was
+/// An app sets another's level with `mcpClientUpdate`, then may send the table back with the row as it was
 /// shown: marked as filled in, at the new level.
 #[tokio::test]
 async fn a_row_sent_back_marked_as_filled_in_never_undoes_the_apps_own_level() {

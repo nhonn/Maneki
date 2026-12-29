@@ -1,11 +1,10 @@
-// What a worktree sandbox's two test phones share (docs/guides/dev-app.md#worktree-sandboxes): the iPhone simulator
-// (ios-simulator.mjs) and the Android emulator (android-emulator.mjs) take the same commands and print the same things.
-// Each describes itself as a `phone`:
+// The commands of a worktree sandbox's test phone (docs/guides/dev-app.md#worktree-sandboxes), the iPhone simulator
+// (ios-simulator.mjs), which describes itself as a `phone`:
 //   kind, script, prefix              what it is called, the tool that runs it, what its device names start with
 //   problem()                         why this computer can't run it, else null
-//   exists(device), serialOf(device)  whether it was made; its adb serial or udid while it runs, else null
+//   exists(device), serialOf(device)  whether it was made; its udid while it runs, else null
 //   start(device, { window })         boots it, made first when missing, and returns its serial once it has booted
-//                                     (the iPhone's also takes what its iOS runs with: startSimulator)
+//                                     (also takes what its iOS runs with: startSimulator)
 //   stop(device), remove(device)      false when there was nothing to stop or delete
 // A `device` is the phone's own name for a sandbox's: the prefix, then the sandbox's name.
 import { realpathSync } from 'node:fs'
@@ -13,8 +12,8 @@ import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sandboxName } from '../apps/desktop/src/shared/dev-sandbox.ts'
 
-/** Whether `device` is a sandbox's: the phone's prefix, then one plain word (no separator, no `..`: an AVD's name is
- * its files' too). Any other device is someone's own. */
+/** Whether `device` is a sandbox's: the phone's prefix, then one plain word (no separator, no `..`).
+ * Any other device is someone's own. */
 export function isOurs({ prefix }, device) {
   return device.startsWith(prefix) && /^[A-Za-z0-9._-]+$/.test(device.slice(prefix.length)) && !device.includes('..')
 }

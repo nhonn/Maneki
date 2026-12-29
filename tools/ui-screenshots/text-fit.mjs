@@ -2,7 +2,7 @@
 // Measures every text on a platform's screens, the ones its pictures show, where texts have the least room: long names,
 // narrow windows, large text, languages with long words (docs/guides/ui-screenshots.md#text-that-fits):
 //
-//   node tools/ui-screenshots/text-fit.mjs <desktop|android|ios>
+//   node tools/ui-screenshots/text-fit.mjs <desktop|ios>
 //
 // Of this checkout alone, uncommitted changes included. It ends with an error that names each text that runs out of its
 // box, lies over something else or is cut without an "…"; a picture of each is in `out/<platform>-text`.
@@ -12,7 +12,7 @@ import { interruptible } from './command.mjs'
 import { platforms } from './report.mjs'
 
 const platform = process.argv[2]
-if (!Object.hasOwn(platforms, platform)) throw new Error('text-fit.mjs needs a platform: desktop, android or ios')
+if (!Object.hasOwn(platforms, platform)) throw new Error('text-fit.mjs needs a platform: desktop or ios')
 const { measure } = await import(`./${platform}.mjs`)
 const out = join(import.meta.dirname, 'out', `${platform}-text`)
 rmSync(out, { recursive: true, force: true })
