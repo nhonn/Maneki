@@ -5,7 +5,7 @@
 //! emulator, a VM, adb) are never touched. Unix only: on Windows a job ends with the agent that owns it.
 
 #![cfg_attr(
-    all(windows, not(test)),
+    windows,
     expect(dead_code, reason = "on Windows a job ends with the agent that owns it: nothing is looked for")
 )]
 
