@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 import types
@@ -97,16 +98,39 @@ assert asc.app_store_text("- Routines use one form\n- Routines use one form 🚀
     "- Routines use one form\n\n- Next"
 print("ok")
 
-# Release history: v2.2.3 changed only the Mac app, host and website; v2.3.1 changed kit/.
-assert not asc.ios_changed("v2.2.2", "v2.2.3")
-assert asc.ios_changed("v2.3.0", "v2.3.1")
-assert not asc.ios_changed("v2.19.2", "v2.19.3")  # only WhatsNew.md under apps/ios
-assert asc.ios_changed("v2.19.1", "v2.19.2")
-# v2.24.0's host asks for 2.21.0 (MIN_APP): a store version below it ships again without changes.
-assert store_release.locked_out("2.20.1", "v2.24.0")
-assert not store_release.locked_out("2.21.0", "v2.24.0")
-assert not store_release.locked_out(None, "v2.24.0")
-assert not store_release.locked_out("2.1.0", "v2.2.0")  # predates MIN_APP
+# What ships the iPhone app again, on a history of its own, so the checkout needs no release tags.
+# No GIT_* variable of a hook's may point it at the real repository.
+for name in [n for n in os.environ if n.startswith("GIT_")]:
+    del os.environ[name]
+with tempfile.TemporaryDirectory() as tmp:
+    def tag(version, files=()):
+        for path, text in {"apps/project.yml": f"MARKETING_VERSION: {version[1:]}\n", **dict(files)}.items():
+            pathlib.Path(tmp, path).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(tmp, path).write_text(text)
+        for args in (["add", "-A"], ["commit", "-qm", version], ["tag", version]):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@invalid", "-c", "commit.gpgsign=false",
+                            "-c", "tag.gpgsign=false", *args], cwd=tmp, env=os.environ, check=True)
+
+    subprocess.run(["git", "init", "-q"], cwd=tmp, env=os.environ, check=True)
+    compat = "host/src/compat.rs"
+    tag("v1.0.0")
+    tag("v1.0.1", files={"apps/desktop/a.ts": "1", "host/src/a.rs": "1"})
+    tag("v1.0.2", files={"apps/ios/Kit/A.swift": "1"})
+    tag("v1.0.3", files={"apps/ios/WhatsNew.md": "## 1.0.3"})
+    tag("v1.1.0", files={compat: 'pub const MIN_APP: &str = "1.0.2";\n'})
+    here = os.getcwd()
+    os.chdir(tmp)
+    try:
+        assert not asc.ios_changed("v1.0.0", "v1.0.1")  # only the desktop app, the host and the version
+        assert asc.ios_changed("v1.0.1", "v1.0.2")
+        assert not asc.ios_changed("v1.0.2", "v1.0.3")  # only WhatsNew.md under apps/ios
+        # A store version below the host's MIN_APP ships again without changes.
+        assert store_release.locked_out("1.0.1", "v1.1.0")
+        assert not store_release.locked_out("1.0.2", "v1.1.0")
+        assert not store_release.locked_out(None, "v1.1.0")
+        assert not store_release.locked_out("0.9.0", "v1.0.3")  # predates MIN_APP
+    finally:
+        os.chdir(here)
 print("ok")
 
 # The base version: skip the run's own version and any never sent or pulled back, keep a rejected one.
