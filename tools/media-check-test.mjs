@@ -55,16 +55,14 @@ try {
   git('init', '-q', '-b', 'dev')
   execFileSync('git', ['init', '-q', '--bare', join(scratch, 'origin.git')])
   git('remote', 'add', 'origin', join(scratch, 'origin.git'))
-  // The hook's other check, the push guard (and the scripts it loads), lets a push to a local remote through.
-  const hook = ['.githooks/pre-push', 'tools/push-guard.py', 'tools/pr-gate.py', 'tools/host-tests.py']
-  for (const path of ['tools/media-check.mjs', 'tools/media-policy.json', ...hook]) {
+  for (const path of ['tools/media-check.mjs', 'tools/media-policy.json']) {
     mkdirSync(dirname(join(repo, path)), { recursive: true })
     copyFileSync(join(ROOT, path), join(repo, path))
   }
   // A picture from before the rule, already on the remote: nothing pushed later is blamed for it.
   commit('old/legacy.png', 'legacy')
   git('push', '-q', 'origin', 'dev')
-  git('config', 'core.hooksPath', '.githooks')
+  writeFileSync(join(repo, '.git/hooks/pre-push'), '#!/bin/sh\nexec node tools/media-check.mjs --pre-push\n', { mode: 0o755 })
 
   git('checkout', '-qb', 'feat')
   commit('web/public/ok.png', 'art')

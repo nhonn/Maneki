@@ -78,7 +78,7 @@ touched by this.
 A pull request from outside the project can't change what runs while Codync is installed or built, its
 dependencies, CI, git hooks, or the instructions for AI agents and reviewers. That covers lockfiles, `Cargo.toml`,
 `Package.swift`, Gradle files, `build.rs`, build and tool configs, shell scripts, `tools/`, `packaging/`,
-`.github/`, `.githooks/`, `AGENTS.md` and `.claude/`, among others; in a `package.json`, everything but the scripts
+`.github/`, `AGENTS.md` and `.claude/`, among others; in a `package.json`, everything but the scripts
 npm runs only when asked (so `postinstall`, `prepare`, `pre…`/`post…` and the dependency fields count). A version
 bump is one of these too: leave the version to the maintainer. The full list is in the
 [security check](docs/guides/security-check/outside-code.md#build-and-dependency-changes-from-outside).

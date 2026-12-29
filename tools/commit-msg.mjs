@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks a commit message against AGENTS.md's commit rules (Conventional Commits); `.githooks/commit-msg` runs it.
+// Checks a commit message against AGENTS.md's commit rules (Conventional Commits).
 // Usage: node tools/commit-msg.mjs <message file>
 //        PR_TITLE=<title> PR_BASE=<branch> node tools/commit-msg.mjs --title
 // The second checks a pull request's title (tools/pr-validation.py and tools/pr-gate.py run it): one problem a line.

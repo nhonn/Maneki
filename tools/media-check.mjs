@@ -2,7 +2,7 @@
 // Keeps images and videos out of git but for the app, site and store artwork of tools/media-policy.json: whatever is
 // pushed once stays in every clone for good, and a pull request's screenshots belong to its description
 // (docs/guides/after-code-change.md#screenshots).
-//   media-check.mjs --pre-push              what a push would add (.githooks/pre-push: its ref lines on stdin)
+//   media-check.mjs --pre-push              what a push would add (a pre-push hook's ref lines on stdin)
 //   media-check.mjs --range <base> <head>   what <head>'s commits add to <base> (CI: a hook can be skipped)
 // Both read what every commit adds, not the last tree: a picture added and deleted again still stays in the history.
 // tools/repo-lint.mjs checks the files of the tree with the same `mediaProblem`.
