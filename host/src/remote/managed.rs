@@ -129,11 +129,8 @@ pub fn update_to(hub: &Hub, order: UpdateOrder) {
     if !newer(&order.version, env!("CARGO_PKG_VERSION")) {
         return;
     }
-    if Environment::current() != Environment::Main {
-        tracing::warn!(
-            version = order.version,
-            "a development build doesn't install releases; ignoring the cloud's update"
-        );
+    if let Err(e) = Environment::current().require_release_updates() {
+        tracing::warn!(version = order.version, error = format!("{e:#}"), "ignoring the cloud's update");
         return;
     }
     tracing::info!(version = order.version, force = order.force, "the cloud asked for a newer host; updating");

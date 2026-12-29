@@ -359,7 +359,7 @@ function UpdateSettings() {
   const app = useApp()
   const updates = useUpdates()
   if (!updates) return null
-  const footer = updates.supported ? null : 'Updates are available in release builds.'
+  const footer = updates.supported ? null : "This build doesn't update itself."
   const lastChecked = updates.lastCheck
     ? `Last checked ${appFormat.dateTime(updates.lastCheck)}`
     : null

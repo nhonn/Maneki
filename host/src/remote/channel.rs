@@ -687,17 +687,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn android_pairing_preserves_authorization_and_one_time_code() {
+    async fn pairing_preserves_authorization_and_one_time_code() {
         let hub = temp_hub();
         let key = SigningKey::from_bytes(&crypto::random());
         let code = hub.pairing.locked().issue().code;
         let mut phone = Phone::direct(&hub, key.clone());
         assert!(matches!(phone.hello(&hub, true).await, Out::Msg(v) if v["t"] == "welcome"));
-        let reply = phone.call(1, "pair", pair_body(&phone, &code, "Android phone", "android", "user_1")).await;
+        let reply = phone.call(1, "pair", pair_body(&phone, &code, "Second phone", "ios", "user_1")).await;
         assert_eq!(reply["ok"]["computerId"], hub.identity.computer_id());
         assert_eq!(phone.recv().await.unwrap_err().0, close::PAIRED);
         let device = hub.store.device(&phone.dk()).unwrap();
-        assert_eq!(device.platform, "android");
+        assert_eq!(device.platform, "ios");
         assert_eq!(device.source, DeviceSource::Local);
         assert_eq!(device.scopes, [Scope::Control, Scope::Screen]);
         assert!(!hub.pairing.locked().open());

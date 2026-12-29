@@ -12,7 +12,7 @@ mod services;
 
 pub use claude::{ingest_claude_rate_limit, ingest_statusline};
 pub use codync_agent::usage::Window;
-pub use ring::{Level, Ring};
+pub use ring::Ring;
 pub use services::{bots_changed, login_profiles_changed, set_order, set_shown};
 
 use crate::LockExt;

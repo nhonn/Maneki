@@ -70,7 +70,7 @@ pub enum RecallRefused {
     Gone,
 }
 
-/// What the user pressed, for analytics: the row's Edit, a menu, or a key (the TUI's `Y`/`E`, ↑ in an empty box).
+/// What the user pressed, for analytics: the row's Edit, a menu, or a key (↑ in an empty box).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RecallVia {

@@ -2,9 +2,9 @@
 //! stopping the bot's work.
 
 mod events;
+mod stream;
 mod wait;
 
-use crate::tui::net::Client;
 use anyhow::Result;
 use events::BotFeed;
 use serde::{Deserialize, Serialize};
@@ -177,7 +177,7 @@ async fn execute(args: &SendArgs) -> Result<Exit, Failure> {
         .await
         .map_err(|_| Failure::usage("couldn't read the message"))??;
     let base = format!("http://127.0.0.1:{}", args.port);
-    let token = Client::new(&base, None).token().ok_or_else(|| Failure::host(crate::local_api::NOT_RUNNING))?;
+    let token = crate::local_api::token().ok_or_else(|| Failure::host(crate::local_api::NOT_RUNNING))?;
     let mut feed = BotFeed::connect(&base, &token).await?;
     let bots = feed.bots();
     let bot = resolve_bot(&args.bot, &bots)?;

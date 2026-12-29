@@ -112,12 +112,10 @@ pub fn latest_version() -> Option<String> {
 }
 
 /// Looks up the latest release at start and every 6 hours, for `latest_version`; a failed lookup (offline
-/// at login, GitHub unreachable) is tried again sooner, from a minute up to every 30 minutes. Release builds
-/// on platforms with releases only: a development host never offers one.
+/// at login, GitHub unreachable) is tried again sooner, from a minute up to every 30 minutes. Only release
+/// builds with a release channel, on platforms with releases.
 pub async fn release_watch() {
-    if crate::environment::Environment::current() != crate::environment::Environment::Main
-        || release::platform().is_err()
-    {
+    if crate::environment::Environment::current().require_release_updates().is_err() || release::platform().is_err() {
         return;
     }
     let mut retry = Duration::from_mins(1);
@@ -478,18 +476,17 @@ fn spawn_job(executable: &Path, args: &[String]) -> Result<()> {
         // an active worker holds update.lock, acquired by our caller above.
         let _ = std::process::Command::new("launchctl").args(["remove", "com.pokai.codync.update"]).output();
     }
-    let output = job_command(executable, args).output().context("launching the independent host updater")?;
+    let output = job_command(executable, args, release::releases()?)
+        .output()
+        .context("launching the independent host updater")?;
     ensure!(output.status.success(), "could not launch updater: {}", String::from_utf8_lossy(&output.stderr).trim());
     Ok(())
 }
 
 /// The worker runs under the user manager or launchd, not the host's service, so it gets the service's data folder and
 /// release channel from here.
-fn job_command(executable: &Path, args: &[String]) -> std::process::Command {
-    let env = [
-        format!("CODYNC_HOME={}", service::data_dir().display()),
-        format!("CODYNC_RELEASES_URL={}", release::releases()),
-    ];
+fn job_command(executable: &Path, args: &[String], releases: &str) -> std::process::Command {
+    let env = [format!("CODYNC_HOME={}", service::data_dir().display()), format!("CODYNC_RELEASES_URL={releases}")];
     let mut command;
     if cfg!(target_os = "linux") {
         command = std::process::Command::new("systemd-run");
@@ -536,7 +533,7 @@ async fn install_available(port: u16, trigger: Trigger) {
 }
 
 pub async fn automatic_loop(hub: Arc<Hub>) {
-    if crate::environment::Environment::current() != crate::environment::Environment::Main {
+    if crate::environment::Environment::current().require_release_updates().is_err() {
         return;
     }
     let mut last_check = None;

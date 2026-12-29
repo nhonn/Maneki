@@ -14,7 +14,8 @@ export function environmentProfile(environment: 'main' | 'dev') {
     supervisor: dev ? 'codync-dev-hostw.exe' : 'codync-hostw.exe',
     screenLabel: dev ? 'com.pokai.Codync.dev.screen' : 'com.pokai.Codync.screen',
     screenName: dev ? 'CodyncDevScreen' : 'CodyncScreen',
-    releaseUpdates: !dev,
+    // No build looks for updates until this project publishes releases of its own (electron-builder.yml, `publish`).
+    releaseUpdates: false,
   }
 }
 

@@ -1,4 +1,4 @@
-//! `track`: the app-level events the desktop app and terminal UI report. Only the catalog's
+//! `track`: the app-level events the desktop app reports. Only the catalog's
 //! events and values get through (docs/reference/analytics-events.md): the host reads the body
 //! into these types and builds the properties from them, so no client text can slip in.
 
@@ -24,7 +24,6 @@ pub struct Track {
 pub enum App {
     #[default]
     Desktop,
-    Tui,
     /// A `codync-host` command at a terminal (`network setup`).
     Cli,
     /// One of Codync's MCP servers an agent runs (`codync-host mcp`).
@@ -484,7 +483,7 @@ pub enum Reported {
     BotUnhidden {
         source: UnhideSource,
     },
-    /// A desktop app or terminal UI picked how much it notifies (`off`, `all`, `important`, `needed`).
+    /// A desktop app picked how much it notifies (`off`, `all`, `important`, `needed`).
     NotificationLevelSet {
         level: LevelPick,
     },
@@ -1618,7 +1617,7 @@ pub enum ClaimFailure {
 }
 
 impl Track {
-    /// The body to send for `event`, as `app` (what the terminal UI posts).
+    /// The body to send for `event`, as `app` (what a `codync-host` command posts).
     pub fn body(app: App, event: Reported) -> Value {
         serde_json::to_value(Self { app, event }).expect("plain enums and booleans always serialize")
     }
@@ -1666,8 +1665,8 @@ mod tests {
         assert!(read(&json!({})).is_err());
         assert!(read(&json!({"event": "computer_access_finished", "ready": true})).is_err(), "missing `onboarding`");
 
-        let newer = json!({"event": "screen_viewed", "app": "tui", "screen": "hologram"});
-        assert_eq!(read_json(&newer), Some((Event::ScreenViewed, json!({"app": "tui", "screen": "other"}))));
+        let newer = json!({"event": "screen_viewed", "app": "desktop", "screen": "hologram"});
+        assert_eq!(read_json(&newer), Some((Event::ScreenViewed, json!({"app": "desktop", "screen": "other"}))));
         let unknown_app = json!({"event": "window_opened", "app": "watch"});
         assert_eq!(read_json(&unknown_app), Some((Event::WindowOpened, json!({"app": "other"}))));
         let newer = json!({"event": "cloud_key_removed", "outcome": "expired", "provider": "fly"});
@@ -1702,7 +1701,10 @@ mod tests {
             (json!({"event": "app_quit", "app": "desktop", "outcome": "stop_failed"}), Event::AppQuit),
             (json!({"event": "host_login_start_failed", "app": "desktop", "on": false}), Event::HostLoginStartFailed),
             (json!({"event": "composer_pageup_scrolled_chat", "app": "desktop"}), Event::ComposerPageupScrolledChat),
-            (json!({"event": "draft_files_restore_failed", "app": "tui", "files": 2}), Event::DraftFilesRestoreFailed),
+            (
+                json!({"event": "draft_files_restore_failed", "app": "desktop", "files": 2}),
+                Event::DraftFilesRestoreFailed,
+            ),
             (
                 json!({"event": "composer_files_pasted", "app": "desktop", "from": "field", "files": 1,
                     "outcome": "attached", "text": "lost"}),
@@ -1792,7 +1794,7 @@ mod tests {
                 json!({"event": "file_preview_opened", "app": "desktop", "kind": "pdf", "outcome": "failed", "error": "content"}),
                 Event::FilePreviewOpened,
             ),
-            (json!({"event": "screen_viewed", "app": "tui", "screen": "bot_details"}), Event::ScreenViewed),
+            (json!({"event": "screen_viewed", "app": "desktop", "screen": "bot_details"}), Event::ScreenViewed),
             (
                 json!({"event": "remote_screen_paused", "app": "desktop", "screen": "bot_computer"}),
                 Event::RemoteScreenPaused,
@@ -1848,7 +1850,7 @@ mod tests {
                 Event::ConnectorDetailOpened,
             ),
             (
-                json!({"event": "connector_connect_tapped", "app": "tui", "from": "extensions", "step": "setup"}),
+                json!({"event": "connector_connect_tapped", "app": "desktop", "from": "extensions", "step": "setup"}),
                 Event::ConnectorConnectTapped,
             ),
             (
@@ -1885,18 +1887,18 @@ mod tests {
                 Event::ComputerHeadingTapped,
             ),
             (json!({"event": "continued_without_account", "app": "desktop"}), Event::ContinuedWithoutAccount),
-            (json!({"event": "kofi_invite_shown", "app": "tui"}), Event::KofiInviteShown),
-            (json!({"event": "kofi_invite_shown", "app": "tui", "ask": 2}), Event::KofiInviteShown),
+            (json!({"event": "kofi_invite_shown", "app": "desktop"}), Event::KofiInviteShown),
+            (json!({"event": "kofi_invite_shown", "app": "desktop", "ask": 2}), Event::KofiInviteShown),
             (json!({"event": "kofi_invite_answered", "app": "desktop", "opened": true}), Event::KofiInviteAnswered),
             (
                 json!({"event": "kofi_invite_answered", "app": "desktop", "ask": 1, "opened": false}),
                 Event::KofiInviteAnswered,
             ),
             (
-                json!({"event": "memory_both_on_answered", "app": "tui", "confirmed": false}),
+                json!({"event": "memory_both_on_answered", "app": "desktop", "confirmed": false}),
                 Event::MemoryBothOnAnswered,
             ),
-            (json!({"event": "whats_new_shown", "app": "tui"}), Event::WhatsNewShown),
+            (json!({"event": "whats_new_shown", "app": "desktop"}), Event::WhatsNewShown),
             (json!({"event": "settings_undo_preserved", "app": "desktop"}), Event::SettingsUndoPreserved),
             (json!({"event": "island_composition_reset", "app": "desktop"}), Event::IslandCompositionReset),
             (json!({"event": "message_copied", "app": "desktop", "part": "selection"}), Event::MessageCopied),
@@ -1964,8 +1966,8 @@ mod tests {
                 Event::WindowFellBehind,
             ),
             (json!({"event": "hidden_section_toggled", "app": "desktop", "open": true}), Event::HiddenSectionToggled),
-            (json!({"event": "bot_unhidden", "app": "tui", "source": "palette"}), Event::BotUnhidden),
-            (json!({"event": "skill_chip_removed", "app": "tui", "place": "text"}), Event::SkillChipRemoved),
+            (json!({"event": "bot_unhidden", "app": "desktop", "source": "palette"}), Event::BotUnhidden),
+            (json!({"event": "skill_chip_removed", "app": "desktop", "place": "text"}), Event::SkillChipRemoved),
             (
                 json!({"event": "plan_unavailable", "app": "desktop", "reason": "temp_folder", "at": "menu"}),
                 Event::PlanUnavailable,
@@ -1986,7 +1988,7 @@ mod tests {
                 json!({"event": "notifications_blocked", "app": "desktop", "hresult": "0x803E0114"}),
                 Event::NotificationsBlocked,
             ),
-            (json!({"event": "routine_runs_shown", "app": "tui", "on": false}), Event::RoutineRunsShown),
+            (json!({"event": "routine_runs_shown", "app": "desktop", "on": false}), Event::RoutineRunsShown),
             (json!({"event": "fallback_reordered", "app": "desktop", "via": "keyboard"}), Event::FallbackReordered),
             (
                 json!({"event": "join_offer_answered", "app": "desktop", "outcome": "kept_out"}),
@@ -2071,11 +2073,11 @@ mod tests {
 
     #[test]
     fn the_terminal_ui_body_reads_back() {
-        let body = Track::body(App::Tui, Reported::ScreenViewed { screen: Screen::Memory });
-        assert_eq!(body, json!({"event": "screen_viewed", "app": "tui", "screen": "memory"}));
+        let body = Track::body(App::Desktop, Reported::ScreenViewed { screen: Screen::Memory });
+        assert_eq!(body, json!({"event": "screen_viewed", "app": "desktop", "screen": "memory"}));
         assert_eq!(
-            Track::body(App::Tui, Reported::AppOpened { at_login: None }),
-            json!({"event": "app_opened", "app": "tui"})
+            Track::body(App::Desktop, Reported::AppOpened { at_login: None }),
+            json!({"event": "app_opened", "app": "desktop"})
         );
     }
 }

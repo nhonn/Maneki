@@ -1,5 +1,5 @@
 //! A phone scanning a computer that isn't in an account (docs/plans/optional-sign-in.md): the computer confirms in
-//! the desktop app, the terminal UI, `codync-host pair` or `codync-host access` before the phone gets in, and says
+//! the desktop app, `codync-host pair` or `codync-host access` before the phone gets in, and says
 //! whether it joins the phone's account. Without joining, the phone connects only over Wi-Fi or Tailscale. A paired
 //! phone adding the computer to its account later asks the same way. Both screens show the same 6-digit code
 //! ([`crate::remote::crypto::pair_check_code`]).
@@ -165,8 +165,8 @@ mod tests {
 
     fn question(can_join: bool, phone_only: bool) -> Question {
         Question {
-            device_name: "Pixel".into(),
-            platform: "android".into(),
+            device_name: "iPhone".into(),
+            platform: "ios".into(),
             email: Some("k@example.com".into()),
             code: "123456".into(),
             can_join,
@@ -197,7 +197,7 @@ mod tests {
         });
         assert_eq!(
             requests.json(),
-            [json!({"requestId": "r1", "deviceName": "Pixel", "platform": "android", "email": "k@example.com",
+            [json!({"requestId": "r1", "deviceName": "iPhone", "platform": "ios", "email": "k@example.com",
                     "code": "123456", "canJoin": true, "phoneOnly": false, "removes": ["Old phone"], "expiresAt": 9})]
         );
     }
@@ -213,7 +213,7 @@ mod tests {
         ] {
             let (task, id) = asking(&hub, true, true).await;
             let request = hub.pairing_requests.json()[0].clone();
-            assert_eq!((request["deviceName"].as_str(), request["code"].as_str()), (Some("Pixel"), Some("123456")));
+            assert_eq!((request["deviceName"].as_str(), request["code"].as_str()), (Some("iPhone"), Some("123456")));
             assert_eq!(request["removes"], json!(["Old phone"]));
             decide(&hub, &id, approve, join).unwrap();
             assert_eq!(task.await.unwrap(), answer);

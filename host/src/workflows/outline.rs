@@ -2,7 +2,7 @@
 //! keeps its lines and only its settings change.
 
 use super::graph::loop_edges;
-use super::model::{Branch, Edge, Graph, Node, NodeKind, Point, PortType};
+use super::model::{Branch, Edge, Graph, Node, NodeKind, PortType};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
@@ -285,95 +285,6 @@ fn run<'a>(
     Some(Run { list, condition: None, rest: current })
 }
 
-/// Rewrites the lines of an outline and lays the steps out in columns. Notes and loose lines stay.
-pub fn graph_from_outline(graph: &Graph, outline: &Outline) -> Graph {
-    #[derive(Clone)]
-    struct Source {
-        from: String,
-        branch: Option<Branch>,
-    }
-    let kinds: HashMap<&str, NodeKind> = graph.nodes.iter().map(|n| (n.id.as_str(), n.kind)).collect();
-    let mut edges = Vec::new();
-    let link = |edges: &mut Vec<Edge>, from: &str, to: &str, branch: Option<Branch>| {
-        let id = match branch {
-            Some(branch) => format!("{from}.{}>{to}:text", branch.as_str()),
-            None => format!("{from}>{to}:text"),
-        };
-        edges.push(Edge { id, from: from.to_owned(), to: to.to_owned(), port: PortType::Text, branch });
-    };
-    let walk = |edges: &mut Vec<Edge>, items: &[String], start: Vec<Source>| {
-        let mut sources = start;
-        let mut prompts = Vec::new();
-        for id in items {
-            if kinds.get(id.as_str()) == Some(&NodeKind::Prompt) {
-                prompts.push(id.clone());
-                continue;
-            }
-            for source in &sources {
-                link(edges, &source.from, id, source.branch);
-            }
-            for prompt in &prompts {
-                link(edges, prompt, id, None);
-            }
-            prompts.clear();
-            if kinds.get(id.as_str()) != Some(&NodeKind::Output) {
-                sources = vec![Source { from: id.clone(), branch: None }];
-            }
-        }
-        (sources, prompts)
-    };
-    let (mut sources, mut prompts) =
-        walk(&mut edges, &outline.main, vec![Source { from: outline.trigger.clone(), branch: None }]);
-    if let Some(condition) = &outline.condition {
-        for source in &sources {
-            link(&mut edges, &source.from, condition, source.branch);
-        }
-        for prompt in &prompts {
-            link(&mut edges, prompt, condition, None);
-        }
-        let (yes, _) =
-            walk(&mut edges, &outline.yes, vec![Source { from: condition.clone(), branch: Some(Branch::Yes) }]);
-        let (no, _) = walk(&mut edges, &outline.no, vec![Source { from: condition.clone(), branch: Some(Branch::No) }]);
-        if !outline.after.is_empty() {
-            sources = yes.into_iter().chain(no).collect();
-            prompts.clear();
-            walk(&mut edges, &outline.after, sources);
-        }
-    }
-    let loose: HashSet<&str> = outline.loose.iter().map(String::as_str).collect();
-    edges.extend(
-        graph.edges.iter().filter(|e| loose.contains(e.from.as_str()) && loose.contains(e.to.as_str())).cloned(),
-    );
-    let mut next = graph.clone();
-    next.edges = edges;
-    place(&mut next, outline);
-    next
-}
-
-fn place(graph: &mut Graph, outline: &Outline) {
-    let mut col = 0_i32;
-    let set = |graph: &mut Graph, id: &str, column: i32, y: f64| {
-        if let Some(node) = graph.nodes.iter_mut().find(|n| n.id == id) {
-            node.at = Point { x: 80.0 + f64::from(column) * 400.0, y };
-        }
-    };
-    let place_list = |graph: &mut Graph, items: &[String], mut column: i32, y: f64| {
-        for id in items {
-            column += 1;
-            set(graph, id, column, y);
-        }
-        column
-    };
-    set(graph, &outline.trigger, 0, 80.0);
-    col = place_list(graph, &outline.main, col, 80.0);
-    let Some(condition) = &outline.condition else { return };
-    col += 1;
-    set(graph, condition, col, 80.0);
-    let yes = place_list(graph, &outline.yes, col, 80.0);
-    let no = place_list(graph, &outline.no, col, 300.0);
-    place_list(graph, &outline.after, yes.max(no), 80.0);
-}
-
 /// Top to bottom on a detail page: a layer's steps go left to right, then top to bottom.
 pub fn reading_order(graph: &Graph) -> Vec<String> {
     let back = loop_edges(graph);
@@ -428,61 +339,6 @@ pub fn reading_order(graph: &Graph) -> Vec<String> {
     order
 }
 
-/// Rows for the phone's line view. A step sits one row below the deepest numbered step that feeds it.
-/// Triggers and notes are left out. A cycle stops instead of looping.
-pub fn step_ranks(graph: &Graph) -> Vec<Vec<String>> {
-    let numbered: Vec<String> = reading_order(graph)
-        .into_iter()
-        .filter(|id| {
-            graph
-                .nodes
-                .iter()
-                .find(|node| node.id == *id)
-                .is_some_and(|node| node.kind != NodeKind::Trigger && !node.kind.is_annotation())
-        })
-        .collect();
-    let set: HashSet<&str> = numbered.iter().map(String::as_str).collect();
-    let mut memo = HashMap::<String, usize>::new();
-    let mut stack = HashSet::<String>::new();
-    let mut rows = Vec::<Vec<String>>::new();
-    for id in &numbered {
-        let level = step_rank(graph, id, &set, &mut memo, &mut stack);
-        if rows.len() <= level {
-            rows.resize(level + 1, Vec::new());
-        }
-        rows[level].push(id.clone());
-    }
-    rows.retain(|row| !row.is_empty());
-    rows
-}
-
-fn step_rank(
-    graph: &Graph,
-    id: &str,
-    set: &HashSet<&str>,
-    memo: &mut HashMap<String, usize>,
-    stack: &mut HashSet<String>,
-) -> usize {
-    if let Some(known) = memo.get(id) {
-        return *known;
-    }
-    if !stack.insert(id.to_owned()) {
-        return 0;
-    }
-    let mut best = None;
-    for edge in &graph.edges {
-        if edge.to != id || !set.contains(edge.from.as_str()) {
-            continue;
-        }
-        let below = step_rank(graph, &edge.from, set, memo, stack).saturating_add(1);
-        best = Some(best.map_or(below, |so_far: usize| so_far.max(below)));
-    }
-    stack.remove(id);
-    let value = best.unwrap_or(0);
-    memo.insert(id.to_owned(), value);
-    value
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -504,7 +360,7 @@ mod tests {
     }
 
     #[test]
-    fn a_straight_line_round_trips() {
+    fn a_straight_line_is_an_outline() {
         let graph = Graph {
             nodes: vec![node("t", NodeKind::Trigger), node("a", NodeKind::Agent), node("o", NodeKind::Output)],
             edges: vec![
@@ -515,33 +371,7 @@ mod tests {
         };
         let outline = outline_of(&graph).expect("outline");
         assert_eq!(outline.main, ["a", "o"]);
-        let again = graph_from_outline(&graph, &outline);
-        assert_eq!(outline_of(&again).expect("round trip").main, outline.main);
         assert_eq!(edit_mode(&graph, "graph"), EditMode::Outline);
-    }
-
-    #[test]
-    fn step_ranks_follow_the_deepest_parent() {
-        let mut prompt = node("p", NodeKind::Prompt);
-        prompt.at.x = 0.0;
-        let mut agent_a = node("a", NodeKind::Agent);
-        agent_a.at.x = 80.0;
-        let mut agent_b = node("b", NodeKind::Agent);
-        agent_b.at.x = 200.0;
-        let mut output = node("o", NodeKind::Output);
-        output.at.x = 140.0;
-        let graph = Graph {
-            nodes: vec![node("t", NodeKind::Trigger), prompt, agent_a, agent_b, output],
-            edges: vec![
-                Edge { id: "t>p:text".into(), from: "t".into(), to: "p".into(), port: PortType::Text, branch: None },
-                Edge { id: "p>a:text".into(), from: "p".into(), to: "a".into(), port: PortType::Text, branch: None },
-                Edge { id: "p>b:text".into(), from: "p".into(), to: "b".into(), port: PortType::Text, branch: None },
-                Edge { id: "a>o:text".into(), from: "a".into(), to: "o".into(), port: PortType::Text, branch: None },
-                Edge { id: "b>o:text".into(), from: "b".into(), to: "o".into(), port: PortType::Text, branch: None },
-            ],
-            strokes: vec![],
-        };
-        assert_eq!(step_ranks(&graph), vec![vec!["p".to_owned()], vec!["a".into(), "b".into()], vec!["o".into()]]);
     }
 
     #[test]

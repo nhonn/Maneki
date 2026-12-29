@@ -104,7 +104,7 @@ fn ensure_port_free(port: u16) -> Result<()> {
     for addr in [bind::load()?, std::net::Ipv4Addr::LOCALHOST.into()] {
         std::net::TcpListener::bind((addr, port)).map_err(|e| {
             anyhow::anyhow!(
-                "port {port} is taken by another program ({e}), such as another user's Codync host: install on a free port with `codync-host install --port <port>` and open it with `codync-host tui --port <port>`"
+                "port {port} is taken by another program ({e}), such as another user's Codync host: install on a free port with `codync-host install --port <port>`"
             )
         })?;
     }

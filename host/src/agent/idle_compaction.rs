@@ -262,7 +262,6 @@ pub(crate) mod tests {
     use super::*;
     use codync_mem::cache_ttl::Seen;
     use codync_mem::prompt_caches::{self, Access};
-    use std::collections::BTreeSet;
 
     fn store() -> Store {
         Store::open(&std::env::temp_dir().join(format!("codync-idle-{}.db", uuid::Uuid::new_v4()))).expect("store")
@@ -328,27 +327,6 @@ pub(crate) mod tests {
     /// One Codync knows nothing of.
     fn nobodys() -> KnownCache {
         KnownCache { ttl: CacheTtl::unknown(), provider: None, agent: "OpenCode" }
-    }
-
-    /// All the apps may have to say of a chat's cache, in English: why a time or a size is recommended, and what another
-    /// one costs. For every cache found so far, and for every other source of a time.
-    pub(crate) fn everything_said() -> (BTreeSet<String>, BTreeSet<String>) {
-        let found = prompt_caches::all().map(|c| KnownCache { ttl: c.ttl(), provider: Some(c), agent: "OpenCode" });
-        let stated = [Source::Usage, Source::Limits, Source::Setting].into_iter().flat_map(|source| {
-            let ttl = CacheTtl::exact(CacheTtl::FIVE_MINUTES, source);
-            let names = prompt_caches::reporting().filter_map(codync_agent::backends::harness).map(|h| h.name);
-            names.map(move |agent| KnownCache { ttl, provider: None, agent })
-        });
-        let shown = [Seen::Kept, Seen::Gone].into_iter().filter_map(|seen| {
-            let ttl = CacheTtl::unknown().observed(CacheTtl::ONE_HOUR * 2, seen)?;
-            Some(KnownCache { ttl, ..nobodys() })
-        });
-        let (mut reasons, mut costs) = (BTreeSet::new(), BTreeSet::new());
-        for Advice { time, size, .. } in found.chain(stated).chain(shown).chain([nobodys()]).map(advice) {
-            reasons.extend([time.text, time.reason, size.reason]);
-            costs.extend(time.past.into_iter().map(|p| p.note).chain([size.under]));
-        }
-        (reasons, costs)
     }
 
     fn checked(cache: KnownCache) -> String {

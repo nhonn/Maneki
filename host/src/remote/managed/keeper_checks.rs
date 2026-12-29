@@ -86,7 +86,7 @@ async fn sudo_works() -> bool {
 /// The keeper updates only when asked: a host newer than it (a release the cloud ordered) has it follow.
 async fn follow_host(hub: &Arc<Hub>, keeper: &str) {
     let host = env!("CARGO_PKG_VERSION");
-    if Environment::current() != Environment::Main || !newer(host, keeper) {
+    if Environment::current().require_release_updates().is_err() || !newer(host, keeper) {
         return;
     }
     let asked = hub.clone();

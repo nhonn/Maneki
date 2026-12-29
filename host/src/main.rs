@@ -38,7 +38,6 @@ mod send_cli;
 mod service;
 mod store;
 mod test_host;
-mod tui;
 mod update;
 mod usage;
 mod voice;
@@ -218,18 +217,6 @@ enum Sub {
     ResetToken,
     /// Send a message to a bot, optionally waiting for its reply.
     Send(send_cli::SendArgs),
-    /// Message your bots from this terminal.
-    Tui {
-        /// Host to connect to (default: this computer). The API only answers local
-        /// callers: for another computer, forward its port with `ssh -L` and use the tunnel.
-        #[arg(long)]
-        url: Option<String>,
-        /// Token for `--url` (default: this computer's `~/.codync/token`).
-        #[arg(long, env = "CODYNC_TOKEN", hide_env_values = true)]
-        token: Option<String>,
-        #[arg(long, default_value_t = service::DEFAULT_PORT)]
-        port: u16,
-    },
     /// npm on this computer's Node, else on Codync's own (downloaded first): what setup
     /// terminals install npm CLIs with.
     #[command(hide = true)]
@@ -649,7 +636,6 @@ async fn host_main() -> Result<()> {
             agent::project_settings::run::serve(agent::project_settings::run::Args { bot, name, port, dir, command })
                 .await
         }
-        Sub::Tui { url, token, port } => tui::run(url, port, token).await,
         Sub::AgentShim { socket } => codync_agent::shim::serve(socket).await,
         Sub::AgentNative { harness, cli } => {
             let runtime = codync_agent::native::Runtime::of(&harness)

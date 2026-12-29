@@ -218,8 +218,8 @@ fn alert_text(title: Words, body: Words) -> Value {
 }
 
 /// The most a sealed alert's JSON may take. Sealing adds the X-Wing ciphertext and a tag
-/// (`crypto::PUSH_OVERHEAD`), base64 a third, and the relay's APNs or FCM payload around it
-/// (generic text, ids, a workflow's link) stays under 800 bytes: under the 4 KiB both allow.
+/// (`crypto::PUSH_OVERHEAD`), base64 a third, and the relay's APNs payload around it
+/// (generic text, ids, a workflow's link) stays under 800 bytes: under the 4 KiB APNs allows.
 const SEALED_MAX: usize = 1300;
 const _: () = assert!((SEALED_MAX + crypto::PUSH_OVERHEAD).div_ceil(3) * 4 + 800 <= 4096);
 
@@ -313,7 +313,7 @@ fn alert_event(
     level: Option<NotificationLevel>,
     link: Option<&WorkflowLink>,
 ) -> Value {
-    // The device levels that sound for this one, the bot's own level already applied: a desktop app or terminal UI
+    // The device levels that sound for this one, the bot's own level already applied: a desktop app
     // only looks its setting up.
     let rings: Vec<_> = [NotificationLevel::All, NotificationLevel::Important, NotificationLevel::Needed]
         .into_iter()

@@ -559,7 +559,6 @@ pub fn save_choice(store: &Store, on: bool) -> Result<()> {
 fn platform(p: &str) -> &'static str {
     match p {
         "ios" => "ios",
-        "android" => "android",
         "macos" => "macos",
         _ => "other",
     }

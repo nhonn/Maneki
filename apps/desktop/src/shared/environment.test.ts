@@ -10,8 +10,9 @@ test('development installations cannot share production resources or update feed
   assert.equal(prod.dataFolder, '.codync')
   assert.equal(prod.hostLabel, 'com.pokai.codync.host')
   assert.equal(prod.supervisor, 'codync-hostw.exe')
-  for (const key of Object.keys(prod) as (keyof typeof prod)[]) assert.notEqual(dev[key], prod[key], key)
-  assert.equal(dev.releaseUpdates, false)
+  for (const key of Object.keys(prod) as (keyof typeof prod)[]) if (key !== 'releaseUpdates') assert.notEqual(dev[key], prod[key], key)
+  // The one feed there is belongs to the original project.
+  assert.deepEqual([prod.releaseUpdates, dev.releaseUpdates], [false, false])
 })
 
 test('a development app rejects production and old unidentified hosts', () => {

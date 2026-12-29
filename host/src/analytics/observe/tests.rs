@@ -661,7 +661,7 @@ async fn store_lookups_add_fields_choice_and_platform() {
         .put_device(&Device {
             key: "k1".into(),
             name: "Kevin's phone".into(),
-            platform: "android".into(),
+            platform: "ios".into(),
             source: DeviceSource::Local,
             grant_id: None,
             scopes: vec![],
@@ -674,7 +674,7 @@ async fn store_lookups_add_fields_choice_and_platform() {
     let (event, p) = observe_call(&hub, &phone, "respondPermission", &answer).unwrap();
     assert_eq!(
         (event, Value::Object(p)),
-        (Event::PermissionAnswered, json!({"choice": "allow_always", "client": "remote", "platform": "android"}))
+        (Event::PermissionAnswered, json!({"choice": "allow_always", "client": "remote", "platform": "ios"}))
     );
     let stranger = Caller::Device { key: "gone".into(), scopes: vec![] };
     let (_, p) = observe_call(&hub, &stranger, "stop", &json!({"botId": "b1"})).unwrap();

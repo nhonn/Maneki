@@ -20,7 +20,7 @@ async fn asked(hub: &Hub, p: &mut Phone, body: Value) -> Value {
 }
 
 fn signed_out_body(code: &str) -> Value {
-    json!({"code": code, "name": "Pixel", "platform": "android"})
+    json!({"code": code, "name": "iPhone", "platform": "ios"})
 }
 
 fn decide(hub: &Hub, request: &Value, approve: bool, join: Option<bool>) {
@@ -82,7 +82,7 @@ async fn a_signed_in_phone_on_the_relay_is_let_in_only_if_the_computer_joins() {
     let dk = crypto::b64(key.verifying_key().as_bytes());
     let mut p = Phone::connect(&hub, key, ChannelKind::Relay { link: "p".into(), dk, pair: true });
     p.hello(&hub, true).await;
-    let mut body = pair_body(&p, &code, "Pixel", "android", "user_2");
+    let mut body = pair_body(&p, &code, "iPhone", "ios", "user_2");
     body["claim"] = json!({"claimId": "clm_1", "nonce": "n1"});
     let request = asked(&hub, &mut p, body).await;
     assert_eq!((request["canJoin"].as_bool(), request["phoneOnly"].as_bool()), (Some(true), Some(false)));
@@ -99,7 +99,7 @@ async fn a_signed_in_phone_on_the_relay_without_a_claim_tries_again_and_the_code
     let dk = crypto::b64(key.verifying_key().as_bytes());
     let mut p = Phone::connect(&hub, key, ChannelKind::Relay { link: "p".into(), dk, pair: true });
     p.hello(&hub, true).await;
-    let reply = p.call(1, "pair", pair_body(&p, &code, "Pixel", "android", "user_2")).await;
+    let reply = p.call(1, "pair", pair_body(&p, &code, "iPhone", "ios", "user_2")).await;
     assert_eq!(reply["err"]["status"], 403);
     assert!(hub.pairing_requests.json().is_empty(), "the computer isn't asked about a join that can't happen");
     assert!(hub.pairing.locked().valid(&code));
@@ -110,7 +110,7 @@ async fn without_a_claim_a_direct_phone_is_only_let_in_and_can_add_the_computer_
     let hub = unowned_hub();
     hub.store.kv_set("test_cloud_url", "https://dev-api.codync.dev").unwrap();
     let (mut p, code) = pairing_phone(&hub).await;
-    let body = pair_body(&p, &code, "Pixel", "android", "user_2");
+    let body = pair_body(&p, &code, "iPhone", "ios", "user_2");
     let request = asked(&hub, &mut p, body).await;
     assert_eq!((request["canJoin"].as_bool(), request["phoneOnly"].as_bool()), (Some(false), Some(true)));
     decide(&hub, &request, true, None);
@@ -122,7 +122,7 @@ async fn a_claim_that_cant_be_signed_leaves_the_phone_out_and_the_code_valid() {
     let hub = unowned_hub();
     hub.store.kv_set("test_cloud_url", "https://dev-api.codync.dev").unwrap();
     let (mut p, code) = pairing_phone(&hub).await;
-    let mut body = pair_body(&p, &code, "Pixel", "android", "user_2");
+    let mut body = pair_body(&p, &code, "iPhone", "ios", "user_2");
     body["claim"] = json!({"claimId": "clm\n1", "nonce": "n1"});
     let request = asked(&hub, &mut p, body).await;
     decide(&hub, &request, true, None);
@@ -136,7 +136,7 @@ async fn a_signed_in_phone_may_stay_out_of_the_account_and_add_the_computer_late
     let hub = unowned_hub();
     hub.store.kv_set("test_cloud_url", "https://dev-api.codync.dev").unwrap();
     let (mut p, code) = pairing_phone(&hub).await;
-    let mut body = pair_body(&p, &code, "Pixel", "android", "user_2");
+    let mut body = pair_body(&p, &code, "iPhone", "ios", "user_2");
     body["claim"] = json!({"claimId": "clm_1", "nonce": "n1"});
     let request = asked(&hub, &mut p, body).await;
     assert_eq!((request["canJoin"].as_bool(), request["phoneOnly"].as_bool()), (Some(true), Some(true)));
@@ -201,7 +201,7 @@ async fn a_signed_out_phone_that_signed_in_stays_when_it_brings_the_computer_alo
 async fn a_phone_of_another_account_is_refused_with_the_owner_masked() {
     let hub = temp_hub();
     let (mut p, code) = pairing_phone(&hub).await;
-    let body = pair_body(&p, &code, "Pixel", "android", "user_2");
+    let body = pair_body(&p, &code, "iPhone", "ios", "user_2");
     let reply = p.call(1, "pair", body).await;
     assert_eq!(reply["err"]["status"], 403);
     let message = reply["err"]["message"].as_str().unwrap();
@@ -210,7 +210,7 @@ async fn a_phone_of_another_account_is_refused_with_the_owner_masked() {
     assert!(hub.pairing.locked().open(), "the code isn't used up");
 
     let (mut p, code) = pairing_phone(&hub).await;
-    let mut forged = pair_body(&p, &code, "Pixel", "android", "user_1");
+    let mut forged = pair_body(&p, &code, "iPhone", "ios", "user_1");
     forged["certificate"] = crate::remote::certificate::test_certificate("someone-else", "user_1");
     assert_eq!(p.call(1, "pair", forged).await["err"]["status"], 403, "a certificate for another key");
 }
@@ -219,7 +219,7 @@ async fn a_phone_of_another_account_is_refused_with_the_owner_masked() {
 async fn without_a_live_code_a_phone_learns_nothing_about_the_account() {
     let hub = temp_hub();
     let (mut p, _) = pairing_phone(&hub).await;
-    let reply = p.call(1, "pair", pair_body(&p, "CAgICAgICAgICAgICAgICA", "Pixel", "android", "user_2")).await;
+    let reply = p.call(1, "pair", pair_body(&p, "CAgICAgICAgICAgICAgICA", "iPhone", "ios", "user_2")).await;
     let message = reply["err"]["message"].as_str().unwrap();
     assert!(message.contains("expired") && !message.contains("example.com"), "{message}");
 }
@@ -228,7 +228,7 @@ async fn without_a_live_code_a_phone_learns_nothing_about_the_account() {
 async fn a_phone_that_leaves_while_the_computer_asks_is_not_let_in() {
     let hub = unowned_hub();
     let (mut p, code) = pairing_phone(&hub).await;
-    let body = pair_body(&p, &code, "Pixel", "android", "user_2");
+    let body = pair_body(&p, &code, "iPhone", "ios", "user_2");
     asked(&hub, &mut p, body).await;
     // The computer still has the offer while it asks: the relay keeps the phone's socket.
     assert!(hub.pairing.locked().open());
@@ -246,7 +246,7 @@ async fn a_computer_in_no_account_asks_then_joins_the_phones() {
     hub.store.kv_set("test_cloud_url", "https://dev-api.codync.dev").unwrap();
     for approve in [false, true] {
         let (mut p, code) = pairing_phone(&hub).await;
-        let mut body = pair_body(&p, &code, "Pixel", "android", "user_2");
+        let mut body = pair_body(&p, &code, "iPhone", "ios", "user_2");
         body["claim"] = json!({"claimId": "clm_1", "nonce": "n1"});
         let request = asked(&hub, &mut p, body).await;
         assert_eq!(request["email"], "user_2@example.com");
@@ -276,7 +276,7 @@ async fn a_phone_let_in_after_the_computer_joined_another_account_stays_out() {
     let hub = unowned_hub();
     hub.store.kv_set("test_cloud_url", "https://dev-api.codync.dev").unwrap();
     let (mut p, code) = pairing_phone(&hub).await;
-    let body = pair_body(&p, &code, "Pixel", "android", "user_2");
+    let body = pair_body(&p, &code, "iPhone", "ios", "user_2");
     let request = asked(&hub, &mut p, body).await;
     // While the computer asks, another phone brings it into user_3's account.
     let owner = crate::remote::cloud::Owner { user_id: "user_3".into(), email: Some("ann@example.com".into()) };

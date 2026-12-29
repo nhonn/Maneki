@@ -27,7 +27,7 @@ pub enum AccessAction {
 
 const ASKS: &str = "This computer isn't in an account, so it asks before a phone comes in. Answer within 90 seconds \
                     with `codync-host access approve <code>` (the 6 digits the phone shows; add `--phone-only` to stay \
-                    out of the phone's account), or in the Codync desktop app or the terminal UI.";
+                    out of the phone's account), or in the Codync desktop app.";
 const WIFI_ONLY: &str = "Without it, this phone can connect only over Wi-Fi or Tailscale.";
 
 pub async fn pair(port: u16, as_json: bool) -> Result<()> {

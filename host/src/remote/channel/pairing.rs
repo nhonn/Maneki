@@ -53,7 +53,7 @@ impl Channel {
             Err(close) => return close,
         };
         let Some((name, platform)) = read_identity(&b) else {
-            self.send(err(id, 400, "`name` and `platform` (ios, macos or android) are required")).await;
+            self.send(err(id, 400, "`name` and `platform` (ios or macos) are required")).await;
             return PROTOCOL;
         };
         let code = b["code"].as_str().unwrap_or_default();
@@ -239,7 +239,7 @@ impl Channel {
 /// The phone's name and platform, when they're usable.
 fn read_identity(b: &Value) -> Option<(&str, &str)> {
     let name = b["name"].as_str().map(str::trim).filter(|n| !n.is_empty() && n.chars().count() <= 100)?;
-    let platform = b["platform"].as_str().filter(|p| matches!(*p, "ios" | "macos" | "android"))?;
+    let platform = b["platform"].as_str().filter(|p| matches!(*p, "ios" | "macos"))?;
     Some((name, platform))
 }
 

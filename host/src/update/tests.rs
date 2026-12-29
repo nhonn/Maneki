@@ -67,9 +67,12 @@ fn only_signed_platform_matched_manifests_are_accepted() {
 
 #[test]
 fn the_update_worker_follows_the_hosts_release_channel() {
-    let command = super::job_command(std::path::Path::new("/bin/codync-host"), &["update".to_owned()]);
-    let channel = format!("CODYNC_RELEASES_URL={}", release::releases());
-    assert!(command.get_args().any(|a| a.to_string_lossy().ends_with(&channel)));
+    let command = super::job_command(
+        std::path::Path::new("/bin/codync-host"),
+        &["update".to_owned()],
+        "https://releases.example",
+    );
+    assert!(command.get_args().any(|a| a.to_string_lossy().ends_with("CODYNC_RELEASES_URL=https://releases.example")));
 }
 
 fn archive(symlink: bool) -> Vec<u8> {

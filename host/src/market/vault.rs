@@ -123,7 +123,7 @@ fn keyring_key(store: &Store) -> Result<Vec<u8>> {
         Err(keyring::Error::NoEntry) => {
             if store.kv_read("vault.initialized")?.is_some() {
                 bail!(
-                    "The key to this computer's saved credentials is missing, as after moving Codync's data to a new computer. Restore the old keychain, or reset saved credentials on that computer (the desktop app's Settings, under Computers, or Reset saved credentials… in codync-host tui) and enter them again."
+                    "The key to this computer's saved credentials is missing, as after moving Codync's data to a new computer. Restore the old keychain, or reset saved credentials on that computer (the desktop app's Settings, under Computers) and enter them again."
                 );
             }
             let key = new_key()?;

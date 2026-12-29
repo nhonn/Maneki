@@ -107,7 +107,7 @@ fn scoped(hub: &Hub, grant: &crate::sandbox::Grant, method: &str, mut body: Valu
 }
 
 /// A program on this computer sent a token this host doesn't hold: most often another user's Codync on the same
-/// port (`local_token_rejected`), whose terminal UI showed only "invalid token". Once per host run.
+/// port (`local_token_rejected`), whose app shows only "invalid token". Once per host run.
 fn report_rejected_token(hub: &Hub) {
     static REPORTED: AtomicBool = AtomicBool::new(false);
     if !REPORTED.swap(true, Ordering::Relaxed) {
@@ -411,12 +411,12 @@ mod tests {
         let (hub, dir) = temp_hub();
         let desktop = events_stream(&hub, 0, Some("macos"), &Caller::Local).expect("desktop events");
         assert!(!hub.phone_connected());
-        let android = events_stream(&hub, 0, Some("android"), &Caller::Local).expect("Android events");
-        let ios = events_stream(&hub, 0, Some("ios"), &Caller::Local).expect("iOS events");
+        let first = events_stream(&hub, 0, Some("ios"), &Caller::Local).expect("iOS events");
+        let second = events_stream(&hub, 0, Some("ios"), &Caller::Local).expect("iOS events");
         assert!(hub.phone_connected());
-        drop(android);
-        assert!(hub.phone_connected(), "the iPhone remains connected");
-        drop(ios);
+        drop(first);
+        assert!(hub.phone_connected(), "the other iPhone remains connected");
+        drop(second);
         assert!(!hub.phone_connected(), "desktop streams do not hold phone alerts");
         drop(desktop);
         let _ = std::fs::remove_dir_all(dir);

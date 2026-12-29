@@ -91,7 +91,7 @@ test('known chrome becomes Chinese and everything else stays', () => {
     translate('Remote screen is off. On the computer, open Codync → Settings → Computer access. Permissions are set separately on each computer.', 'zh', false),
     '远程屏幕已关闭。在电脑上打开 Codync → 设置 → 电脑访问。每台电脑的权限要单独设置。',
   )
-  assert.equal(translate('Updates are available in release builds.', 'zh', false), '正式版才会提供更新。')
+  assert.equal(translate("This build doesn't update itself.", 'zh', false), '此版本不会自行更新。')
   assert.equal(translate('Privacy', 'zh', false), '隐私')
   assert.equal(translate('Share usage analytics', 'zh', false), '共享用量分析')
   assert.equal(translate('Fast mode', 'zh', false), '快速模式')

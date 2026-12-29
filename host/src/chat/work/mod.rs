@@ -57,7 +57,7 @@ mod watch;
 mod worktree;
 
 pub use details::words;
-pub use dispatch::{Wait, as_side, dispatch};
+pub use dispatch::{as_side, dispatch};
 pub use prompts::looked_words;
 pub use prompts::{BRIEF, EACH_TURN, in_thread, relayed, report_prompt, report_words};
 pub use prompts::{Writer, WrittenBy};
@@ -68,7 +68,7 @@ pub use steer::{Steer, cut_in, drop_task, first, retry, start_anyway, stop, stop
 #[cfg(test)]
 pub use tasks::put_working_for_test;
 pub use tasks::{
-    Approval, AskedFrom, FromGroup, Kind, Model, Origin, Setup, Source, Status, doing, going_on, outside, reporting,
+    Approval, AskedFrom, FromGroup, Kind, Model, Setup, Source, Status, doing, going_on, outside, reporting,
     waiting_threads, wire, working_threads,
 };
 pub use tasks::{Party, rewrite_approvals, task_title, thread_ended_by, thread_of_task, thread_works, threads_working};

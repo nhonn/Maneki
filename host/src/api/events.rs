@@ -90,7 +90,7 @@ pub fn events_stream(
 
     let local = matches!(caller, Caller::Local);
     let key = caller.device_key().to_owned();
-    let phone = matches!(client, Some("ios" | "android"));
+    let phone = matches!(client, Some("ios"));
     let guard = Arc::new(phone.then(|| PhoneClientGuard::new(hub.clone())));
     let tail = live.filter_map(move |msg| {
         let _keep = guard.clone();
