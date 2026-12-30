@@ -156,3 +156,8 @@ public enum BackendInfo {
         }
     }
 }
+
+public extension LinearIssue {
+    /// The color of its status's mark: the one its team gave the status in Linear, the same in light and dark as there.
+    var tint: Color { statusHex.map { Color(hex: $0) } ?? Palette.tertiary }
+}

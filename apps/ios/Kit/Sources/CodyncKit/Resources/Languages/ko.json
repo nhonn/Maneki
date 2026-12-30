@@ -4504,5 +4504,6 @@
   "Linear issue changes status": "Linear 이슈 상태 변경",
   "Label added to a Linear issue": "Linear 이슈에 라벨 추가",
   "New comment in Linear": "Linear의 새 댓글",
-  "Anything in Linear": "Linear의 모든 일"
+  "Anything in Linear": "Linear의 모든 일",
+  "Linear didn't say whose key this is.": "Linear에서 이 키의 소유자를 알려 주지 않았습니다."
 }

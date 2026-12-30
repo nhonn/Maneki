@@ -35,7 +35,7 @@ public struct LinearIssue: Codable, Hashable, Identifiable, Sendable {
     }
 
     /// `statusColor` as a number; nil for none, or one that isn't a color.
-    public var statusHex: UInt32? {
+    var statusHex: UInt32? {
         guard let statusColor, statusColor.count == 7, statusColor.first == "#" else { return nil }
         return UInt32(statusColor.dropFirst(), radix: 16)
     }

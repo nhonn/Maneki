@@ -17,7 +17,7 @@ public struct LinearSheet: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            ModalHeader { Text(verbatim: "Linear") }
+            ModalHeader("Linear")
             CardForm {
                 CardSection(footer: "Start threads from an issue, see a thread's issue beside it, and start routines when something happens in Linear.") {
                     if let status {

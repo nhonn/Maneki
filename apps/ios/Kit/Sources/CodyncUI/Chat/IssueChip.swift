@@ -14,9 +14,6 @@ extension LinearIssue {
         }
         return Image("issue-\(name)", bundle: .module)
     }
-
-    /// Its glyph's color: the status's own in Linear.
-    var tint: Color { statusHex.map { Color(hex: $0) } ?? Palette.tertiary }
 }
 
 /// The mark of an issue's status, in its color in Linear (the desktop's `IssueGlyph`).

@@ -4504,5 +4504,6 @@
   "Linear issue changes status": "Un'issue di Linear cambia stato",
   "Label added to a Linear issue": "Etichetta aggiunta a un'issue di Linear",
   "New comment in Linear": "Nuovo commento in Linear",
-  "Anything in Linear": "Qualsiasi cosa in Linear"
+  "Anything in Linear": "Qualsiasi cosa in Linear",
+  "Linear didn't say whose key this is.": "Linear non ha detto di chi è questa chiave."
 }
