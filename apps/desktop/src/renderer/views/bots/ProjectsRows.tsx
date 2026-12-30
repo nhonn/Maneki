@@ -1,7 +1,7 @@
 import { TextInput } from '../../components/Primitives'
 import { useState } from 'react'
 import type { Bot, BotDraft } from '@shared/models'
-import { ChoicePicker, IconButton, ValueRow } from '../../components/Controls'
+import { ChoicePicker, IconButton, RowLabel, ValueRow } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
 import { ModalHeader, Sheet, SheetBody } from '../../components/Overlay'
 import { HStack, IconSlot, VStack } from '../../components/Stack'
@@ -100,6 +100,24 @@ function SharedFoldersSheet({ project, names, onChange }: { project: string; nam
           <IconButton title="Add folder" icon="plus" size={24} disabled={name === null} onClick={add} />
         </HStack>
       </SheetBody>
+    </VStack>
+  )
+}
+
+/** The folders the bot reads through its department and organization, changed on the Organization page. */
+export function SharedFoldersRow({ folders }: { folders: string[] }) {
+  return (
+    <VStack gap={10}>
+      <RowLabel label="Folders it can read" detail="Shared by its department or organization." />
+      {folders.map((path) => (
+        <HStack key={path} gap={8}>
+          <IconSlot width={18} tone="secondary"><Icon name="folder" size={14} /></IconSlot>
+          <VStack gap={2} align="flex-start" grow>
+            <Text truncate>{lastPathComponent(path)}</Text>
+            <Text size="caption" tone="secondary" truncate>{path}</Text>
+          </VStack>
+        </HStack>
+      ))}
     </VStack>
   )
 }

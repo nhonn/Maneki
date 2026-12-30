@@ -19,7 +19,7 @@ import { Text } from '../components/Text'
 import { useModels } from '../lib/observable'
 import { prefs, stepTextSize, usePref, DEFAULT_TEXT_SIZE } from '../lib/prefs'
 import { chatsDot, threadsDot } from '../lib/notification-dot'
-import { limitSectionName, sectionName } from '../lib/roster-sections'
+import { limitUnitName, unitName } from '@shared/organization'
 import { useApp, StoreContext } from '../store/context'
 import { analytics } from '../store/analytics'
 import { errorText } from '../lib/error-text'
@@ -65,9 +65,10 @@ import { MainPrompts } from './MainPrompts'
 import { PairingRequestPrompt } from './PairingRequestPrompt'
 import { TextMenu } from './TextMenu'
 import { OpenVoiceSettings } from './call/CallView'
-import { moveToSectionItems, sectionHeaderItems } from './section-menus'
+import { departmentHeaderItems, moveToDepartmentItems } from './department-menus'
 import { leadItems, offersDelete, voiceTarget } from './lead-menus'
 import { NameDialog, type Naming } from './NameDialog'
+import { OrganizationPage } from './organization/OrganizationPage'
 import { useTraySummary } from './tray-summary'
 import { useIslandSummary } from './island-summary'
 import { useSSH, useSSHAttachments } from './settings/ssh-model'
@@ -229,6 +230,8 @@ interface EditTarget {
 interface CreateTarget {
   kind: 'bot' | 'group'
   computerId: string
+  /** The department a new bot starts in; the host's first one without it. */
+  department?: string
 }
 
 function ChatSplitView() {
@@ -371,13 +374,21 @@ function ChatSplitView() {
     setPage('extensions')
   }
   const openNetwork = () => setPage('network')
+  // The computer whose organization chart shows, and the unit whose details are open in it.
+  const [organizationOf, setOrganizationOf] = useState<string | null>(null)
+  const [shownUnit, setShownUnit] = useState<string | null>(null)
+  const openOrganization = (computerId: string, unit: string | null) => {
+    setOrganizationOf(computerId)
+    setShownUnit(unit)
+    setPage('organization')
+  }
 
   const create =(kind: CreateTarget['kind']) => {
     // The selected bot's computer if it's online, else this computer, else any online one.
     const target = firstAmong(onlineStores, [selectedStore, app.local])
     if (target) setCreating({ kind, computerId: target.computer.id })
   }
-  const newChoice = creating ? computerChoice(onlineStores, creating.computerId, (computerId) => setCreating({ ...creating, computerId })) : null
+  const newChoice = creating ? computerChoice(onlineStores, creating.computerId, (computerId) => setCreating({ kind: creating.kind, computerId })) : null
 
   useEffect(
     () =>
@@ -444,6 +455,9 @@ function ChatSplitView() {
   // The header's + on Workflows: the computers listed that take a new workflow, picked from a menu when there are several.
   const workflowHomes = shownStores.filter(canOpenWorkflows)
   const newWorkflowItems = (): MenuItem[] => workflowHomes.map((s) => ({ title: s.hostName, verbatim: true, icon: computerSymbol(s.computer.device), action: () => newWorkflow(s.computer.id) }))
+  // Of the computers with an organization chart: the one asked for, else this one, any.
+  const organizationStores = onlineStores.filter((s) => s.organization !== null)
+  const organizationStore = firstAmong(organizationStores, [organizationOf ? app.store(organizationOf) : null, app.local])
   const extensionsStore = (extensionsOf ? app.store(extensionsOf) : null) ?? selectedStore ?? app.local ?? onlineStores[0] ?? null
   const extensionsChoice = computerChoice(onlineStores, extensionsStore?.computer.id, setExtensionsOf)
 
@@ -469,8 +483,7 @@ function ChatSplitView() {
     ...deleteItems(bot, store),
   ] : [
     { title: bot.pinned ? 'Unpin' : 'Pin', icon: 'pin', action: () => store.setPinned(bot, !bot.pinned) },
-    // Merged, a section shows once for every computer, so any bot can join it.
-    ...moveToSectionItems(bot, store, setNaming, roster.merged ? roster.sections.flatMap((s) => [...s.store.bots.values()]) : undefined),
+    ...moveToDepartmentItems(bot, store, setNaming),
     ...sharedBotActions(bot, store),
     ...leadItems(bot, store),
     ...(bot.lead ? [] : [{ title: 'Hide from sidebar', icon: 'eye.slash', action: () => store.setHidden(bot, true) }]),
@@ -627,7 +640,7 @@ function ChatSplitView() {
         setTitle={setBarTitle}
         setEnd={setBarEnd}
       />
-      <NavRail page={page} go={go} dots={railDots} approvals={app.approvals.length} workflows={!!workflowStore} />
+      <NavRail page={page} go={go} dots={railDots} approvals={app.approvals.length} offered={{ organization: !!organizationStore, workflows: !!workflowStore }} />
       <div className="page-frame">
       {list ? (
         <>
@@ -649,7 +662,7 @@ function ChatSplitView() {
                   <BotRoster roster={roster}
                     onContext={(bot, store, x, y) => setContext({ items: botActions(bot, store), x, y })}
                     onSectionContext={(section, store, x, y) => {
-                      const items = sectionHeaderItems(section, store, setNaming, (to) => roster.renameSection(store, section, to))
+                      const items = departmentHeaderItems(section, store, setNaming, (department, to) => roster.renameDepartment(store, department, to), (department) => openOrganization(store.computer.id, department.id))
                       if (items.length) setContext({ items, x, y })
                     }}
                     openExtensions={openExtensions}
@@ -721,7 +734,22 @@ function ChatSplitView() {
       ) : listed ? null : (
         <main className="app-page">
           <div className="app-page-drag drag" />
-          {page !== 'extensions' ? (
+          {page === 'organization' ? (
+            organizationStore?.organization ? (
+              <StoreContext.Provider value={organizationStore}>
+                <OrganizationPage key={organizationStore.computer.id} chart={organizationStore.organization} stores={stores}
+                  computer={computerChoice(organizationStores, organizationStore.computer.id, (id) => openOrganization(id, null))}
+                  shown={shownUnit} show={setShownUnit} rename={(unit, to) => roster.renameDepartment(organizationStore, unit, to)}
+                  newBot={(department) => setCreating({ kind: 'bot', computerId: organizationStore.computer.id, department })}
+                  openBot={({ live }) => live && openBot({ computerId: live.store.computer.id, botId: live.bot.id })}
+                  botItems={({ live }) => (live ? [...moveToDepartmentItems(live.bot, live.store, setNaming), ...sharedBotActions(live.bot, live.store)] : [])} />
+              </StoreContext.Provider>
+            ) : (
+              <div className="empty-detail">
+                <Text as="div" tone="secondary">{tr(`Waiting for a computer`)}</Text>
+              </div>
+            )
+          ) : page !== 'extensions' ? (
             <SettingsView page={settingsPages[page] ?? settingsPage} setPage={setSettingsPage} />
           ) : extensionsStore ? (
             <StoreContext.Provider value={extensionsStore}>
@@ -756,7 +784,7 @@ function ChatSplitView() {
         {creating && createStore ? (
           <StoreContext.Provider value={createStore}>
             {/* A group's bots belong to its computer: another computer starts it over. */}
-            {creating.kind === 'bot' ? <NewBotView computer={newChoice} /> : <NewGroupView key={creating.computerId} computer={newChoice} />}
+            {creating.kind === 'bot' ? <NewBotView key={creating.computerId} computer={newChoice} department={creating.department} /> : <NewGroupView key={creating.computerId} computer={newChoice} />}
           </StoreContext.Provider>
         ) : null}
       </Sheet>
@@ -772,7 +800,7 @@ function ChatSplitView() {
         actions={newSessionBot ? [{ title: 'New session', action: () => newSessionBot.store.newSession(newSessionBot.bot.id) }] : []}
         onClose={() => setNewSessionBot(null)}
       />
-      <NameDialog naming={naming} placeholder="Section name" limit={limitSectionName} clean={sectionName} onClose={() => setNaming(null)} />
+      <NameDialog naming={naming} placeholder="Department name" limit={limitUnitName} clean={unitName} onClose={() => setNaming(null)} />
       <Dialog open={errorMessage !== null} title={tr('Something went wrong')} message={tr(errorMessage ?? '')} actions={[]} cancel="OK" onClose={() => app.clearErrors()} />
       <SignInCodeDialog />
     </div>

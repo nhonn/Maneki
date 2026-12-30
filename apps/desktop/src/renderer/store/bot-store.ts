@@ -37,7 +37,7 @@ import { updatePayload } from './bot-draft'
 import { BotExport } from './bot-import'
 import { FileDownloads } from './file-downloads'
 import { BotLead } from './bot-lead'
-import { BotSections } from './bot-sections'
+import { BotOrganization } from './bot-organization'
 import { DevServerCommands } from './dev-servers'
 import { RemoteComputerCalls } from './bot-computers'
 import { BotSync, sleep } from './bot-sync'
@@ -87,7 +87,7 @@ export class BotStore extends BotSync {
 
   readonly fileDownloads = new FileDownloads(() => this.changed())
   readonly lead = new BotLead(() => this.bots, () => this.changed(), (op, undo) => this.perform(op, true, undo))
-  readonly sections = new BotSections(() => this.bots, () => this.changed(), (op, undo) => this.perform(op, true, undo))
+  readonly chart = new BotOrganization(this, () => this.changed(), (op, undo) => this.perform(op, true, undo))
   readonly devServers = new DevServerCommands((op) => this.perform(op), (op) => this.withLink(op))
   /** A bot's other computers (`botComputers` and the calls that change them). */
   readonly remoteComputers = new RemoteComputerCalls((op) => this.withLink(op))

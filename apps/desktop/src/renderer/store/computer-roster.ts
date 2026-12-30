@@ -3,11 +3,12 @@ import { computerOrders, MERGED, mergedRoster, savedOrder } from '../lib/merged-
 import { renamedSectionOrder } from '../lib/roster-section-order'
 import { prefs, toggled, usePref } from '../lib/prefs'
 import { useModel } from '../lib/observable'
-import { byStatusGroup, foldsAfterRename, hiddenSection, keepPlaces, rosterGroups, rosterLines, rosterRows, rosterStatus, sameRosterGroup, sectionRename, shownRows, shownSection } from '../lib/roster-sections'
+import { byStatusGroup, foldsAfterRename, hiddenSection, keepPlaces, rosterGroups, rosterLines, rosterRows, rosterStatus, sameRosterGroup, shownRows, shownSection } from '../lib/roster-sections'
 import type { BotStore } from './bot-store'
 import { analytics } from './analytics'
 import { refKey, sameRef, type BotRef } from '../lib/bot-ref'
 import { rosterItem, type AppModel, type RosterItem } from './app-model'
+import { unitOf, type Unit } from '@shared/organization'
 import type { BotStatusGroup } from '@shared/work'
 
 /** Device-local section ordering and folding, matching the iPhone roster. */
@@ -24,7 +25,7 @@ export function useComputerRoster(app: AppModel, shown: Set<string>) {
   const sections = computerSections(computers.filter((c) => shown.has(c.id)), app.roster)
     .map((section) => ({ ...section, store: app.store(section.computer.id) }))
     .filter((section): section is typeof section & { store: BotStore } => section.store !== null)
-  // Grouped by status, the bots in no section stand by what they do, each group in the user's order.
+  // Grouped by status, each section's bots stand by what they do, each group in the user's order.
   const sorted = (items: RosterItem[]) => (byStatus ? byStatusGroup(items) : items)
   const statusOf = byStatus ? rosterStatus : undefined
   // Several computers each get a heading, unless the list is asked for as one: then every computer's
@@ -41,7 +42,6 @@ export function useComputerRoster(app: AppModel, shown: Set<string>) {
   const hidden = new Map(blocks.map((block) => [block.scope, hiddenSection(
     hiddenOf(block.scope === MERGED ? sections.map((s) => s.store) : sections.filter((s) => s.computer.id === block.scope).map((s) => s.store)),
     openHidden.includes(block.scope))]))
-  const sectionStores = (name: string) => sections.filter((s) => s.items.some((item) => item.bot.section === name)).map((s) => s.store)
   /** With Group by status on, each of `items`' bots' status group by `refKey`, for `reorder`; else undefined. */
   const statusGroups = (items: RosterItem[]) => statusOf && new Map(items.map((item) => [refKey(item.ref), statusOf(item.bot)]))
   /**
@@ -99,14 +99,16 @@ export function useComputerRoster(app: AppModel, shown: Set<string>) {
     toggleFold(name: string) {
       setFolded(toggled(folded, name))
     },
-    /**
-     * Renames or removes (null) a section on `store`'s computer (merged: on every computer that has it); a
-     * folded one stays folded under its new name, on this device, unless the host refuses.
-     */
-    renameSection(store: BotStore, from: string, to: string | null) {
+    /** Renames a department or an organization on `store`'s computer (merged: on every shown computer that has it); its section keeps its
+     * place and its fold on this device, unless the computer refuses. */
+    renameDepartment(store: BotStore, department: Unit, to: string) {
+      const label = (each: BotStore) => [...each.bots.values()].find((bot) => bot.department === department.id)?.section
+      const from = label(store) ?? department.name
+      // An organization's name after it stays (`Chart::label` on the host).
+      const renamed = to + from.slice(department.name.length)
       const scope = merged ? MERGED : store.computer.id
-      const stores = merged ? sectionStores(from) : [store]
-      const renamed = sectionRename(from, to).to
+      const having = sections.map((s) => s.store).filter((each) => each.organization && unitOf(each.organization, department.id))
+      const stores = merged ? [...new Set([store, ...having])] : [store]
       const orders = prefs.rosterSectionOrder.get()
       const displayed = rosterGroups(merged ?? store.roster.map((bot) => ({ bot })), [], orders[scope]).map((group) => group.name)
       // The section keeps its place in the merged list's order and in each renamed computer's, whichever shows.
@@ -117,9 +119,9 @@ export function useComputerRoster(app: AppModel, shown: Set<string>) {
       const before = prefs.collapsedRosterSections.get()
       const after = foldsAfterRename(before, from, renamed)
       setFolded(after)
-      // Refused: the orders and folds go back with the bots (one render, no open-then-fold), unless they changed while the host answered.
+      // Refused: the orders and folds go back with the bots, unless they changed while the host answered.
       for (const each of stores) {
-        void each.sections.rename(from, to, () => {
+        void each.chart.rename(department, to, () => {
           const current = prefs.rosterSectionOrder.get()
           const back = scopes.filter((key) => current[key] === renamedOrders[key]).map((key) => [key, orders[key] ?? []])
           setSectionOrders({ ...current, ...Object.fromEntries(back) })

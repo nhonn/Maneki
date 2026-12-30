@@ -67,6 +67,7 @@ const map: Record<string, IconNode> = {
   'bubble.left': L.MessageSquare,
   'bubble.left.fill': L.MessageSquare,
   'bubble.left.and.bubble.right': L.MessagesSquare,
+  'building.2': L.Building2,
   calendar: L.Calendar,
   'character.book.closed': L.BookA,
   'chart.bar': L.ChartColumn,

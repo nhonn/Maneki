@@ -5,6 +5,8 @@ import { BOT_LEVELS } from '@shared/alerts'
 import { appFormat } from '@shared/app-format'
 import { restLine, restOf, threadsOptions, withBackend, withThreadBackend, withThreadSettings } from '@shared/fallbacks'
 import { type Bot, type BotDraft, type CompactionThreshold } from '@shared/models'
+import { departmentChoices, sharedBy, type ShareKind } from '@shared/organization'
+import { fill } from '@shared/fill'
 import { CharacterAvatar } from '../../components/Avatar'
 import { CardSection, ChoicePicker, DropdownMenu, IconButton, Pill, Spinner, ValueRow } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
@@ -23,13 +25,14 @@ import { loginSeats } from './seats'
 import { AgentStepBanner, FallbacksRow } from './Fallbacks'
 import { AgentStepRow } from './AgentStepRow'
 import { errorText, isValid, lastPathComponent, normalized, useAutosavedDraft, useFollowSaved, usePlugins, type Plugins } from './drafts'
+import { DepartmentRow } from './DepartmentRow'
 import { FormSheet } from '../marketplace/pieces'
 import { SkillSheet, type SkillRef } from '../marketplace/SkillSheet'
 import { AutoTextArea, AvatarPicker, Field, SwitchRow } from './parts'
 import { FolderPicker } from './FolderPicker'
 import { GitStateLine } from './GitStateLine'
 import { LimitsSection } from './Limits'
-import { HomeFolderRow, ProjectsRow, WorktreeModeRow } from './ProjectsRows'
+import { SharedFoldersRow, HomeFolderRow, ProjectsRow, WorktreeModeRow } from './ProjectsRows'
 import { ProjectSettingsRows } from './ProjectSettingsRows'
 import { withProject } from './projects'
 import { SandboxSection } from './SandboxSection'
@@ -116,6 +119,8 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
   const backend = backends.find((b) => b.id === draft.backend)
   const connectors = plugins?.connectors ?? []
   const skills = plugins?.skills ?? []
+  /** What the bot has through its department or organization, by the one that shares it. */
+  const sharing = (kind: ShareKind) => (id: string) => (store.organization ? sharedBy(store.organization, draft.department, kind, id)?.name : undefined)
 
   const instructions = (
     <Field label="Standing instructions" detail="Rules that always apply. Put task-specific requests in the chat instead.">
@@ -226,6 +231,8 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
           <Field label="Name">
             <TextInput className="field-box" value={draft.name} placeholder={tr('Name')} onChange={(e) => set('name', e.target.value)} />
           </Field>
+          {/* Only a row where there is more than one to pick. */}
+          {store.organization && departmentChoices(store.organization).length > 1 ? <DepartmentRow department={draft.department} onChange={(department) => set('department', department)} /> : null}
           {/* Only a row when a bot made it: CardSection gives every child a row. */}
           {saved?.createdBy ? <CreatedBy bot={saved} creator={saved.createdBy} /> : null}
         </CardSection>
@@ -236,6 +243,7 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
           {store.hasProjects ? [
             saved ? <HomeFolderRow key="home" bot={saved} /> : null,
             <ProjectsRow key="projects" draft={draft} bot={saved} sharesFolders={store.fillsWorktrees} onChange={onChange} onAdd={() => setPickingFolder(true)} />,
+            saved?.shared.folders.length ? <SharedFoldersRow key="shared-folders" folders={saved.shared.folders} /> : null,
             // The saved default project's agent settings, from a host that has them.
             saved?.projectSettings ? <ProjectSettingsRows key="project-settings" bot={saved} settings={saved.projectSettings} /> : null,
             // Under the list, only where it matters: a project in a git repository.
@@ -307,7 +315,7 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
           {[...store.bots.values()].some((b) => b.manageTeam !== null) ? (
             <SwitchRow
               title="Manage the team"
-              detail="Let this bot create bots and change any bot's setup, its own included. The bots it creates can too."
+              detail="Let this bot create bots in its department and change the setup of those there, its own included. The bots it creates can too."
               on={draft.manageTeam ?? false}
               onChange={(on) => set('manageTeam', on)}
             />
@@ -339,6 +347,7 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
           empty="No connectors yet. Add GitHub, Linear, Notion and more from Extensions."
           items={connectors.map((c) => ({ id: c.id, name: c.name, detail: c.command ?? c.url ?? '' }))}
           selection={draft.connectors ?? []}
+          shared={sharing('connector')}
           onChange={(ids) => set('connectors', ids)}
         />
         <PluginToggles
@@ -346,6 +355,7 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
           empty="No skills yet. Get some from Extensions, or write your own."
           items={skills.map((s) => ({ id: s.id, name: s.name, detail: '' }))}
           selection={draft.skills ?? []}
+          shared={sharing('skill')}
           onChange={(ids) => set('skills', ids)}
           onInfo={(item) => {
             const s = skills.find((x) => x.id === item.id)
@@ -371,12 +381,15 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
   )
 }
 
-/** A card of on/off switches for the connectors or skills installed on the computer. */
-function PluginToggles({ title, empty, items, selection, onChange, onInfo }: {
+/** A card of on/off switches for the connectors or skills installed on the computer; what its department or organization
+ * shares stays on. */
+function PluginToggles({ title, empty, items, selection, shared, onChange, onInfo }: {
   title: string
   empty: string
   items: { id: string; name: string; detail: string }[]
   selection: string[]
+  /** Who shares an item with the bot, if anyone. */
+  shared: (id: string) => string | undefined
   onChange: (ids: string[]) => void
   /** Shows an item's details from an info button beside its switch. */
   onInfo?: (item: { id: string; name: string; detail: string }) => void
@@ -386,12 +399,14 @@ function PluginToggles({ title, empty, items, selection, onChange, onInfo }: {
     <CardSection title={title}>
       {items.length ? null : <Text tone="secondary">{tr(empty)}</Text>}
       {items.map((item) => {
+        const from = shared(item.id)
         const row = (
           <SwitchRow
             key={item.id}
             title={item.name}
-            detail={item.detail || null}
-            on={selection.includes(item.id)}
+            detail={from ? fill(tr('Shared by {name}'), { name: from }) : item.detail || null}
+            disabled={!!from}
+            on={!!from || selection.includes(item.id)}
             onChange={(on) => onChange([...selection.filter((id) => id !== item.id), ...(on ? [item.id] : [])])}
           />
         )

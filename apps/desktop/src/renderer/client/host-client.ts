@@ -18,6 +18,7 @@ import type { AgentModels } from '@shared/agent-models'
 import type { Artifact, ArtifactChunk, LibraryItem } from '@shared/artifacts'
 import { parseCallCue, type CallCue } from '@shared/calls'
 import type { NetworkView } from '@shared/network'
+import { parseOrganization, type Organization } from '@shared/organization'
 import { parseThreadEntry } from '@shared/threads'
 import { trNow } from '../lib/tr-now.ts'
 import { inBatches } from './event-batch'
@@ -138,7 +139,7 @@ const channelError = (e: CallError, method: string | null = null) => new HostErr
 export type HostEvent =
   | { type: 'icons'; iconsRevision: number; icons: import('@shared/custom-icons').CustomIcons }
   /** `network` is null from hosts before the network view, `agentSetups` from hosts before background installs. `catchUp` events follow before the live ones (null from hosts before 2.32.0). `workflows` is absent on older hosts. */
-  | { type: 'hello'; hostId: string; rev: number; usage: Usage; screen: ScreenState | null; network: NetworkView | null; agentSetups: AgentSetup[] | null; icons?: import('@shared/custom-icons').CustomIcons; catchUp: number | null; workflows?: boolean }
+  | { type: 'hello'; hostId: string; rev: number; usage: Usage; screen: ScreenState | null; network: NetworkView | null; agentSetups: AgentSetup[] | null; organization: Organization | null; icons?: import('@shared/custom-icons').CustomIcons; catchUp: number | null; workflows?: boolean }
   | { type: 'bot'; bot: Bot }
   /** Live only: a bot is done, needs you or failed (never replayed in a catch-up). */
   | { type: 'alert'; alert: HostAlert }
@@ -167,6 +168,8 @@ export type HostEvent =
   | { type: 'threadKeepDays'; days: number }
   /** This computer's network changed (members, roles, presence, offered bots) or cloud assistants were switched. */
   | { type: 'network'; network: NetworkView }
+  /** The organization chart, what is shared in it or the bots of the other computers in it changed. */
+  | { type: 'organization'; organization: Organization }
   /** What one of a bot's other computers lets it do changed (`botComputers` answers anew); no rev. */
   | { type: 'botComputers'; botId: string }
   /** Where the computer's installs stand, after any of them changed (started, asked something, ended). */
@@ -200,6 +203,7 @@ export function parseEvent(line: string): HostEvent | null {
         usage: (raw.usage as Usage) ?? { providers: [] },
         screen: normalizeScreen(raw.screen as ScreenState | undefined),
         network: (raw.network as NetworkView | undefined) ?? null,
+        organization: parseOrganization(raw.organization),
         agentSetups: raw.agentSetups === undefined ? null : parseAgentSetups(raw.agentSetups),
         workflows: raw.workflows === true,
         icons: raw.icons as import('@shared/custom-icons').CustomIcons | undefined,
@@ -251,6 +255,10 @@ export function parseEvent(line: string): HostEvent | null {
       return typeof raw.days === 'number' ? { type, days: raw.days } : null
     case 'network':
       return raw.network ? { type, network: raw.network as NetworkView } : null
+    case 'organization': {
+      const organization = parseOrganization(raw.organization)
+      return organization ? { type, organization } : null
+    }
     case 'botComputers':
       return typeof raw.botId === 'string' ? { type, botId: raw.botId } : null
     case 'agentSetups':

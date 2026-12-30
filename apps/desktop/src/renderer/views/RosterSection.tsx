@@ -25,7 +25,7 @@ interface Props {
   children: ReactNode
 }
 
-/** A section the user made (Slack's custom sidebar sections), or the Hidden section: its header folds its rows. */
+/** A department, or the Hidden section: its header folds its rows. */
 export function RosterSection({ name, count, dot, folded, toggle, onContext, drag, move, children }: Props) {
   const tr = useTr()
   const section = useRef<HTMLElement>(null)
@@ -53,7 +53,7 @@ export function RosterSection({ name, count, dot, folded, toggle, onContext, dra
   )
 }
 
-/** A Group by status heading over the bots in no section: the group's name and how many bots it has. */
+/** A Group by status heading in a section: the group's name and how many bots it has. */
 export function StatusLabel({ group, count }: { group: BotStatusGroup; count: number }) {
   const tr = useTr()
   const label = useRef<HTMLDivElement>(null)

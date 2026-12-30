@@ -3,8 +3,8 @@ export function orderedSections(names: readonly string[], saved: readonly string
   return [...new Set([...saved.filter((name) => names.includes(name)), ...names])]
 }
 
-/** Keep a renamed section in its place; a merge keeps the destination's existing place. */
-export function renamedSectionOrder(order: readonly string[], from: string, to: string | null): string[] {
+/** Keep a renamed section in its place. */
+export function renamedSectionOrder(order: readonly string[], from: string, to: string): string[] {
   if (from === to) return [...order]
-  return order.flatMap((name) => name !== from ? [name] : to === null || order.includes(to) ? [] : [to])
+  return order.flatMap((name) => name !== from ? [name] : order.includes(to) ? [] : [to])
 }

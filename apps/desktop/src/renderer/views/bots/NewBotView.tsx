@@ -11,6 +11,7 @@ import { useStore } from '../../store/context'
 import { useTr } from '../../lib/use-language'
 import type { ComputerChoice } from '../computer-choice'
 import { errorText, fillDefaults, newDraft } from './drafts'
+import { DepartmentRow } from './DepartmentRow'
 import { AvatarPicker } from './parts'
 import './bots.css'
 
@@ -18,9 +19,9 @@ import './bots.css'
  * A new bot from its looks and an optional name (Grok Bot's "Create New Bot"); the rest starts on
  * the defaults and changes in its Settings. Unnamed, the host names it after its first conversations.
  */
-export function NewBotView({ computer }: { computer: ComputerChoice | null }) {
+export function NewBotView({ computer, department }: { computer: ComputerChoice | null; department?: string }) {
   const store = useStore()
-  const [draft, setDraft] = useState(newDraft)
+  const [draft, setDraft] = useState(() => ({ ...newDraft(), department }))
 
   const create = async () => {
     const bot = await store.save(fillDefaults(store, { ...draft, name: draft.name.trim() }))
@@ -44,6 +45,7 @@ export function NewBotView({ computer }: { computer: ComputerChoice | null }) {
         onShape={(avatarShape) => setDraft((d) => ({ ...d, avatarShape }))}
         onColor={(avatarColor) => setDraft((d) => ({ ...d, avatarColor }))}
       />
+      <DepartmentRow department={draft.department} onChange={(id) => setDraft((d) => ({ ...d, department: id }))} />
     </CreateLayout>
   )
 }

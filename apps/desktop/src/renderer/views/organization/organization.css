@@ -1,0 +1,168 @@
+/* The Organization page: each organization as a tree, and beside it the details of the one picked. */
+.organization-page {
+  height: 100%;
+}
+.organization-main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.organization-header {
+  flex: none;
+  padding: var(--space-24) var(--space-24) var(--space-12);
+}
+.organization-trees {
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+  padding: var(--space-12) var(--space-24) var(--space-40);
+}
+
+.org-tree {
+  --org-line: var(--stroke-strong);
+  --org-column: calc(232px * var(--scale));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.org-tree > .org-unit {
+  width: var(--org-column);
+}
+/* The line down from the organization, one across the departments, and one down to each. */
+.org-branches {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  margin-top: var(--space-20);
+}
+.org-branches::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--space-20));
+  left: 50%;
+  width: 1px;
+  height: var(--space-20);
+  background: var(--org-line);
+}
+.org-branch {
+  position: relative;
+  padding: var(--space-20) var(--space-6) 0;
+}
+.org-branch::before,
+.org-branch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  background: var(--org-line);
+}
+.org-branch::before {
+  left: 50%;
+  width: 1px;
+  height: var(--space-20);
+}
+.org-branch::after {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.org-branch:first-child::after {
+  left: 50%;
+}
+.org-branch:last-child::after {
+  right: 50%;
+}
+
+.org-department {
+  width: var(--org-column);
+  border-radius: var(--radius-l);
+  transition: background-color var(--hover);
+}
+.org-department.over {
+  background: var(--field);
+}
+.org-unit {
+  /* Kept clear of the page's edge when it is scrolled into sight. */
+  scroll-margin: var(--space-24);
+  padding-right: var(--space-6);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  transition: background-color var(--hover);
+}
+.org-unit:hover {
+  background: var(--bubble-agent);
+}
+.org-unit.selected {
+  background: var(--bubble-user);
+}
+.org-unit-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-10);
+  text-align: left;
+}
+.org-bots {
+  padding: var(--space-6) 0;
+}
+.org-empty {
+  padding: var(--space-6) var(--space-10);
+}
+.org-bot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-10);
+  border-radius: var(--radius-m);
+  text-align: left;
+  transition: background-color var(--hover), opacity var(--fade);
+}
+.org-lead {
+  padding: var(--space-2) var(--space-8);
+}
+.org-bot:hover {
+  background: var(--field);
+}
+.org-bot.lifted,
+.org-bot[aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+/* The details, sliding in beside the chart. */
+.organization-panel {
+  flex: none;
+  width: 0;
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid transparent;
+  opacity: 0;
+  transition: width var(--layout), opacity var(--fade);
+}
+.organization-panel.shown {
+  width: calc(360px * var(--scale));
+  border-left-color: var(--border);
+  opacity: 1;
+}
+.organization-panel-content {
+  width: calc(360px * var(--scale));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.organization-panel-content > .card-form {
+  flex: 1;
+  min-height: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .organization-panel {
+    transition: none;
+  }
+}
+.roster-ghost .org-ghost {
+  border-radius: var(--radius-m);
+  background: var(--panel);
+}

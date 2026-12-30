@@ -27,10 +27,11 @@ export const OpenBot = createContext<((ref: BotRef) => void) | null>(null)
 /** Opens the Network page, from deep in a view (a bot's Other computers, while this computer is in no network). */
 export const OpenNetwork = createContext<(() => void) | null>(null)
 
-export type AppPage = 'bots' | 'threads' | 'workflows' | 'computers' | 'network' | 'extensions' | 'usage' | 'settings'
+export type AppPage = 'bots' | 'organization' | 'threads' | 'workflows' | 'computers' | 'network' | 'extensions' | 'usage' | 'settings'
 
 const ENTRIES: { id: AppPage; title: string; icon: string }[] = [
   { id: 'bots', title: 'Bots', icon: 'bot' },
+  { id: 'organization', title: 'Organization', icon: 'building.2' },
   { id: 'threads', title: 'Threads', icon: 'checklist' },
   { id: 'workflows', title: 'Workflows', icon: 'flowchart' },
   { id: 'computers', title: 'Computers', icon: 'desktopcomputer' },
@@ -43,17 +44,17 @@ const ENTRIES: { id: AppPage; title: string; icon: string }[] = [
 export const pageIcon = (page: AppPage) => ENTRIES.find((entry) => entry.id === page)?.icon ?? 'gearshape'
 
 /**
- * The window's pages down its leading edge, icons only: Bots, Threads, Workflows (`workflows`: while a computer
- * offers them), Computers, Network, Extensions and Usage,
+ * The window's pages down its leading edge, icons only: Bots, Organization and Workflows (`offered`: while a computer
+ * has them), Threads, Computers, Network, Extensions and Usage,
  * then an available update, the account notice, Settings and the account's avatar, which opens the account's menu. `dots`
  * marks an entry with the highest notification dot of what is in it (Bots, Threads, Extensions), no count;
  * `approvals` counts the devices waiting to be let in (on Computers).
  */
-export function NavRail({ page, go, dots, approvals, workflows }: { page: AppPage; go: (page: AppPage) => void; dots: Partial<Record<AppPage, Dot | null>>; approvals: number; workflows: boolean }) {
+export function NavRail({ page, go, dots, approvals, offered }: { page: AppPage; go: (page: AppPage) => void; dots: Partial<Record<AppPage, Dot | null>>; approvals: number; offered: Record<'organization' | 'workflows', boolean> }) {
   const tr = useTr()
   return (
     <nav className="nav-rail drag">
-      {ENTRIES.filter((entry) => workflows || entry.id !== 'workflows').map(({ id, title, icon }) => (
+      {ENTRIES.filter(({ id }) => (id !== 'organization' && id !== 'workflows') || offered[id]).map(({ id, title, icon }) => (
         <Action key={id} data-page={id} className={`nav-rail-entry no-drag ${id === page ? 'selected' : ''}`} title={tr(title)} aria-label={tr(title)} aria-current={id === page ? 'page' : undefined} onClick={() => go(id)}>
           <Icon name={icon} size={16} weight="medium" />
           {dots[id] ? <span className="nav-rail-dot"><NotificationDot dot={dots[id]} /></span> : null}
