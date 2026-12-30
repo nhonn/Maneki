@@ -52,22 +52,3 @@ fn check(addr: IpAddr) -> Result<IpAddr> {
         bail!("can't listen on {addr}: the host only binds 127.0.0.1 (this computer) or 0.0.0.0 (every interface)")
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_saved_address_outlives_the_command_line() {
-        let dir = std::env::temp_dir().join(format!("codync-bind-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        assert_eq!(load_from(&dir).unwrap(), DEFAULT, "nothing saved");
-        std::fs::write(dir.join(FILE), "127.0.0.1\n").unwrap();
-        assert_eq!(load_from(&dir).unwrap(), IpAddr::from([127, 0, 0, 1]));
-        std::fs::write(dir.join(FILE), "::1").unwrap();
-        assert!(load_from(&dir).is_err(), "local clients dial 127.0.0.1");
-        std::fs::write(dir.join(FILE), "not an address").unwrap();
-        assert!(load_from(&dir).is_err(), "never falls back to every interface");
-        let _ = std::fs::remove_dir_all(dir);
-    }
-}

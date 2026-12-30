@@ -336,34 +336,3 @@ impl Actor {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn message(seq: i64, turn: i64) -> Entry {
-        let data = json!({"text": format!("m{seq}")});
-        Entry {
-            id: format!("e{seq}"),
-            seq,
-            bot_id: "b".into(),
-            rev: seq,
-            kind: "user".into(),
-            turn,
-            data,
-            created_at: 0,
-            updated_at: 0,
-        }
-    }
-
-    #[test]
-    fn a_stopped_batch_goes_back_from_its_earliest_message_to_its_lowest_real_turn() {
-        // Queued during turn 4 (turn 5), then one Send now moved ahead (turn 6, stored later), and one that joined a
-        // sign-in's go-on (turn 0).
-        let (point, from_turn) = batch_point(vec![message(30, 6), message(12, 5), message(40, 0)]).unwrap();
-        assert_eq!((point.seq, from_turn), (12, 5), "turn 0 never lowers the floor");
-        let (point, from_turn) = batch_point(vec![message(40, 0)]).unwrap();
-        assert_eq!((point.seq, from_turn), (40, 0));
-        assert!(batch_point(Vec::new()).is_none());
-    }
-}

@@ -2,7 +2,7 @@ name: Claude review
 
 # One of the cloud reviewers of a pull request into dev, beside Codex and Greptile
 # (docs/guides/after-code-change.md#the-reviewers). It reviews a pull request once, the whole diff, when it opens (or a
-# draft is marked ready), as Codex does: no later push and no final run is reviewed (docs/guides/pr-loops.md). A light
+# draft is marked ready), as Codex does: no later push is reviewed (docs/guides/pr-loops.md). A light
 # change (tools/after-code-change/plan.mjs, the base branch's copy) gets no review; one that a later push makes bigger
 # gets its one review on that push. A review that couldn't be made is said on the pull request and left to the local
 # reviewer.
@@ -54,17 +54,17 @@ jobs:
         "Manual: N/A" line (REVIEW.md says how to judge it).
 
         Report bugs (regressions, edge cases, error handling, data loss, security, compatibility with older clients
-        and hosts: docs/reference/compatibility.md) and gaps (a client the change should reach, missing test, missing
+        and hosts: docs/reference/compatibility.md) and gaps (a client the change should reach, missing
         analytics event, missing version bump). Only what the diff causes or touches. For every line the diff deletes,
         ask what it guaranteed and where the new code still guarantees it. Read the callers and try to refute a finding
-        before reporting it. No style, formatting or naming remarks, nothing a compiler, linter or test run would
+        before reporting it. No style, formatting or naming remarks, nothing a compiler or linter would
         catch, no praise. Finding nothing is a good result.
 
         Severity: P1 when merging would bypass a permission or leak a secret, lose or corrupt data, break an older app
         or host, break a main user flow, or leave a client behind (a change that reaches one of iOS and desktop
         and not the other when it should, unless AGENTS.md allows that capability on one platform and the
         description says why). P2 when it would ship wrong behavior that is none of those; the body says what the
-        person or agent then sees. nit for anything else worth a line (at most 3): a missing test or PostHog event,
+        person or agent then sees. nit for anything else worth a line (at most 3): a missing PostHog event,
         code that is hard to change safely. pre_existing for a bug that was already in the base branch and that the
         diff touches.
 
@@ -198,7 +198,7 @@ jobs:
       # One account after another, the next only when the one before failed or isn't set (--fallback-model only covers an
       # overloaded or unavailable model, never a usage or rate limit). The review says which account and model reviewed.
       # Each run has its own limit, so a stalled one leaves the job time for the next. Checking each finding is the
-      # settling agent's, on its own computer, where it can run a test (docs/guides/after-code-change.md#the-reviewers).
+      # settling agent's, on its own computer, where it can run the code (docs/guides/after-code-change.md#the-reviewers).
       - name: Find (account FFA, Mythos)
         id: find_ffa
         if: steps.probe.outputs.account == 'ffa'

@@ -2,9 +2,7 @@
 
 Reviewed 2026-12-05. This reference preserves the channel's numbered wire-contract sections. It describes the implemented architecture; it is not a deployment acceptance report. Historical work assignments and proposed SDK definitions have been replaced by source entry points.
 
-Shared deterministic [vectors](fixtures/remote-relay-vectors.json) and their [generator](fixtures/remote-relay-vectors.py) are consumed by Rust, Swift, Kotlin and TypeScript; see [fixture maintenance](fixtures/README.md).
-
-Every key agreement in this protocol (channel handshake, mailbox, push) is **X-Wing** ([draft-connolly-cfrg-xwing-kem](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/): ML-KEM-768 + X25519 combined with SHA3-256), so traffic recorded today can't be opened later by a quantum computer. There is no classical-only path and no fallback: since 2.58.1 a host refuses a classical `hello` and apps refuse a host without X-Wing ([compatibility](compatibility.md)). Signatures (Ed25519) are unchanged: they can't be broken after the fact. X-Wing keys: public 1216 bytes, ciphertext 1120 bytes, private key a 32-byte seed; implementations: host RustCrypto `x-wing`, iOS CryptoKit `XWingMLKEM768X25519`, Android BouncyCastle `pqc.crypto.xwing`, desktop and cloud tests `@noble/post-quantum` `ml_kem768_x25519`, vector generator `kyber-py` + `cryptography`.
+Every key agreement in this protocol (channel handshake, mailbox, push) is **X-Wing** ([draft-connolly-cfrg-xwing-kem](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/): ML-KEM-768 + X25519 combined with SHA3-256), so traffic recorded today can't be opened later by a quantum computer. There is no classical-only path and no fallback: since 2.58.1 a host refuses a classical `hello` and apps refuse a host without X-Wing ([compatibility](compatibility.md)). Signatures (Ed25519) are unchanged: they can't be broken after the fact. X-Wing keys: public 1216 bytes, ciphertext 1120 bytes, private key a 32-byte seed; implementations: host RustCrypto `x-wing`, iOS CryptoKit `XWingMLKEM768X25519`, Android BouncyCastle `pqc.crypto.xwing`, desktop `@noble/post-quantum` `ml_kem768_x25519`. No shared test vectors hold them together: a change to any of them is walked between a host and each client.
 
 ## 0. 決策摘要
 
@@ -245,7 +243,7 @@ codync-sig-v1
 
 ## 6. 密碼學規格（channel、mailbox）
 
-所有向量在 `remote-relay-vectors.json`。`‖` = 位元組串接；ASCII 標籤不含結尾 NUL。
+測試向量檔 `remote-relay-vectors.json` 已於 2026-12-29 移除，留在 git 歷史裡。`‖` = 位元組串接；ASCII 標籤不含結尾 NUL。
 
 ### 6.1 Channel 訊息（明文 JSON，WebSocket text frame）
 
@@ -589,13 +587,7 @@ The iOS app (ClerkKit) and the desktop app (Clerk Frontend API) sign in to the s
 
 ## 12. Verification
 
-### 12.1 Local integration
-
-`cloud/test/e2e/relay.e2e.ts` exercises a real host with local Wrangler and a fake ACP agent. Run `npm run e2e` in `cloud/` after building the host. The three language implementations also consume the shared vectors.
-
-### 12.2 Deployed-device verification
-
-Use the [Cloudflare testing guide](../guides/cloudflare-testing.md). Local tests do not establish live OAuth, deployed Cloudflare Worker, APNs or background behavior.
+Use the [Cloudflare testing guide](../guides/cloudflare-testing.md). A local walk does not establish live OAuth, deployed Cloudflare Worker, APNs or background behavior.
 
 ## 13. Acceptance criteria
 

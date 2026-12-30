@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cleans up what development and e2e runs left on this computer: docs/guides/dev-app.md#cleaning-up-leftovers.
+"""Cleans up what development left on this computer: docs/guides/dev-app.md#cleaning-up-leftovers.
 
 python3 tools/cleanup-dev-leftovers.py           lists what it would do (a dry run, the default)
 python3 tools/cleanup-dev-leftovers.py --apply   does it
@@ -27,8 +27,8 @@ Each step is safe to run again, and daily as a routine:
    `codync-untrusted` stop once their lock is free or stale (the lock is taken while stopping them; `codync-untrusted`
    first deletes pull request copies unused for a week, `tools/untrusted-vm.py prune`); a `Codync <name>`
    simulator that is booted while its sandbox's host isn't running shuts down.
-6. Temporary e2e output untouched for --stale-hours: Playwright's artifacts, tracing and profile folders and the e2e
-   runs' own (`codync-e2e-*`) in the temporary folder, and Maestro's test output in ~/.maestro/tests.
+6. Playwright's artifacts, tracing and profile folders and the local clouds' own (`codync-e2e-*`,
+   cloud/tools/stack) in the temporary folder, untouched for --stale-hours.
 
 --worktree <path> limits step 1 to that worktree (repeatable).
 
@@ -80,7 +80,7 @@ SHELLS = {"sh", "bash", "zsh", "fish", "dash"}
 SHARED = ("limactl", "sccache", "ssh")
 # Test devices sessions take turns on, each with its lock folder (docs/guides/dev-app.md#worktree-sandboxes).
 LOCKS = Path(f"/private/tmp/claude-{os.getuid()}") if sys.platform == "darwin" else Path(f"/tmp/claude-{os.getuid()}")
-# The Linux e2e VM, and the one outside pull requests run in (tools/untrusted-vm.py), with their lock folders.
+# The Linux VM, and the one outside pull requests run in (tools/untrusted-vm.py), with their lock folders.
 LIMA_VMS = (("codync-linux", "lima-codync-linux.lock"), ("codync-untrusted", "lima-codync-untrusted.lock"))
 LOCK_STALE_HOURS = 1
 TEMP_PATTERNS = ("playwright-artifacts-", "playwright-tracing-", "playwright_chromiumdev_profile-", "codync-e2e-")
@@ -706,7 +706,7 @@ def clean_idle_phones(r, _busy):
 
 def lock_free(name, now=None, busy=lambda owner: False):
     """Whether the lock folder `name` in [`LOCKS`] is free: missing, or stale (its owner worktree gone, or older than
-    an hour while nothing runs in its owner, `busy(owner)`: a long e2e run holds it longer). The reason it isn't,
+    an hour while nothing runs in its owner, `busy(owner)`: a long walk holds it longer). The reason it isn't,
     otherwise."""
     lock = LOCKS / name
     if not lock.exists():
@@ -812,15 +812,12 @@ def temp_dir():
 def clean_temp(r, hours):
     now = time.time()
     folders = [entry for entry in temp_dir().iterdir() if entry.name.startswith(TEMP_PATTERNS)]
-    maestro = HOME / ".maestro" / "tests"
-    if maestro.is_dir():
-        folders += list(maestro.iterdir())
     old = [f for f in folders if stale(f, hours, now)]
     if not old:
         return
     size = sum(du(f) for f in old) if len(old) < 2000 else None
     about = f", {size / 1e9:.1f} GB" if size is not None else ""
-    r.do(f"delete {len(old)} e2e temporary folder(s) untouched for {hours} h{about}", lambda: [remove(f) for f in old])
+    r.do(f"delete {len(old)} temporary folder(s) of Playwright and local clouds untouched for {hours} h{about}", lambda: [remove(f) for f in old])
 
 
 def du(path):
@@ -942,7 +939,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--apply", action="store_true", help="do it (default: only list what it would do)")
     parser.add_argument("--idle-hours", type=float, default=6, help="a worktree git used more recently stays")
-    parser.add_argument("--stale-hours", type=float, default=24, help="temporary e2e output newer than this stays")
+    parser.add_argument("--stale-hours", type=float, default=24, help="temporary output newer than this stays")
     parser.add_argument("--only", help="comma-separated steps to run (default: all)")
     parser.add_argument("--worktree", action="append", help="look only at this worktree (repeatable; default: all)")
     parser.add_argument("--after-merge", metavar="PATH", help="remove this worktree, its pull request just merged (see above)")

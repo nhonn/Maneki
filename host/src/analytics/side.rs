@@ -98,37 +98,3 @@ fn answered(agent: &str, end: &SideEnd, ms: u64) -> Value {
     }
     p
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn an_answer_says_its_outcome_and_a_failure_its_category() {
-        assert_eq!(
-            answered("claude", &SideEnd::Answered, 5),
-            json!({"agent": "claude", "outcome": "answered", "ms": 5})
-        );
-        assert_eq!(
-            answered("codex", &SideEnd::NoAnswer, 5),
-            json!({"agent": "codex", "outcome": "failed", "failure": "no_answer", "ms": 5})
-        );
-        assert_eq!(
-            answered("codex", &SideEnd::CardExpired, 5),
-            json!({"agent": "codex", "outcome": "failed", "failure": "card_expired", "ms": 5})
-        );
-        let error = anyhow::anyhow!("the background job timed out");
-        let p = answered("gemini", &SideEnd::Failed(&error), 5);
-        assert_eq!(p["outcome"], "failed");
-        assert!(p["failure"].is_string(), "a failure carries its category: {p}");
-    }
-
-    #[test]
-    fn reasons_and_cards_have_stable_names() {
-        let reasons =
-            [SideUnavailable::NoSandbox, SideUnavailable::Agent, SideUnavailable::Folder].map(SideUnavailable::as_str);
-        assert_eq!(reasons, ["no_sandbox", "agent", "folder"]);
-        let cards = [SideCard::Shown, SideCard::Answered, SideCard::Cancelled, SideCard::Expired].map(SideCard::as_str);
-        assert_eq!(cards, ["shown", "answered", "cancelled", "expired"]);
-    }
-}

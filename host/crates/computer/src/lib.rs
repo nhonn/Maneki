@@ -3,7 +3,7 @@
 //! ([`session`]). Only what the system does: who may use the computer,
 //! when, and which field may get which value are the caller's rules.
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(target_os = "linux")]
 pub mod atspi;
 pub mod cua;
 #[cfg(all(target_os = "linux", feature = "portal"))]
@@ -16,7 +16,7 @@ pub mod input;
 pub mod portal;
 #[cfg(target_os = "linux")]
 pub mod session;
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub mod uia;
 
 /// The control with the keyboard focus.

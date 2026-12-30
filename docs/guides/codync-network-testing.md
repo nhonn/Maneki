@@ -4,23 +4,15 @@ description: Read before you test two computers in a codync-network on one Mac, 
 
 # Testing codync-network locally with Lima
 
-Two levels, both on this Mac with the Lima Linux VM `codync-linux` (the Full e2e Linux VM; if it isn't installed, create it with
-`limactl create --name codync-linux template://default`):
-
-1. **Crate tests in the VM.** `cargo test` in `host/crates/network` starts two computers in one process over direct
-   connections (no relay, no internet). It runs the same on Linux, so it catches Linux-only breakage.
-2. **Two real daemons, Mac and VM.** The standalone `codync-network` daemon on the Mac and in the VM, joined into one
-   network. This is the closest local run to two real computers.
-
-The `codync-host` level (`host/tests/network_e2e.rs`) is covered at the end.
+Two real daemons on this Mac: the standalone `codync-network` on the Mac and in the Lima Linux VM `codync-linux` (if it
+isn't installed, create it with `limactl create --name codync-linux template://default`), joined into one network. This
+is the closest local run to two real computers.
 
 ## Contents
 
 - [Set up the VM](#set-up-the-vm)
-- [Level 1: crate tests in the VM](#level-1-crate-tests-in-the-vm)
-- [Level 2: a Mac daemon and a VM daemon](#level-2-a-mac-daemon-and-a-vm-daemon)
+- [A Mac daemon and a VM daemon](#a-mac-daemon-and-a-vm-daemon)
 - [Things to check](#things-to-check)
-- [Host-level end to end (optional)](#host-level-end-to-end-optional)
 - [Clean up](#clean-up)
 
 ## Set up the VM
@@ -49,20 +41,7 @@ rustup first. Reuse one target folder across runs:
 export CARGO_TARGET_DIR=$HOME/codync-target-network
 ```
 
-## Level 1: crate tests in the VM
-
-Inside the VM:
-
-```sh
-cd ~/codync/host/crates/network
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
-```
-
-The tests use temporary folders and loopback addresses. Nothing leaves the VM.
-
-## Level 2: a Mac daemon and a VM daemon
+## A Mac daemon and a VM daemon
 
 Build the daemon on each side. The Mac build comes from the `host` workspace:
 
@@ -124,17 +103,6 @@ code. For a guaranteed LAN, Lima's shared-network setup (`socket_vmnet`) is the 
 - **Rules.** `codync-network --dir <dir> rules deny '*@lima' terminal` on the Mac; a send from the VM is refused
   with the reason in the sender's error. Remove it with `rules remove <n>`.
 - **Removal.** `codync-network --dir <dir> remove lima` on the Mac; the VM's sends then fail.
-
-## Host-level end to end (optional)
-
-`host/tests/network_e2e.rs` runs two full `codync-host` processes in one network (invites, bot messages across
-computers, the view and its events). Run it in the VM the same way, from the `host` workspace:
-
-```sh
-cd ~/codync/host && cargo test -p codync-host --test network_e2e
-```
-
-Building the whole host in the VM takes a long time the first run. Reuse `CARGO_TARGET_DIR`.
 
 ## Clean up
 

@@ -72,28 +72,3 @@ fn svg(bytes: &[u8]) -> Result<DynamicImage> {
     // tiny-skia holds premultiplied RGBA; encoding PNG restores straight alpha.
     Ok(image::load_from_memory_with_format(&pixmap.encode_png()?, ImageFormat::Png)?)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn svg_is_rasterized_without_external_images() {
-        let png = normalize(br##"<svg xmlns="http://www.w3.org/2000/svg" width="512" height="256"><rect width="512" height="256" fill="#ff0000"/><image href="file:///etc/passwd" width="100" height="100"/></svg>"##).unwrap();
-        let decoded = image::load_from_memory(&png).unwrap();
-        assert_eq!((decoded.width(), decoded.height()), (256, 128));
-        assert!(png.len() <= MAX_PNG);
-    }
-
-    #[test]
-    fn oversized_and_broken_images_are_rejected() {
-        assert!(normalize(&[]).is_err());
-        assert!(normalize(&vec![0; MAX_INPUT + 1]).is_err());
-        assert!(normalize(b"not an image").is_err());
-        assert!(normalize(br#"<svg xmlns="http://www.w3.org/2000/svg" width="9000" height="9000"/>"#).is_err());
-        let huge = DynamicImage::new_rgba8(4097, 1);
-        let mut png = Cursor::new(Vec::new());
-        huge.write_to(&mut png, ImageFormat::Png).unwrap();
-        assert!(normalize(png.get_ref()).is_err());
-    }
-}

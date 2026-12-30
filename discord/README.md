@@ -75,9 +75,8 @@ npx wrangler secret put MENTIONS_SECRET        # same value as the repo secret D
 npm run deploy
 ```
 
-## Test
+## Check
 
 ```bash
 npm run typecheck
-npm test
 ```

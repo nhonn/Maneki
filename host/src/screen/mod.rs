@@ -25,14 +25,14 @@ mod cua;
 mod helper;
 mod lock;
 mod login;
-#[cfg(any(target_os = "linux", test))]
+#[cfg(target_os = "linux")]
 mod once_off;
 #[cfg(unix)]
 mod peer;
 mod permissions;
 #[cfg(target_os = "linux")]
 mod portal_tools;
-#[cfg_attr(all(windows, not(test)), expect(dead_code, reason = "Windows has no screen helper to report stats yet"))]
+#[cfg_attr(windows, expect(dead_code, reason = "Windows has no screen helper to report stats yet"))]
 mod quality;
 mod signaling;
 mod viewer;
@@ -111,7 +111,7 @@ impl From<StreamFailure> for ScreenError {
 enum ViewerState {
     Prepared,
     Started,
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     Connected,
     /// Its signaling failed, or the helper said why (`error`).
     Failed(Option<ScreenError>),
@@ -174,7 +174,7 @@ impl Viewer {
         let (outcome, error) = match self.state {
             ViewerState::Prepared => ("abandoned", None),
             ViewerState::Started => ("not_connected", None),
-            #[cfg(any(unix, test))]
+            #[cfg(unix)]
             ViewerState::Connected => ("connected", None),
             ViewerState::Failed(error) => ("failed", error),
         };
@@ -192,7 +192,7 @@ impl Viewer {
         !matches!(self.state, ViewerState::Prepared | ViewerState::Failed(_))
     }
 
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     fn media_connected(&self) -> bool {
         self.state == ViewerState::Connected
     }
@@ -358,17 +358,8 @@ impl Screen {
 }
 
 /// A line in `bot`'s chat.
-#[cfg(any(target_os = "linux", test))]
+#[cfg(target_os = "linux")]
 fn notice(hub: &crate::hub::Hub, bot: &str, text: &str) {
     use crate::store::{EntryKind, Lane};
     hub.add_entry(&Lane::main(bot), EntryKind::Notice, hub.store.max_turn(bot), &json!({"text": text}));
-}
-
-#[cfg(all(test, unix))]
-mod tests {
-    use codync_screen_protocol::Display;
-
-    pub(super) fn retina() -> Display {
-        Display { id: 1, name: "Built-in".into(), width: 1512.0, height: 982.0, main: true, desktop: None }
-    }
 }

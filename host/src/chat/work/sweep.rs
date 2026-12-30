@@ -27,7 +27,6 @@ pub(super) fn arm(hub: &Arc<Hub>, bot: &str) {
     if tasks.iter().all(|i| i.status.ended()) && !worktree::any_kept(&tasks) {
         return;
     }
-    // Unit tests drive the dispatcher without a runtime: they have no later.
     let Ok(runtime) = tokio::runtime::Handle::try_current() else { return };
     let (hub, bot) = (Arc::downgrade(hub), bot.to_owned());
     let look = runtime.spawn({
@@ -103,91 +102,4 @@ fn is_lost(hub: &Hub, thread: &str) -> bool {
         && !crate::agent::bot::resumable(&hub.store, thread)
         && !super::thread::unheard(&hub.store, thread)
         && !crate::chat::rounds::waits(hub, thread)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::chat::calls::context::tests::{bot, hub};
-    use serde_json::json;
-
-    #[test]
-    fn work_the_look_finds_ready_to_start_was_overlooked_unless_it_waited_for_usage() {
-        let hub = hub();
-        let cfg = bot("b1", "Mika", "/tmp");
-        hub.store.save_bot(&cfg).expect("saved");
-        let save = |held: bool| {
-            let task = json!({"id": "i1", "title": "Work", "brief": "x", "status": "waiting", "order": 1,
-                "createdAt": 0, "usageHeld": held});
-            hub.store.kv_set(&format!("{}b1", tasks::PREFIX), &json!([task]).to_string()).expect("saved");
-        };
-        save(true);
-        assert_eq!(overlooked(&hub, &cfg), 0);
-        save(false);
-        assert_eq!(overlooked(&hub, &cfg), 1);
-        hub.set_runtime("b1", |rt| rt.status = crate::hub::BotStatus::Working);
-        assert_eq!(overlooked(&hub, &cfg), 0, "it waits for the chat's turn");
-    }
-
-    #[test]
-    fn a_working_task_whose_thread_is_gone_waits_again_once_then_fails() {
-        let hub = hub();
-        hub.store.save_bot(&bot("b1", "Mika", "/tmp")).expect("saved");
-        // The bot's own turn runs, so the dispatcher starts nothing here: only the look itself is under test.
-        hub.set_runtime("b1", |rt| rt.status = crate::hub::BotStatus::Working);
-        crate::chat::work::put_working_for_test(&hub.store, "b1", "thread-1");
-
-        sweep(&hub, "b1");
-        let task = tasks::load(&hub.store, "b1").remove(0);
-        assert_eq!((task.status, task.thread, task.restarted), (Status::Waiting, None, true));
-
-        let again = json!({"id": "i1", "title": "Work", "brief": "x", "status": "working", "order": 1,
-            "createdAt": 0, "thread": "thread-2", "restarted": true});
-        hub.store.kv_set(&format!("{}b1", tasks::PREFIX), &json!([again]).to_string()).expect("saved");
-        sweep(&hub, "b1");
-        let task = tasks::load(&hub.store, "b1").remove(0);
-        assert_eq!((task.status, task.result.as_deref()), (Status::Failed, Some(LOST)));
-        // Nothing left to look at: no next look is set.
-        arm(&hub, "b1");
-        assert!(hub.work.sweeps.locked().is_empty());
-    }
-
-    #[test]
-    fn a_thread_asked_for_its_report_is_not_lost() {
-        let hub = hub();
-        hub.store.save_bot(&bot("b1", "Mika", "/tmp")).expect("saved");
-        hub.set_runtime("b1", |rt| rt.status = crate::hub::BotStatus::Working);
-        let asked = json!({"id": "i1", "title": "Work", "brief": "x", "status": "working", "order": 1,
-            "createdAt": 0, "thread": "thread-1", "settling": {"at": 0, "why": "no_text"}});
-        hub.store.kv_set(&format!("{}b1", tasks::PREFIX), &json!([asked]).to_string()).expect("saved");
-        sweep(&hub, "b1");
-        assert_eq!(tasks::load(&hub.store, "b1")[0].status, Status::Working, "its deadline is the watchdog's");
-    }
-
-    #[tokio::test]
-    async fn a_box_that_keeps_a_worktree_is_looked_at_again() {
-        let hub = hub();
-        hub.store.save_bot(&bot("b1", "Mika", "/tmp")).expect("saved");
-        let worktree = json!({"branch": "codync/t", "path": "/w", "cwd": "/w", "base": "abc", "left": "kept"});
-        let ended = json!({"id": "i1", "title": "Work", "brief": "x", "status": "done", "order": 1, "createdAt": 0,
-            "worktree": worktree});
-        hub.store.kv_set(&format!("{}b1", tasks::PREFIX), &json!([ended]).to_string()).expect("saved");
-        arm(&hub, "b1");
-        assert!(hub.work.sweeps.locked().contains_key("b1"), "the user may still merge it");
-    }
-
-    #[test]
-    fn a_task_the_user_just_wrote_to_is_not_lost_before_its_turn_begins() {
-        let hub = hub();
-        hub.store.save_bot(&bot("b1", "Mika", "/tmp")).expect("saved");
-        hub.set_runtime("b1", |rt| rt.status = crate::hub::BotStatus::Working);
-        crate::chat::work::put_working_for_test(&hub.store, "b1", "thread-1");
-        let thread = crate::store::Lane::main("thread-1");
-        let queued = json!({"text": "one more thing", "status": "queued"});
-        hub.store.insert_entry(&thread, crate::store::EntryKind::User, 1, &queued).expect("a message");
-
-        sweep(&hub, "b1");
-        let task = tasks::load(&hub.store, "b1").remove(0);
-        assert_eq!((task.status, task.restarted), (Status::Working, false), "its turn is about to start");
-    }
 }

@@ -64,5 +64,5 @@ as large as the width.
 - **How it is written**: Stylelint and ESLint `text-fit` on the desktop ([the lint](../../guides/desktop-styles.md#the-lint)),
   the repository's `text-fit` on the phones and clippy in the terminal ([rules](../../guides/clean-code/lint-rules.md)).
   Each finding names what to use instead. An exception says why where it stands.
-- **How it comes out**: every pictured screen is measured with long names, in narrow windows, large text and the languages
-  with the longest words, in CI: [text that fits](../../guides/ui-screenshots.md#text-that-fits), with what that can't see.
+- **How it comes out**: nothing measures it. Look at the changed screen with long names, in a narrow window, in large
+  text and in the languages with the longest words.

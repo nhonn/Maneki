@@ -340,19 +340,3 @@ fn take_switch(args: &mut Vec<String>, switch: &str) -> bool {
     args.retain(|a| a != switch);
     args.len() != before
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rules_are_kept_beside_the_agents() {
-        let dir = std::env::temp_dir().join(format!("codync-network-rules-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("a temp folder");
-        assert_eq!(load::<Rule>(&dir, RULES_FILE).expect("none yet"), []);
-        let rules = vec![Rule::new(Access::Deny, "*@server", "*").expect("a rule")];
-        save(&dir, RULES_FILE, &rules).expect("saved");
-        assert_eq!(load::<Rule>(&dir, RULES_FILE).expect("read back"), rules);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-}

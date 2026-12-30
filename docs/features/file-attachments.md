@@ -107,9 +107,8 @@ state and photo handoff in CodyncKit's `ComposerCamera.swift`; Android: `CameraC
 - Desktop and terminal: none. The desktop's + opens the file panel in one click, and a webcam photo there would add a
   menu step to the common path and a camera entitlement and usage description to the packaged app; a terminal can't
   show a camera.
-- Tests: the Simulator and the CI emulator have no camera, so debug builds take `-cameraStandIn photo|denied|unavailable`
-  (iPhone launch argument) or the `cameraStandIn` launch extra (Android) in the camera's place
-  (`apps/maestro/composer-camera.yaml`). The live preview, the prompt, lens, flash, rotation and mirroring are checked
+- Walking it: the Simulator and the emulator have no camera, so debug builds take `-cameraStandIn photo|denied|unavailable`
+  (iPhone launch argument) or the `cameraStandIn` launch extra (Android) in the camera's place. The live preview, the prompt, lens, flash, rotation and mirroring are checked
   on a real phone.
 - Analytics: `composer_camera_opened`, and `composer_camera_closed` with `outcome`, `lens` and a failure's `error`
   ([analytics events](../reference/analytics-events.md)).

@@ -91,7 +91,7 @@ durable_objects.bindings = [{ name = "RELAY", class_name = "ComputerRelay" }]
 ratelimits = [{ name = "ICON_LIMITER", namespace_id = "1042", simple = { limit = 30, period = 60 } }, { name = "REGISTER_LIMITER", namespace_id = "1002", simple = { limit = 10, period = 60 } }, { name = "TURN_LIMITER", namespace_id = "1012", simple = { limit = 12, period = 60 } }, { name = "HOOK_LIMITER", namespace_id = "1022", simple = { limit = 60, period = 60 } }, { name = "ASSISTANT_LIMITER", namespace_id = "1032", simple = { limit = 120, period = 60 } }, { name = "PAIRING_CODE_LIMITER", namespace_id = "1052", simple = { limit = 10, period = 60 } }, { name = "CLOUD_KEY_LIMITER", namespace_id = "1062", simple = { limit = 5, period = 60 } }]
 triggers = { crons = ["*/15 * * * *", "40 3 * * *"] }
 
-# local: wrangler dev / e2e with a local D1; CLERK_JWT_KEY is injected by the test (--var).
+# local: wrangler dev with a local D1; the local cloud (tools/stack) sets CLERK_ISSUER and CLERK_JWT_KEY (--var).
 [env.local]
 name = "codync-cloud-local"
 r2_buckets = [{ binding = "ICONS", bucket_name = "codync-icons-local" }]

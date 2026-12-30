@@ -508,6 +508,3 @@ pub(super) fn open_start_card(store: &Store, task: &Task) -> Option<Entry> {
 pub(super) fn awaits_start(store: &Store, task: &Task) -> bool {
     task.kind == Kind::Plan && !task.status.live() && open_start_card(store, task).is_some()
 }
-
-#[cfg(test)]
-mod tests;

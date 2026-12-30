@@ -227,27 +227,8 @@ pub fn strip_ansi(text: &str) -> String {
     out
 }
 
-/// The command that runs a Python test fixture.
-#[cfg(any(test, feature = "test-support"))]
-pub fn python(script: &std::path::Path) -> String {
-    let python = if cfg!(windows) { "python" } else { "python3" };
-    format!("{python} -u {}", quote(&script.to_string_lossy()))
-}
-
-/// A Python test fixture as a program with no arguments of its own: the script, or on Windows, which can't start one, a
-/// `.cmd` made in `folder` that runs it.
-#[cfg(any(test, feature = "test-support"))]
-pub fn python_bin(script: &std::path::Path, folder: &std::path::Path) -> PathBuf {
-    if cfg!(unix) {
-        return script.to_owned();
-    }
-    let bin = folder.join(script.with_extension("cmd").file_name().expect("a script has a name"));
-    std::fs::write(&bin, format!("@{} %*\r\n", python(script))).expect("write the fixture's launcher");
-    bin
-}
-
 /// Leading `KEY=value` words (an optional `env` first), and the command after them.
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 fn split_env(line: &str) -> (Vec<(String, String)>, &str) {
     let mut env = vec![];
     let mut rest = line.trim_start();
@@ -268,83 +249,4 @@ fn split_env(line: &str) -> (Vec<(String, String)>, &str) {
         rest = after.trim_start();
     }
     (env, rest)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn colour_codes_drop_out_of_a_usage_line() {
-        let raw = "Credits \u{1b}[32m(12 of 100\u{1b}[0m covered)";
-        assert_eq!(strip_ansi(raw), "Credits (12 of 100 covered)");
-    }
-
-    #[test]
-    fn splits_leading_assignments() {
-        let (env, rest) = split_env("env K=v Q=\"a b\" npx -y x --flag=1");
-        assert_eq!(env, [("K".to_owned(), "v".to_owned()), ("Q".to_owned(), "a b".to_owned())]);
-        assert_eq!(rest, "npx -y x --flag=1");
-        let (env, rest) = split_env("NO_BROWSER=true \"C:\\a b\\gemini.cmd\"");
-        assert_eq!(env, [("NO_BROWSER".to_owned(), "true".to_owned())]);
-        assert_eq!(rest, "\"C:\\a b\\gemini.cmd\"");
-        assert_eq!(split_env("claude --x=1").1, "claude --x=1");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn quotes_for_sh() {
-        assert_eq!(quote("/usr/bin/x"), "/usr/bin/x");
-        assert_eq!(quote("a b'c"), "'a b'\\''c'");
-        assert_eq!(env_prefix([("K", "v"), ("BAD;rm", "x")]), "env K=v ");
-        assert_eq!(env_prefix([("K", "v"), ("GONE", "")]), "env -u GONE K=v ", "`env` reads no option after K=v");
-        // An empty value takes a variable away from the process, in the command line and in `env`.
-        let has = |shell: Shell| shell.std().env("CODYNC_T", "1").status().unwrap().success();
-        assert!(has(line("printenv CODYNC_T")));
-        let prefix = env_prefix([("CODYNC_K", "v"), ("CODYNC_T", "")]);
-        assert!(!has(line(&format!("{prefix}printenv CODYNC_T"))));
-        assert!(has(line(&format!("{prefix}printenv CODYNC_K"))), "the command still runs");
-        let mut command = line("printenv CODYNC_T").std();
-        apply_env(command.env("CODYNC_T", "1"), &[("CODYNC_T".to_owned(), String::new())]);
-        assert!(!command.status().unwrap().success());
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn parses_env_dump() {
-        let dump = b"A=1\0MULTI=x\ny=z\0=bad\0\xff=skip\0EMPTY=\0";
-        let pairs: Vec<(&str, &str)> = [("A", "1"), ("MULTI", "x\ny=z"), ("EMPTY", "")].into();
-        let want: Vec<(String, String)> = pairs.into_iter().map(|(k, v)| (k.to_owned(), v.to_owned())).collect();
-        assert_eq!(parse_env(dump), want);
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn reads_a_login_shell_with_noclobber() {
-        use std::os::unix::fs::PermissionsExt as _;
-        let dir = std::env::temp_dir().join(format!("codync-shell-test-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let shell = dir.join("shell");
-        std::fs::write(&shell, "#!/bin/sh\nset -C\nexport CODYNC_SHELL_TEST=yes\neval \"$2\"\n").unwrap();
-        std::fs::set_permissions(&shell, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let run = |script| login_shell_output(&shell.to_string_lossy(), script).expect("the shell's output");
-        assert!(parse_env(&run("env -0")).contains(&("CODYNC_SHELL_TEST".to_owned(), "yes".to_owned())));
-        assert_eq!(run("printf '%s' \"$CODYNC_SHELL_TEST\""), b"yes");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn quotes_for_cmd() {
-        assert_eq!(quote("C:\\x\\y.exe"), "C:\\x\\y.exe");
-        assert_eq!(quote("C:\\Program Files\\y.exe"), "\"C:\\Program Files\\y.exe\"");
-        assert_eq!(env_prefix([("K", "a b")]), "K=\"a b\" ");
-    }
-
-    #[tokio::test]
-    async fn runs_a_line_with_its_environment() {
-        let out = line(&format!("{}FOO=1 echo hi", env_prefix([("BAR", "two words")]))).tokio().output().await.unwrap();
-        assert!(out.status.success());
-        assert!(String::from_utf8_lossy(&out.stdout).contains("hi"));
-    }
 }

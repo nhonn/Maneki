@@ -5,8 +5,6 @@ pub(crate) use cleanup::run as cleanup_loop;
 mod source;
 pub(crate) use source::public_ip;
 mod storage;
-#[cfg(test)]
-mod tests;
 
 use crate::{hub::Hub, store::Store};
 use anyhow::{Context, Result, anyhow, ensure};

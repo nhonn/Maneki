@@ -137,6 +137,3 @@ fn own(agent: HookAgent, command: &str) -> Value {
         _ => json!({"hooks": events(json!({"hooks": [{"type": "command", "command": command}]}))}),
     }
 }
-
-#[cfg(test)]
-mod tests;

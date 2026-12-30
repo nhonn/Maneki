@@ -23,7 +23,6 @@ without a bot, marked with who started it. Code: `host/src/chat/team/control/`.
 - [Tools](#tools)
 - [Tasks](#tasks)
 - [What the user sees](#what-the-user-sees)
-- [Verification](#verification)
 - [Not built yet](#not-built-yet)
 
 ## Who is calling
@@ -196,23 +195,6 @@ Both servers (`codync-host mcp network` and `mcp.codync.dev`) speak the MCP Task
   `mcpClients`. A call whose token no app has, or whose app was revoked or expired, is kept too, with no client and
   never the token. Analytics: `mcp_client_created`, `mcp_client_revoked`, `mcp_call`, `mcp_thread_launched`, and
   `work_added.mcp` ([events](../reference/analytics-events.md)).
-
-## Verification
-
-- `control/access.rs`, `control/clients/tests.rs`, `control/threads/tests.rs`: every tool has a class, levels
-  narrow, tokens, expiry and revocation, folders, replays, rate limits, visibility, what each level may act on.
-- `host/tests/mcp_access_e2e.rs`: through `agentCall` with a token on a real host and scripted agents, an Ask app
-  starts, replays, waits for, reads and writes to a thread that runs in a mode that asks; an Allow app waits on and
-  stops one; a revoked token is refused.
-- `control/tasks/tests.rs`: status mapping, who finds a task, choice cards as input requests, approvals only in the
-  status message, cancel, watch cursors. `host/tests/mcp_tasks_e2e.rs`: through `codync-host mcp network` on a real
-  host, a declaring client gets a task, listens, answers a choice with `tasks/update`, hears it end, follows a message
-  and cancels a thread; a client that declares nothing gets plain results. `cloud/test/assistant.test.ts`: the cloud's
-  task ids, methods, `-32021`, and a listen stream fed by an `assistant.task` frame.
-- `apps/desktop/e2e/mcp-access.spec.ts` (Playwright): Computers → MCP access creates an app, changes levels and the
-  routines switch, and revokes it.
-- `apps/maestro/mcp-access.yaml` (tag `mcp-access`, run alone with `--include-tags mcp-access`; how to run it is at
-  the top of the file): iPhone Manage computers → MCP access lists an app and revokes it.
 
 ## Not built yet
 

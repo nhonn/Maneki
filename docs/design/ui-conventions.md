@@ -147,8 +147,7 @@ behaves as a system one all the same:
 - Over a terminal: only Copy and Paste. Ctrl+V pastes there on Windows; a Linux shell keeps it and pastes with
   Ctrl+Shift+V (`lib/terminal-paste.ts`).
 - A suggestion replaces the word as if typed, so one Undo takes it back. On macOS and Windows an added word also goes into
-  the system's own dictionary, as Electron documents it, so `e2e/text-menu.spec.ts` adds one only on Linux and in CI: don't
-  run it with `CI` set on a Mac or PC that someone uses.
+  the system's own dictionary, as Electron documents it.
 
 It shows no suggestions where there is no red line. On macOS and Windows the system's spelling checker marks the words
 (Windows measured in US English). On Linux Electron downloads a dictionary, by its documentation for the system's language,
@@ -234,13 +233,9 @@ and states.
 
 ### Verification
 
-Run Rust format, Clippy and tests for `host/`, `npm run typecheck && npm run lint && npm test` in
-`apps/desktop/`, and `../../../tools/xcodebuild.sh test -scheme CodyncKit-Package` on an iOS simulator
-from `apps/ios/Kit/`. Desktop UI checks use the `CODYNC_DEBUG_OPEN` and
+Run the [component checks](../guides/development.md#component-checks). Desktop UI checks use the `CODYNC_DEBUG_OPEN` and
 `CODYNC_REMOTE_DEBUG` switches described in the
-[desktop app doc](../architecture/desktop-app.md#development). Host tests cover TUI
-draft recovery, lane-specific streaming, computer settings and complete
-connection-request API flows. These checks do not authenticate real third-party accounts.
+[desktop app doc](../architecture/desktop-app.md#development). These checks do not authenticate real third-party accounts.
 
 ### Desktop app Extensions entry
 

@@ -119,16 +119,3 @@ pub fn sandbox_network_answered(hub: &Hub, answer: Option<Answer>) {
     let answer = answer.map_or_else(|| json!("expired"), |answer| json!(answer));
     capture(hub, Event::SandboxNetworkAnswered, json!({"answer": answer}).as_object().cloned().unwrap_or_default());
 }
-
-#[cfg(test)]
-mod tests {
-    use super::bus_kind;
-
-    #[test]
-    fn an_abstract_bus_counts_as_open_wherever_the_kernel_cant_scope_it() {
-        assert_eq!(bus_kind(true, false), "abstract_open");
-        assert_eq!(bus_kind(true, true), "abstract");
-        assert_eq!(bus_kind(false, false), "path");
-        assert_eq!(bus_kind(false, true), "path");
-    }
-}

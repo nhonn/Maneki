@@ -1,4 +1,4 @@
-// A worktree sandbox's own local cloud (docs/guides/cloudflare-testing.md#which-cloud-a-change-is-tested-on): a branch
+// A worktree sandbox's own local cloud (docs/guides/cloudflare-testing.md#which-cloud-a-change-is-walked-on): a branch
 // that changes cloud/ tests it on a local Worker, never on the shared dev cloud. It runs cloud/'s `npm run cloud:stack`
 // without provider keys, its D1 and device certificate key kept in the sandbox folder across runs.
 import { spawn, spawnSync } from 'node:child_process'
@@ -40,7 +40,7 @@ async function startLocalCloud({ root, dir, port }) {
   const env = { ...process.env, E2E_VERBOSE: '1', CODYNC_STACK_PORT: String(port), CODYNC_STACK_DIR: dir, CODYNC_STACK_INFO: info }
   for (const name of NOT_FOR_THE_CLOUD) delete env[name]
   // `npm run cloud:stack`, started without npm so a signal reaches it directly and it cleans up.
-  const child = spawn(process.execPath, ['--experimental-strip-types', '--no-warnings', 'test/e2e/cloud-stack.ts'], { cwd: cloud, env, stdio: ['ignore', out, out] })
+  const child = spawn(process.execPath, ['--experimental-strip-types', '--no-warnings', 'tools/stack/cloud-stack.ts'], { cwd: cloud, env, stdio: ['ignore', out, out] })
   const stop = () => child.kill('SIGINT')
   // Also when the sandbox exits without its stop (a failed start): the cloud never outlives it.
   process.on('exit', stop)

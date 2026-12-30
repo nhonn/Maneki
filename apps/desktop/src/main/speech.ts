@@ -13,7 +13,7 @@ function helperPath() {
   const candidates = app.isPackaged
     ? [join(process.resourcesPath, 'codync-speech')]
     : [
-        // An end-to-end test's stand-in (e2e/on-device-speech.spec.ts).
+        // One put in the data folder comes first.
         join(dataDir, 'codync-speech'),
         join(__dirname, '../../native/speech-macos/.build/release/codync-speech'),
         join(__dirname, '../../native/speech-macos/.build/debug/codync-speech'),

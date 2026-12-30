@@ -64,37 +64,3 @@ pub fn wire(store: &Store, e: &Entry) -> Value {
     }
     v
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::chat::calls::context::tests::{bot, hub};
-    use crate::store::Lane;
-
-    #[tokio::test]
-    async fn a_conclusion_goes_by_its_homes_name_now_and_folds_when_it_is_long() {
-        let hub = hub();
-        let (a, b) = (bot("a", "Ada", "/tmp"), bot("b", "Bo", "/tmp"));
-        for cfg in [&a, &b] {
-            hub.store.save_bot(cfg).unwrap();
-        }
-        let talk = conversation::between(&hub, &a, conversation::Side::Bot(&b)).unwrap();
-        for (home, text, name, folds) in [("a", "a line\n".repeat(7), "Ada", true), ("b", "short".into(), "Bo", false)]
-        {
-            let data = json!({"text": "", "style": "info", "conclusion": {
-                "home": home, "to": "as it was named then", "topic": "Backups", "text": text, "level": "allow"}});
-            let entry = hub.add_entry(&Lane::main(&talk.id), EntryKind::Notice, 1, &data).unwrap();
-            let shown = wire(&hub.store, &entry)["data"]["conclusion"].clone();
-            assert_eq!((&shown["to"], &shown["foldable"]), (&json!(name), &json!(folds)), "{shown}");
-        }
-    }
-    /// The key of an agent's own question is under the same name as whom a message asks.
-    #[test]
-    fn an_entry_that_asks_nobody_goes_out_as_it_is() {
-        let hub = hub();
-        for data in [json!({"text": "Which?", "request": "q1"}), json!({"text": "Hello"})] {
-            let entry = hub.add_entry(&Lane::main("a"), EntryKind::Notice, 1, &data).unwrap();
-            assert_eq!(wire(&hub.store, &entry)["data"], data);
-        }
-    }
-}

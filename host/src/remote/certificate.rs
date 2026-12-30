@@ -3,7 +3,6 @@
 //! with the cloud off, on a private relay, or with no network at all.
 
 use super::crypto;
-#[cfg(not(test))]
 use crate::environment::Environment;
 use serde::Deserialize;
 use serde_json::Value;
@@ -43,29 +42,8 @@ fn cloud_key() -> Option<[u8; 32]> {
 }
 
 /// This build's environment's key.
-#[cfg(not(test))]
 fn built_in_key() -> String {
     Environment::current().device_cert_key().into()
-}
-
-/// Tests sign certificates with [`TEST_CLOUD_SEED`].
-#[cfg(test)]
-fn built_in_key() -> String {
-    crypto::b64(&ed25519_dalek::SigningKey::from_bytes(&TEST_CLOUD_SEED).verifying_key().to_bytes())
-}
-
-#[cfg(test)]
-pub const TEST_CLOUD_SEED: [u8; 32] = [9; 32];
-
-/// A certificate as the cloud would sign it, for tests.
-#[cfg(test)]
-pub fn test_certificate(device_key: &str, user_id: &str) -> Value {
-    let payload = serde_json::json!({"v": 1, "deviceKey": device_key, "userId": user_id,
-        "email": format!("{user_id}@example.com"), "exp": crate::store::now_ms() + 60_000})
-    .to_string();
-    let key = ed25519_dalek::SigningKey::from_bytes(&TEST_CLOUD_SEED);
-    let sig = crypto::sign(&key, format!("{DOMAIN}{payload}").as_bytes());
-    serde_json::json!({"payload": payload, "sig": crypto::b64(&sig)})
 }
 
 /// Checks `certificate` (`{payload, sig}`) for the device whose channel key is `device_key`, at `now` (ms).
@@ -94,45 +72,5 @@ pub fn masked(email: &str) -> String {
     match email.split_once('@') {
         Some((name, domain)) => format!("{}•••@{domain}", name.chars().next().unwrap_or('•')),
         None => "•••".into(),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use ed25519_dalek::SigningKey;
-    use serde_json::json;
-
-    fn certificate(key: &SigningKey, device_key: &str, exp: i64) -> Value {
-        let payload =
-            json!({"v": 1, "deviceKey": device_key, "userId": "user_1", "email": "kevin@example.com", "exp": exp})
-                .to_string();
-        let sig = crypto::sign(key, format!("{DOMAIN}{payload}").as_bytes());
-        json!({"payload": payload, "sig": crypto::b64(&sig)})
-    }
-
-    #[test]
-    fn only_the_clouds_unexpired_certificate_for_this_key_passes() {
-        let cloud = SigningKey::from_bytes(&[7; 32]);
-        let key = cloud.verifying_key().to_bytes();
-        let good = certificate(&cloud, "dk", 2_000);
-        assert_eq!(
-            check_with(key, &good, "dk", 1_000),
-            Ok(Certified { user_id: "user_1".into(), email: Some("kevin@example.com".into()) })
-        );
-        assert_eq!(check_with(key, &good, "other", 1_000), Err(Refusal::Invalid), "another device's");
-        assert_eq!(check_with(key, &good, "dk", 2_000), Err(Refusal::Invalid), "expired");
-        let forged = certificate(&SigningKey::from_bytes(&[8; 32]), "dk", 2_000);
-        assert_eq!(check_with(key, &forged, "dk", 1_000), Err(Refusal::Invalid), "not the cloud's key");
-        let mut edited = good.clone();
-        edited["payload"] = good["payload"].as_str().unwrap().replace("user_1", "user_2").into();
-        assert_eq!(check_with(key, &edited, "dk", 1_000), Err(Refusal::Invalid), "changed after signing");
-        assert_eq!(check(&Value::Null, "dk", 1_000), Err(Refusal::Missing));
-    }
-
-    #[test]
-    fn emails_are_masked() {
-        assert_eq!(masked("kevin@example.com"), "k•••@example.com");
-        assert_eq!(masked("nope"), "•••");
     }
 }

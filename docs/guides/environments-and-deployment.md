@@ -39,7 +39,7 @@ The environment is chosen when building, never stored: the host compiles in its 
 - **Production:** `main.plist` targets `https://api.codync.dev` with the Clerk production instance (`clerk.codync.dev`, Google sign-in through the `codync-auth` Google Cloud project, published; GitHub sign-in not enabled yet: it needs its GitHub OAuth App before the release that ships the button, see [GitHub sign-in](accounts-and-ssh.md#github-sign-in)). The root Cloudflare Worker is deployed with D1 `codync`, `CLERK_SECRET_KEY` and `CLERK_WEBHOOK_SECRET` (Clerk webhook endpoint `https://api.codync.dev/v1/webhooks/clerk`, `user.deleted`), and `RELEASE_GATE_TOKEN` (dispatches the release gate; renewal in the [cloud README](../../cloud/README.md)).
 - **Cloud assistants (MCP connector):** the Cloudflare Worker also serves `mcp.codync.dev` (main) and `dev-mcp.codync.dev` (dev), deployed 2026-10-26. Each Clerk instance lists its URL under Agents → MCP server (public checks pass) with CIMD on and DCR off, and the zone's "no Browser Integrity Check" rule covers both hosts ([cloud assistants](../features/cloud-assistants.md)).
 - **Push relay:** `relay/` (one Cloudflare Worker, `codync-relay`, for both environments) is served at `push.codync.dev`, a custom domain because `*.workers.dev` is blocked in mainland China (#570); its `workers.dev` address stays on for older phones. The zone's "no Browser Integrity Check" rule must cover it, since hosts call it from `reqwest`.
-- **Local:** Wrangler's `local` environment supports the isolated integration test and its test issuer. It is not a real Google sign-in test.
+- **Local:** Wrangler's `local` environment runs a worktree's own cloud. It is not a real Google sign-in test.
 - **Dev release channel:** `dev-releases.codync.dev` serves the R2 bucket `codync-releases-dev` (public read, custom domain), which CI fills from `dev` ([dev release channel](development/releases.md#dev-release-channel)); the zone's "no Browser Integrity Check" rule covers it, since hosts and `curl` download from it.
 - **Host names:** a dev host is the production name with a `dev-` prefix (`api` → `dev-api`, `mcp` → `dev-mcp`), never a `-dev` suffix: the suffix position is for regions (`relay-na`, so its dev host is `dev-relay-na`). Keep every host one level under `codync.dev` (a hyphen, not `dev.api.codync.dev`) so Cloudflare's universal certificate for `*.codync.dev` covers it.
 
@@ -71,7 +71,7 @@ Use [cloud/README.md](../../cloud/README.md) for exact Wrangler commands and bin
 1. Confirm the intended Cloudflare account, Cloudflare Worker, route, D1 database and Clerk issuer.
 2. Create the database only if it does not exist; use its actual ID in the correct environment.
 3. Apply migrations from `cloud/migrations/` to that environment.
-4. Run cloud unit tests, type checking and the local integration test.
+4. Run the type checking, and walk the change on a local Cloudflare Worker.
 5. Merging deploys it: a push to `dev` deploys `deploy:dev`, a push to `main` `deploy:main`, both from CI ([deploying from CI](environments-and-deployment/deploying-from-ci.md#deploying-from-ci)); nobody runs them by hand.
 6. Check the deployed health endpoint, then complete the device scenarios in [Cloudflare testing](cloudflare-testing.md).
 
@@ -85,10 +85,10 @@ A migration that changes what the database accepts goes out before the Cloudflar
 
 A change to `cloud/` (routes, bindings, migrations, secrets) goes out in this order:
 
-1. On its branch, it runs only on that worktree's local Cloudflare Worker ([which cloud](cloudflare-testing.md#which-cloud-a-change-is-tested-on)).
+1. On its branch, it runs only on that worktree's local Cloudflare Worker ([which cloud](cloudflare-testing.md#which-cloud-a-change-is-walked-on)).
 2. What the change needs that a deploy can't make is created in dev before it merges: an R2 bucket, a rate limit namespace, a secret (`wrangler secret put … --env dev`, only from a value the docs say where to find; one only the owner can make is said in the PR). Migrations are not on this list: the deploy applies them.
 3. Merged into `dev`, CI deploys it to `dev-api.codync.dev` ([deploying from CI](environments-and-deployment/deploying-from-ci.md#deploying-from-ci)): pending D1 migrations first (a restore point before), then `deploy:dev`, then every route of `cloud/src/index.ts` is probed. `dev-api` therefore always runs what `dev` has, so every worktree that uses the dev cloud meets the code it was branched from.
-4. Before a dev → main PR that changes `cloud/` merges: test the changed flows end to end against `dev-api.codync.dev` with the dev apps, and create the same bindings and secrets for main (`wrangler.toml` names them, e.g. `codync-icons` beside `codync-icons-dev`; keep R2 buckets private). `release-pr` checks both before it merges.
+4. Before a dev → main PR that changes `cloud/` merges: walk the changed flows end to end against `dev-api.codync.dev` with the dev apps, and create the same bindings and secrets for main (`wrangler.toml` names them, e.g. `codync-icons` beside `codync-icons-dev`; keep R2 buckets private). `release-pr` checks both before it merges.
 5. The merge into `main` starts main's deploy; the tag, and with it every host, desktop and phone build, waits for it to succeed. Its checks are main's checks: each new route on `api.codync.dev` answers (401 without credentials, not the router's own 404, whose message is `no such route`; a handler's own 404 for the placeholder id counts as there), each old one as it did before, and `wrangler deployments status` shows the new version.
 
 Cloud changes are additive (new routes, new columns and tables, no route removed while a released host or app still calls it), so the new cloud serves the hosts and apps already out. A change that can't be additive needs its own plan with the maintainer before it reaches a release.
@@ -121,7 +121,7 @@ The repository is public, so its whole history counts as published. Last scan: 2
 
 - **Rotated:** a push Cloudflare Worker bearer secret committed from 2026-03-19 (`96f7118`) until 2026-03-25 (`72837e2`). The value in history is dead; rotated by the owner before 2026-10-07.
 - **Public by design:** the PostHog project key (`phc_…`, ingest only) and Clerk publishable keys (`pk_test_…`, `pk_live_…`).
-- **Not secrets:** test vectors in `docs/reference/fixtures/remote-relay-vectors.json` and keys in test fixtures.
+- **Not secrets:** the relay test vectors and the keys in test fixtures that history holds (removed 2026-12-29).
 - No PostHog personal keys (`phx_…`), Clerk secret keys, cloud provider keys or private key files were ever committed.
 
 ## Migration log

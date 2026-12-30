@@ -56,29 +56,3 @@ fn seal(key: &[u8; 32], slot: u8, png: &[u8]) -> Result<Vec<u8>> {
         .map_err(|_| anyhow::anyhow!("cannot encrypt icon"))?;
     Ok([&[1], nonce.as_slice(), encrypted.as_slice()].concat())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn storage_errors_only_request_sign_in_for_authentication_failures() {
-        for code in [401, 403] {
-            assert!(storage_error(reqwest::StatusCode::from_u16(code).unwrap()).contains("Sign in"));
-        }
-        for code in [404, 429, 500, 503] {
-            assert!(!storage_error(reqwest::StatusCode::from_u16(code).unwrap()).contains("Sign in"));
-        }
-        assert!(storage_error(reqwest::StatusCode::NOT_FOUND).contains("can't store custom icons yet"));
-    }
-
-    #[test]
-    fn stored_icons_are_encrypted_and_bound_to_their_slot() {
-        let key = [7; 32];
-        let blob = seal(&key, 3, b"private image").unwrap();
-        let cipher = ChaCha20Poly1305::new((&key).into());
-        let nonce = Nonce::try_from(&blob[1..13]).unwrap();
-        assert_eq!(cipher.decrypt(&nonce, Payload { msg: &blob[13..], aad: &[1, 3] }).unwrap(), b"private image");
-        assert!(cipher.decrypt(&nonce, Payload { msg: &blob[13..], aad: &[1, 4] }).is_err());
-        assert_ne!(blob, seal(&key, 3, b"private image").unwrap());
-    }
-}

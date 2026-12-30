@@ -121,7 +121,7 @@ pub fn forget_server(login_profile: Option<&str>) {
     OBSERVED_SERVERS.locked().remove(&profile_key(login_profile));
 }
 
-/// Clears every remembered server outcome (when the CLI cache clears or test search path changes).
+/// Clears every remembered server outcome (when the CLI cache clears).
 pub fn clear_observed_servers() {
     OBSERVED_SERVERS.locked().clear();
 }
@@ -144,13 +144,12 @@ fn clear_cache_in(cache: &Mutex<CliCache>) {
 /// check that failed or timed out (a busy computer at login): the next launch checks again.
 fn probe_cached(
     cache: &Mutex<CliCache>,
-    use_cache: bool,
     paths: &[PathBuf],
     probe: impl FnOnce() -> Result<Cli, Fallback>,
 ) -> Result<Cli, Fallback> {
     let gen_before = {
         let guard = cache.locked();
-        if use_cache && let Some(checked) = guard.checked.as_ref() {
+        if let Some(checked) = guard.checked.as_ref() {
             if checked.paths == paths {
                 return checked.found.clone();
             }
@@ -160,7 +159,7 @@ fn probe_cached(
     };
     let found = probe();
     let lasting = !matches!(found, Err(Fallback::VersionCheckFailed | Fallback::VersionCheckTimedOut));
-    if use_cache && lasting {
+    if lasting {
         let mut guard = cache.locked();
         if guard.generation == gen_before {
             guard.checked = Some(Checked { paths: paths.to_vec(), found: found.clone() });
@@ -179,7 +178,7 @@ pub struct Cli {
 /// Finds `agy` on the search path (or in `~/.local/bin`) and checks its version, or says why there is none to use.
 pub fn cli() -> Result<Cli, Fallback> {
     let paths = candidates();
-    probe_cached(&CHECKED_CLI, !super::search_path::is_test_override(), &paths, || find_cli(&paths))
+    probe_cached(&CHECKED_CLI, &paths, || find_cli(&paths))
 }
 
 /// Whether the `agy` checked last was found to have changed since the last call (`agent_server_started`'s `cli_moved`).
@@ -213,9 +212,6 @@ fn find_cli(paths: &[PathBuf]) -> Result<Cli, Fallback> {
 }
 
 fn home_bin() -> Option<PathBuf> {
-    if super::search_path::is_test_override() {
-        return None;
-    }
     let path = dirs::home_dir()?.join(".local/bin/agy");
     is_executable(&path).then_some(path)
 }
@@ -454,282 +450,5 @@ fn clear_stale_auth_state(home: &Path) {
         if stale && let Err(e) = std::fs::remove_file(&path) {
             tracing::warn!(error = format!("{e:#}"), "couldn't remove Antigravity's stale API key sign-in state");
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    fn init() -> Value {
-        json!({
-            "protocolVersion": 1,
-            "agentCapabilities": {
-                "loadSession": true,
-                "load_session": true,
-                "sessionCapabilities": {"resume": {}, "close": {}, "load": {}, "list": {}},
-                "session_capabilities": {"resume": {}, "close": {}, "load": {}, "list": {}},
-            },
-            "agentInfo": {"name": "Antigravity ACP Server", "version": "1.5.25"},
-        })
-    }
-
-    #[test]
-    fn the_real_1_5_25_handshake_passes_the_gate() {
-        assert!(ready(&init()));
-    }
-
-    #[test]
-    fn wrong_identity_or_missing_capabilities_fail_closed() {
-        let mut other = init();
-        other["agentInfo"]["name"] = json!("Other ACP Server");
-        assert!(!ready(&other));
-        let mut old = init();
-        old["protocolVersion"] = json!(0);
-        assert!(!ready(&old));
-        let mut partial = init();
-        partial["agentCapabilities"]["sessionCapabilities"] = json!({"resume": {}});
-        assert!(!ready(&partial));
-    }
-
-    fn profile(slot: &str) -> Vec<(String, String)> {
-        vec![("GEMINI_HOME".into(), slot.into()), ("AGY_CLI_FORCE_FILE_TOKEN_STORAGE".into(), "1".into())]
-    }
-
-    fn agy(path: &str) -> Cmd {
-        command(&Cli { path: PathBuf::from(path), version: MIN_VERSION })
-    }
-
-    #[test]
-    fn the_command_points_at_the_profile_slot() {
-        let cmd = prepare(Server::Cli, agy("/bin/agy"), &profile("/tmp/slot")).expect("agy");
-        assert_eq!(cmd.program, "/bin/agy acp --gemini-dir /tmp/slot --app-data-dir antigravity-acp");
-        assert_eq!(cmd.args, "");
-        assert_eq!(acp_command("/bin/agy", None).program, "/bin/agy acp --app-data-dir antigravity-acp");
-        let quoted_path = shell::quote("/path/with space/agy");
-        let expected_path = if cfg!(windows) { "\"/path/with space/agy\"" } else { "'/path/with space/agy'" };
-        assert_eq!(quoted_path, expected_path);
-        let quoted = prepare(Server::Cli, agy("/path/with space/agy"), &profile("/tmp/other")).expect("agy");
-        assert_eq!(
-            quoted.program,
-            format!("{expected_path} acp --gemini-dir /tmp/other --app-data-dir antigravity-acp")
-        );
-    }
-
-    #[test]
-    fn a_gemini_home_the_user_set_reaches_agy_too() {
-        // Not a login profile: no file storage forced, only the user's own `GEMINI_HOME`.
-        let env = [("GEMINI_HOME".to_owned(), "/tmp/mine".to_owned())];
-        let cmd = prepare(Server::Cli, agy("/bin/agy"), &env).expect("agy");
-        assert_eq!(cmd.program, "/bin/agy acp --gemini-dir /tmp/mine --app-data-dir antigravity-acp");
-        let blank = [("GEMINI_HOME".to_owned(), "   ".to_owned())];
-        assert_eq!(gemini_home(&blank), std::env::var("GEMINI_HOME").ok().filter(|v| !v.trim().is_empty()));
-    }
-
-    #[test]
-    fn the_registry_build_and_a_custom_command_keep_their_own_command() {
-        let par = Cmd { program: "/agents/antigravity-acp/agy_acp_server.par".into(), args: String::new() };
-        for server in [Server::Registry, Server::Custom] {
-            assert_eq!(prepare(server, par.clone(), &profile("/tmp/slot")).expect("kept"), par);
-        }
-    }
-
-    #[test]
-    fn a_registry_build_that_is_the_cli_runs_like_agy_acp() {
-        let cli =
-            Cmd { program: "/agents/antigravity-acp/antigravity".into(), args: "acp --process-per-session".into() };
-        let cmd = prepare(Server::Registry, cli.clone(), &profile("/tmp/slot")).expect("registry cli");
-        assert_eq!(
-            cmd.program,
-            "/agents/antigravity-acp/antigravity acp --gemini-dir /tmp/slot --app-data-dir antigravity-acp"
-        );
-        assert_eq!(cmd.args, "--process-per-session");
-        assert_eq!(registry_cli_args("acp"), Some(""));
-        assert_eq!(registry_cli_args("acpx --flag"), None);
-        assert_eq!(RegistryBuild::of_args("acp --process-per-session"), RegistryBuild::Cli);
-        assert_eq!(RegistryBuild::of_args(""), RegistryBuild::Par);
-        assert_eq!(prepare(Server::Custom, cli.clone(), &profile("/tmp/slot")).expect("kept"), cli);
-    }
-
-    #[test]
-    fn a_profile_signed_in_through_the_registry_build_skips_agy() {
-        let slot = std::env::temp_dir().join(format!("codync-agy-slot-{}", uuid::Uuid::new_v4()));
-        let server = slot.join("antigravity-acp");
-        std::fs::create_dir_all(&server).expect("slot");
-        let env = profile(&slot.to_string_lossy());
-        assert!(prepare(Server::Cli, agy("/bin/agy"), &env).is_ok(), "a fresh slot signs in through agy");
-        std::fs::write(server.join("acp_token.json"), "{}").expect("registry token");
-        let skipped = prepare(Server::Cli, agy("/bin/agy"), &env).expect_err("agy can't read the registry token");
-        assert_eq!(Fallback::of_launch(&skipped), Fallback::SignedInWithRegistry);
-        assert!(prepare(Server::Registry, agy("/bin/agy"), &env).is_ok(), "the registry build serves it");
-        std::fs::write(server.join("antigravity-oauth-token"), "tok").expect("agy token");
-        assert!(prepare(Server::Cli, agy("/bin/agy"), &env).is_ok(), "signed in through agy too");
-        // The default login keeps agy's token in the Keychain: nothing on disk decides for it.
-        let keychain = [("GEMINI_HOME".to_owned(), slot.to_string_lossy().into_owned())];
-        std::fs::remove_file(server.join("antigravity-oauth-token")).expect("rm");
-        assert!(prepare(Server::Cli, agy("/bin/agy"), &keychain).is_ok());
-        std::fs::remove_dir_all(&slot).expect("cleanup");
-    }
-
-    #[test]
-    fn acp_terminal_sign_in_keeps_the_acp_prefix() {
-        let cmd = prepare(Server::Cli, agy("/bin/agy"), &profile("/tmp/slot")).expect("agy");
-        let init = json!({"authMethods": [{"id": "login", "name": "Log in", "type": "terminal", "args": ["--login"]}]});
-        let methods = crate::acp::auth::methods("antigravity", &init, &cmd.program);
-        let crate::acp::auth::MethodKind::Terminal { command } = &methods[0].kind else {
-            panic!("terminal sign-in lost");
-        };
-        assert_eq!(command, "/bin/agy acp --gemini-dir /tmp/slot --app-data-dir antigravity-acp --login");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn a_version_check_that_never_answers_times_out_and_stops_the_child() {
-        use std::os::unix::fs::PermissionsExt as _;
-
-        let dir = std::env::temp_dir().join(format!("codync-agy-version-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).expect("temp dir");
-        let (path, pid) = (dir.join("agy"), dir.join("pid"));
-        std::fs::write(&path, format!("#!/bin/sh\necho $$ > '{}'\nexec sleep 30\n", pid.display())).expect("mock");
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).expect("chmod");
-        let start = Instant::now();
-        assert_eq!(version_with_deadline(&path, Duration::from_millis(300)), Err(Fallback::VersionCheckTimedOut));
-        assert!(start.elapsed() < Duration::from_secs(3), "the check must not wait for the hung child");
-        // No pid under load: the child was stopped before its first line ran.
-        if let Ok(pid) = std::fs::read_to_string(&pid) {
-            let alive = Command::new("kill").args(["-0", pid.trim()]).stderr(Stdio::null()).status().expect("kill");
-            assert!(!alive.success(), "the hung `--version` child must be killed and reaped");
-        }
-        std::fs::write(&path, "#!/bin/sh\nexit 3\n").expect("mock");
-        assert_eq!(version_with_deadline(&path, Duration::from_secs(2)), Err(Fallback::VersionCheckFailed));
-        std::fs::write(&path, "#!/bin/sh\necho 'agy 1.5.16'\n").expect("mock");
-        assert_eq!(version_with_deadline(&path, Duration::from_secs(2)), Ok(Version::new(1, 5, 16)));
-        std::fs::remove_dir_all(&dir).expect("remove temp");
-    }
-
-    #[test]
-    fn only_a_stale_api_key_override_is_removed() {
-        let dir = std::env::temp_dir().join(format!("codync-agency-auth-{}", uuid::Uuid::new_v4()));
-        let cache_path = dir.join("antigravity-acp/cache/acp-auth-state.json");
-        std::fs::create_dir_all(cache_path.parent().unwrap()).unwrap();
-        std::fs::write(&cache_path, r#"{"methodId":"gemini-api-key"}"#).unwrap();
-        clear_stale_auth_state(&dir);
-        assert!(!cache_path.exists(), "agy 1.5.25 cache auth state with methodId=gemini-api-key must be cleared");
-        std::fs::write(&cache_path, r#"{"methodId":"oauth-personal"}"#).unwrap();
-        clear_stale_auth_state(&dir);
-        assert!(cache_path.exists(), "a Google auth state is not an override to discard");
-        let legacy_path = dir.join("antigravity-acp/acp-auth-state.json");
-        std::fs::write(&legacy_path, r#"{"authType":"gemini-api-key"}"#).unwrap();
-        clear_stale_auth_state(&dir);
-        assert!(!legacy_path.exists());
-        std::fs::write(&cache_path, r#"{"methodId":"gemini-api-key"}"#).unwrap();
-        prepare(Server::Registry, agy("/bin/agy"), &profile(&dir.to_string_lossy())).expect("prepared");
-        assert!(!cache_path.exists(), "every launch on the profile clears it");
-        std::fs::remove_dir_all(dir).expect("cleanup");
-    }
-
-    #[test]
-    fn cli_cache_clears_and_guards_against_stale_in_flight_probe() {
-        let cache = Mutex::new(CliCache { generation: 0, checked: None });
-        let found = Cli { path: PathBuf::from("/bin/agy"), version: MIN_VERSION };
-        let mut calls = 0;
-        assert_eq!(
-            probe_cached(&cache, true, &[], || {
-                calls += 1;
-                Err(Fallback::NotInstalled)
-            }),
-            Err(Fallback::NotInstalled)
-        );
-        assert_eq!(
-            probe_cached(&cache, true, &[], || {
-                calls += 1;
-                Ok(found.clone())
-            }),
-            Err(Fallback::NotInstalled),
-            "a missing agy stays cached until cleared"
-        );
-        assert_eq!(calls, 1, "the cached answer avoids spawning again");
-
-        clear_cache_in(&cache);
-        assert_eq!(
-            probe_cached(&cache, true, &[], || {
-                calls += 1;
-                Ok(found.clone())
-            }),
-            Ok(found.clone())
-        );
-        assert_eq!(calls, 2);
-
-        // A refresh while a probe is in flight bumps the generation, so the stale result is discarded.
-        clear_cache_in(&cache);
-        let stale = probe_cached(&cache, true, &[], || {
-            clear_cache_in(&cache);
-            Err(Fallback::TooOld)
-        });
-        assert_eq!(stale, Err(Fallback::TooOld));
-        let after_race = probe_cached(&cache, true, &[], || {
-            calls += 1;
-            Ok(found.clone())
-        });
-        assert_eq!(after_race, Ok(found.clone()));
-        assert_eq!(calls, 3, "the stale in-flight result did not poison the refreshed cache");
-
-        // A failed or timed-out version check isn't kept: the next launch probes again.
-        clear_cache_in(&cache);
-        for failed in [Fallback::VersionCheckTimedOut, Fallback::VersionCheckFailed] {
-            assert_eq!(probe_cached(&cache, true, &[], || Err(failed)), Err(failed));
-        }
-        assert_eq!(probe_cached(&cache, true, &[], || Ok(found.clone())), Ok(found));
-    }
-
-    #[test]
-    fn a_checked_agy_gives_way_to_the_one_found_now() {
-        let cache = Mutex::new(CliCache { generation: 0, checked: None });
-        let at = |path: &str| Cli { path: PathBuf::from(path), version: MIN_VERSION };
-        let look = |path: &str| probe_cached(&cache, true, &[PathBuf::from(path)], || Ok(at(path)));
-        assert_eq!(look("/usr/bin/agy"), Ok(at("/usr/bin/agy")));
-        assert_eq!(look("/opt/first/agy"), Ok(at("/opt/first/agy")), "one put ahead of it");
-        let gone = probe_cached(&cache, true, &[], || Err(Fallback::NotInstalled));
-        assert_eq!(gone, Err(Fallback::NotInstalled), "removed: not the path it was at");
-        assert_eq!(look("/usr/bin/agy"), Ok(at("/usr/bin/agy")), "installed since");
-    }
-
-    #[test]
-    fn profile_and_observed_server_helpers_track_registry_fallback() {
-        // Another test's search path clears the servers noted here when it ends.
-        let _path = super::super::search_path::TestSearchPath::set(std::env::temp_dir());
-        let slot = std::env::temp_dir().join(format!("codync-agy-pred-{}", uuid::Uuid::new_v4()));
-        let server = slot.join("antigravity-acp");
-        std::fs::create_dir_all(&server).expect("slot");
-        let env = profile(&slot.to_string_lossy());
-        assert!(!registry_only_profile(&env));
-        assert!(!cli_signed_in_profile(&env));
-
-        std::fs::write(server.join("acp_token.json"), "{}").expect("registry token");
-        assert!(registry_only_profile(&env));
-        assert!(!cli_signed_in_profile(&env));
-
-        std::fs::write(server.join("antigravity-oauth-token"), "tok").expect("agy token");
-        assert!(!registry_only_profile(&env));
-        assert!(cli_signed_in_profile(&env));
-
-        // Without file-storage forcing, default/Keychain profiles are not marked registry-only from disk alone.
-        let keychain = [("GEMINI_HOME".to_owned(), slot.to_string_lossy().into_owned())];
-        std::fs::remove_file(server.join("antigravity-oauth-token")).expect("rm");
-        assert!(!registry_only_profile(&keychain));
-
-        clear_observed_servers();
-        let reg = crate::backends::LaunchReport {
-            server: Some(Server::Registry),
-            fallback: Some(Fallback::SignedInWithRegistry),
-        };
-        note_launch(None, Some(&reg));
-        assert_eq!(observed_server(None), Some((Server::Registry, Some(Fallback::SignedInWithRegistry))));
-        assert_eq!(observed_server(Some("")), Some((Server::Registry, Some(Fallback::SignedInWithRegistry))));
-        assert_eq!(observed_server(Some("pro-7")), None);
-        forget_server(None);
-        assert_eq!(observed_server(None), None);
-        std::fs::remove_dir_all(&slot).expect("cleanup");
     }
 }

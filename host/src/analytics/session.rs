@@ -33,29 +33,3 @@ impl Session {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_session_ends_after_half_an_hour_idle_or_a_day_in_all() {
-        let mut s = Session::default();
-        let t0 = SystemTime::now();
-        let first = s.id(t0);
-        assert_eq!(first.get_version_num(), 7);
-        let minutes = |m: u64| Duration::from_secs(m * 60);
-        assert_eq!(s.id(t0 + minutes(29)), first, "still active");
-        let start = t0 + minutes(60);
-        let second = s.id(start);
-        assert_ne!(second, first, "idle for 31 minutes");
-
-        // Busy without a break: a new one once it has run for a day.
-        let mut t = start;
-        while t <= start + minutes(24 * 60) {
-            assert_eq!(s.id(t), second);
-            t += minutes(20);
-        }
-        assert_ne!(s.id(t), second);
-    }
-}

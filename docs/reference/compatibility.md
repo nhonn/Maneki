@@ -165,7 +165,7 @@ couldn't get the matching side yet.
   store publishes its app the moment its own review passes, so the faster store's phones would
   ask for a host no updater can see until the slower review ends. There, raise `minHost` only to
   a release that is already *latest*, or in the next release once the gate has caught up.
-- Floors never exceed the release that ships them (unit tests in both crates check this).
+- Floors never exceed the release that ships them (check it when you raise one).
 - The encrypted channel's handshake version (`v` in its `hello`, rejected with
   `unsupportedVersion`, close code 4400) is separate: the host must keep accepting every `v`
   a supported client sends. Changing it (2.58.1: `v` 2, the post-quantum X-Wing handshake,
@@ -235,25 +235,11 @@ trails them (App Store review), so nudging a computer from it would only be nois
 | Desktop | *Update to <version>*, then *Restart to update*, on the update card, in the menu bar's Settings → Updates and on the Settings Updates page |
 | Terminal client | — (it is the host binary) |
 
-### Wire shape snapshot
+### Checking the wire shape
 
-`wire_shape_matches_the_snapshot` (`host/tests/e2e/wire_shape.rs`) runs a full turn against a real host
-(fake agent: user message, narration, tool call with a diff, plan, permission, final reply),
-then records every field path and JSON type of `hello` and the event stream's catch-up (bot
-and entry events, entries per kind) in `host/tests/fixtures/wire-shape.json`, together with
-the host's `minApp`.
-
-| Change | Test |
-|---|---|
-| Nothing on the wire | Passes |
-| New field | Fails until recorded: `CODYNC_UPDATE_WIRE_SHAPE=1 cargo test --test e2e wire_shape`, no decision needed |
-| Field removed, renamed or retyped | Fails, and recording is refused, until `MIN_APP` differs from the recorded one; then record |
-
-So a breaking change can't land by accident: it either keeps the old field or raises the
-floor. `null` fields match any type. Not covered: subtrees that depend on the machine rather
-than the code (`backends`, `screen`, `urls`, `usage`, including asynchronous usage events), fields the sample turn doesn't produce
-(replies, group chats, routines and other method responses), and what the host
-accepts in requests. Changes there still follow the rule by review.
+Nothing checks the wire by itself. In review, look at every field of `hello`, the event stream and the method responses a
+change touches: a new field needs no decision; one removed, renamed or retyped raises `MIN_APP`, or the old field stays.
+The same goes for what the host accepts in requests.
 
 ## Floor history
 

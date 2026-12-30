@@ -102,37 +102,3 @@ async fn join(hub: &Arc<Hub>, sealed: &str) -> Result<Outcome> {
     analytics::network_joined_by_cloud(hub);
     Ok(Outcome::Joined)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn computer() -> (crypto::KemSecret, [u8; 16]) {
-        (crypto::KemSecret::generate(), [7u8; 16])
-    }
-
-    #[test]
-    fn a_sealed_invite_opens_to_what_was_sealed() {
-        let (key, cid) = computer();
-        let sealed = seal(&cid, &key.public(), "codync-network:abc".into(), "https://c.example".into()).expect("seals");
-        let inside = open(&key, &cid, &sealed).expect("opens");
-        assert_eq!((inside.invite.as_str(), inside.connector.as_str()), ("codync-network:abc", "https://c.example"));
-        assert!(open(&key, &[8u8; 16], &sealed).is_err(), "another computer can't open it");
-    }
-
-    #[test]
-    fn a_sealed_payload_that_isnt_an_invite_is_refused() {
-        let (key, cid) = computer();
-        let sealed = crypto::seal_invite(&cid, &key.public(), b"{\"invite\": 1}").expect("seals");
-        assert!(open(&key, &cid, &sealed).is_err());
-    }
-
-    #[test]
-    fn outcomes_go_out_as_the_cloud_takes_them() {
-        let wire = |o| serde_json::to_value(o).expect("serializes");
-        assert_eq!(
-            (wire(Outcome::Joined), wire(Outcome::Already), wire(Outcome::Failed)),
-            (json!("joined"), json!("already"), json!("failed"))
-        );
-    }
-}

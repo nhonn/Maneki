@@ -42,7 +42,7 @@ the [test key question](issue-pr-review/comments-to-authors.md#cloud-computer-pr
 
 Every PR into `dev` needs a Conventional Commit title (`type(scope): subject`, the [commit rules](../../AGENTS.md#issues-commits-and-pull-requests),
 written once in `tools/commit-msg.mjs`; a revert's `Revert "…"` or `Reapply "…"` passes too, other subjects git writes (`Merge …`, `fixup! …`) don't, release PRs into `main` are not checked), since
-the [Prove check](test-stack/ci-jobs.md#the-prove-check) reads the type: *PR validation* fails otherwise, and so does
+the release notes are written from them: *PR validation* fails otherwise, and so does
 `tools/pr-gate.py` (`title_problems`); the author or the maintainer edits the title.
 
 Every PR, the maintainer's own included, must fill in the template's *Validation* section: every checklist item of
@@ -134,14 +134,12 @@ codebase, then labels, closes or follows up.
 Steps 3 to 5 are for issues, and for [a pull request merged itself](issue-pr-review/outside-pull-requests.md#merging-a-pull-request-itself).
 
 3. **Prove it on `dev`.** In a worktree from `origin/dev`, show that the problem is really there; what the author
-   wrote or pictured is no proof. Reproduce it the way a user meets it, with a failing test below the UI or on the real
-   apps. Not reproduced: stop and reply. An issue's fix is written right here, keeping the reproduction as a regression
-   test. Failures dev's CI already has, read once for the batch, count as preexisting without more proof. A problem in
-   how an agent behaves is reproduced with that agent's latest CLI against the mocked model, in CI: the
-   `agent-upstream` workflow dispatched on the branch, never an agent CLI installed on this Mac for it
-   ([real agents](test-stack/real-agents.md)).
-4. **Merge.** [`after-code-change`](after-code-change.md) takes the worktree: the reproduction walked again (even where no app test covers
-   the diff, such as a TUI-only fix), the pull request into `dev` (an issue's says `Refs #N`), CI and the reviewers' findings settled until the gate
+   wrote or pictured is no proof. Reproduce it the way a user meets it, with a command or request below the UI or on the real
+   apps. Not reproduced: stop and reply. An issue's fix is written right here, then the reproduction is
+   repeated. Failures dev's CI already has, read once for the batch, count as preexisting without more proof. A problem in
+   how an agent behaves is reproduced with an agent CLI already installed here, never one installed on this Mac for it
+   ([agents on this computer](walking-a-change.md#agents-on-this-computer)).
+4. **Merge.** [`after-code-change`](after-code-change.md) takes the worktree: the reproduction walked again, the pull request into `dev` (an issue's says `Refs #N`), CI and the reviewers' findings settled until the gate
    passes ([round after round](after-code-change.md)), the docs, the final run, and the merge. A question for the maintainer, or a flow still
    failing, means no merge.
 5. **Reply** to the author without asking first, as [comments to authors](issue-pr-review/comments-to-authors.md) says. An issue is closed

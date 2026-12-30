@@ -5,7 +5,6 @@
 // (docs/guides/user-docs.md#the-check).
 import { posix } from 'node:path'
 import { headingsOf, linksOf, proseLines, withoutFrontmatter } from './docs-pages.mjs'
-import { waiver } from './pr-prove.mjs'
 
 export const GUIDE = 'docs/guides/user-docs.md'
 /** The headings of the guide whose first table is read. */
@@ -57,6 +56,11 @@ const followers = (map, file) => {
   return own.length || !isDetail(file) ? own : followers(map, overviewOf(file))
 }
 const isLeftOut = (map, file) => map.leftOut.some((row) => row.file === file) || (isDetail(file) && isLeftOut(map, overviewOf(file)))
+
+/** What a `<check>: N/A: <why>` line of a pull request's description gives as the reason, else null; a comment of the
+ * template isn't one. */
+export const waiver = (body, check) =>
+  String(body ?? '').replace(/<!--[\s\S]*?-->/g, '').match(new RegExp(String.raw`^[ \t]*(?:[-*][ \t]+)?${check}: N/A[:：][ \t]*(\S.*?)[ \t\r]*$`, 'm'))?.[1] ?? null
 
 /** A reason that says something: more than `N/A`, a dash, a `<placeholder>` left as it stood or one word (four characters
  * in Chinese or Japanese). */

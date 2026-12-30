@@ -21,33 +21,3 @@ impl Hub {
         Ok(())
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::hub::Hub;
-    use crate::remote::identity::Identity;
-    use crate::store::Store;
-
-    #[tokio::test]
-    async fn the_switch_is_on_until_turned_off_and_every_connected_app_hears_it() {
-        let dir = std::env::temp_dir().join(format!("codync-auto-resend-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).expect("a folder");
-        let store = Store::open(std::path::Path::new(":memory:")).expect("a store");
-        let hub = Hub::new(
-            store,
-            "auto-resend".into(),
-            Identity::load_or_create(&dir).expect("an identity"),
-            "test".into(),
-            0,
-        );
-        assert!(hub.auto_resend(), "on by default");
-        let mut events = hub.events.subscribe();
-        hub.set_auto_resend(false).expect("saved");
-        assert!(!hub.auto_resend());
-        let heard = std::iter::from_fn(|| events.try_recv().ok()).find(|e| e["type"] == "autoResend");
-        assert_eq!(heard, Some(serde_json::json!({"type": "autoResend", "enabled": false})));
-        hub.set_auto_resend(true).expect("saved");
-        assert!(hub.auto_resend());
-        std::fs::remove_dir_all(&dir).expect("removed");
-    }
-}

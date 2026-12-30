@@ -32,7 +32,7 @@ const lineProblems = (lines) => {
 
 /**
  * What is wrong with a pull request's title. A release into main is titled its own way (`release: 2.61.2`). Of the
- * subjects git writes itself only a revert's passes: `Merge the fix…` would otherwise skip the Prove check.
+ * subjects git writes itself only a revert's passes: `Merge the fix…` would otherwise pass as a subject.
  */
 export const titleProblems = (title, base) => {
   if (base === 'main' || /^(Revert|Reapply) "/.test(title)) return []

@@ -142,7 +142,7 @@ Done once for 2.19.1 on 2026-10-19; repeat it after changing `CrashReports` or t
 1. Upload a version's dSYMs (above).
 2. Pick a function in that build: `nm <dSYM>/Contents/Resources/DWARF/Codync | xcrun swift-demangle`;
    its address minus `0x100000000` is the offset.
-3. Get a real payload from `CrashReports.properties(callStack:…)` (a throwaway Kit test that
+3. Get a real payload from `CrashReports.properties(callStack:…)` (a throwaway launch of the app that
    builds MetricKit JSON with that build's `binaryUUID`, an `address` = any load address +
    offset, and writes the encoded properties to a file), then send it to `/batch/` as one
    `$exception` with `env = dev`, `$process_person_profile: false` and a test `distinct_id`.

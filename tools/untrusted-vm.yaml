@@ -1,4 +1,4 @@
-# The Lima VM `codync-untrusted`: where an outside contributor's pull request is built, tested and run before the
+# The Lima VM `codync-untrusted`: where an outside contributor's pull request is built and run before the
 # maintainer approves it for this Mac (docs/guides/security-check.md#running-outside-code). `tools/untrusted-vm.py
 # setup` creates it from this file. It holds none of the maintainer's accounts: no folder of the Mac is shared, no SSH
 # agent, keys, gh token, keychain or proxy settings are passed in, no port of the VM reaches the Mac, and the user
@@ -44,7 +44,7 @@ provision:
       [ -f /var/lib/codync-untrusted/ready ] && exit 0
       export DEBIAN_FRONTEND=noninteractive
       apt-get update
-      # Builds (host, desktop), the host's Linux libraries, and Electron under a virtual display for the Linux app's e2e.
+      # Builds (host, desktop), the host's Linux libraries, and Electron under a virtual display for the Linux app.
       apt-get install -y --no-install-recommends build-essential pkg-config git curl ca-certificates xz-utils \
         python3 unzip nftables xvfb xauth dbus-x11 libssl-dev libdbus-1-dev \
         libgstreamer-plugins-base1.0-dev libgstreamer-plugins-bad1.0-dev \

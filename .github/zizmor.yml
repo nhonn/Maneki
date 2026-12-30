@@ -7,7 +7,7 @@ rules:
         "actions/*": ref-pin
         "github/*": ref-pin
         # Our own reusable workflows on a protected branch: a scheduled run checks out main, so the nightly names
-        # dev to test it (the *-nightly.yml files); dev only moves through reviewed merges and
+        # dev to picture it (ui-screenshots-nightly.yml); dev only moves through reviewed merges and
         # can't be force-pushed.
         "leepokai/Codync/*": ref-pin
         "*": hash-pin

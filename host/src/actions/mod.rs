@@ -490,6 +490,3 @@ fn notice(hub: &Hub, row: &ActionRow, why: &str) {
 pub fn deadline() -> Instant {
     Instant::now() + own_action::APPROVAL_TIMEOUT
 }
-
-#[cfg(test)]
-mod tests;

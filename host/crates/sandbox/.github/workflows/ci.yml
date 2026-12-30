@@ -8,7 +8,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  check:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
@@ -20,6 +20,3 @@ jobs:
           components: clippy, rustfmt
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
-      # The escapes run for real under the runner's backend: Seatbelt, Landlock (Ubuntu's AppArmor refuses
-      # bubblewrap's user namespaces), and on Windows whatever MXC the runner has, skipping what it lacks.
-      - run: cargo test

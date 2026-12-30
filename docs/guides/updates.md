@@ -207,22 +207,6 @@ Existing bots and pairings should remain when the original data and keys are
 kept. Repair the app on the affected computer: an SSH-connected Mac mini must
 be reinstalled on the Mac mini, not on the computer displaying its SSH entry.
 
-### Desktop updater regression tests
-
-Run `cd apps/desktop && npm run typecheck && npm run lint && npm test`. The updater tests load the
-actual main-process modules with fake Electron, service commands, network and
-timers; they never stop a real host or replace an installed app. Coverage includes
-manual and idle installation, renderer state broadcasts, download errors, repeated
-clicks, errors during shutdown, staged Quit, host restart markers, binary health
-checks and development-build exclusion. The native quit event ordering has a
-separate regression test and an updater integration test.
-
-The macOS and Windows bundled-host branches and Linux's externally managed host
-branch run against simulated OS boundaries. These tests do not replace a signed
-release upgrade on each OS. They cover the state the UI renders (checking, download
-percentage, staged, restarting, errors) and the labels of the shared update action,
-not the rendering itself.
-
 The release workflow publishes `latest-mac.yml`, `latest.yml` and `latest-linux*.yml`
 after the app archives they point at. Installs read the release GitHub marks *latest*,
 which only the release gate sets: once every feed is up and the App Store and Google Play have

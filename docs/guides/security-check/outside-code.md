@@ -23,12 +23,12 @@ The hardest of these to spot never reach this Mac from an outside PR: CI fails o
 [merged itself](../issue-pr-review/outside-pull-requests.md#merging-a-pull-request-itself). An *outside* pull request (its author isn't the maintainer, `leepokai`; our own bots and agents open PRs
 as the maintainer) never runs on this Mac until the maintainer has read its diff and approved it on a card. Until then:
 
-- Every build, install, test, lint and script from its branch runs in the Lima VM `codync-untrusted` (a sandbox-based
+- Every build, install, lint and script from its branch runs in the Lima VM `codync-untrusted` (a sandbox-based
   alternative on macOS is only [proposed, and parked](../../plans/codync-sandbox.md#reviewing-outside-pull-requests-without-a-vm)):
   `python3 -I tools/untrusted-vm.py run <worktree> -- '<command>'` copies the worktree's files in (tracked and new
   files only: never ignored ones such as `.env` or `node_modules`, and a symlink stays a link) and runs the command as
-  the VM's `pr` user, with no sudo and an empty environment. `desktop-e2e <worktree> <specs>` runs the Linux app's
-  Playwright specs there. Run the script from the main checkout (`-I`), never the branch's copy.
+  the VM's `pr` user, with no sudo and an empty environment. `desktop <worktree> -- '<command>'` starts the Linux app
+  there and runs a command against it. Run the script from the main checkout (`-I`), never the branch's copy.
 - Git in its worktree runs with the branch's hooks off (`GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath
   GIT_CONFIG_VALUE_0=/dev/null`, `gh pr checkout` included): `core.hooksPath` is relative, so a checkout would
   otherwise run the branch's own `.githooks`. Their checks run in the VM instead.
@@ -62,8 +62,7 @@ cargo, `~/.cache`) once it is past 10 GiB (`--cache-gib G`). `prune --dry-run` o
 how much. All of it runs in the VM as `pr`, and only a folder directly in `/home/pr/work` with a name
 `untrusted-vm.py` makes is deleted (a symlink there is never followed).
 
-**What is left.** Once the maintainer approves, the code runs on this Mac as before (tests still get an
-[empty home](../test-stack/host-tests.md#tests-never-see-the-real-home), which keeps them off `~` but not off an absolute path). In
+**What is left.** Once the maintainer approves, the code runs on this Mac as before. In
 the VM, the code can still use the internet, so it could fetch more code or send out what is in the VM, which is
 only the PR's own files. Cargo and npm caches in the VM are shared between PRs, so one PR could tamper with a later
 PR's run in the VM (not with this Mac); its results are evidence, the CI run on GitHub is the second opinion.

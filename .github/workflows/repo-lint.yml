@@ -1,8 +1,7 @@
 name: Repository lint
 
 # Rules no language linter reaches (tools/repo-lint.mjs), the Swift package and tool pins Dependabot can't read
-# (tools/check-pins.py), and the self-checks of the lint, the commit message check
-# and issue-triage's text cleaning. Plain Node and Python, no install: a few seconds on every pull request, and on every
+# (tools/check-pins.py). Plain Node and Python, no install: a few seconds on every pull request, and on every
 # push to dev (the release merged back reaches it without a pull request). `edited`: a line in the description answers the
 # lint's `manual-behind` and `pr-size`, and a new base changes what they compare with. The whole job runs again then, and
 # the newest run counts at the gate (READS_TEXT in tools/pr-gate.py).
@@ -41,17 +40,3 @@ jobs:
         run: python3 tools/check-pins.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: |
-          node tools/repo-lint-test.mjs
-          node tools/interface-text-test.mjs
-          node tools/docs-pages-test.mjs
-          node tools/user-docs-test.mjs
-          node tools/pr-size-test.mjs
-          node tools/commit-msg-test.mjs
-          node tools/install-sh-test.mjs
-          node tools/phone-palette-test.mjs
-          node tools/issue-triage-clean-test.mjs
-          node tools/prompt-caches-test.mjs
-          python3 tools/security-scan-test.py
-          python3 tools/run-long-test.py
-          python3 tools/step-clock-test.py

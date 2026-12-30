@@ -3,7 +3,7 @@ description: Read first when you look for a page in docs/ and don't know which o
 ---
 # Codync documentation
 
-These pages describe the code you have checked out. A documented feature is not a claim that its deployed service was verified: a source review, a build, local tests and production are different checks.
+These pages describe the code you have checked out. A documented feature is not a claim that its deployed service was verified: a source review, a build, a local walk and production are different checks.
 
 ## Find a page
 
@@ -14,11 +14,11 @@ git grep -h -A1 '^---$' -- docs/guides | grep '^description'   # one area
 git grep '^description:' -- docs | grep -i windows             # one word, with the file names
 ```
 
-A subject too big for one page is an overview (`guides/test-stack.md`) that links its detail pages, in the folder of its name (`guides/test-stack/`). Open the overview, then the page it names. The pages in [tools/docs-long-pages.txt](../tools/docs-long-pages.txt) are older than this and longer, most without a description: the index of their area says what they hold.
+A subject too big for one page is an overview (`guides/clean-code.md`) that links its detail pages, in the folder of its name (`guides/clean-code/`). Open the overview, then the page it names. The pages in [tools/docs-long-pages.txt](../tools/docs-long-pages.txt) are older than this and longer, most without a description: the index of their area says what they hold.
 
 | Area | What it holds |
 |---|---|
-| [Guides](guides/README.md) | How to build, test, review, release, deploy and write here |
+| [Guides](guides/README.md) | How to build, walk, review, release, deploy and write here |
 | [Architecture](architecture/README.md) | Boundaries, data flow, processes, permissions, where a file belongs |
 | [Features](features/README.md) | What each feature does now and where its code is |
 | [Design](design/README.md) | UI rules, and the design of larger features |
@@ -35,7 +35,7 @@ A subject too big for one page is an overview (`guides/test-stack.md`) that link
 | When you | Read |
 |---|---|
 | Brief another agent, answer its design question or propose a design | The pages of that area; name them in the brief as its source of truth |
-| Make, review, test and land a code change | [After code change](guides/after-code-change.md), [test stack](guides/test-stack.md) |
+| Make, walk, review and land a code change | [After code change](guides/after-code-change.md), [walking a change](guides/walking-a-change.md) |
 | Look for a module, or for where a file belongs | [File structure](architecture/file-structure.md) |
 | Want to know how host, clients and cloud fit | [Architecture](architecture/overview.md) |
 | Change a screen or a button | [UI conventions](design/ui-conventions.md) |

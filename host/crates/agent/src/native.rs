@@ -85,6 +85,3 @@ fn text(v: &Value) -> Option<String> {
 fn status_update(id: &str, status: &str) -> ToolCall {
     ToolCall { id: id.to_owned(), status: Some(status.to_owned()), ..ToolCall::default() }
 }
-
-#[cfg(test)]
-mod tests;

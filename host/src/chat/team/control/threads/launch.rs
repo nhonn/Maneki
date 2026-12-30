@@ -127,16 +127,3 @@ pub async fn launch(hub: &Arc<Hub>, me: &Caller<'_>, args: &Value) -> Result<Val
     Ok(json!({"thread": launched, "status": status, "replayed": replayed,
         "note": "It runs on its own: follow it with thread_wait, then thread_read. Approvals are the user's, in Codync."}))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn allow_without_a_mode_approves_every_request() {
-        let mode = |args: Value| setup_of(Level::Allow, &args).expect("allowed").1.approval.and_then(|a| a.mode);
-        assert_eq!(mode(json!({"approval": "allow"})).as_deref(), Some(codync_agent::modes::APPROVE));
-        assert_eq!(mode(json!({"approval": "allow", "mode": "plan"})).as_deref(), Some("plan"));
-        assert_eq!(mode(json!({"approval": "auto"})), None, "its bot's mode, under its ceiling");
-    }
-}

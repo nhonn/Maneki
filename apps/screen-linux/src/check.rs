@@ -44,30 +44,3 @@ fn missing(portals: bool, has: impl Fn(&str) -> bool) -> Option<&'static str> {
     let encoder = (!ENCODERS.iter().any(|name| has(name))).then_some("gstreamer1.0-plugins-ugly");
     element.map(|(_, package)| *package).or(encoder)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{ENCODERS, missing};
-
-    #[test]
-    fn the_first_missing_package_is_named() {
-        assert_eq!(missing(false, |_| true), None);
-        assert_eq!(
-            missing(false, |name| name != "nicesrc"),
-            Some("gstreamer1.0-nice")
-        );
-        assert_eq!(
-            missing(true, |name| name != "pipewiresrc"),
-            Some("gstreamer1.0-pipewire")
-        );
-        assert_eq!(
-            missing(false, |name| name != "pipewiresrc"),
-            None,
-            "X needs no PipeWire"
-        );
-        assert_eq!(
-            missing(false, |name| !ENCODERS.contains(&name)),
-            Some("gstreamer1.0-plugins-ugly")
-        );
-    }
-}

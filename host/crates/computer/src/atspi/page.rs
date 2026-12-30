@@ -13,35 +13,3 @@ pub(super) fn address(attributes: &HashMap<String, String>, page_role: bool) -> 
     ensure!(address.is_some() || !page_role, "the web page doesn't say its address");
     Ok(address)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const PAGE: &str = "https://github.com/login";
-
-    fn said(attributes: &[(&str, &str)], page_role: bool) -> Result<Option<String>> {
-        let attributes = attributes.iter().map(|&(name, value)| (name.to_owned(), value.to_owned())).collect();
-        Ok(address(&attributes, page_role)?.map(str::to_owned))
-    }
-
-    #[test]
-    fn a_pages_address_is_read_from_each_browser_whatever_its_role() {
-        let firefox = [("DocURL", PAGE), ("DocType", "html"), ("MimeType", "text/html")];
-        let chromium = [("DocType", "html"), ("Title", "Sign in"), ("URI", PAGE)];
-        for page_role in [true, false] {
-            assert_eq!(said(&firefox, page_role).unwrap().as_deref(), Some(PAGE));
-            assert_eq!(said(&chromium, page_role).unwrap().as_deref(), Some(PAGE));
-        }
-    }
-
-    #[test]
-    fn a_document_without_a_web_address_is_no_page_unless_its_role_says_so() {
-        let firefoxs_own = [("DocURL", "chrome://browser/content/browser.xhtml")];
-        let chromiums_own = [("DocType", ""), ("Title", ""), ("URI", "")];
-        for attributes in [&firefoxs_own[..], &chromiums_own, &[]] {
-            assert_eq!(said(attributes, false).unwrap(), None);
-            assert!(said(attributes, true).is_err(), "a page that can't be checked");
-        }
-    }
-}

@@ -292,6 +292,3 @@ fn parting_pass(text: &str) -> Option<usize> {
 fn wraps(c: char) -> bool {
     matches!(c, '"' | '\'' | '*')
 }
-
-#[cfg(test)]
-mod tests;

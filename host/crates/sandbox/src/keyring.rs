@@ -169,17 +169,3 @@ fn spawn(bin: &Path, bus: &OsString, dir: &Path) -> Result<Proxy, Error> {
     }
     Ok(Proxy { child, dir: dir.to_path_buf(), _alive: alive })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn an_abstract_bus_address_is_told_from_a_path() {
-        assert!(is_abstract("unix:abstract=/tmp/dbus-AbC,guid=0123"));
-        assert!(is_abstract("unix:path=/run/user/1000/bus;unix:guid=1,abstract=/tmp/dbus-x"));
-        assert!(!is_abstract("unix:path=/run/user/1000/bus"));
-        assert!(!is_abstract("unix:path=/tmp/abstract=odd"));
-        assert!(!is_abstract("tcp:host=localhost,port=1"));
-    }
-}

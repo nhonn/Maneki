@@ -334,8 +334,7 @@ Right-click still copies a selection. The phones keep Copy in the long-press men
   scrolling and wait for any active touch to finish before applying a deferred bottom follow.
   They move the list inside SwiftUI's update (in step with the keyboard's animation) without
   laying out its rows there: the rows follow in the next layout pass. Laying them out inside the
-  update re-entered UIKit's layout, which crashed or froze long chats. `apps/maestro/chat-keyboard.yaml`
-  opens and closes the keyboard over a long chat on both phones, at its end and scrolled up.
+  update re-entered UIKit's layout, which crashed or froze long chats.
   Android already follows viewport/padding changes; desktop observes transcript resizing, and
   the terminal renders its bottom-relative scroll position without a software keyboard.
 - The iPhone's "Jump to latest" is the native circular Liquid Glass button. Android and Electron
@@ -355,7 +354,7 @@ Right-click still copies a selection. The phones keep Copy in the long-press men
   Earlier messages load once the top of the chat is on screen: rows the phone already stored come
   first, then a page from the computer, and the window grows by 200 messages each time. It stops at
   3,000 messages or a per-chat memory budget (tool-heavy chats sooner); the iPhone pages to the
-  first message. `apps/maestro/history.yaml` scrolls a long chat back to its first message on both phones.
+  first message.
 - What keeps a phone's chat still and quick as it scrolls: [smooth scrolling](chat-messages/smooth-scrolling.md).
 - The terminal UI lists the same messages; its steps line goes under the turn's last message.
 

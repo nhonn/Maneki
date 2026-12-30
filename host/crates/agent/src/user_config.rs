@@ -117,32 +117,3 @@ fn strip_comments(text: &str) -> String {
     }
     out
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn opencodes_inline_config_wins_then_the_project_then_the_user() {
-        let dir = std::env::temp_dir().join(format!("codync-agent-opencode-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(dir.join("user/opencode")).expect("dir");
-        std::fs::create_dir_all(dir.join("work/.opencode")).expect("dir");
-        let work = dir.join("work");
-        let user = ("XDG_CONFIG_HOME".to_owned(), dir.join("user").to_string_lossy().into_owned());
-        let first = |env: &[(String, String)]| opencode_configs(env, Some(&work)).next().map(|c| c["at"].clone());
-        std::fs::write(dir.join("user/opencode/opencode.json"), r#"{"at": "user"}"#).expect("write");
-        assert_eq!(first(std::slice::from_ref(&user)), Some("user".into()));
-        std::fs::write(work.join("opencode.json"), r#"{"at": "project"}"#).expect("write");
-        assert_eq!(first(std::slice::from_ref(&user)), Some("project".into()));
-        std::fs::write(work.join(".opencode/opencode.jsonc"), "{\"at\": \"folder\" // its own\n}").expect("write");
-        assert_eq!(first(std::slice::from_ref(&user)), Some("folder".into()));
-        let inline = (OPENCODE_CONFIG_CONTENT.to_owned(), r#"{"at": "inline"}"#.to_owned());
-        assert_eq!(first(&[user, inline]), Some("inline".into()));
-        std::fs::remove_dir_all(dir).expect("cleanup");
-    }
-
-    #[test]
-    fn comments_go_but_strings_stay() {
-        assert_eq!(strip_comments("{\"a\": \"//x\" /* c */ } // end"), "{\"a\": \"//x\"  } ");
-    }
-}

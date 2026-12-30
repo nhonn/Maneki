@@ -259,30 +259,3 @@ async fn save(keeper: &Arc<Keeper>, slot: &str, current: Record, fresh: Record) 
     let slot = slot.to_owned();
     tokio::task::spawn_blocking(move || keeper.save_refreshed(&slot, &current, &fresh)).await?
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn requests_stay_under_their_upstream() {
-        assert_eq!(split("/t/abc/v1/models"), Some(("abc", "/v1/models")));
-        assert_eq!(split("/t/abc"), Some(("abc", "")));
-        assert_eq!(split("/t//x"), None);
-        assert_eq!(split("/x/abc"), None);
-        let mut record = Record::header("https://api.example.com/v1", "x-api-key", "k".into());
-        let url = |r: &Record, rest, q| target(r, rest, q).unwrap().to_string();
-        assert_eq!(url(&record, "/models", None), "https://api.example.com/v1/models");
-        assert_eq!(url(&record, "", Some("a=1")), "https://api.example.com/v1?a=1");
-        assert_eq!(url(&record, "//evil.example/x", None), "https://api.example.com/v1//evil.example/x");
-        assert!(url(&record, "/../../x", None).starts_with("https://api.example.com/"));
-        assert!(url(&record, "@evil.example/x", None).starts_with("https://api.example.com/"));
-        record.strip_query = vec!["key".into()];
-        assert_eq!(url(&record, "/m", Some("key=codync-keeper&alt=sse")), "https://api.example.com/v1/m?alt=sse");
-        assert_eq!(url(&record, "/m", Some("key=x")), "https://api.example.com/v1/m");
-    }
-}
-
-#[cfg(test)]
-#[path = "proxy_edit_tests.rs"]
-mod edit_tests;

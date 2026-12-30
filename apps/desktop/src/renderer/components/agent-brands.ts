@@ -25,7 +25,7 @@ const brands: Record<string, AgentBrand> = {
 }
 
 /** Logos that are pictures in their own colors, drawn as they are, not masked (iOS: an asset rendered as original;
- * Android: `agentIconIsColor`). A test checks this is exactly the logos with a fill other than black or white. */
+ * Android: `agentIconIsColor`). Keep this exactly the logos with a fill other than black or white. */
 export const pictures: ReadonlySet<string> = new Set(['codebuddy-code', 'doubao', 'workbuddy'])
 
 export const isAgentPicture = (registry: string | null | undefined) => !!registry && pictures.has(registry)

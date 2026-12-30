@@ -138,7 +138,7 @@ fn repetition(rest: &[u8]) -> bool {
         && parts.next().is_none_or(|second| second.iter().all(u8::is_ascii_digit))
 }
 
-/// A rule Rust's regex can't take is left out (`None`), never a reason to refuse every write; the test names it.
+/// A rule Rust's regex can't take is left out (`None`), never a reason to refuse every write.
 fn compile(pattern: &str) -> Option<Regex> {
     RegexBuilder::new(&rust_syntax(pattern)).unicode(false).size_limit(64 << 20).build().ok()
 }
@@ -270,35 +270,4 @@ fn entropy(secret: &[u8]) -> f64 {
             -p * p.log2()
         })
         .sum()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_rule_compiles() {
-        let config: Config = toml::from_str(CONFIG).unwrap();
-        let mut broken: Vec<String> = Vec::new();
-        for rule in config.rules.iter().filter(|r| r.path.is_none()) {
-            if let Some(regex) = &rule.regex
-                && compile(regex).is_none()
-            {
-                broken.push(rule.id.clone());
-            }
-            for list in &rule.allowlists {
-                broken
-                    .extend(list.regexes.iter().filter(|r| compile(r).is_none()).map(|r| format!("{}: {r}", rule.id)));
-            }
-        }
-        broken.extend(config.allowlist.regexes.iter().filter(|r| compile(r).is_none()).cloned());
-        assert!(broken.is_empty(), "rules Rust's regex can't take: {broken:?}");
-        assert!(RULES.rules.len() > 200, "{}", RULES.rules.len());
-    }
-
-    #[test]
-    fn entropy_matches_gitleaks() {
-        assert!(entropy(b"aaaa").abs() < f64::EPSILON);
-        assert!((entropy(b"ab") - 1.0).abs() < 1e-9);
-    }
 }

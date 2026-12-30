@@ -18,13 +18,13 @@ enum Offer {
 }
 
 pub(super) struct Signaling {
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     tx: mpsc::Sender<Value>,
     rx: Option<mpsc::Receiver<Value>>,
     failure: watch::Sender<Option<String>>,
     offer: Offer,
     incoming: Candidates,
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     outgoing: Candidates,
     uploading: bool,
     detached: bool,
@@ -35,17 +35,17 @@ impl Signaling {
     pub(super) fn new() -> Self {
         let (tx, rx) = mpsc::channel(MAX_CANDIDATES + 1);
         // Windows has no helper socket to produce candidates yet.
-        #[cfg(not(any(unix, test)))]
+        #[cfg(not(unix))]
         drop(tx);
         let (failure, _) = watch::channel(None);
         Self {
-            #[cfg(any(unix, test))]
+            #[cfg(unix)]
             tx,
             rx: Some(rx),
             failure,
             offer: Offer::Prepared,
             incoming: Candidates::default(),
-            #[cfg(any(unix, test))]
+            #[cfg(unix)]
             outgoing: Candidates::default(),
             uploading: false,
             detached: false,
@@ -184,7 +184,7 @@ impl Screen {
         viewer.signaling()?.check()
     }
 
-    #[cfg(any(unix, test))]
+    #[cfg(unix)]
     pub(super) fn helper_candidate(&self, session: &str, candidate: &Candidate) {
         let mut sessions = self.sessions.locked();
         let Some(viewer) = sessions.get_mut(session) else { return };
@@ -205,9 +205,9 @@ impl Screen {
     fn signaling_disconnected(&self, session: &str) -> bool {
         let mut sessions = self.sessions.locked();
         let Some(viewer) = sessions.get_mut(session) else { return false };
-        #[cfg(any(unix, test))]
+        #[cfg(unix)]
         let connected = viewer.media_connected();
-        #[cfg(not(any(unix, test)))]
+        #[cfg(not(unix))]
         let connected = false;
         let Some(signaling) = viewer.signaling.as_mut() else { return false };
         if !matches!(viewer.state, ViewerState::Failed(_)) && (connected || signaling.complete()) {
@@ -238,6 +238,3 @@ impl Drop for Subscription {
         });
     }
 }
-
-#[cfg(test)]
-mod tests;

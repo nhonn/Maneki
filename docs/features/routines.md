@@ -359,37 +359,6 @@ inactivity auto-pause. The Apple UI
 uses Codync's shared native controls. This is not a verified complete one-to-one
 reconstruction of every Grok Bot routine behavior.
 
-## Validation
-
-`host/tests/work_e2e.rs` covers a run as a task (its message in the chat, `(pass)`, progress, stop, try again, a
-restart). Every suite below runs its routines in the box, as every bot does.
-`host/tests/routines_e2e.rs` starts isolated hosts and deterministic ACP agents,
-checks real scheduled execution, webhook credentials, delivery deduplication,
-pause/delete/edit while queued, crash recovery in the same session, unsupported
-session recovery, hung-agent timeout, recurring work after failure, single-host
-ownership, silent completion (a reply that ends with `(pass)`), and the advertised routine MCP server (including key
-rotation). `host/tests/routine_retry_e2e.rs` checks a webhook run that failed before
-acting waiting 1 minute with its event (and running at once on a test run), and one
-that acted waiting for `retryRoutineRun`, which reuses the event once. It also checks that an outcome owed to a deleted
-chat is settled (by the delete, or at the next start) and that a notice the database refuses is posted later, while
-other chats get theirs.
-`host/tests/routine_unread_e2e.rs` checks that a routine result counts one unread in the
-chat, that `markRead` clears it once the run has released its session, and that a
-follow-up reply counts once again when it is final. `host/tests/agent_resources_e2e.rs`
-checks that runs on an agent that can't close sessions (Cursor), whose close fails or that
-only resumes sessions leave no MCP server behind, one in a process group of its own
-included, while the chat keeps its session. Unit tests cover
-the retry ladder, a queued scheduled fire standing in for the retry, paused routines,
-keeping only the latest failure's event, the user retry's busy/paused refusals and
-deleting the routine (`routines/retry.rs`), waiting retries vs. Stop, the tick and a
-scheduled fire (`routines/runner.rs`), timezone calculation, invalid schedules, event filters,
-persistence, pause/resume, bot ownership, bearer/HMAC checks, GitHub event mapping and
-the relay's hook registration, acks and retries. `cloud/test/hooks.test.ts` covers the
-edge checks, queue limits, deduplication, ordering, retry and expiry; the cloud e2e
-(`npm run e2e`, step 5b) delivers through a real Cloudflare Worker and host, including a signed
-GitHub delivery queued while the host was down. Swift tests cover the wire model and
-transcript links.
-
 ## Public webhook ingress without a fixed IP
 
 Research checked on 2026-09-26: [OpenClaw](https://docs.openclaw.ai/cli/webhooks)
@@ -445,12 +414,4 @@ retain their absolute timestamp: five-field cron has no year or run-count guard.
 Webhook/event triggers remain event-driven. These paths are intentionally not
 misrepresented as cron. The host must still be running and awake.
 
-Rust regression tests cover default cron creation, preset round trips, arbitrary
-minute selection, timezone validation, custom expression preservation, existing
-interval and expired one-shot preservation, and next occurrences across month
-boundaries, plus the croner 3 forms that still read, the forms croner 5 rejects with their categories, DST in
-`America/New_York` and `Asia/Taipei` (`schedule.rs`), and the start-up pause with its notice (`tests.rs`). The
-desktop's `e2e/routine-cron.spec.ts` saves and edits a custom cron and checks its next run and a refused cron. An
-isolated HTTP integration test previews, saves and reloads the same
-form and verifies direct saves reject invalid drafts. Swift tests cover wire DTO
-decoding and millisecond date binding; there is no Swift cron implementation.
+There is no Swift cron implementation.

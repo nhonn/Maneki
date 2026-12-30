@@ -35,16 +35,16 @@ are Claude Code's own behavior; the adapter is ours, so a defect of the adapter 
 
 ## Contents
 
-- [What the upstream check runs](#what-the-upstream-check-runs)
+- [What the upstream check ran](#what-the-upstream-check-ran)
 - [Subagents](#subagents)
 - [Background work](#background-work)
 - [Prompt cache across a reopen](#prompt-cache-across-a-reopen)
 - [Fork](#fork)
 
-## What the upstream check runs
+## What the upstream check ran
 
-The daily [upstream check](../guides/test-stack/upstream-agents.md) runs Claude Code with aimock as its model, through
-every scenario in `tools/agent-upstream/scenarios.mjs`, so a release that changes one of the rows above fails it:
+The upstream check (removed on 2026-12-29) ran Claude Code with aimock as its model through these scenarios, which
+are worth walking again when one of the rows above is in doubt:
 
 - The interrupt row: `stop-hook` (a `UserPromptSubmit` hook in the check's home holds the message), `stop-early`
   (Stop right after sending) and `stop-queued` (a steered message behind the running one), next to `stop-tool` and

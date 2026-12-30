@@ -7,7 +7,7 @@ An agent pays for every line it opens, so a page is one subject that somebody re
 
 ## The shape
 
-1. **A description first.** Every page opens with frontmatter whose `description:` says when to read it: "Read when …", "Read before …", on one line of 100 tokens at most. Name the task or the symptom, not the topic: "Read when a spec passes here and fails on CI", not "About flaky specs".
+1. **A description first.** Every page opens with frontmatter whose `description:` says when to read it: "Read when …", "Read before …", on one line of 100 tokens at most. Name the task or the symptom, not the topic: "Read when a red check looks like a download's fault", not "About CI".
 2. **Under 5,000 tokens and 500 lines**, frontmatter included. The lint estimates: four characters are a token, a Chinese, Japanese or Korean one is a token by itself.
 3. **A limit is not a target.** Short is fine. Split a page when it holds subjects that are read apart or is about to pass a limit, never to make it smaller, and never pad one.
 4. **A bigger subject is an overview and one level of detail pages.** `guides/x.md` says what it is and what everyone needs, and links every detail page, `guides/x/<topic>.md`, with when to read it. A detail page has no pages below it. The overview keeps its path when a page is split, so links to it go on working.
@@ -44,7 +44,7 @@ Move the text, don't rewrite it. Cut only what is stale or said elsewhere, and l
 - Implemented behavior in the present tense. Label proposals and unverified deployment steps.
 - One explanation per topic, linked from the others. Link to source for schemas and APIs instead of copying them.
 - Lowercase kebab-case file names, relative links. A source path in backticks is relative to the repository root.
-- What was verified and what wasn't. An old test report or audit is not a current pass.
+- What was verified and what wasn't. An old report or audit is not a current pass.
 - No private prompts or chat excerpts ([lint rules](clean-code/lint-rules.md)).
 - Figures go in `docs/images/`, generated pictures and logs in `build/`; `docs/screenshots/` is frozen.
 

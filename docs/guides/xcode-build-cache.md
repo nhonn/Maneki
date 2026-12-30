@@ -9,7 +9,7 @@ Every Apple build from the command line goes through `tools/xcodebuild.sh`. It t
 ```sh
 tools/xcodebuild.sh build -project apps/Codync.xcodeproj -scheme "iOS Dev" -configuration DevDebug \
   -derivedDataPath build/dd -destination 'generic/platform=iOS Simulator'
-cd apps/ios/Kit && ../../../tools/xcodebuild.sh test -scheme CodyncKit-Package -derivedDataPath ../../../build/dd \
+cd apps/ios/Kit && ../../../tools/xcodebuild.sh build -scheme CodyncKit-Package -derivedDataPath ../../../build/dd \
   -destination 'platform=iOS Simulator,id=<sim-id>'
 ```
 
@@ -28,7 +28,7 @@ It also trusts the package plugins we reviewed first; a build that stops at `Val
 - Only compile jobs are cached. Linking, signing, asset catalogs, scripts and the SwiftPM fetch run every time, and files a branch changed (and what depends on them) compile again.
 - The CAS is capped at 40 GB (`COMPILATION_CACHE_LIMIT_SIZE`, `CODYNC_CAS_LIMIT` overrides); Xcode prunes it after a build.
 - Debug info holds the mapped paths (`/^wt/…`), so lldb in a cached build may need `settings set target.source-map /^wt <checkout>` to show sources.
-- `#file` / `#filePath` hold the mapped paths too (`/^src/Tests/…` in the Kit package), so a test can't find a file through them: it ships the file as a test resource (`resources:` in `Package.swift`; one kept elsewhere in the repo is a symlink declared with `.process`, which copies the file it points to, while `.copy` copies the link itself) and reads it through `Bundle.module`.
+- `#file` / `#filePath` hold the mapped paths too (`/^src/Sources/…` in the Kit package), so code can't find a file through them.
 - A checkout under `/tmp` misses part of the cache: Xcode writes `/private/tmp` as `/tmp`, which the root mapping doesn't match. Worktrees live in `.claude/worktrees/`.
 
 ## Checking it

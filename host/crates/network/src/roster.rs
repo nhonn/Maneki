@@ -503,6 +503,3 @@ pub fn root_from_code(code: &str) -> Result<SecretKey> {
         .ok_or_else(|| anyhow!("a recovery code is 64 hex characters"))?;
     Ok(SecretKey::from_bytes(&bytes))
 }
-
-#[cfg(test)]
-mod tests;

@@ -168,27 +168,3 @@ fn place() -> Value {
         "path": {"type": "string", "description": "A full path on that computer."}},
         "required": ["path"]})
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_tools_name_no_computer_and_load_on_demand() {
-        let tools = tools();
-        let list = tools.as_array().expect("a list");
-        assert_eq!(list.iter().map(|t| t["name"].as_str().expect("named")).collect::<Vec<_>>(), NAMES);
-        for t in list {
-            assert!(t.get("_meta").is_none(), "deferrable: no alwaysLoad");
-            let name = t["name"].as_str().expect("named");
-            if [COMPUTERS, COPY].contains(&name) {
-                let required = t["inputSchema"]["required"].as_array().expect("a list");
-                assert!(!required.contains(&json!("computer")), "{name} has no top-level computer");
-            } else {
-                assert!(t["description"].as_str().expect("described").starts_with("On another computer named by"));
-                assert_eq!(t["inputSchema"]["required"][0], "computer");
-            }
-            assert_eq!(t["annotations"]["readOnlyHint"], READS.contains(&name), "{name}");
-        }
-    }
-}

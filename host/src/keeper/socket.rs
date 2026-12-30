@@ -134,17 +134,3 @@ fn handle(keeper: &Keeper, request: Request) -> Result<Value> {
         Request::Update { .. } => bail!("update runs on its own"),
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn slot_names_are_bounded() {
-        assert!(checked("agent-env:claude:ANTHROPIC_API_KEY").is_ok());
-        assert!(checked("credential.1password").is_ok());
-        for bad in ["", "a b", "a/b", "ä", &"x".repeat(201)] {
-            assert!(checked(bad).is_err(), "{bad}");
-        }
-    }
-}

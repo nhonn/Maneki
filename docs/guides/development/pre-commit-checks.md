@@ -6,34 +6,15 @@ description: Read when you ask what CI runs on a pull request and why.
 
 ## Pre-commit checks
 
-There are no git hooks and no Claude Code hooks: nothing runs on a commit or a push. CI runs clippy, tests and builds on the pull request. Locally, run only the tests of
-what you're changing. Each part has its workflow in `.github/workflows/`, picked by the paths the PR touches:
-`host.yml`, `release-desktop.yml` (desktop typecheck, lint and tests, the [interface catalogs'](../localization.md#what-is-checked) among them), `cloud.yml` (cloud, relay, private-relay, discord), `screen-linux.yml`,
-`screen-macos.yml`, `speech-macos.yml`, `desktop-e2e.yml` (on Linux for a PR into `dev`, and on Windows when it touches Windows: [Windows in CI](../test-stack/desktop.md#windows-in-ci)); on a PR into `dev`, `desktop-e2e.yml`, `agent-upstream.yml` and `host.yml`'s test suite (its `lint` job, formatting and clippy, runs on every push) run only on its [final run](../pr-loops.md#the-outer-loop-final-gate), once its reviews are settled; `macos-tool-tests.yml` (the dev leftovers cleanup), the macOS-only ones on the release PR into `main` alone ([macOS only on release PRs](../test-stack/ci-jobs.md#macos-only-on-release-pull-requests)); `repo-lint.yml`,
-`tool-tests.yml` (every `tools/` self-check, the agent workflows' included, the user
-manual, and on a PR into `main` the [length of the store notes](phone-releases.md#store-notes)) and `security.yml` (the [security scanners](../security-check.md#tools) on what the PR adds) run on every PR, and `prove.yml` on a `fix:` PR into `dev` ([the Prove check](../test-stack/ci-jobs.md#the-prove-check)). The iPhone's macOS jobs, `kit.yml` (SwiftLint, the [package plugin check](../dependency-updates.md#package-plugins) and the Kit tests) and `ios-e2e.yml` (every
-Maestro flow on 5 simulators, the reconnect test), run only on the release PR into `main`, where `tools/pr-gate.py`
-requires them, and every night ([phones in CI](../test-stack/phones-in-ci.md), [why not on a PR into `dev`](../test-stack/ci-jobs.md#accepted-the-iphones-unit-tests-dont-hold-a-pull-request-into-dev)). `host.yml` and `release-desktop.yml` also run for changes to the interface catalogs
-(`apps/ios/Kit/Sources/CodyncKit/Resources/Languages/`) and What's new announcements
-(`apps/ios/Kit/Sources/CodyncUI/Resources/Announcements/`), and `release-desktop.yml` and `desktop-e2e.yml` for the
-[artifact page script](../../features/artifacts/page-script.md).
+There are no git hooks and no Claude Code hooks: nothing runs on a commit or a push. CI runs clippy, lint and builds on the pull request, and [no tests](../walking-a-change.md). Locally, build and lint only what you're changing. Each part has its workflow in `.github/workflows/`, picked by the paths the PR touches:
 
-CI on a pull request: the host runs `cargo nextest run` with retries (a test that passes only on a
-retry shows as FLAKY), iOS Kit retries a failing test up to twice (in the same process, and with Xcode
-26 the whole test bundle with it, so a test clears what its stubs keep in statics before it starts; a
-name under *Failing tests* that the result summary doesn't count passed at first and failed only when
-repeated), Android builds the minified release
-APK only after a change lands on `dev` or `main`, and the desktop installers are built only when a PR
-touches what they're made from (`src/main`, `src/preload`, `src/shared`, build config, tools,
-resources, dependencies, `apps/shared/Config`, `apps/screen-macos`, `packaging/`) or targets `main`; every desktop PR still typechecks, tests and builds. A PR into `dev` runs no macOS job: the macOS ones wait for the release PR into `main` ([macOS only on release pull requests](../test-stack/ci-jobs.md#macos-only-on-release-pull-requests)).
-Pull requests only restore the Rust caches (the host tests, the desktop e2e host): `rust-cache.yml`
-saves them on `dev` when `host/Cargo.lock`, a `Cargo.toml` or the toolchain changes, so every PR into `dev`
-starts from `dev`'s dependencies instead of filling the repository's 10 GB cache limit with its own copy
-(rust-cache saves nothing while its key exists; after GitHub evicts a cache unread for 7 days,
-`gh workflow run rust-cache.yml --ref dev` saves it again). A release PR into `main` can't read
-`dev`'s: it reads the host tests' cache `rust-cache.yml` saves on `main` too, and the desktop e2e host the
-nightly run saves there. The desktop e2e builds its host once
-and runs the specs in two shards ([in CI](../test-stack/desktop.md#desktop-e2e-in-ci)). Superseded runs of the same PR are cancelled.
+- `host.yml` (formatting, clippy), `release-desktop.yml` (desktop typecheck and lint, the [interface catalogs'](../localization.md#what-is-checked) among them, and the installers), `cloud.yml` (cloud, relay, private-relay, discord), `screen-linux.yml`. `host.yml` and `release-desktop.yml` also run for changes to the interface catalogs (`apps/ios/Kit/Sources/CodyncKit/Resources/Languages/`) and What's new announcements (`apps/ios/Kit/Sources/CodyncUI/Resources/Announcements/`).
+- On every PR: `repo-lint.yml`, `repo-checks.yml` (media outside the asset folders, the user manual, and on a PR into `main` the [length of the store notes](phone-releases.md#store-notes)) and `security.yml` (the [security scanners](../security-check.md#tools) on what the PR adds).
+- Only on the release PR into `main`: `kit.yml` (SwiftLint, the [package plugin check](../dependency-updates.md#package-plugins) and the iPhone package's build), which `tools/pr-gate.py` requires there, `screen-macos.yml` and `speech-macos.yml` ([macOS only on release PRs](../ci-jobs.md#macos-only-on-release-pull-requests)).
+
+The desktop installers are built only when a PR touches what they're made from (`src/main`, `src/preload`, `src/shared`, build config, tools, resources, dependencies, `apps/shared/Config`, `apps/screen-macos`, `packaging/`) or targets `main`; every desktop PR still typechecks and lints.
+
+Pull requests only restore the Rust cache: `rust-cache.yml` saves it on `dev` when `host/Cargo.lock`, a `Cargo.toml` or the toolchain changes, so every PR into `dev` starts from `dev`'s dependencies instead of filling the repository's 10 GB cache limit with its own copy (rust-cache saves nothing while its key exists; after GitHub evicts a cache unread for 7 days, `gh workflow run rust-cache.yml --ref dev` saves it again). A release PR into `main` can't read `dev`'s: it reads the one saved on `main`. Superseded runs of the same PR are cancelled.
 
 CI doesn't use sccache. Measured against rust-cache restored from `dev` (PR #759, December 2026), sccache on
 the GitHub Actions cache (`SCCACHE_GHA_ENABLED`, `RUSTC_WRAPPER=sccache`) was slower on every build of the re-run

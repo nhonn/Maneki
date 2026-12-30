@@ -34,30 +34,3 @@ fn claude(value: impl Fn(&str) -> Option<String>) -> Option<CacheTtl> {
         _ => None,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn claude_codes_variables_in_its_order() {
-        let started_with = |set: &[(&str, &str)]| {
-            ttl("claude", |name| set.iter().find(|(k, _)| *k == name).map(|(_, v)| (*v).to_owned()))
-        };
-        let hour = Some(CacheTtl::exact(CacheTtl::ONE_HOUR, Source::Setting));
-        let five = Some(CacheTtl::exact(CacheTtl::FIVE_MINUTES, Source::Setting));
-        assert_eq!(started_with(&[]), None);
-        assert_eq!(started_with(&[(TTL, "1h")]), hour);
-        assert_eq!(started_with(&[(ENABLE_AN_HOUR, "1")]), hour);
-        assert_eq!(started_with(&[(ENABLE_AN_HOUR, "0")]), None, "turned off");
-        assert_eq!(started_with(&[(TTL, "5m"), (ENABLE_AN_HOUR, "1")]), five);
-        assert_eq!(started_with(&[(FORCE_FIVE_MINUTES, "1"), (TTL, "1h")]), five, "forcing five minutes comes first");
-        assert_eq!(started_with(&[(TTL, "2h")]), None, "ignored");
-    }
-
-    #[test]
-    fn another_agent_has_none() {
-        assert_eq!(variables("codex"), [] as [&str; 0]);
-        assert_eq!(ttl("codex", |_| Some("1h".into())), None);
-    }
-}

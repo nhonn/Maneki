@@ -21,10 +21,7 @@ use tokio::sync::mpsc;
 use tokio::time::Instant;
 
 /// How long a side question's card waits for the user before it expires.
-#[cfg(not(test))]
 pub(crate) const WAIT: std::time::Duration = std::time::Duration::from_mins(10);
-#[cfg(test)]
-pub(crate) const WAIT: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// A press on a card: its entry id and the option picked (`None`: dismissed).
 type Pick = (String, Option<String>);

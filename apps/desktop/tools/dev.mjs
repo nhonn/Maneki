@@ -5,8 +5,8 @@
 // Codync Dev from a worktree, --sandbox runs a sandbox from the main checkout, --name <name> runs
 // the sandbox of that name, --cloud lets the sandbox use the dev cloud, --local-cloud gives it its own
 // local cloud (the default on a branch that changes cloud/: local-cloud.mjs), --cdp opens the
-// DevTools protocol on the sandbox port + 10000, gives the host the stand-in agent CLIs and keeps
-// the app's windows off the screen (--headed shows them), --onboarding shows the welcome flow (a
+// DevTools protocol on the sandbox port + 10000, lets the host start no real agent and keeps the
+// app's windows off the screen (--headed shows them), --onboarding shows the welcome flow (a
 // sandbox starts past it), --list shows every sandbox (and Clerk test accounts no sandbox here owns),
 // --prune --name <name> stops just that sandbox and its iPhone simulator, keeping data.
 // --prune alone first cleans up merged worktrees, what removals cut short left, what removed worktrees left running and
@@ -14,7 +14,7 @@
 // with their Clerk test accounts and test phones, then those ownerless accounts, and exits 1 unless every
 // account is gone (prune.mjs).
 import { spawn, spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
@@ -148,7 +148,7 @@ async function sandbox() {
     fail(`Port ${port} of the sandbox ${name} is in use: another npm run dev runs this sandbox, or an earlier run left its host running. Stop that process, or run another sandbox with --name <name>.`)
   }
   mkdirSync(home, { recursive: true })
-  // Written at every start: `headless` tells the e2e specs whether this run keeps its windows off the screen.
+  // Written at every start: `headless` tells whether this run keeps its windows off the screen.
   const headless = Boolean(flags.cdp) && !flags.headed
   const saveRecord = (hostPid, appGroup) => writeFileSync(recordFile, `${JSON.stringify({ worktree: root, port, headless, hostPid, appGroup }, null, 2)}\n`)
   saveRecord()
@@ -173,35 +173,24 @@ async function sandbox() {
   cloud = await sandboxCloud({ mode, root, home, port }).catch((e) => fail(`Local cloud: ${e.message}`))
   // CODYNC_VAULT: the credential key goes with the sandbox folder, so Keychain neither keeps it nor asks about it.
   const hostEnv = { ...childEnv(), CODYNC_HOME: home, CODYNC_VAULT: 'folder', ...cloud.hostEnv }
-  // A sandbox's screen.sock gets the stand-in screen helper (e2e/screen-helper-stand-in.mjs), never Codync Screen, which
-  // connects only to Codync Dev's own data folder: the sandbox's development host takes an unsigned helper
+  // Codync Screen connects only to Codync Dev's own data folder: a sandbox's development host takes an unsigned helper
   // (host/src/screen/peer.rs). Production hosts ignore this.
   hostEnv.CODYNC_SCREEN_HELPER_UNVERIFIED = '1'
-  // --cdp: the stand-in agent CLIs lead the host's search path, ahead of the login shell's too
-  // (CODYNC_PATH_FIRST), so the specs sign no real agent in (host/tests/fixtures/bin/README.md).
-  // They are scripts: not on Windows.
-  if (flags.cdp && !windows) hostEnv.CODYNC_PATH_FIRST = join(root, 'host/tests/fixtures/bin')
-  // --cdp: the host reads itself online by its own port, so a stand-in agent's failure never waits for this
+  // --cdp: the host reads itself online by its own port, so an agent's failure never waits for this
   // machine's network (host/src/agent/fallback/network.rs).
   if (flags.cdp) hostEnv.CODYNC_NET_PROBE = `127.0.0.1:${port}`
-  // --cdp: the host never reads the plan of this computer's own agent logins, so the usage a spec or flow posts
+  // --cdp: the host never reads the plan of this computer's own agent logins, so the usage posted
   // through Claude's status line is the only reading, whatever this machine's account has used (host/src/usage).
   if (flags.cdp) hostEnv.CODYNC_DEFAULT_LOGIN_USAGE = 'off'
   // --cdp: the host downloads, installs and starts no real agent's registry build or install script, gives no message
-  // to an agent CLI installed on this computer (the stand-ins and a bot's own command only), and notes each refusal in
-  // this file, so the spec or phone flow that tried fails, named by the e2e reporter (e2e/real-agent-guard.ts) or the
-  // flows' runner (tools/maestro-real-agents.mjs; host/crates/agent/src/real_agents.rs). It starts empty, and only a
-  // --cdp sandbox has it: the runner starts no flow on another.
+  // to an agent CLI installed on this computer (a bot's own command, or a program in a folder of CODYNC_PATH_FIRST, only),
+  // and notes each refusal in this file (host/crates/agent/src/real_agents.rs). It starts empty, and only a --cdp
+  // sandbox has it.
   const refusedFile = join(home, 'refused-real-agents.log')
   rmSync(refusedFile, { force: true })
   if (flags.cdp) {
     hostEnv.CODYNC_REFUSE_REAL_AGENTS = refusedFile
     writeFileSync(refusedFile, '')
-  }
-  // --cdp: the spelling dictionary Electron downloads on Linux is there already, so the specs that need its marks don't
-  // wait for this machine's network (e2e/spelling/README.md).
-  if (flags.cdp && process.platform === 'linux') {
-    cpSync(join(desktop, 'e2e/spelling'), join(home, 'desktop/Dictionaries'), { recursive: true })
   }
   const out = openSync(log, 'a')
   hostProcess = spawn(host, ['serve', '--port', String(port)], { env: hostEnv, stdio: ['ignore', out, out] })
@@ -232,7 +221,7 @@ async function sandbox() {
   const appEnv = {
     ...childEnv(), CODYNC_HOME: home, CODYNC_PORT: String(port), ...cloud.appEnv,
     ...(cdp ? { CODYNC_REMOTE_DEBUG: String(cdp) } : {}),
-    // An e2e sandbox keeps its windows off the screen unless asked to show them (src/main/headless.ts).
+    // A driven sandbox keeps its windows off the screen unless asked to show them (src/main/headless.ts).
     ...(headless ? { CODYNC_HEADLESS: '1' } : {}),
     CODYNC_DEV_ONBOARDING: flags.onboarding ? 'reset' : 'skip',
   }

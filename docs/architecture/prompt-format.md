@@ -9,7 +9,7 @@ and renders the result. Claude, GPT/Codex and Gemini all read XML-tagged section
 where outside words start and end, which the older bracket notes (`[Codync: …]`, `[Task]`, `«…»`) didn't.
 
 The rule is checked: `tools/repo-lint.mjs`'s `prompt-format` check fails an old bracket header or quote mark, or a
-Codync tag written by hand, anywhere in the host, its crates or the fake agents in `host/tests/fixtures/` outside
+Codync tag written by hand, anywhere in the host or its crates outside
 `host/src/prompt/` ([lint rules](../guides/clean-code/lint-rules.md)).
 
 ## Writing prompt text
@@ -170,10 +170,6 @@ anyway, so the session starts over from fresh instructions and tools. A thread o
   own rollover (a [handoff](../features/agent-fallback.md)) starts a new session too, its handoff in the first
   message.
 
-The tests: `team_e2e` checks a fork's `systemPrompt` and servers against its source's, `mcp::tests` that every
-chat's `chat` server lists the same tools, `work_e2e` that threads and runs fork the chat, `sandbox::tests` and
-`connector_unavailable_e2e` that a sandboxed session's connector is the chat's listing, started never and keyless.
-
 ## Not tagged, on purpose
 
 - MCP servers' `instructions`, tool descriptions and tool results: the harness frames them itself.
@@ -194,9 +190,7 @@ Moving every prompt over took four changes, all built:
 2. **Built**: the text injected each turn: user messages and replies, the event box, task briefs and reports, thread
    questions and answers, bot requests and replies, group rooms, routines and workflows, takeovers, attachments,
    decision answers, the watchdog, side questions, and the system-prompt sentences that describe them
-   (`Missing::Conversations` tells an existing session the new wording of its own chat's once). The fake agents read
-   tags through one shared `host/tests/fixtures/prompt_tags.py`, which takes the names from `tag.rs` and fails a
-   prompt still in the old format.
+   (`Missing::Conversations` tells an existing session the new wording of its own chat's once).
 3. **Built**: the system prompt's `Label:` paragraphs (now Markdown sections in the tags above), `<bot-profile>`
    (now `bot_profile`), the voice call's background, the one-shot jobs' material, and the crates (`codync-network`'s
    messages, `codync-mem`'s handoff). A session opened before keeps the instructions it has; nothing is told again.

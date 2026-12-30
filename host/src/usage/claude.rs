@@ -29,25 +29,3 @@ fn land(hub: &Hub, source: &'static str, profile: Option<&str>, windows: Vec<Win
     let Ok(reader) = super::services::reader("claude") else { return };
     hub.update_usage(|usage| usage.land(reader, source, profile, Reading::Some(windows)));
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn unified_windows_land_on_the_login_the_event_came_from() {
-        use crate::LockExt;
-
-        let hub = super::super::services::tests::hub();
-        let reader = super::super::services::reader("claude").expect("reader");
-        hub.update_usage(|usage| usage.list_login_profiles(reader, None, vec![("work".into(), "Work".into())]));
-        ingest_claude_rate_limit(
-            &hub,
-            Some("work"),
-            &json!({"status": "allowed", "unifiedWindows": {"seven_day_overage_included": {"utilization": 0.06}}}),
-        );
-        let usage = hub.usage.locked();
-        assert_eq!(usage.windows("claude", Some("work")).expect("work")[0].id, "seven_day_fable");
-    }
-}

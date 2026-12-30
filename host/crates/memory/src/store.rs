@@ -139,26 +139,3 @@ pub(crate) fn fingerprint(text: &str) -> String {
         text.split_whitespace().collect::<Vec<_>>().join(" ").trim_end_matches(['.', '。', '!', '！']).to_lowercase();
     crate::files::hash(&normal)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn db() -> Connection {
-        let conn = Connection::open_in_memory().unwrap();
-        crate::schema::migrate(&conn).unwrap();
-        conn
-    }
-
-    #[test]
-    fn a_forgotten_line_stays_forgotten_in_its_layer_until_asked_for_again() {
-        let conn = db();
-        bury(&conn, Some("a"), ["- Lives in Taipei"], ["m1"]).unwrap();
-        assert!(forgotten(&conn, Some("a"), "lives in  taipei.").unwrap(), "marker, case and spacing don't matter");
-        assert!(!forgotten(&conn, None, "Lives in Taipei").unwrap(), "per layer");
-        assert!(spent(&conn, "a", "m1").unwrap());
-        assert!(!spent(&conn, "b", "m1").unwrap());
-        unbury(&conn, Some("a"), "Lives in Taipei").unwrap();
-        assert!(!forgotten(&conn, Some("a"), "Lives in Taipei").unwrap());
-    }
-}

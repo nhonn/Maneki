@@ -41,4 +41,3 @@ So a five-minute cache, compacted only as a turn comes back, brings one in a thr
 
 - Savings: [measured](../../reference/prompt-caches.md#held-against-real-use).
 - PostHog: `rebase` with `via: in_place` (`jobs_lost`), and `thread_background` with `outcome: lost`.
-- Tests: `in_place_tests.rs`, `host/tests/compaction_e2e.rs`, and on the real Claude Code `compact-beside` of the [upstream check](../../guides/test-stack/upstream-agents.md).

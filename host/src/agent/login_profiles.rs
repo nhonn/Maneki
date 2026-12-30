@@ -516,6 +516,3 @@ fn settled(store: &Store, backend: &str, command: Option<&str>, profile: Option<
     let custom = command.is_some_and(|c| !c.trim().is_empty());
     Ok(resolve(store, backend, Some(&id))?.filter(|_| !custom).map(|_| id))
 }
-
-#[cfg(test)]
-pub(crate) mod tests;

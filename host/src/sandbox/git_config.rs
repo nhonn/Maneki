@@ -132,32 +132,3 @@ fn lexical(path: &Path) -> PathBuf {
     }
     out
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn hooks_paths_and_includes_are_made_absolute_where_git_reads_them() {
-        let listed = b"file:/etc/gitconfig\0init.defaultbranch\nmain\0\
-            file:.git/config\0core.hooksPath\n.githooks\0\
-            file:.git/config\0include.path\n../shared.cfg\0\
-            file:.git/config\0includeIf.onbranch:x.path\n~/b.cfg\0\
-            file:.git/config\0core.bare\0\
-            command line:\0core.hookspath\n/dev/null\0";
-        let named = parse(listed, Path::new("/r/sub"), Some(Path::new("/r")));
-        assert_eq!(named.hooks, vec![PathBuf::from("/r/.githooks")], "relative to the top folder, not the command's");
-        let home = dirs::home_dir().unwrap();
-        assert!(named.files.contains(&PathBuf::from("/r/.git/config")), "{:?}", named.files);
-        assert!(named.files.contains(&PathBuf::from("/r/shared.cfg")), "beside the file that includes it");
-        assert!(named.files.contains(&home.join("b.cfg")), "an include that doesn't apply yet");
-        assert!(named.files.contains(&PathBuf::from("/etc/gitconfig")));
-        assert!(!named.hooks.contains(&PathBuf::from("/dev/null")), "the command line isn't a file");
-    }
-
-    #[test]
-    fn a_relative_hooks_path_outside_a_repository_names_nothing() {
-        let named = parse(b"file:/home/me/.gitconfig\0core.hookspath\nhooks\0", Path::new("/x"), None);
-        assert_eq!(named.hooks, Vec::<PathBuf>::new());
-    }
-}

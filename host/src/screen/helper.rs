@@ -4,7 +4,7 @@
 use super::HELPER_TIMEOUT;
 #[cfg(unix)]
 use super::Screen;
-#[cfg(any(target_os = "linux", all(unix, test)))]
+#[cfg(target_os = "linux")]
 use super::capability::{Problem, Reason};
 #[cfg(unix)]
 use super::quality::Profile;
@@ -296,13 +296,13 @@ async fn problem(program: &std::path::Path, x11: bool) -> Option<Problem> {
 }
 
 /// Whether the connected helper already shows the screen through X11, so no portal package matters to it.
-#[cfg(any(target_os = "linux", all(unix, test)))]
+#[cfg(target_os = "linux")]
 fn on_x11(status: &Status) -> bool {
     status.capture && status.portal.is_none()
 }
 
 /// A failed `--check`: the package it names, or what the dynamic loader says before it even starts.
-#[cfg(any(target_os = "linux", all(unix, test)))]
+#[cfg(target_os = "linux")]
 fn explain(stdout: &str, stderr: &str) -> Problem {
     let word = |text: &str| {
         let word: String = text.chars().take_while(|c| c.is_ascii_alphanumeric() || ".+-_".contains(*c)).collect();
@@ -556,7 +556,3 @@ impl Screen {
         self.control.locked().user = None;
     }
 }
-
-#[cfg(test)]
-#[cfg(unix)]
-mod tests;

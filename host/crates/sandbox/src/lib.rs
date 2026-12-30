@@ -24,7 +24,7 @@
 
 mod env;
 mod locks;
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 mod mxc_rules;
 mod policy;
 #[cfg(unix)]

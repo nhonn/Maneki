@@ -62,9 +62,6 @@ struct Inner {
     /// This start of the node, and how many offers it has made since ([`wire::Edition`]).
     run: String,
     offers: AtomicU64,
-    /// It offers and reads as an older version does ([`Node::go_as_older`]).
-    #[cfg(any(test, feature = "test-support"))]
-    older: AtomicBool,
     /// Names the app also sends as without offering them (`set_senders`).
     senders: Mutex<Vec<String>>,
     /// The app offered its agents since the node started: until then, letters wait at the sender.
@@ -133,8 +130,6 @@ impl Node {
             agents: Mutex::default(),
             run: wire::random_hex(8),
             offers: AtomicU64::new(0),
-            #[cfg(any(test, feature = "test-support"))]
-            older: AtomicBool::new(false),
             senders: Mutex::default(),
             ready: AtomicBool::new(false),
             heard: Mutex::default(),
@@ -494,13 +489,6 @@ impl Node {
         self.inner.member(computer).ok().is_none_or(|id| self.inner.reads_levels(&id))
     }
 
-    /// From now on offers its agents, and takes letters, as a computer from before letters carried a level does
-    /// ([`Self::reads_levels`]).
-    #[cfg(any(test, feature = "test-support"))]
-    pub fn go_as_older(&self) {
-        self.inner.older.store(true, Ordering::Relaxed);
-    }
-
     /// Takes back letter `id` while it still waits for a computer that is away: what it asked was given up. False when
     /// it isn't waiting (it went). One being sent at this moment, as that computer answers again, may still arrive.
     pub fn forget(&self, id: &str) -> bool {
@@ -553,8 +541,6 @@ impl Inner {
         let agents = locked(&self.agents);
         let count = self.offers.fetch_add(1, Ordering::Relaxed);
         let edition = Some(wire::Edition { run: self.run.clone(), count });
-        #[cfg(any(test, feature = "test-support"))]
-        let edition = edition.filter(|_| !self.older.load(Ordering::Relaxed));
         let clouds = locked(&self.clouds).values().cloned().collect();
         wire::Offer { agents: agents.iter().map(|(agent, _)| agent.clone()).collect(), edition, clouds }
     }
@@ -629,52 +615,4 @@ fn remember<T>(list: &mut VecDeque<T>, item: T, max: usize) {
         list.pop_front();
     }
     list.push_back(item);
-}
-
-#[cfg(test)]
-mod name_tests {
-    use super::check_name;
-
-    #[test]
-    fn a_computers_name_shows_whole_and_is_never_everyones() {
-        for name in ["laptop", "Kevin's-mac", "書房"] {
-            assert_eq!(check_name(name).expect("a name"), name);
-        }
-        for name in [
-            "*",
-            "a\nb",
-            "a\tb",
-            "x\u{202e}y",
-            "lap\u{200b}top",
-            "laptop\u{3164}",
-            "laptop\u{2800}",
-            "laptop\u{e0041}",
-            "",
-        ] {
-            check_name(name).expect_err("no name for a computer");
-        }
-    }
-}
-
-#[cfg(test)]
-mod testing {
-    use crate::reach::Reach;
-    use crate::wire::{Agent, AgentKind};
-    use std::time::Duration;
-
-    /// An agent the app takes letters for.
-    pub(super) fn agent(id: &str) -> (Agent, Reach) {
-        (Agent { id: id.into(), name: id.into(), about: String::new(), kind: AgentKind::Codync }, Reach::App)
-    }
-
-    /// Waits up to 10 s until `done`.
-    pub(super) async fn until(what: &str, done: impl Fn() -> bool) {
-        tokio::time::timeout(Duration::from_secs(10), async {
-            while !done() {
-                tokio::time::sleep(Duration::from_millis(50)).await;
-            }
-        })
-        .await
-        .unwrap_or_else(|_| panic!("timed out waiting until {what}"));
-    }
 }

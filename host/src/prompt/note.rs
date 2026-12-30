@@ -2,7 +2,7 @@
 
 use super::{Element, Tag};
 
-/// What a `<codync_note>` is about, its `kind` attribute (tests and the fake agents tell notes apart by it).
+/// What a `<codync_note>` is about, its `kind` attribute (what tells notes apart).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoteKind {
     /// The host restarted and cut the agent's turn off.
@@ -77,12 +77,6 @@ impl NoteKind {
             Self::Network => "network",
             Self::Overlap => "overlap",
         }
-    }
-
-    /// A note's opening, `<codync_note kind="…">`, for tests that look for it in a prompt.
-    #[cfg(test)]
-    pub fn open(self) -> String {
-        format!("<{} kind=\"{}\">", Tag::CodyncNote.name(), self.name())
     }
 
     /// An empty note of this kind, for one whose lines hold outside words too (`Element::data`).

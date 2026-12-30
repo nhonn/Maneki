@@ -22,7 +22,7 @@ bot of ours finishes each one like [a change of our own](after-code-change.md) a
 
 | Ecosystem | Folders | Commit and title prefix |
 |---|---|---|
-| npm | `/apps/desktop`, `/web`, `/web/lint`, `/cloud`, `/relay`, `/private-relay`, `/discord`, `/tools/agent-upstream`, `/tools/ui-screenshots` | `build(deps)`, `build(deps-dev)` |
+| npm | `/apps/desktop`, `/web`, `/web/lint`, `/cloud`, `/relay`, `/private-relay`, `/discord`, `/tools/ui-screenshots` | `build(deps)`, `build(deps-dev)` |
 | bun | `/marketing/app-store-screenshots` | `build(deps)`, `build(deps-dev)` |
 | cargo | `/host` (the whole workspace), `/apps/screen-linux` | `build(deps)` |
 | gradle | `/apps/android` (`gradle/libs.versions.toml`, the build scripts and the Gradle wrapper) | `build(deps)` |
@@ -44,7 +44,7 @@ bot of ours finishes each one like [a change of our own](after-code-change.md) a
   also the least zizmor's `dependabot-cooldown` audit accepts. It applies to version updates only:
   [security updates](#security-updates) come at once.
 - **Not covered**: the Swift packages pinned in `apps/project.yml` (Clerk, WebRTC; Dependabot can't read XcodeGen
-  specs) and the command-line tools we download by version (Maestro, the security scanners, …), which
+  specs) and the command-line tools we download by version (the security scanners, …), which
   [a script of ours checks](dependency-updates/tools.md); the Rust toolchain files, Node and Java versions in CI, and
   `host/vendor/` (a patched copy, not a dependency). `cloud/machines` and `apps/desktop/src` have no dependencies.
 - **`/apps/screen-linux`** builds on `host/crates/computer` and `host/crates/screen-protocol`, which Dependabot reads
@@ -93,8 +93,7 @@ only, and for a security update of a folder with a `target-branch` the folder's 
 
 - **No secrets for Dependabot.** GitHub runs a Dependabot pull request's `pull_request` workflows with a read-only
   token and no Actions secrets, as for a fork. Nothing is added to the repository's Dependabot secrets, and no
-  workflow is given extra permissions for it. Steps that need a secret skip themselves (the account e2e specs,
-  [test stack](test-stack.md)); the Claude review skips bot pull requests, so the local reviewer reads them instead.
+  workflow is given extra permissions for it. The Claude review skips bot pull requests, so the local reviewer reads them instead.
 - **Nothing is approved or merged by itself.** No auto-approve of workflow runs, no GitHub auto-merge: every merge
   goes through the gate below.
 - **The outside-files check** (`tools/pr-outside-files.py`) checks a Dependabot pull request only for files that
@@ -179,7 +178,7 @@ commit. Our builds can't answer its prompt, so the answers come from the reposit
 - **`tools/swift-plugins.json`** lists each plugin we read: package, plugin, version, commit (`fingerprint`) and what
   it runs (`review`). Today that is SwiftTerm's `SwiftTermBuildInfoPlugin` (`apps/ios/Kit`).
 - **`tools/trust-swift-plugins.py`** adds that list to Xcode's, in front (Xcode reads only a plugin's first entry), and
-  drops nothing already trusted there. `tools/xcodebuild.sh`, `kit.yml`, `ios-e2e.yml` and Xcode Cloud
+  drops nothing already trusted there. `tools/xcodebuild.sh`, `kit.yml` and Xcode Cloud
   (`apps/ci_scripts/ci_post_clone.sh`) run it before they build.
 - **Xcode refuses the rest**: a plugin that isn't listed, or a listed one at another commit. The build fails with
   `Validate plug-in “<plugin>” in package “<package>”` among its failed commands, before the plugin or its tools are
@@ -200,15 +199,9 @@ our computers isn't listed, and the bump waits.
 whole package's commit, because a plugin's tool can be built from any file in it. A package with no plugin needs
 nothing.
 
-`tools/trust-swift-plugins-xcode-test.py` checks this against the Xcode it runs on, with made-up packages: no plugin
-builds, a new plugin is refused, a reviewed one builds, a changed one is refused. The made-up plugin is trusted in a
-scratch home folder only; like any build through `tools/xcodebuild.sh`, the test adds our reviewed list to your own if
-it isn't there yet. `kit.yml` runs it before the iPhone tests.
-
-**In CI, Xcode itself checks on release pull requests into `main`, at night and by hand**, when `kit.yml` and
-`ios-e2e.yml` run ([an accepted trade-off](test-stack/ci-jobs.md#accepted-the-iphones-unit-tests-dont-hold-a-pull-request-into-dev)). A pull request into `dev` gets the pin check and `tools/trust-swift-plugins-test.py`; a new plugin
-in a package shows only when Xcode builds it. So build a package bump on a Mac before it merges, and run the Xcode
-test there after a change to `tools/trust-swift-plugins.py`.
+**In CI, Xcode itself checks on release pull requests into `main` and by hand**, when `kit.yml`
+runs ([why only there](ci-jobs.md#macos-only-on-release-pull-requests)). A pull request into `dev` gets the pin check; a new plugin
+in a package shows only when Xcode builds it. So build a package bump on a Mac before it merges.
 
 **Unverified** until the first release archive that has it: that Xcode Cloud reads the list as Xcode here and on
 GitHub's runners does. If it doesn't, the archive stops at `Validate plug-in` and nothing is submitted.

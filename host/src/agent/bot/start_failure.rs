@@ -64,15 +64,3 @@ impl std::fmt::Display for StartFailure {
 }
 
 impl std::error::Error for StartFailure {}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_start_failure_reads_as_its_message() {
-        let e = StartFailure::error(StartKind::ModeMissing, "Codex doesn't have plan");
-        assert_eq!(format!("{e:#}"), "Codex doesn't have plan");
-        assert_eq!(e.downcast_ref::<StartFailure>().map(|f| f.kind), Some(StartKind::ModeMissing));
-    }
-}

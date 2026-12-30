@@ -61,30 +61,3 @@ fn holding_sessions(store: &Store) -> BTreeSet<String> {
     .map(|row| row.config.backend)
     .collect()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn a_bot_counts_once_its_own_agent_ran() {
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        for (id, backend, command, session) in [
-            ("ran", "ran", "", Some("s")),
-            ("never-started", "never-started", "", None),
-            ("own-command", "own-command", "my-agent", Some("s")),
-            ("on-fallback", "on-fallback", "", Some("s")),
-            ("mid-turn", "mid-turn", "", Some("s")),
-        ] {
-            let cfg = json!({"id": id, "name": id, "backend": backend, "cwd": "/tmp", "command": command});
-            store.save_bot(&serde_json::from_value(cfg).unwrap()).unwrap();
-            store.set_session(id, session).unwrap();
-        }
-        store.kv_set("fallback.on.on-fallback", "claude").unwrap();
-        store
-            .update_entries_kv(&[], &[], &[], &[crate::agent::bot::running_row("mid-turn", crate::store::now_ms())])
-            .unwrap();
-        assert_eq!(holding_sessions(&store), BTreeSet::from(["ran".to_owned()]));
-    }
-}

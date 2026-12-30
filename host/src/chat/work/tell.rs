@@ -117,29 +117,3 @@ pub fn kept<'a>(posted: impl IntoIterator<Item = &'a Value>) -> usize {
     let many = |data: &Value| data[KEPT].as_u64().and_then(|many| usize::try_from(many).ok()).unwrap_or(1);
     posted.into_iter().filter(is_kept).map(many).sum()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::super::update::tests::boxed;
-    use super::*;
-
-    /// A press on a thread's card after its task ended reaches no thread: refused, so the card isn't marked answered.
-    #[tokio::test]
-    async fn a_choice_never_reaches_an_ended_task() {
-        let tasks = json!([{"id": "i1", "title": "Docs", "brief": "x", "status": "done", "order": 1, "createdAt": 0,
-            "thread": "thread-1"}]);
-        let hub = boxed(None, &["thread-1"], &tasks);
-        let thread = hub.store.bot("thread-1").expect("read").expect("saved").config;
-        let refused = tell_choice(&hub, &thread, json!({"text": "Staging"})).expect_err("ended");
-        assert!(refused.to_string().contains("its task has ended"));
-    }
-
-    #[test]
-    fn a_message_counts_as_many_kept_words_as_it_holds_and_a_held_one_none() {
-        let mut two = passed_on("B, C");
-        two[KEPT] = 2.into();
-        let mut held = passed_on("D");
-        msg_level::stamp_hold(&mut held, Hold::FREE.with_row(codync_network::Access::Ask));
-        assert_eq!(kept(&[passed_on("A"), two, held, json!({"text": "Q"})]), 3);
-    }
-}

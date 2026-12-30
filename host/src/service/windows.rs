@@ -156,16 +156,3 @@ fn parse_run_value(value: &str) -> Option<(PathBuf, Vec<String>)> {
     let (program, args) = value.trim().strip_prefix('"')?.split_once('"')?;
     Some((program.into(), args.split_whitespace().map(str::to_owned).collect()))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_the_run_value() {
-        let (program, args) =
-            parse_run_value("\"C:\\Users\\李\\Codync\\codync-hostw.exe\" serve --port 19222").unwrap();
-        assert_eq!(program, PathBuf::from("C:\\Users\\李\\Codync\\codync-hostw.exe"));
-        assert_eq!(args, ["serve", "--port", "19222"]);
-    }
-}

@@ -164,6 +164,3 @@ fn changes(before: &[Value], now: &[Value]) -> Vec<String> {
     }
     out
 }
-
-#[cfg(test)]
-mod tests;

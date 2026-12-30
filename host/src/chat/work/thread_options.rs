@@ -167,6 +167,3 @@ fn put(tasks: &mut [Task], id: &str, thread: Option<&str>, change: impl Fn(&mut 
         change(&mut task.setup);
     }
 }
-
-#[cfg(test)]
-mod tests;

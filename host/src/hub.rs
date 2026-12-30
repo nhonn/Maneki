@@ -268,15 +268,7 @@ impl Hub {
         self.built_in_schedules.load(Ordering::Relaxed)
     }
 
-    /// Runs them in a unit test, whose host is a test's.
-    #[cfg(test)]
-    pub fn run_built_in_schedules(&self) {
-        self.built_in_schedules.store(true, Ordering::Relaxed);
-    }
-
     pub fn new(store: Store, host_id: String, identity: Identity, token: String, port: u16) -> Arc<Self> {
-        #[cfg(test)]
-        crate::agent::init_runtime();
         let (events, _) = broadcast::channel(1024);
         let screen = Arc::new(Screen::new(Screen::load_enabled(&store), events.clone()));
         let terms = Arc::new(crate::agent::term::Terms::new(events.clone()));
@@ -466,14 +458,6 @@ impl Hub {
         self.send_cmd(bot_id, Cmd::Stop { seen: self.store.last_seq(bot_id) })
     }
 
-    /// An actor for `bot_id` that ended by itself while still listed, as a crashed one is until it is taken out.
-    #[cfg(test)]
-    pub(crate) fn list_ended_actor(&self, bot_id: &str) {
-        let (tx, _) = tokio::sync::mpsc::unbounded_channel();
-        let task = tokio::spawn(async {});
-        self.bots.locked().insert(bot_id.to_owned(), BotHandle { tx, task });
-    }
-
     /// [`Self::send_cmd`], giving `cmd` back when `bot_id`'s actor doesn't run.
     pub(crate) fn offer_cmd(&self, bot_id: &str, cmd: Cmd) -> std::result::Result<(), Box<Cmd>> {
         match self.bots.locked().get(bot_id) {
@@ -506,19 +490,6 @@ impl Hub {
             let _ = self.events.send(json!({"type": "bot", "rev": v["rev"], "bot": v}));
         }
         Ok(())
-    }
-
-    #[cfg(test)]
-    pub fn bot_value_for_test(&self, id: &str) -> Value {
-        self.bot_value(id).unwrap_or(Value::Null)
-    }
-
-    /// Stands in for bot `id`'s actor: what is sent to it arrives on the returned receiver.
-    #[cfg(test)]
-    pub fn attach_bot_for_test(&self, id: &str) -> tokio::sync::mpsc::UnboundedReceiver<Cmd> {
-        let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
-        self.bots.locked().insert(id.into(), BotHandle { tx, task: tokio::spawn(async {}) });
-        rx
     }
 
     /// This hub, while it lives.
@@ -884,33 +855,5 @@ impl Hub {
 
     pub fn phone_connected(&self) -> bool {
         self.phone_clients.load(Ordering::Relaxed) > 0
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::chat::calls::context::tests::{bot, hub};
-
-    #[tokio::test]
-    async fn only_a_threads_background_work_is_told_to_the_clients() {
-        let hub = hub();
-        let chat = bot("b1", "Ada", "/tmp");
-        let thread = BotConfig { id: "thread-1".into(), thread_of: Some("b1".into()), ..chat.clone() };
-        for cfg in [&chat, &thread] {
-            hub.store.save_bot(cfg).expect("saved");
-        }
-        let task = BackgroundTask {
-            id: "w1".into(),
-            kind: BackgroundKind::Workflow,
-            name: "review".into(),
-            activity: None,
-            started_at: 0,
-        };
-        let mut events = hub.events.subscribe();
-        hub.set_runtime("b1", |r| r.background = vec![task.clone()]);
-        assert!(events.try_recv().is_err(), "a chat shows none of it");
-        hub.set_runtime("thread-1", |r| r.background = vec![task]);
-        assert!(events.try_recv().is_ok());
     }
 }

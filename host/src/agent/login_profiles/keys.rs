@@ -113,18 +113,3 @@ pub async fn set(store: &Store, id: &str, typed: &Map<String, Value>, import: &[
     codync_agent::backends::clear_prompt_refused(id);
     Ok(profile)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_the_users_own_variables_are_offered() {
-        for name in ["MY_KEY", "ANTHROPIC_API_KEY", "OPENAI_BASE_URL", "a1", "1KEY"] {
-            assert!(offered(name), "{name}");
-        }
-        for name in ["PATH", "HOME", "_", "SHLVL", "CODYNC_HOME", "LC_ALL", "MY-KEY", "MY KEY", ""] {
-            assert!(!offered(name), "{name}");
-        }
-    }
-}

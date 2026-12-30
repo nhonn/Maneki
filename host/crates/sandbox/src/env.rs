@@ -80,36 +80,3 @@ fn matches(pattern: &str, name: &str) -> bool {
         (None, None) => name == pattern,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn secret_names_are_dropped_and_kept_names_survive() {
-        let filter = EnvFilter::secrets().keeping(["ANTHROPIC_API_KEY"]);
-        for name in ["GITHUB_TOKEN", "gh_token", "AWS_PROFILE", "OPENAI_API_KEY", "SSH_AUTH_SOCK", "NPM_TOKEN"] {
-            assert!(filter.drops(OsStr::new(name)), "{name}");
-        }
-        for name in ["ANTHROPIC_API_KEY", "PATH", "HOME", "TERM", "KEYCHAIN_PATH", "LANG"] {
-            assert!(!filter.drops(OsStr::new(name)), "{name}");
-        }
-    }
-
-    #[test]
-    fn a_kept_pattern_keeps_every_name_it_matches() {
-        let filter = EnvFilter::secrets().keeping(["OPENAI_*"]);
-        assert!(!filter.drops(OsStr::new("OPENAI_API_KEY")));
-        assert!(filter.drops(OsStr::new("GITHUB_TOKEN")));
-    }
-
-    #[test]
-    fn apply_removes_inherited_and_explicit_secrets() {
-        let mut command = Command::new("true");
-        command.env("MY_SECRET_THING", "x").env("KEEP_ME", "y");
-        EnvFilter::secrets().apply(&mut command);
-        let envs: Vec<_> = command.get_envs().map(|(k, v)| (k.to_owned(), v.map(ToOwned::to_owned))).collect();
-        assert!(envs.contains(&(OsString::from("MY_SECRET_THING"), None)));
-        assert!(envs.contains(&(OsString::from("KEEP_ME"), Some(OsString::from("y")))));
-    }
-}

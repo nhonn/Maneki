@@ -289,6 +289,3 @@ pub async fn pending(hub: &Arc<Hub>, me: &Caller<'_>, args: &Value) -> Result<Va
         _ => Err(invalid("action: list, read or answer")),
     }
 }
-
-#[cfg(test)]
-pub(super) mod tests;

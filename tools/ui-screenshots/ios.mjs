@@ -13,11 +13,11 @@ import { until } from '../until.mjs'
 import { takeTurn } from '../work-queue.mjs'
 
 /**
- * What can change a picture, or what its texts are measured on, and (`except`) what in there can't. The project file isn't
+ * What can change a picture, and (`except`) what in there can't. The project file isn't
  * here: every version bump changes it, and a change of what it builds comes with one of these.
  */
-export const sources = ['apps/ios', 'apps/ios-screenshots', 'apps/Codync.xcodeproj/project.xcworkspace', 'docs/reference/fixtures/ui-story.json', 'docs/reference/fixtures/long-words.json']
-export const except = ['apps/ios/Kit/Tests', 'apps/ios/NotificationService', 'apps/ios/Share', 'apps/ios/Widgets', 'apps/ios/WhatsNew.md', 'apps/ios/.swiftlint.yml']
+export const sources = ['apps/ios', 'apps/ios-screenshots', 'apps/Codync.xcodeproj/project.xcworkspace', 'docs/reference/fixtures/ui-story.json']
+export const except = ['apps/ios/NotificationService', 'apps/ios/Share', 'apps/ios/Widgets', 'apps/ios/WhatsNew.md', 'apps/ios/.swiftlint.yml']
 
 const APP = 'com.pokai.Codync.ios.dev'
 /** A clock that stands still, loaded into the app. */
@@ -74,13 +74,7 @@ async function steady(udid, signal, timeout, patience) {
 }
 
 /** Writes the pictures of the checkout at `root` to `out`; `head`, the checkout of the change, names the simulator. */
-export const take = (root, out, head, options) => walk(root, out, head, ['testLight', 'testDark'], options)
-
-/** Measures the texts on the screens of the checkout at `root`; a picture of each that doesn't fit goes to `out`. */
-export const measure = (root, out, options) => walk(root, out, root, ['testTextFits', 'testLongTextFits'], options)
-
-/** Has the UI test's `tests` go over the screens of the checkout at `root`; what they write goes to `out`. */
-async function walk(root, out, head, tests, { signal = new AbortController().signal, resetTimeout = 120_000, patience = 10_000 } = {}) {
+export async function take(root, out, head, { signal = new AbortController().signal, resetTimeout = 120_000, patience = 10_000 } = {}) {
   if (!existsSync(join(root, 'apps/ios-screenshots'))) return
   const problem = iosSimulator.problem()
   if (problem) throw new Error(problem)
@@ -106,7 +100,8 @@ async function walk(root, out, head, tests, { signal = new AbortController().sig
     // A call shows what it says without the microphone, instead of iOS asking for it.
     await run('xcrun', ['simctl', 'privacy', udid, 'revoke', 'microphone', APP])
     await steady(udid, signal, resetTimeout, patience)
-    const only = tests.map((test) => `-only-testing:Screenshots/Screenshots/${test}`)
+    // Only the pictures: a base may still have tests beside them.
+    const only = ['testLight', 'testDark'].map((test) => `-only-testing:Screenshots/Screenshots/${test}`)
     await run('xcodebuild', ['test-without-building', '-xctestrun', built, '-destination', `id=${udid}`, '-parallel-testing-enabled', 'NO', ...only, '-resultBundlePath', join(own, 'result.xcresult')], {
       TEST_RUNNER_CODYNC_SCREENSHOTS_DIR: out,
       TEST_RUNNER_CODYNC_UI_STORY: join(root, 'docs/reference/fixtures/ui-story.json'),

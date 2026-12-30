@@ -11,16 +11,11 @@ page per agent: what goes wrong, how the host patches around it (or that it does
 the patch can go. When enough of an agent's rows are gone, we can reconsider how Codync uses it, or replace it with
 another implementation.
 
-A daily check runs scripted scenarios (a shell command and its permission card, a refused card, Stops, Codync's MCP
-tools, a resumed session; for Claude Code also hooks, model and mode changes, compaction, background commands, skills
-and a usage limit) on each adapter's new registry version and on each agent Codync runs from its own CLI, against a
-scripted model, and
-[`tools/agent-upstream/accepted.json`](../../tools/agent-upstream/accepted.json) holds the agents it runs and the
-versions it last passed ([upstream agents](../guides/test-stack/upstream-agents.md)). That check finds an adapter that no
-longer does one of those or loses part of it; a failure it already knows is listed there as `known`, with its row on
-the agent's page. The other rows here are what a person found by reading and testing.
+Until 2026-12-29 a daily check, the *upstream check* these pages name, ran scripted scenarios on each adapter's new version
+against a scripted model. It was removed with the repository's other tests, so a row is now true only as of the date it
+gives: try it on the current version before you rely on it or remove its patch.
 
-Last checked: **2026-12-20**: every row marked **Not patched** that the check can reach, on the versions then in the
+Last checked: **2026-12-20**: every row marked **Not patched** that the check could reach, on the versions then in the
 ACP registry: antigravity-acp 1.5.32, cline 3.0.77, gemini 0.74.1, github-copilot-cli 1.0.129, goose 1.64.0,
 grok-build 1.0.117, kilo 7.8.32, opencode 2.6.5, pi-acp 0.0.36, qwen-code 0.30.8
 ([run 50610426648](https://github.com/leepokai/Codync/actions/runs/50610426648)). The other rows were last gone through on

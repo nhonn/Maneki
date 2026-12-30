@@ -49,4 +49,3 @@ out of the account. On the bot's page the app goes by the account's list, or els
 
 `remote_grant_changed` says whether what is given now goes to a cloud computer (`cloud`, false on a revoke);
 `network_failed` has the stage `keep_clouds`. A warning cancelled in an app isn't counted.
-E2e: `host/tests/cloud_computer_e2e.rs`, `apps/desktop/e2e/cloud-access.spec.ts`.

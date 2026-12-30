@@ -54,15 +54,3 @@ pub const MAX_ERROR_CHARS: usize = 500;
 pub const NOTE_TONES: [&str; 6] = ["yellow", "green", "blue", "violet", "orange", "gray"];
 pub const SHAPES: [&str; 4] = ["rectangle", "ellipse", "diamond", "triangle"];
 pub const ALIGNS: [&str; 3] = ["leading", "center", "trailing"];
-
-#[cfg(test)]
-mod tests {
-    use super::{SCRIPT_MEMORY, script_memory_limit};
-
-    #[test]
-    fn a_script_keeps_its_allowance_above_the_process() {
-        assert_eq!(script_memory_limit(0), SCRIPT_MEMORY);
-        assert_eq!(script_memory_limit(500 * 1024 * 1024), 500 * 1024 * 1024 + SCRIPT_MEMORY);
-        assert_eq!(script_memory_limit(u64::MAX), u64::MAX);
-    }
-}

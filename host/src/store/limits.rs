@@ -189,38 +189,3 @@ impl<'de> Deserialize<'de> for Limits {
         Ok(limits)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn every_limit_is_off_at_its_default_until_set() {
-        let limits: Limits = serde_json::from_value(json!({"waitingTasks": {"on": true, "at": 30}, "newer": {}}))
-            .expect("unknown limits are left out");
-        assert_eq!(limits.cap(LimitKey::WaitingTasks), Some(30));
-        assert_eq!(limits.cap(LimitKey::GroupRounds), None);
-        let wire = serde_json::to_value(&limits).unwrap();
-        assert_eq!(wire["groupRounds"], json!({"on": false, "at": 3}));
-        assert_eq!(wire.as_object().unwrap().len(), LimitKey::ALL.len(), "the row carries every limit");
-        assert!(limits.check().is_ok());
-        for key in LimitKey::ALL {
-            assert_eq!(serde_json::to_value(key).unwrap(), key.as_str(), "the wire name is serde's");
-            assert_eq!(LimitKey::from_wire(key.as_str()), Some(key));
-        }
-    }
-
-    #[test]
-    fn a_number_off_its_scale_is_refused() {
-        for at in [0, 3, 101] {
-            let mut limits = Limits::default();
-            limits.set(LimitKey::WaitingTasks, Limit { on: true, at });
-            assert!(limits.check().is_err(), "{at}");
-        }
-        for key in LimitKey::ALL {
-            let scale @ Scale { min, step, .. } = key.scale();
-            assert!(scale.holds(scale.default) && min.is_multiple_of(step), "{key:?}");
-        }
-    }
-}

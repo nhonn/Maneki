@@ -99,14 +99,6 @@ impl Element {
         }
         write!(f, ">")
     }
-
-    /// The tag's opening line alone, for tests that look for it in a prompt.
-    #[cfg(test)]
-    pub fn opening(&self) -> String {
-        let mut opening = String::new();
-        self.write_opening(&mut opening).expect("writing to a String can't fail");
-        opening
-    }
 }
 
 impl fmt::Display for Element {
@@ -127,16 +119,6 @@ pub struct Nonce(String);
 impl Nonce {
     pub fn fresh() -> Self {
         Self(uuid::Uuid::new_v4().simple().to_string()[..12].to_owned())
-    }
-
-    /// How the first guarded `tag` in `prompt` closes (`</tag nonce="…">`) and opens, for tests.
-    #[cfg(test)]
-    pub fn in_prompt(prompt: &str, tag: Tag) -> (String, String) {
-        let opening = format!("<{} nonce=\"", tag.name());
-        let at = prompt.find(&opening).expect("a guarded tag") + opening.len();
-        let nonce = Self(prompt[at..at + 12].to_owned());
-        let element = Element::new(tag).guard(&nonce);
-        (format!("</{}{}>", tag.name(), element.nonce_attr()), element.opening())
     }
 
     /// The sentence that tells the agent how the guarded `tag`s end, for the Codync text before them.

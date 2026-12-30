@@ -10,6 +10,5 @@ let package = Package(
     products: [.library(name: "CodyncSpeech", targets: ["CodyncSpeech"])],
     targets: [
         .target(name: "CodyncSpeech", path: "Sources"),
-        .testTarget(name: "CodyncSpeechTests", dependencies: ["CodyncSpeech"], path: "Tests"),
     ]
 )

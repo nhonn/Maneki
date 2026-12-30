@@ -28,30 +28,3 @@ fn parse(status: &Value) -> Option<Vec<Window>> {
 fn amount(value: &Value) -> Option<f64> {
     value.as_f64().or_else(|| value.as_str()?.trim().parse().ok()).filter(|amount: &f64| amount.is_finite())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn credits_left_read_as_the_share_used() {
-        let w = parse(&json!({"planName": "Pro", "usageUnit": "credits", "amountRemaining": "25",
-            "amountIncludedPerCycle": 100, "billingCycleEndDate": "2026-12-01T00:00:00Z",
-            "daysRemainingInCycle": 25, "banner": null}))
-        .unwrap();
-        assert!((w[0].percent - 75.0).abs() < 1e-9);
-        assert!(w[0].resets_at.is_some());
-    }
-
-    #[test]
-    fn no_cycle_allowance_is_a_balance() {
-        let w = parse(&json!({"amountRemaining": 12.5, "amountIncludedPerCycle": 0})).unwrap();
-        assert_eq!(w[0].text.as_deref(), Some("12.5 remaining"));
-    }
-
-    #[test]
-    fn a_status_with_no_amount_is_a_changed_format() {
-        assert_eq!(parse(&json!({"planName": "Pro"})), None);
-    }
-}

@@ -181,6 +181,3 @@ fn running((name, ports): &(String, Vec<u16>)) -> String {
         ports => format!("dev server {name} on ports {}", ports.join(", ")),
     }
 }
-
-#[cfg(test)]
-mod tests;

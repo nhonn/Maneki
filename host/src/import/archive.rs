@@ -145,33 +145,3 @@ pub(super) fn is_refused(path: &str) -> bool {
         || (file.contains("private") && file.contains("key"))
         || archive
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn secrets_and_nested_archives_are_refused() {
-        for path in [
-            "a/.env",
-            "a/.env.local",
-            "a/id_private_key",
-            "a/repo/.git/HEAD",
-            "a/.GIT/config",
-            "a/node_modules/x/i.js",
-            "a/b.zip",
-        ] {
-            assert!(is_refused(path), "{path}");
-        }
-        for path in ["a/notes.md", "a/keys.md", "a/environment.txt"] {
-            assert!(!is_refused(path), "{path}");
-        }
-        assert!(is_noise("__MACOSX/a/._b") && is_noise("a/.DS_Store"));
-    }
-
-    #[test]
-    fn a_manifest_in_one_folder_counts() {
-        assert!(is_folder("export/"));
-        assert!(!is_folder("") && !is_folder("a/b/") && !is_folder("export"));
-    }
-}

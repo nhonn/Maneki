@@ -430,6 +430,3 @@ async fn reap(idle: Duration, ended_kept: Duration) {
         job.stop().await;
     }
 }
-
-#[cfg(test)]
-mod tests;

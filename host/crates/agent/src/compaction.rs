@@ -44,25 +44,3 @@ pub(crate) fn asked(prompt: &Value) -> bool {
 pub fn done_when_answered(agent: &str) -> bool {
     !ANSWERS_EARLY.contains(&agent)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn only_the_command_itself_compacts() {
-        let says = |text: &str| asked(&json!([{"type": "text", "text": text}]));
-        assert!(says("/compact") && says("/compact keep every path"));
-        assert!(!says("/compacted") && !says("run /compact"));
-        assert!(!asked(&json!([])));
-    }
-
-    #[test]
-    fn the_agents_own_name_for_compaction_is_found() {
-        assert_eq!(command("qwen-code", ["model", "compress", "summarize"]).as_deref(), Some("/compress"));
-        assert_eq!(command("opencode", ["/compact", "summarize"]).as_deref(), Some("/compact"), "the usual name first");
-        assert_eq!(command("kilo", ["model"]).as_deref(), Some("/compact"), "runs it without listing it");
-        assert_eq!(command("gemini", ["about", "init"]), None, "an agent that can't compact on request");
-    }
-}

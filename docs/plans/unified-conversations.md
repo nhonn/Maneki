@@ -7,15 +7,11 @@ exception](../features/conversations/why.md). This page keeps only what is still
 
 | What | When |
 |---|---|
-| Whether models [follow the guidance](#what-the-tests-cant-say), and the prompts tuned where they don't | Once 2.66.0 is out, from its numbers |
+| Whether models [follow the guidance](#what-isnt-checked), and the prompts tuned where they don't | Once 2.66.0 is out, from its numbers |
 | Every client's `minHost` to 2.66.0, and the seam for hosts before it deleted with that: `old-host.ts`, `OldHostWire.kt`, `OldHostLink.swift`, `capsule` in `tui/net/old_host.rs` | In a release after 2.66.0: it raises `minApp`, and [the two never rise together](../reference/compatibility.md#changing-what-crosses-the-wire) |
 | Whether every agent can fork a session in the middle of a turn. One that can't starts a new session with the newest messages and the opening words | Not known yet |
 
-## What the tests can't say
-
-The host's tests on stand-in agents cover delivery, restarts, levels and circles. The real Claude Code and Codex on a
-scripted model ([`ask-bot` and `hand-over`](../guides/test-stack/upstream-agents.md#claude-code-and-codex)) show in CI
-that another bot's answer and a thread's report come home as a conclusion there too.
+## What isn't checked
 
 **Whether a model follows the guidance isn't measured**: that needs real models, which our checks don't call. Each scene
 of [`tools/conversation-eval`](../../tools/conversation-eval/README.md) was played once or a few times on each agent

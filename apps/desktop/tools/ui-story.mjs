@@ -1,6 +1,6 @@
 // The demo's story as what its two hosts say and answer, for the phones' UI screenshots (docs/guides/ui-screenshots.md):
 // `node tools/ui-story.mjs` writes docs/reference/fixtures/ui-story.json again after the story changed.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { runnerImport } from 'vite'
@@ -89,9 +89,6 @@ async function story() {
 }
 
 const written = (value) => `${JSON.stringify(value, null, 1)}\n`
-/** Whether the committed file is the story as it is now. */
-export const current = async () => readFileSync(file, 'utf8') === written(await story())
-
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   writeFileSync(file, written(await story()))
   console.log(file)

@@ -77,17 +77,12 @@ same normalized image and also renders it statically.
 
 Before deploying cloud code, create private buckets `codync-icons` and `codync-icons-dev`
 in the existing Cloudflare account, matching `cloud/wrangler.toml`. Do not enable public
-bucket access. Local Wrangler and Cloudflare Worker tests emulate R2 using their environment binding.
+bucket access. Local Wrangler emulates R2 using their environment binding.
 Deploy the `cloud/` Cloudflare Worker before releasing clients/host; missing storage returns 503 and
 leaves previous icons intact. Private relays do not provide this hosted storage service.
 
-Checks: host image/URL/encryption/cache tests, cloud signed R2 isolation/limit tests,
-desktop and phone model tests, client builds, and real-app upload, URL, tint, reset,
-offline-cache and Live Activity flows. Builds alone do not prove the app flows.
-
-Focused host + local R2 integration check: after `cargo build` in `host/`, run
-`CODYNC_E2E_ICONS_ONLY=1 npm run e2e` in `cloud/`. This uses isolated local D1/R2,
-a real host and encrypted paired-device requests; it does not verify deployed R2.
+Walk upload, URL, tint, reset, offline cache and the Live Activity in the real apps. Local R2 says nothing about the
+deployed bucket.
 
 The graphical editors show upload and Paste URL actions first. Paste URL reveals the labeled address field and an accessible arrow submit button. The terminal retains its combined file-path-or-URL keyboard field because it has no graphical file picker or icon-only controls.
 

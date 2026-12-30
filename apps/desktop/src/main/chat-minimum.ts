@@ -18,7 +18,7 @@ const validSize = (size: Size) =>
 /**
  * Keeps the chat window's page at its floor (chat-window.css): the window's minimum is a frame size, and on Windows and
  * Linux the frame and menu bar come on top of the page, or they cut the composer off (#476). The page reports its own
- * size, so this needs neither the window shown (a headless e2e sandbox never shows it, #1268) nor a guess at whether
+ * size, so this needs neither the window shown (a headless sandbox never shows it, #1268) nor a guess at whether
  * the menu bar counts as content. A window at its minimum whose page is still below the floor (the chrome changed, as
  * a move to a display of another scale can do) gets its minimum measured again, and says so once per run.
  */

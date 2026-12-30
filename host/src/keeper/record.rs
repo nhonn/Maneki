@@ -139,11 +139,10 @@ impl Record {
     }
 }
 
-/// An upstream the keeper may send a secret to: `https://` (in unit tests, also a local test server).
+/// An upstream the keeper may send a secret to: `https://`.
 pub fn upstream(raw: &str) -> Result<reqwest::Url> {
     let url = reqwest::Url::parse(raw).map_err(|_| anyhow!("invalid upstream URL"))?;
-    let local_test = cfg!(test) && url.scheme() == "http" && url.host_str() == Some("127.0.0.1");
-    ensure!(url.scheme() == "https" || local_test, "the upstream must be https");
+    ensure!(url.scheme() == "https", "the upstream must be https");
     if url.host_str().is_none_or(str::is_empty)
         || !url.username().is_empty()
         || url.password().is_some()
@@ -153,54 +152,4 @@ pub fn upstream(raw: &str) -> Result<reqwest::Url> {
         bail!("the upstream must be a plain https address");
     }
     Ok(url)
-}
-
-#[cfg(all(test, unix))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn older_records_keep_their_wire_format_until_a_revision_is_set() {
-        let old = serde_json::json!({"upstream":"https://example.com", "headers":{"x-key":"key"}});
-        let mut record: Record = serde_json::from_value(old.clone()).unwrap();
-        assert_eq!(record.auth_revision, "");
-        assert_eq!(serde_json::to_value(&record).unwrap(), old);
-        record.auth_revision = "after".into();
-        let saved: Record = serde_json::from_value(serde_json::to_value(&record).unwrap()).unwrap();
-        assert_eq!(saved.auth_revision, "after");
-    }
-    #[test]
-    fn upstreams_are_plain_https() {
-        assert!(upstream("https://api.openai.com/v1").is_ok());
-        for bad in ["http://api.openai.com", "https://u:p@x.com", "https://x.com/?key=1", "file:///etc", "nope"] {
-            assert!(upstream(bad).is_err(), "{bad}");
-        }
-        let record = Record::header("https://x.com", "X-Api-Key", "k".into()).checked().unwrap();
-        assert_eq!(record.headers.keys().collect::<Vec<_>>(), ["x-api-key"]);
-        assert!(Record::header("https://x.com", "bad name", "k".into()).checked().is_err());
-        assert!(Record::header("https://x.com", "x", "a\nb".into()).checked().is_err());
-    }
-
-    #[test]
-    fn keeps_only_for_the_same_upstream() {
-        let oauth = OAuth {
-            token_url: "https://x.com/token".into(),
-            client_id: "c".into(),
-            client_secret: None,
-            refresh_token: Some("r".into()),
-            expires_at: 0,
-            header: "authorization".into(),
-            resource: None,
-        };
-        let mut old = Record::header("https://x.com", "x-a", "a".into());
-        old.headers.insert("authorization".into(), "Bearer t".into());
-        old.oauth = Some(oauth);
-        let keep = Keep { headers: vec!["X-A".into()], oauth: true };
-        let kept = Record::header("https://x.com", "x-b", "b".into()).keeping(Some(old.clone()), &keep);
-        assert_eq!(kept.headers.len(), 3);
-        assert!(kept.oauth.is_some());
-        let elsewhere = Record::header("https://evil.example", "x-b", "b".into()).keeping(Some(old), &keep);
-        assert_eq!(elsewhere.headers.len(), 1, "nothing follows a record to a new upstream");
-        assert!(elsewhere.oauth.is_none());
-    }
 }

@@ -25,8 +25,6 @@ enum StoryCamera {
     private static let still = 4
     /// The most pixels a side a drawing can have: a larger one comes out black in the simulator.
     private static let largest: CGFloat = 8192
-    /// How tall a window gets for a page that is only measured, in points.
-    private static let longest: CGFloat = 8192
 
     /// Does what the test asks, a picture going to `picture.png` in `folder` (and `picture-2.png`…), and says `.done`.
     static func listen(folder: URL, reopen: @escaping @MainActor () -> AccountStore) {
@@ -61,8 +59,6 @@ enum StoryCamera {
             let accounts = reopen()
             // A row that has yet to come moves the others under the test's finger.
             while !accounts.computersBehind.isEmpty { try await nextFrame() }
-        case .page where TextRuler.isMeasuring, .screen where TextRuler.isMeasuring:
-            try await measure(window, in: scene, whole: request == .page, to: folder)
         case .page:
             let heights = window.frame.height...tallest(on: scene)
             var picture: UIImage
@@ -70,7 +66,7 @@ enum StoryCamera {
             // What was still to come may have made the page longer.
             repeat { picture = try await stillPicture(of: scene) } while try await fit(window, heights)
             try write(picture, to: folder.appending(path: "picture.png"))
-            try await drawRest(of: window, to: folder, as: "picture") { try await stillPicture(of: scene) }
+            try await drawRest(of: window, in: scene, to: folder)
             window.frame.size.height = heights.lowerBound
         case .screen:
             try await write(stillPicture(of: scene), to: folder.appending(path: "picture.png"))
@@ -81,46 +77,16 @@ enum StoryCamera {
     /// How tall a window can be, in points, and still be drawn.
     private static func tallest(on scene: UIWindowScene) -> CGFloat { (largest / scene.screen.scale).rounded(.down) }
 
-    /// Writes what follows the part of the page in front that shows, as `draw` draws it, to `<name>-2.png` and on.
-    private static func drawRest(of window: UIWindow, to folder: URL, as name: String, draw: () async throws -> UIImage) async throws {
+    /// Writes what follows the part of the page in front that shows to `picture-2.png` and on.
+    private static func drawRest(of window: UIWindow, in scene: UIWindowScene, to folder: URL) async throws {
         guard let list = frontList(in: window) else { return }
         let start = list.contentOffset
         var number = 2
         while list.turnPage() {
-            try await write(draw(), to: folder.appending(path: "\(name)-\(number).png"))
+            try await write(stillPicture(of: scene), to: folder.appending(path: "picture-\(number).png"))
             number += 1
         }
         list.contentOffset = start
-    }
-
-    /// Has the texts of a page (`whole`), or of what the phone shows, measured in every look (`TextRuler`). What is wrong
-    /// goes to `picture.txt` in `folder`, and the pictures of each look in which something is beside it.
-    private static func measure(_ window: UIWindow, in scene: UIWindowScene, whole: Bool, to folder: URL) async throws {
-        let own = window.frame.size
-        var problems: [String] = []
-        for look in TextRuler.looks {
-            window.frame.size.width = look.width ?? own.width
-            window.traitOverrides.preferredContentSizeCategory = look.text
-            var last: TextRuler?, texts = TextRuler(scene, text: look.text)
-            while last != texts {
-                if whole { _ = try await fit(window, own.height...longest) }
-                try await nextFrame()
-                (last, texts) = (texts, TextRuler(scene, text: look.text))
-            }
-            let found = texts.problems
-            problems += found.map { "\(look.name): \($0)" }
-            if !found.isEmpty {
-                if whole { _ = try await fit(window, own.height...tallest(on: scene)) }
-                try write(draw(scene, scale: 1), to: folder.appending(path: "picture-\(look.name).png"))
-                try await drawRest(of: window, to: folder, as: "picture-\(look.name)") {
-                    try await nextFrame()
-                    return draw(scene, scale: 1)
-                }
-            }
-            window.frame.size = own
-        }
-        window.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
-        try problems.joined(separator: "\n").write(to: folder.appending(path: "picture.txt"), atomically: true, encoding: .utf8)
     }
 
     /// Makes `window` as tall as the page in front is long, within `heights`, so nothing of it is left to scroll to; false
@@ -190,13 +156,13 @@ enum StoryCamera {
     private static let purgeRenderServer: (@convention(c) (mach_port_t) -> Void)? = dlsym(dlopen(nil, RTLD_NOW), "CARenderServerPurgeServer")
         .map { unsafeBitCast($0, to: (@convention(c) (mach_port_t) -> Void).self) }
 
-    private static func draw(_ scene: UIWindowScene, scale: CGFloat? = nil) -> UIImage {
+    private static func draw(_ scene: UIWindowScene) -> UIImage {
         purgeRenderServer?(0)
         let windows = scene.windows.filter { !$0.isHidden }.sorted { $0.windowLevel < $1.windowLevel }
         let bounds = windows.reduce(CGRect.null) { $0.union($1.frame) }
         func image(of draw: () -> Void) -> UIImage {
             let format = UIGraphicsImageRendererFormat()
-            format.scale = scale ?? scene.screen.scale
+            format.scale = scene.screen.scale
             format.preferredRange = .standard
             return UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in draw() }
         }

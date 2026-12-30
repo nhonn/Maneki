@@ -123,14 +123,3 @@ fn unknown_method(error: &anyhow::Error) -> bool {
             || (refusal.code == INVALID_REQUEST && refusal.message.contains("unknown variant"))
     })
 }
-
-/// A stand-in for [`start`]: the Python `script` answering as Codex's API, in `mode`, run in its own folder.
-#[cfg(any(test, feature = "test-support"))]
-pub fn fixture(script: &std::path::Path, mode: &str) -> impl FnOnce() -> Result<Option<Arc<Acp>>> + Send + 'static {
-    let dir = script.parent().map(|dir| dir.to_string_lossy().into_owned()).unwrap_or_default();
-    let command = format!("{} {}", crate::shell::python(script), crate::shell::quote(mode));
-    move || {
-        let (client, _events) = Acp::spawn(&command, &dir, &[])?;
-        Ok(Some(client))
-    }
-}

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Whose turn it is on this computer (docs/guides/working-together.md#heavy-work-takes-turns). Heavy work (a host or app
-// build, the host's tests, a phone's boot, a flow run) takes a place in the queue and starts once fewer than `HEAVY_JOBS`
-// others run. A flow run also waits until nobody is on its phones or its sandbox's host and there is room for its phones
-// (docs/guides/test-stack/maestro.md#several-runs-at-once). Work starts in the order it came, except past a flow run that waits
-// for phones. A quiet run (`alone`, a measurement) has the computer to itself: it waits for all that runs, and nothing
+// build, a phone's boot, a run of the iPhone's pictures) takes a place in the queue and starts once fewer than
+// `HEAVY_JOBS` others run. A run on phones also waits until nobody is on its phones or its sandbox's host and there is room
+// for its phones. Work starts in the order it came, except past a run that waits for phones. A quiet run (`alone`, a measurement) has the computer to itself: it waits for all that runs, and nothing
 // starts before it is done. What a job with a place starts itself runs in that place. In CI only the phones count.
 //
 //   node tools/work-queue.mjs                                         what runs and what waits
@@ -14,23 +13,22 @@
 // ends; a killed one's goes when the next run looks, since its process is gone.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { availableParallelism, totalmem } from 'node:os'
+import { availableParallelism, homedir, totalmem } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as pause } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { maestroCache } from './maestro-install.mjs'
 
 const LOOK_EVERY = 1_000
 /** How much heavy work one computer does at once. */
 const HEAVY_JOBS = 2
 
-const queueFile = () => join(maestroCache(), 'queue.db')
+const queueFile = () => join(homedir(), '.cache/codync-queue/queue.db')
 /** `HEAVY_JOBS`, or what CODYNC_HEAVY_JOBS says; a CI runner does one job's work and has no one to share with. */
 export const heavyLimit = (env = process.env) => Number(env.CODYNC_HEAVY_JOBS) || (env.CI ? Infinity : HEAVY_JOBS)
 
-/** How many phones run flows at once here (measured: docs/guides/test-stack/maestro.md#several-runs-at-once); CODYNC_MAX_PHONES sets another number. */
+/** How many phones run at once here, measured by cores and memory; CODYNC_MAX_PHONES sets another number. */
 export function phoneLimit(cores = availableParallelism(), memory = totalmem()) {
   const asked = Number(process.env.CODYNC_MAX_PHONES)
   return asked >= 1 ? Math.floor(asked) : Math.max(1, Math.min(Math.floor(cores / 3), Math.floor(memory / 2 ** 30 / 8)))
@@ -89,7 +87,7 @@ export function waitsFor(runs, id, { limit, jobs }) {
   const quiet = running.find((run) => run.alone)
   const why = quiet ? 'which has this computer to itself'
     : mine.alone ? 'since it needs this computer to itself'
-      : running.length < jobs && mine.phones.length ? `since ${limit} phone${limit === 1 ? '' : 's'} can run flows at once here`
+      : running.length < jobs && mine.phones.length ? `since ${limit} phone${limit === 1 ? '' : 's'} can run at once here`
         : `since ${jobs} heavy job${jobs === 1 ? '' : 's'} can run at once here`
   const turn = `its turn, ${ahead.length} ahead of it${ahead.length ? ` (${labels(ahead)})` : ''}`
   return running.length ? `${turn}: ${labels(running)} still run${running.length === 1 ? 's' : ''}, ${why}` : turn
@@ -253,7 +251,7 @@ function checkout() {
   return stdout?.trim() || basename(process.cwd())
 }
 
-/** A turn for heavy work that isn't a flow run: `what` it is. What it waits for goes to stderr; `signal` ends the wait. */
+/** A turn for heavy work: `what` it is. What it waits for goes to stderr; `signal` ends the wait. */
 export async function takeHeavyTurn(what, { pid, alone: quiet, signal } = {}) {
   if (heavyLimit() === Infinity) return { leave: () => {} }
   return takeTurn({ label: `${what} (${checkout()})`, pid, alone: quiet }, { signal, say: console.error })

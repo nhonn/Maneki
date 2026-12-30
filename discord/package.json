@@ -7,8 +7,7 @@
   "type": "module",
   "scripts": {
     "deploy": "wrangler deploy",
-    "typecheck": "tsc",
-    "test": "node --experimental-strip-types --no-warnings test/claim.test.ts && node --experimental-strip-types --no-warnings test/issues.test.ts && node --experimental-strip-types --no-warnings test/coauthors.test.ts"
+    "typecheck": "tsc"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",

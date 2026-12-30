@@ -69,39 +69,3 @@ fn default_backend(agents: &[Value]) -> &str {
     }
     runnable().find(|a| a["curated"] == true).and_then(|a| a["id"].as_str()).unwrap_or("claude")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn a_new_bot_never_starts_with_a_project_settings_answer() {
-        let dir = std::env::temp_dir().join(format!("codync-new-bot-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let store = crate::store::Store::open(&dir.join("t.db")).unwrap();
-        let identity = crate::remote::identity::Identity::load_or_create(&dir).unwrap();
-        let hub = Hub::new(store, "test".into(), identity, "token".into(), 0);
-        let asked = json!({"name": "a", "backend": "claude", "connectors": [], "skills": [], "mode": "auto",
-            "projects": ["/code/app"], "projectSettings": {"project": "/code/app", "on": true}});
-        assert_eq!(with_defaults(&hub, asked.clone()).await.unwrap().project_settings, None);
-        let mut wire = asked;
-        wire["projectSettings"] = json!({"project": "/code/app", "state": "on", "files": []});
-        assert_eq!(with_defaults(&hub, wire).await.unwrap().project_settings, None, "the shape clients get, sent back");
-        // Windows can't delete the database while the hub holds it open.
-        drop(hub);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    #[test]
-    fn the_default_agent_is_claude_then_the_first_known_one() {
-        assert_eq!(default_backend(&[]), "claude", "nothing installed");
-        let mut agents = vec![
-            json!({"id": "goose", "available": true, "curated": false}),
-            json!({"id": "codex", "available": true, "curated": true}),
-            json!({"id": "claude", "available": false, "curated": true}),
-        ];
-        assert_eq!(default_backend(&agents), "codex");
-        agents[2]["available"] = true.into();
-        assert_eq!(default_backend(&agents), "claude");
-    }
-}

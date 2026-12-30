@@ -1,5 +1,5 @@
 ---
-description: Read when tools/check-pins.py warns or fails, or before you upgrade Maestro, a security scanner or another tool we download by version.
+description: Read when tools/check-pins.py warns or fails, or before you upgrade a security scanner or another tool we download by version.
 ---
 # Pins Dependabot can't read
 
@@ -23,7 +23,6 @@ where it is pinned (its `TOOLS`; one it can't find fails the check, so a tool th
 
 | Tool | Pinned in | What it is for |
 | --- | --- | --- |
-| Maestro | `tools/maestro.json` (version and checksum), which `tools/maestro-install.mjs` reads here and in both phone workflows | The phones' flows |
 | gitleaks, actionlint, osv-scanner | `.github/workflows/security.yml`: the version in the download's address, the checksum in the list under it | The security scan |
 | semgrep, zizmor | The same step: `pipx install <tool>==<version>`, no checksum | The security scan |
 | Codex CLI | `.github/workflows/issue-triage.yml`: `codex-version`, no checksum | Sorting new issues |
@@ -33,14 +32,8 @@ To upgrade one:
 1. Read the release notes of every version in between, as in steps 1 and 2 of [those steps](../dependency-updates.md#processing-a-dependabot-pull-request).
 2. Change the version and its checksum together. The checksum is the one GitHub has for the file:
    `gh api repos/<owner>/<repo>/releases/tags/<tag> --jq '.assets[] | "\(.name) \(.digest)"'`.
-3. Run what uses it. The security scan runs on the pull request itself. **Maestro takes the flows on both phones before
-   it merges**: Android's run on the pull request (a change to `tools/maestro*` starts them), the iPhone's when you start
-   them on the branch (`gh workflow run ios-e2e.yml --ref <branch>`), since a pull request into `dev` doesn't. A flow
-   that fails there and passes on `dev` is the new version's, and is fixed in the same pull request. On a Mac, also run
-   an iPhone and an Android at once: the runner uses two hidden options of Maestro's
-   ([several runs at once](../test-stack/maestro.md#several-runs-at-once)), which no release note covers.
+3. Run what uses it. The security scan runs on the pull request itself.
 
-Not checked, so looked at by hand: **FFmpeg** in `android-e2e.yml` (a build of BtbN's from its release branch, named
-after its day and not its version; BtbN deletes a month's last build after two years), the **Claude Code** in
+Not checked, so looked at by hand: the **Claude Code** in
 `claude-review.yml` that only asks whether an account can sign in, and the **computer-use driver** the desktop app ships
 (`packaging/cua-driver/driver.json`).

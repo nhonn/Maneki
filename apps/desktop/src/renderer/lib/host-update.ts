@@ -36,7 +36,6 @@ export function offerHostUpdate(update: HostUpdate | null, canUpdate: boolean, n
  * computer that comes back, or drops the link while it restarts, starts the wait again.
  */
 export class CloudUpdateWait {
-  /** The e2e fixture shortens it. */
   wait = HOST_UPDATE_WAIT
   #waits = false
   #timer: ReturnType<typeof setTimeout> | null = null

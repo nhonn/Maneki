@@ -463,7 +463,3 @@ fn typed_compact(adapter: Adapter, command: &str, text: &str) -> bool {
     let typed = name(text).is_some_and(|typed| Some(typed) == name(command));
     typed && (adapter != Adapter::Codex || text.trim() == command)
 }
-
-#[cfg(test)]
-#[path = "rebase_tests.rs"]
-mod tests;

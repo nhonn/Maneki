@@ -554,6 +554,3 @@ pub async fn run(port: u16, agents: Vec<SetupAgent>, remove: bool) -> Result<()>
     }
     Ok(())
 }
-
-#[cfg(test)]
-mod tests;

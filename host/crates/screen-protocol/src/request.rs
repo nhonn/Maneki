@@ -17,7 +17,6 @@ macro_rules! requests {
         /// A request as the helper reads it: `{"method", "params"}`.
         #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
         #[serde(tag = "method", content = "params")]
-        #[cfg_attr(test, derive(schemars::JsonSchema))]
         pub enum Request {
             $($(#[$doc])* #[serde(rename = $method)] $name($params),)*
         }
@@ -26,21 +25,6 @@ macro_rules! requests {
             const METHOD: &'static str = $method;
             type Reply = $reply;
         })*
-
-        /// Every request's method with the schema of its reply.
-        #[cfg(test)]
-        pub(crate) fn replies(schemas: &mut schemars::SchemaGenerator) -> Vec<(&'static str, schemars::Schema)> {
-            vec![$(($method, schemas.subschema_for::<$reply>()),)*]
-        }
-
-        /// Whether `reply` is exactly what `method` answers: read and written back, for the fixtures.
-        #[cfg(test)]
-        pub(crate) fn reread_reply(method: &str, reply: Value) -> serde_json::Result<Value> {
-            match method {
-                $($method => serde_json::to_value(serde_json::from_value::<$reply>(reply)?),)*
-                other => panic!("no request {other}"),
-            }
-        }
     };
 }
 
@@ -69,12 +53,10 @@ requests! {
 
 /// An empty answer: it worked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Done {}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum Permission {
     /// macOS: Screen Recording.
     Capture,
@@ -85,7 +67,6 @@ pub enum Permission {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct RequestPermission {
     pub permission: Permission,
 }
@@ -93,7 +74,6 @@ pub struct RequestPermission {
 /// The encoding a session gets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Encoding {
     pub max_bitrate_bps: u32,
     pub max_framerate: u32,
@@ -103,7 +83,6 @@ pub struct Encoding {
 
 /// A WebRTC ICE server. Credentials are memory-only and must not be logged.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct IceServer {
     pub urls: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -120,7 +99,6 @@ impl std::fmt::Debug for IceServer {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Answer {
     pub session: String,
     pub sdp: String,
@@ -135,20 +113,17 @@ pub struct Answer {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Answered {
     pub sdp: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct PutCandidate {
     pub session: String,
     pub candidate: Candidate,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Tune {
     pub session: String,
     #[serde(flatten)]
@@ -156,17 +131,14 @@ pub struct Tune {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Close {
     pub session: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct CloseAll {}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct FocusedField {
     /// The frontmost app when left out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -174,7 +146,6 @@ pub struct FocusedField {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct FocusedFieldReply {
     #[serde(default)]
     pub app: String,
@@ -188,24 +159,20 @@ pub struct FocusedFieldReply {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct DriverTools {}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct ToolList {
     pub tools: Vec<Value>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct DriverCall {
     pub name: String,
     pub arguments: Value,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Screenshot {
     pub display: u32,
     /// The image is exactly this size.
@@ -214,14 +181,12 @@ pub struct Screenshot {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct ScreenshotReply {
     /// A JPEG, base64.
     pub data: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct Input {
     pub display: u32,
     pub event: InputEvent,
@@ -229,7 +194,6 @@ pub struct Input {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum MouseButton {
     #[default]
     Left,
@@ -239,7 +203,6 @@ pub enum MouseButton {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum Modifier {
     /// Super.
     Cmd,
@@ -251,7 +214,6 @@ pub enum Modifier {
 /// One of a bot's actions, in display points.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
-#[cfg_attr(test, derive(schemars::JsonSchema))]
 pub enum InputEvent {
     Move {
         x: f64,

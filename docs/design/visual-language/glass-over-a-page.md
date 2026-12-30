@@ -31,8 +31,7 @@ ground lies between the page and the header, at rest as well as scrolled:
 | Desktop | a pill of `--chrome-fill`, on `.scroll-edge` | `--background`, whole |
 
 The title keeps at least 4.5:1 and the buttons 3:1 on a white and on a black page, in both themes, at the page's top and
-scrolled. A test on each client measures it (`ArtifactPageTests.swift`, `ArtifactViewerTest.kt`, `artifact.spec.ts`); the
-iPhone's can't draw the system's glass, so it measures the title only.
+scrolled.
 
 ## Taps on what floats
 
@@ -47,6 +46,4 @@ glass or lies hidden under a card.
 | Desktop | The browser: a click goes to the element on top |
 | Terminal UI | An overlay takes what lies under it off the places that can be clicked (`view/overlay.rs`) |
 
-`FloatingTapsTests.swift` holds it for what lies on the iPhone's glass (the artifact's box: `ArtifactPageTests.swift`),
-`FloatingTapsTest.kt` for Android's, cards included. The iPhone's fail without that view on iOS 26 only, which
-[CI's Kit tests run on](../../guides/test-stack/phones-in-ci.md#iphone-in-ci) and a Mac with just the newest iOS doesn't.
+The iPhone needs that view on iOS 26 only, so a Mac with just the newest iOS doesn't show the fault.

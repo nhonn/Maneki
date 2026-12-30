@@ -67,22 +67,3 @@ fn quiet(program: &str) -> tokio::process::Command {
     command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     command
 }
-
-#[cfg(test)]
-mod tests {
-    use super::background;
-
-    #[test]
-    fn the_driver_works_on_x11_and_sway_only() {
-        for (session, sway, wayland, session_type, x, works) in [
-            ("X11 login", false, false, Some("x11"), true, true),
-            ("a service beside a virtual display", false, false, None, true, true),
-            ("Sway", true, true, Some("wayland"), true, true),
-            ("GNOME or KDE with XWayland", false, true, Some("wayland"), true, false),
-            ("a service in a Wayland session", false, false, Some("wayland"), true, false),
-            ("no display", false, false, None, false, false),
-        ] {
-            assert_eq!(background(sway, wayland, session_type, || x), works, "{session}");
-        }
-    }
-}

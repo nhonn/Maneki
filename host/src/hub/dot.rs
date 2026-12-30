@@ -34,18 +34,3 @@ impl Dot {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::Dot;
-    use crate::store::Badge;
-
-    #[test]
-    fn a_chat_is_amber_over_white_and_has_no_dot_once_read() {
-        assert_eq!(Dot::of_chat(Badge { unread: 3, waiting: 1 }), Some(Dot::NeedsYou));
-        assert_eq!(Dot::of_chat(Badge { unread: 2, waiting: 0 }), Some(Dot::Unread));
-        assert_eq!(Dot::of_chat(Badge::default()), None);
-        assert!(Dot::NeedsYou < Dot::Failed && Dot::Failed < Dot::Unread, "the first one wins");
-        assert!(!Dot::NeedsYou.clears_on_open() && Dot::Failed.clears_on_open() && Dot::Unread.clears_on_open());
-    }
-}

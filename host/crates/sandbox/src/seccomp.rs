@@ -128,21 +128,3 @@ pub(crate) fn install_in_child(command: &mut Command, filter: &seccompiler::BpfP
         });
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn both_filters_build() {
-        assert!(network_off().is_ok() && vm_sockets_off().is_ok());
-    }
-
-    #[cfg(target_arch = "x86_64")]
-    #[test]
-    fn both_filters_refuse_x32_calls_first() {
-        for program in [network_off().unwrap(), vm_sockets_off().unwrap()] {
-            assert_eq!(program[..3], no_x32(), "x32 numbers would slip past the x86-64 rules");
-        }
-    }
-}

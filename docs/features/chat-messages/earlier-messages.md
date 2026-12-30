@@ -18,6 +18,3 @@ when the computer has none:
 
 **Known limit**: when the computer does have earlier messages for a chat this short, they go in above, and what was
 shown moves down by their height.
-
-Tests: `EarlierRowTests.swift`, `EarlierRowTest.kt`, `e2e/short-chat-opens-still.spec.ts`,
-`a_short_chat_stands_still_when_there_is_nothing_older`.

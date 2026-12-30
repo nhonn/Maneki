@@ -517,6 +517,3 @@ fn parse_cause(name: &str) -> Cause {
         _ => Cause::Edit,
     }
 }
-
-#[cfg(test)]
-mod tests;

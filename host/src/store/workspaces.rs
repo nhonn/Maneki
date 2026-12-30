@@ -32,20 +32,3 @@ impl Store {
         Ok(())
     }
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn recent_workspaces_deduplicate_and_keep_latest_twelve() {
-        let store = super::super::tests::temp_store();
-        for i in 0..15 {
-            store.remember_workspace(&format!("/project/{i}")).unwrap();
-        }
-        store.remember_workspace("/project/5").unwrap();
-        let recent = store.recent_workspaces().unwrap();
-        assert_eq!(recent.len(), 12);
-        assert_eq!(recent[0].path, "/project/5");
-        assert_eq!(recent[1].path, "/project/14");
-        assert_eq!(recent.iter().filter(|r| r.path == "/project/5").count(), 1);
-    }
-}

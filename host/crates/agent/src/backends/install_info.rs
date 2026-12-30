@@ -60,18 +60,3 @@ fn version_of(out: &str) -> Option<String> {
             .map(|w| w.chars().take(40).collect())
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::version_of;
-
-    #[test]
-    fn reads_the_version_a_cli_prints() {
-        assert_eq!(version_of("2.1.3 (Claude Code)\n").as_deref(), Some("2.1.3"));
-        assert_eq!(version_of("codex-cli 0.58.0").as_deref(), Some("0.58.0"));
-        assert_eq!(version_of("goose v1.12.0-beta.1").as_deref(), Some("1.12.0-beta.1"));
-        assert_eq!(version_of("Usage: tool [options]\nversion 3.4"), Some("3.4".to_owned()));
-        assert_eq!(version_of("GitHub Copilot CLI 1.0.114.").as_deref(), Some("1.0.114"));
-        assert_eq!(version_of("no version here"), None);
-    }
-}

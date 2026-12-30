@@ -1,12 +1,12 @@
 ---
-description: Read before you build, run, install or test a part of Codync from the command line.
+description: Read before you build, run, install or lint a part of Codync from the command line.
 ---
 
 # Development and validation
 
 For release updates, automatic installation and host rollback, see [updates](updates.md).
 
-Run commands from the repository root unless a block changes directory. See [file structure](../architecture/file-structure.md) for ownership and [environment configuration](environments-and-deployment.md) before testing cloud access.
+Run commands from the repository root unless a block changes directory. See [file structure](../architecture/file-structure.md) for ownership and [environment configuration](environments-and-deployment.md) before trying cloud access.
 
 ## Contents
 
@@ -75,8 +75,6 @@ When the user says **install** without naming a device, it means this Mac, the c
 
 **iPhone away from the Mac (over the tailnet).** Every iPhone build is also published for over-the-air install by `tools/ios-ota.sh`: it packs the development-signed app (installable only on the iPhones in its profile) into `~/.codync-ota` with an `itms-services` manifest and a page with the install button, served by a localhost-only Python server (launchd agent `com.pokai.codync.dev.ota`, port 18443) behind Tailscale Serve on `https://<this Mac>.<tailnet>.ts.net:8443`, tailnet only, never Funnel. The sandboxed Tailscale app can't serve a folder itself, hence the local server. It needs `jq` and the Tailscale CLI: `tailscale` on PATH, or else the app's `/Applications/Tailscale.app/Contents/MacOS/Tailscale`, which the script calls by its full path (a `tailscale` symlink to that binary crashes); without either, the iPhone line says so. When the phone wasn't installed, the report's iPhone line carries the page's address, `https://<this Mac>.<tailnet>.ts.net:8443/`: open it on the phone with Tailscale on, tap the button, then Install. Give that address, never the `itms-services://` link behind the button: Codync's chat opens only web and mail links, so the phone shows that one as plain text. The address never changes, so a Shortcuts "Open URL" on the Home Screen works too. The Mac must be awake. To stop serving: `tailscale serve --https=8443 off` (app only: `/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --https=8443 off`) and `launchctl bootout gui/$(id -u)/com.pokai.codync.dev.ota`.
 
-To check a change to `tools/install-dev.sh` or `tools/ios-ota.sh` without installing anything, run `node tools/install-dev-test.mjs` (CI runs it on every pull request). It runs both in a made-up checkout, with stand-ins for the builds, the phone lookup and the tailnet, and checks the build order, a Codync Screen that fails to build (both Macs keep their old app, the iPhone still gets its try) and the iPhone line with its page. Replacing the apps and hosts, the phone's own install and a tap on the page's button show only in a real install. On a Mac each run leaves two small log folders in the temp folder: `mktemp -d` there ignores the `TMPDIR` the test sets.
-
 For a requested **build and install on the Mac mini** only, run `tools/install-dev-mac-mini.sh`:
 [Mac mini testing](mac-mini-testing.md).
 
@@ -108,7 +106,7 @@ Processes that detach into their own sessions and unrelated hosts using other
 data directories are outside this cleanup.
 
 After rebuilding the host, restart the service (macOS launch agent shown; Linux
-uses the environment-specific systemd user unit). Stop only test hosts you started; do not kill another environment's host. For Dev:
+uses the environment-specific systemd user unit). Stop only hosts you started; do not kill another environment's host. For Dev:
 
 ```sh
 launchctl kickstart -k gui/$(id -u)/com.pokai.codync.dev.host
@@ -140,35 +138,25 @@ Unlock the phone when required; when it is locked or away, report it and move on
 | Component | Commands | Requirements |
 | --- | --- | --- |
 | Host | `cd host && cargo build` | rustup; `host/rust-toolchain.toml` pins the version CI uses (a Homebrew `rust` ahead of rustup on PATH ignores it) |
-| Host checks | `cd host && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace` | Local agent credentials are unnecessary for unit tests |
-| iOS Kit | `cd apps/ios/Kit && ../../../tools/xcodebuild.sh test -scheme CodyncKit-Package -destination 'platform=iOS Simulator,id=<sim-id>'` | Swift 6 / Xcode; iOS-only package |
-| Desktop | `cd apps/desktop && npm ci && npm run typecheck && npm run lint && npm test` | Node and npm; CI uses Node 24 |
-| Apple speech | `swift test --package-path apps/speech-apple` ([and the rest](../features/on-device-speech/checking.md)) | macOS |
+| Host checks | `cd host && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings` | |
+| iOS Kit | `cd apps/ios/Kit && ../../../tools/xcodebuild.sh build -scheme CodyncKit-Package -destination 'platform=iOS Simulator,id=<sim-id>'` | Swift 6 / Xcode; iOS-only package |
+| Desktop | `cd apps/desktop && npm ci && npm run typecheck && npm run lint` | Node and npm; CI uses Node 24 |
+| Apple speech | `swift build --package-path apps/speech-apple` ([and the rest](../features/on-device-speech/checking.md)) | macOS |
 | iOS app | `xcodegen generate --spec apps/project.yml`, then the build in [iOS app](#ios-app) | Xcode; `brew install xcodegen` |
 | iOS lint | `cd apps/ios && swiftlint lint --strict` | `brew install swiftlint`; rules in [lint rules](clean-code/lint-rules.md) |
-| Android | `cd apps/android && ./gradlew :core:test :design:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:lintDebug :app:detekt` (CI: `.github/workflows/android.yml`); `adb install -r -d app/build/outputs/apk/debug/app-debug.apk` installs Codync Dev | JDK 21, Android SDK 37.2 (`platforms;android-37.2`) |
-| Android lint | `cd apps/android && ./gradlew :app:detekt` | JDK 21 |
 | Repository lint | `node tools/repo-lint.mjs` | Node; rules no language linter reaches: [lint rules](clean-code/lint-rules.md) |
 | Package and tool pins | `GH_TOKEN=$(gh auth token) python3 tools/check-pins.py` (`--offline` for the agreement check alone) | Python 3; pins Dependabot can't read: [Swift packages](dependency-updates.md#swift-packages-in-appsprojectyml), [command-line tools](dependency-updates/tools.md#command-line-tools-we-download) |
-| Desktop e2e | `cd apps/desktop && npm run dev -- --cdp`, then `npm run e2e` in a second shell | macOS; CI runs it on a headless sandbox ([in CI](test-stack/desktop.md#desktop-e2e-in-ci)) |
-| Cloud | `cd cloud && npm ci && npm test && npm run typecheck`; integration checks: [Cloudflare testing](cloudflare-testing.md) | Node and npm; CI uses Node 24 |
-| Cloud integration | `cd cloud && env -u CODYNC_CLOUD npm run e2e` | Built host; see [Cloudflare testing](cloudflare-testing.md) |
-| APNs relay | `cd relay && npm ci && npm test && npm run typecheck` | Separate package from `cloud/` |
+| Cloud | `cd cloud && npm ci && npm run typecheck`; on a local Worker: [Cloudflare testing](cloudflare-testing.md) | Node and npm; CI uses Node 24 |
+| APNs relay | `cd relay && npm ci && npm run typecheck` | Separate package from `cloud/` |
 | Dependency vulnerabilities | `git ls-files \| grep -E '(Cargo\.lock\|package-lock\.json\|Package\.resolved\|bun\.lock)$' \| sed 's/^/--lockfile=/' \| xargs osv-scanner scan source --config=osv-scanner.toml` | `brew install osv-scanner`. Fix with the smallest upgrade (in range, then an `overrides` entry or `cargo update -p`); what can't be fixed yet goes in the root `osv-scanner.toml` with a reason and an `effectiveUntil` date |
 
-The macOS helper's socket lifecycle and candidate rule checks run without capture permissions:
-
-```sh
-swift test --package-path apps/screen-macos-tests --scratch-path build/dd/screen-macos-tests
-```
-
-Host development: `cargo run --manifest-path host/Cargo.toml -- serve`. Avoid competing with an installed host on port 19222; isolated tests should use a temporary `CODYNC_HOME` and another port. Stop test hosts when finished.
+Host development: `cargo run --manifest-path host/Cargo.toml -- serve`. Avoid competing with an installed host on port 19222; an isolated one should use a temporary `CODYNC_HOME` and another port. Stop it when finished.
 
 ### Rust toolchain
 
 `host/rust-toolchain.toml` and `apps/screen-linux/rust-toolchain.toml` each pin the Rust version for their own crates (`host/crates/*` follow the host's). The two files must name the same version: when you bump one, bump the other, run clippy on both and commit them together. CI steps that install Rust run inside the crate's folder so rustup finds its file.
 
-Develop on that same pinned toolchain (now 1.99.0), so local clippy, tests and builds match CI. It only applies when `cargo` and `rustc` are rustup's proxies:
+Develop on that same pinned toolchain (now 1.99.0), so local clippy and builds match CI. It only applies when `cargo` and `rustc` are rustup's proxies:
 
 - Install Rust through rustup only, and remove any other Rust (`brew uninstall rust`): a Homebrew `rust` on PATH runs its own version and ignores both pin files.
 - With Homebrew's `rustup`, its proxies are not linked into `/opt/homebrew/bin`; put them first on PATH (for zsh, in `~/.zshrc`): `export PATH="/opt/homebrew/opt/rustup/bin:$PATH"`. With rustup.rs's installer they are in `~/.cargo/bin`.
@@ -176,7 +164,7 @@ Develop on that same pinned toolchain (now 1.99.0), so local clippy, tests and b
 
 ### Pre-commit checks
 
-No git hooks run on a commit or push; clippy, the whole test suites and builds run in CI, so run only the tests of what you change. [What each CI job checks](development/pre-commit-checks.md#pre-commit-checks).
+No git hooks run on a commit or push; clippy and builds run in CI, so build and lint only what you change. [What each CI job checks](development/pre-commit-checks.md#pre-commit-checks).
 
 ## Visual checks
 
@@ -184,7 +172,7 @@ For interface catalogs, supported language choices and translation checks, see [
 
 Follow [UI conventions](../design/ui-conventions.md) for native toolbar behavior and [widget design](../design/mobile-widgets.md) for previews. Widget previews live in `apps/ios/Widgets/WidgetPreviews.swift`.
 
-Versions are defined in `apps/project.yml` (`MARKETING_VERSION`, also in the generated Xcode project), `host/Cargo.toml` and `apps/desktop/package.json` (+ their lock files), and must stay equal (the desktop release workflow fails when the app and host differ): change them only with `tools/bump-version.py` ([versioning](versioning.md#how)); `python3 tools/bump-version-test.py` checks it.
+Versions are defined in `apps/project.yml` (`MARKETING_VERSION`, also in the generated Xcode project), `host/Cargo.toml` and `apps/desktop/package.json` (+ their lock files), and must stay equal (the desktop release workflow fails when the app and host differ): change them only with `tools/bump-version.py` ([versioning](versioning.md#how)).
 
 ## GitHub releases
 
@@ -196,7 +184,7 @@ The maintainer starts one with "pr to main"; the `release-pr` workflow prepares 
 
 ### Windows signing
 
-SignPath will sign the installers; until its Foundation issues the certificate, tags publish them unsigned and only manual runs are test-signed. [Its project, policies and what is still open](development/releases.md#windows-signing).
+SignPath will sign the installers; until its Foundation issues the certificate, tags publish them unsigned and only manual runs are signed with a test certificate. [Its project, policies and what is still open](development/releases.md#windows-signing).
 
 ## Dev release channel
 

@@ -270,10 +270,8 @@ name or presence changes, another computer offers different agents), for an app 
 ## Build
 
 ```sh
-cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo fmt --check && cargo clippy --all-targets -- -D warnings
 ```
-
-The tests run two computers on one machine over direct connections, without a relay or internet.
 
 ## License
 

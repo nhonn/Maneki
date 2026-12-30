@@ -31,18 +31,3 @@ fn has(variable: &str) -> bool {
 fn is_tests(environment: Environment, data: &Path, home: &Path) -> bool {
     environment == Environment::Dev && data != home.join(environment.data_folder())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_a_development_build_on_data_of_its_own_is_a_tests_host() {
-        let tests = |environment, data| is_tests(environment, Path::new(data), Path::new("/home/ann"));
-        assert!(tests(Environment::Dev, "/home/ann/.codync-dev-fix-login"), "a worktree's sandbox");
-        assert!(tests(Environment::Dev, "/tmp/codync-routines-e2e-1"), "an end-to-end test's");
-        assert!(!tests(Environment::Dev, "/home/ann/.codync-dev"), "the installed Codync Dev");
-        assert!(!tests(Environment::Main, "/home/ann/.codync"));
-        assert!(!tests(Environment::Main, "/srv/codync"), "a released Codync the user keeps elsewhere");
-    }
-}

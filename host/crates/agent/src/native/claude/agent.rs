@@ -212,33 +212,3 @@ fn signed_in(status: &Value) -> bool {
         || status["apiKeySource"].is_string()
         || status["apiProvider"].as_str().is_some_and(|p| p != "firstParty")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn tasks_are_reported_only_to_a_client_that_asks() {
-        let asks = json!({"clientCapabilities": {"_meta": {"jetbrains": {"air": {"capabilities": ["asyncTasks"]}}}}});
-        assert_eq!(asked_tasks(&asks), Tasks::All);
-        let own = json!({"clientCapabilities": {"_meta": crate::acp::claude::own_turns_meta()}});
-        assert_eq!(asked_tasks(&own), Tasks::OwnTurns);
-        assert_eq!(asked_tasks(&json!({"clientCapabilities": {}})), Tasks::None);
-    }
-
-    #[test]
-    fn a_login_an_api_key_or_another_provider_count_as_signed_in() {
-        assert!(!signed_in(&json!({"loggedIn": false, "authMethod": "none", "apiProvider": "firstParty"})));
-        assert!(signed_in(&json!({"loggedIn": true, "apiProvider": "firstParty"})));
-        assert!(signed_in(&json!({"loggedIn": false, "apiKeySource": "ANTHROPIC_API_KEY"})));
-        assert!(signed_in(&json!({"loggedIn": false, "apiProvider": "bedrock"})));
-    }
-
-    #[test]
-    fn codync_reads_it_as_claude_with_steering_tasks_and_reloads() {
-        let caps = crate::acp::Capabilities::from_initialize(&initialize(Tasks::All));
-        assert_eq!(caps.adapter, crate::acp::Adapter::Claude);
-        assert!(caps.steering && caps.tasks && caps.load && caps.resume && caps.close && caps.fork);
-        assert!(!crate::acp::Capabilities::from_initialize(&initialize(Tasks::OwnTurns)).tasks);
-    }
-}

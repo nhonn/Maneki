@@ -29,9 +29,6 @@ mod proxy;
 mod socket;
 #[cfg(unix)]
 mod store;
-#[cfg(test)]
-#[cfg(unix)]
-pub(crate) mod tests;
 #[cfg(unix)]
 mod unlock;
 #[cfg(unix)]

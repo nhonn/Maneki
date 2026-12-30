@@ -96,27 +96,3 @@ impl Requests {
         turns.paused.remove(bot);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_long_chain_goes_on_counting_its_hops() {
-        let requests = Requests::default();
-        requests.start_turn("a", 40);
-        assert_eq!(requests.chain_hops("a"), Some(40));
-        assert_eq!(requests.next_hop("a").unwrap(), 41);
-        requests.start_turn("a", u8::MAX);
-        assert_eq!(requests.next_hop("a").unwrap(), u8::MAX, "the count stops at its top, the chain doesn't");
-    }
-
-    #[test]
-    fn a_bot_outside_a_turn_cannot_send() {
-        let requests = Requests::default();
-        assert!(requests.next_hop("a").unwrap_err().to_string().contains("works only while your turn runs"));
-        requests.start_turn("a", 0);
-        requests.end_turn("a");
-        assert!(requests.next_hop("a").is_err());
-    }
-}

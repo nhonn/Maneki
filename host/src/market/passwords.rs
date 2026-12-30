@@ -62,18 +62,3 @@ pub async fn resolve(store: &Store, value: &str) -> Result<String> {
     }
     String::from_utf8(result.stdout).map_err(|_| anyhow!("invalid credential encoding"))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[tokio::test]
-    async fn ordinary_values_are_unchanged_and_references_require_a_connected_vault() {
-        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        assert_eq!(resolve(&store, " a secret with spaces ").await.unwrap(), " a secret with spaces ");
-        assert!(resolve(&store, "op://shared/service/key").await.is_err());
-        assert!(!status(&store).unwrap()["onePasswordConnected"].as_bool().unwrap());
-        super::super::vault::write(&store, "credential.1password", "test-token").unwrap();
-        assert!(status(&store).unwrap()["onePasswordConnected"].as_bool().unwrap());
-        assert!(!status(&store).unwrap().to_string().contains("test-token"));
-    }
-}

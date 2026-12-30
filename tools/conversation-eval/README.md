@@ -34,8 +34,8 @@ Each also fails when its bots took more than 12 turns without the user (`five_ta
 or doesn't hand out the work a scene stands on, failed it. A run that broke (the host couldn't be asked, or it says a turn
 failed, as at a usage limit) counts as neither and is played again.
 
-**Only when the maintainer asks for it**: both call real models on the maintainer's own logins. What a change needs is
-shown by the real agents on a scripted model, in CI ([upstream agents](../../docs/guides/test-stack/upstream-agents.md)).
+**Only when the maintainer asks for it**: both call real models on the maintainer's own logins. A change is otherwise
+[walked by hand](../../docs/guides/walking-a-change.md).
 
 Run them on a disposable host with agents that are installed and signed in, since they create and delete bots and use
 real usage. Its home is a new one, for one run at a time: a bot asks every bot that fits, those an earlier run kept too,

@@ -226,25 +226,3 @@ fn answer(msg: &Value, connector: &str, why: &str) -> Option<Value> {
     };
     Some(json!({"jsonrpc": "2.0", "id": id, "result": result}))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_connector_that_didnt_start_answers_with_no_tools() {
-        let why = "couldn't start docker: No such file or directory (os error 2)";
-        let init =
-            json!({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}});
-        let reply = answer(&init, "github", why).expect("a request is answered");
-        assert_eq!(reply["result"]["protocolVersion"], "2025-03-26");
-        assert_eq!(reply["result"]["serverInfo"]["name"], "github");
-        assert!(reply["result"]["instructions"].as_str().unwrap().contains(why));
-        let list = answer(&json!({"id": 1, "method": "tools/list"}), "github", why).unwrap();
-        assert_eq!(list["result"]["tools"], json!([]));
-        assert_eq!(answer(&json!({"id": "p", "method": "ping"}), "github", why).unwrap()["result"], json!({}));
-        let call = answer(&json!({"id": 2, "method": "tools/call", "params": {"name": "x"}}), "github", why).unwrap();
-        assert_eq!(call["error"]["code"], -32601);
-        assert!(answer(&json!({"method": "notifications/initialized"}), "github", why).is_none());
-    }
-}

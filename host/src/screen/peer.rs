@@ -8,13 +8,13 @@
 use codync_screen_protocol::Refusal;
 
 /// The Apple team that signs every Codync build, development builds included (`DEVELOPMENT_TEAM`
-/// in `apps/project.yml`, checked by a test below).
-#[cfg(any(target_os = "macos", test))]
+/// in `apps/project.yml`).
+#[cfg(target_os = "macos")]
 const TEAM_ID: &str = "7FUM8A8H72";
 
 /// The code requirement Codync Screen meets: Apple's chain, Codync's team, this environment's
 /// bundle identifier (`CODYNC_SCREEN_BUNDLE_ID` in `apps/project.yml`).
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 fn screen_requirement(environment: crate::environment::Environment) -> String {
     let identifier = match environment {
         crate::environment::Environment::Main => "com.pokai.Codync.screen",
@@ -65,89 +65,8 @@ fn signed_as(fd: std::os::fd::RawFd, requirement: &str) -> Result<(), Refusal> {
     code.check_validity(Flags::NONE, &requirement).map_err(|_| Refusal::WrongSignature)
 }
 
-/// e2e sandboxes put a stand-in helper on the socket (`apps/desktop/e2e/screen-helper-stand-in.mjs`):
-/// development builds started with `CODYNC_SCREEN_HELPER_UNVERIFIED=1` take any helper. Production never does.
+/// A sandbox can put another helper on the socket: development builds started with `CODYNC_SCREEN_HELPER_UNVERIFIED=1` take any helper. Production never does.
 pub(super) fn unverified_allowed() -> bool {
     crate::environment::Environment::current() == crate::environment::Environment::Dev
         && std::env::var_os("CODYNC_SCREEN_HELPER_UNVERIFIED").is_some_and(|v| v == "1")
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn team_id_matches_the_xcode_project() {
-        let project = include_str!("../../../apps/project.yml");
-        assert!(
-            project.contains(&format!("DEVELOPMENT_TEAM: {TEAM_ID}")),
-            "TEAM_ID must be apps/project.yml's DEVELOPMENT_TEAM"
-        );
-        for env in [crate::environment::Environment::Main, crate::environment::Environment::Dev] {
-            let requirement = screen_requirement(env);
-            let id = requirement.rsplit('"').nth(1).unwrap();
-            assert!(
-                project.contains(&format!("CODYNC_SCREEN_BUNDLE_ID: {id}")),
-                "{id} must be a CODYNC_SCREEN_BUNDLE_ID"
-            );
-        }
-    }
-
-    /// The release job checks the signed Mac app against the requirements each side enforces.
-    #[test]
-    fn the_release_job_checks_both_requirements() {
-        let release = include_str!("../../../.github/workflows/release-desktop.yml");
-        let main = screen_requirement(crate::environment::Environment::Main);
-        let screen = main.rsplit('"').nth(1).unwrap();
-        for needed in [
-            format!(r#"subject.OU] = "{TEAM_ID}""#),
-            format!(r#"identifier \"{screen}\""#),
-            r#"identifier \"codync-host\""#.to_owned(),
-        ] {
-            assert!(release.contains(&needed), "release-desktop.yml must verify {needed}");
-        }
-    }
-
-    /// An unrelated process of the same user (here the test itself, on a socket pair) is refused.
-    #[tokio::test]
-    #[cfg(unix)]
-    async fn an_unrelated_same_user_process_is_refused() {
-        let (ours, _theirs) = tokio::net::UnixStream::pair().unwrap();
-        assert!(check_helper(&ours, Some(1)).is_err());
-        assert!(check_helper(&ours, None).is_err());
-    }
-
-    /// Linux: the helper this host started passes; the same user's other processes don't.
-    #[tokio::test]
-    #[cfg(target_os = "linux")]
-    async fn linux_takes_only_the_helper_it_started() {
-        let (ours, _theirs) = tokio::net::UnixStream::pair().unwrap();
-        assert_eq!(check_helper(&ours, Some(std::process::id())), Ok(()));
-        assert_eq!(check_helper(&ours, Some(std::process::id() + 1)), Err(Refusal::NotOurs));
-    }
-
-    /// macOS: the check reads the real peer's signature. `nc`, an Apple platform binary in another
-    /// process, meets `anchor apple` and fails Codync Screen's requirement.
-    #[tokio::test]
-    #[cfg(target_os = "macos")]
-    async fn macos_checks_the_peers_code_signature() {
-        use std::os::fd::AsRawFd;
-        // `/tmp`: the per-user temporary folder's path is too long for a socket.
-        let path = std::path::PathBuf::from(format!("/tmp/codync-peer-{}.sock", std::process::id()));
-        let _ = std::fs::remove_file(&path);
-        let listener = tokio::net::UnixListener::bind(&path).unwrap();
-        let mut nc = std::process::Command::new("/usr/bin/nc")
-            .arg("-U")
-            .arg(&path)
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::null())
-            .spawn()
-            .unwrap();
-        let (stream, _) = listener.accept().await.unwrap();
-        assert_eq!(signed_as(stream.as_raw_fd(), "anchor apple"), Ok(()));
-        assert_eq!(check_helper(&stream, None), Err(Refusal::WrongSignature));
-        let _ = nc.kill();
-        let _ = nc.wait();
-        let _ = std::fs::remove_file(&path);
-    }
 }

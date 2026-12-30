@@ -20,39 +20,25 @@ Cloudflare Worker for accounts and the off-LAN relay (spec: [docs/reference/remo
   computer (`src/cloud-machines.ts`). Limits and wire types: `src/relay-wire.ts`. It is reachable only through
   requests the Worker builds itself (`X-Codync-Internal: 1`); `/internal/*` has no public route.
 - **Auth** (`src/auth.ts`): Clerk session JWTs via `@clerk/backend` (`CLERK_SECRET_KEY` → JWKS fetched and
-  cached per isolate; `CLERK_JWT_KEY` → networkless, dev/e2e only) and Ed25519 request signatures
+  cached per isolate; `CLERK_JWT_KEY` → networkless, local only) and Ed25519 request signatures
   (WebCrypto).
 
 The channel relay sees ciphertext and routing metadata. The account API also stores account/device metadata. It can shorten access (revoke, block) but never grant
 it: new devices come from the host's own QR pairing or its approval, and the ACL is signed by the host.
 
-## Test
+## Check
 
 ```bash
 npm ci
 npm run typecheck
-npm test          # vitest in workerd: vectors, Codync-Sig, API, DO relay/mailbox
 ```
 
-`test/ref.ts` is a device/host reference implementation on `@noble/*`, checked against
-`docs/reference/fixtures/remote-relay-vectors.json` and reused by the relay tests and the e2e harness.
-
-The vitest pool's bundled workerd may trail wrangler's; `vitest.config.ts` pins the test compatibility
-date to the newest one it supports. `wrangler.toml` keeps the deploy date.
-
-### End to end (spec §12.1)
-
-```bash
-(cd ../host && cargo build)
-npm run e2e       # local D1 + wrangler dev + real codync-host + test/e2e/phone.ts
-```
-
-Env: `CODYNC_HOST_BIN` (default `../host/target/debug/codync-host`), `CODYNC_E2E_CLOUD_PORT` (default: a free
-port), `E2E_VERBOSE=1` to stream wrangler and host logs. Needs `python3` for the fake agent.
+`npm run cloud:stack` runs the Worker on this computer for the real Codync Dev apps
+(`tools/stack/cloud-stack.ts`).
 
 ## Deploy
 
-Development deployment (see [environment readiness](../docs/guides/environments-and-deployment.md); these commands change remote resources). Run them only from `dev`, never from a branch: a branch tests on its own local Worker ([which cloud](../docs/guides/cloudflare-testing.md#which-cloud-a-change-is-tested-on)).
+Development deployment (see [environment readiness](../docs/guides/environments-and-deployment.md); these commands change remote resources). Run them only from `dev`, never from a branch: a branch is tried on its own local Worker ([which cloud](../docs/guides/cloudflare-testing.md#which-cloud-a-change-is-walked-on)).
 
 ```bash
 # Only if the database does not exist: npx wrangler d1 create codync-dev
@@ -90,8 +76,7 @@ Every secret across the Workers, GitHub and local files, and what to do when one
 | `APP_FLOOR_IOS`, `APP_FLOOR_DESKTOP`, `APP_FLOOR_REASON` | var, emergencies only | apps below their platform's floor get `426 appUpdateRequired` on every request |
 
 Cloud computers (`src/routes/cloud-computers.ts`, provider calls in the sans-I/O `machines/` package) are
-tested end to end on a real Boat sandbox with `npm run e2e:cloud`, and with the real apps against a local cloud with
-`npm run cloud:stack` ([cloud computer testing](../docs/guides/cloud-computer-testing.md);
+walked with the real apps against a local cloud with `npm run cloud:stack` ([cloud computer testing](../docs/guides/cloud-computer-testing.md);
 [trial log](../docs/plans/codync-cloud-boat-trial.md)).
 
 `RELEASE_GATE_TOKEN` is a fine-grained token without expiry. If it's revoked, set a new one with

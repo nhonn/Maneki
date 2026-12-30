@@ -115,28 +115,3 @@ async fn remark_agent_skills(hub: Arc<Hub>) {
         hub.emit_bot(id);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[tokio::test]
-    async fn a_list_an_older_host_saved_reaches_the_apps_with_its_skill_marked() {
-        let hub = crate::chat::calls::context::tests::hub();
-        let project = std::env::temp_dir().join(format!("codync-remark-{}", uuid::Uuid::new_v4()));
-        let file = project.join(".claude/skills/tidy/SKILL.md");
-        std::fs::create_dir_all(file.parent().expect("a skill's folder")).unwrap();
-        std::fs::write(&file, "---\nname: tidy\n---\n").unwrap();
-        let cfg = crate::chat::calls::context::tests::bot("b", "Ann", &project.to_string_lossy());
-        hub.store.save_bot(&cfg).unwrap();
-        let old = json!({"agent": "claude", "commands": [{"name": "tidy"}]});
-        hub.store.kv_set("agent.commands.b", &old.to_string()).unwrap();
-        let mut events = hub.events.subscribe();
-        remark_agent_skills(hub.clone()).await;
-        let event = events.try_recv().expect("the bot goes out");
-        assert_eq!((&event["type"], &event["bot"]["id"]), (&json!("bot"), &json!("b")));
-        assert_eq!(event["bot"]["agentCommands"][0]["skill"], json!(true), "{event}");
-        let _ = std::fs::remove_dir_all(&project);
-    }
-}

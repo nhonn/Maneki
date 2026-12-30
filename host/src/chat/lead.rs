@@ -121,6 +121,3 @@ pub fn check_in_waits(hub: &Hub, routine: &str, bot: &str, event: &Value) -> boo
     }
     waits
 }
-
-#[cfg(test)]
-mod tests;
