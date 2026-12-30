@@ -151,8 +151,9 @@ struct RootView: View {
     /// The system tab bar; every tab stays alive (scroll position, open chat) and the bar hides while a
     /// chat is open.
     private var tabs: some View {
-        let threads = accounts.threadRoster(hidden: hiddenComputers, sectionOrder: RosterSectionOrder(data: sectionOrderData),
-                                            merged: botsByComputer ? nil : mergedOrder)
+        let order = RosterSectionOrder(data: sectionOrderData), merged = botsByComputer ? nil : mergedOrder
+        let threads = accounts.threadRoster(hidden: hiddenComputers, sectionOrder: order, merged: merged)
+        let current = accounts.threadRoster(hidden: hiddenComputers, sectionOrder: order, merged: merged, older: false)
         // A dot, no count: the highest of the shown bots' chats, and of the threads the user started.
         let shown = ComputerSelection(all: accounts.computers.map(\.id), hidden: hiddenComputers).shown
         let botsDot = accounts.roster.filter { shown.contains($0.ref.computerId) }.highestDot(\.bot.dot)
@@ -177,6 +178,10 @@ struct RootView: View {
                     .safeAreaInset(edge: .bottom, spacing: 0) { AccessBanners() }
             }
             .tabDot(threadsDot)
+            Tab(L10n.tr("Board"), systemImage: "rectangle.split.3x1", value: AppTab.board) {
+                BoardTab(roster: current)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { AccessBanners() }
+            }
             Tab(L10n.tr("Workflows"), image: "workflow", value: AppTab.workflows) {
                 WorkflowsTab()
                     .safeAreaInset(edge: .bottom, spacing: 0) { AccessBanners() }
@@ -205,6 +210,7 @@ struct RootView: View {
         switch app.tab {
         case .bots: .bots
         case .threads: .allWork
+        case .board: .board
         case .workflows: .workflows
         case .settings: .settings
         }

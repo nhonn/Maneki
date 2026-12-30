@@ -4505,5 +4505,8 @@
   "Label added to a Linear issue": "Etiqueta adicionada a uma issue do Linear",
   "New comment in Linear": "Novo comentário no Linear",
   "Anything in Linear": "Qualquer coisa no Linear",
-  "Linear didn't say whose key this is.": "O Linear não informou de quem é esta chave."
+  "Linear didn't say whose key this is.": "O Linear não informou de quem é esta chave.",
+  "Board": "Quadro",
+  "Didn't finish": "Não concluídas",
+  "No tasks right now": "Nenhuma tarefa no momento"
 }

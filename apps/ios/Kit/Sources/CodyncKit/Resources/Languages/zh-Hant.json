@@ -4505,5 +4505,8 @@
   "Label added to a Linear issue": "Linear Issue 加上標籤",
   "New comment in Linear": "Linear 中的新留言",
   "Anything in Linear": "Linear 中的任何事",
-  "Linear didn't say whose key this is.": "Linear 沒有說明這個金鑰屬於誰。"
+  "Linear didn't say whose key this is.": "Linear 沒有說明這個金鑰屬於誰。",
+  "Board": "看板",
+  "Didn't finish": "未完成",
+  "No tasks right now": "目前沒有任務"
 }

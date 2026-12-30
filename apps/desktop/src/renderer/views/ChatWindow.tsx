@@ -31,6 +31,7 @@ import { withOlderThreads } from '../store/older-threads'
 import { BotRoster } from './BotRoster'
 import { NavRail, OpenBot, OpenExtensions, OpenNetwork, pageIcon, type AppPage } from './NavRail'
 import { ThreadDetail, ThreadList, canStartThread, type ThreadPick } from './ThreadsPage'
+import { BoardPage } from './BoardPage'
 import { botItems, threadItems, workflowItems } from './search-items'
 import { ComputerFilterHeader, computerSelection } from './ComputerFilterHeader'
 import { ChatView } from './chat/ChatView'
@@ -302,8 +303,10 @@ function ChatSplitView() {
   const localOnline = !!app.local && onlineStores.includes(app.local)
   const roster = useComputerRoster(app, shown)
   const visibleRoster = roster.items
-  // The Threads page lists the boxes of threads without a bot too, of the computers shown, and their older threads.
-  const threadRoster = withOlderThreads([...roster.ordered, ...app.plainBoxes.filter((r) => shown.has(r.ref.computerId))], (of) => of.store.olderThreads.shown)
+  // The Board and Threads pages list the boxes of threads without a bot too, of the computers shown; Threads their
+  // older threads as well.
+  const workRoster = [...roster.ordered, ...app.plainBoxes.filter((r) => shown.has(r.ref.computerId))]
+  const threadRoster = withOlderThreads(workRoster, (of) => of.store.olderThreads.shown)
   // The rail's dots: the bots' chats, the threads the user started, an install that failed.
   const railDots = {
     bots: chatsDot(visibleRoster.map((i) => i.bot)),
@@ -749,6 +752,11 @@ function ChatSplitView() {
                 <Text as="div" tone="secondary">{tr(`Waiting for a computer`)}</Text>
               </div>
             )
+          ) : page === 'board' ? (
+            <BoardPage roster={workRoster}
+              filter={<ComputerFilterHeader hidden={hidden} setHidden={setHidden} manage={() => setPage('computers')} />}
+              openThread={(thread) => { setPicked(thread); setPage('threads') }}
+              openChat={openBot} />
           ) : page !== 'extensions' ? (
             <SettingsView page={settingsPages[page] ?? settingsPage} setPage={setSettingsPage} />
           ) : extensionsStore ? (

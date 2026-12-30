@@ -552,7 +552,7 @@ export function threadStatusGroup({ task, shown }: { task: WorkTask; shown: bool
   return !shown ? 'rest' : task.status === 'working' ? 'working' : task.status === 'waiting' ? 'waiting' : 'rest'
 }
 /** When a thread last moved: it ended, else it started, else it was added. */
-const lastActive = (t: WorkTask) => t.endedAt ?? t.startedAt ?? t.createdAt
+export const lastActive = (t: WorkTask) => t.endedAt ?? t.startedAt ?? t.createdAt
 
 /** It takes one of the bot's seats (`maxThreads`): the host's word, else a live task. */
 export const takesSeat = (task: WorkTask) => task.seat ?? isLive(task)
@@ -635,6 +635,40 @@ export function threadSections<T extends { bot: { work: WorkTask[]; name: string
       return { ...g, rows: [...plans, ...threads] }
     })
   return { needsYou, groups: byBot, byStatus, recent }
+}
+
+/** The Board page's columns, in the order they show: a task moves along them as it is worked. */
+export type BoardColumn = 'waiting' | 'working' | 'needsYou' | 'unfinished' | 'done'
+const BOARD_COLUMNS: readonly BoardColumn[] = ['waiting', 'working', 'needsYou', 'unfinished', 'done']
+
+/** A column's heading (a phrase to translate). */
+export function boardColumnTitle(column: BoardColumn): string {
+  switch (column) {
+    case 'waiting': return 'Waiting'
+    case 'working': return 'Working'
+    case 'needsYou': return 'Needs you'
+    case 'unfinished': return "Didn't finish"
+    case 'done': return 'Done'
+  }
+}
+
+/** The column a task stands in; an open plan waits for the user to start it, so it is never done. */
+function boardColumnOf(task: WorkTask): BoardColumn {
+  if (isOpenPlan(task) && !isLive(task)) return 'waiting'
+  return task.status === 'failed' || task.status === 'stopped' ? 'unfinished' : task.status
+}
+
+/**
+ * All bots' current work as the Board page shows it: every column, also an empty one, but *Didn't finish*, which shows
+ * only with a task in it. Unlike the Threads list, a bot-started task always shows where it stands: that is what the
+ * page is for. Waiting keeps each box's order (what starts next first); the others are by when a task last moved.
+ */
+export function boardColumns<T extends { bot: { work: WorkTask[] } }>(roster: T[]): { column: BoardColumn; rows: { of: T; task: WorkTask }[] }[] {
+  const rows = roster.flatMap((of) => of.bot.work.map((task) => ({ of, task })))
+  return BOARD_COLUMNS.map((column) => {
+    const mine = rows.filter((r) => boardColumnOf(r.task) === column)
+    return { column, rows: column === 'waiting' ? mine : mine.sort((a, b) => lastActive(b.task) - lastActive(a.task)) }
+  }).filter(({ column, rows: mine }) => column !== 'unfinished' || mine.length > 0)
 }
 
 /** The key a group's Plans heading folds under, in the same set as the group's own. */

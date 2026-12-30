@@ -4505,5 +4505,8 @@
   "Label added to a Linear issue": "К задаче Linear добавлена метка",
   "New comment in Linear": "Новый комментарий в Linear",
   "Anything in Linear": "Всё, что происходит в Linear",
-  "Linear didn't say whose key this is.": "Linear не сообщил, чей это ключ."
+  "Linear didn't say whose key this is.": "Linear не сообщил, чей это ключ.",
+  "Board": "Доска",
+  "Didn't finish": "Не завершено",
+  "No tasks right now": "Сейчас задач нет"
 }

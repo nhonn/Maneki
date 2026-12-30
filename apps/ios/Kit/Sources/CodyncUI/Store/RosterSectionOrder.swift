@@ -39,19 +39,21 @@ public extension AccountStore {
     /// Every bot on the computers the Bots tab shows (`hidden`: the ones left out), in its order, folded computers and
     /// sections included, then each of those computers' box of threads without a bot: whose work the Threads tab lists.
     /// `merged` (the saved interleaving, when Group by computer is off) makes several computers' bots one list, as there.
-    func threadRoster(hidden: String, sectionOrder: RosterSectionOrder, merged: String? = nil) -> [RosterItem] {
+    /// `older`: with the older threads the Threads tab has paged; without, only current work (the Board tab's).
+    func threadRoster(hidden: String, sectionOrder: RosterSectionOrder, merged: String? = nil, older: Bool = true) -> [RosterItem] {
         let shown = ComputerSelection(all: computers.map(\.id), hidden: hidden).shown
         let computers = computers.filter { shown.contains($0.id) }
         let boxes = plainBoxes.filter { shown.contains($0.ref.computerId) }
-        let older = Dictionary(uniqueKeysWithValues: computers.compactMap { c in store(for: c.id).map { (c.id, $0.olderThreads.byBot) } })
         let bots = if let merged, computers.count > 1 {
             RosterSection.onScreen(mergedRoster(Set(shown), stored: merged), order: sectionOrder.saved(on: MergedRoster.scope)) { $0.bot }
         } else {
             computers.flatMap { onScreen($0.id, order: sectionOrder) }
         }
+        guard older else { return bots + boxes }
+        let paged = Dictionary(uniqueKeysWithValues: computers.compactMap { c in store(for: c.id).map { (c.id, $0.olderThreads.byBot) } })
         return (bots + boxes).map { item in
             // Older threads (`olderThreads`) join their bot's work as ended ones.
-            guard let tasks = older[item.ref.computerId]?[item.bot.id] else { return item }
+            guard let tasks = paged[item.ref.computerId]?[item.bot.id] else { return item }
             var item = item
             item.bot.work = WorkTask.merging(item.bot.work, older: tasks)
             return item

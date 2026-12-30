@@ -977,6 +977,8 @@ pub enum Screen {
     Thread,
     /// Every bot's work on one page.
     AllWork,
+    /// Every bot's current tasks in columns by status.
+    Board,
     /// A thread's Usage, from its header's plan usage ring.
     ThreadUsage,
     #[serde(other)]

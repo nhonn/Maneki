@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		00F78E3DAAF66E8E0933D091 /* ActivityGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3DE9A4EEB369C4F75C9448 /* ActivityGalleryView.swift */; };
 		0137767F43A65AB592869ADD /* ShortcutLeadSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABB70475ABEE88EFAFBA1BB /* ShortcutLeadSettings.swift */; };
+		7C4820893FDB84F25E69779C /* BoardTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D2E62960D98012883A062C /* BoardTab.swift */; };
 		01A1F820EFEE49A8FCCFC3F3 /* BotListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0582B6169BFC36E4BCD51C0D /* BotListView.swift */; };
 		04D2D3300DBEE6FD24663F52 /* AccountComputerRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 734D2D6F111DCCD694FF1692 /* AccountComputerRows.swift */; };
 		0631979397E0D6822747E03A /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6E13F8EA6C7B0DA4D899FEE /* RootView.swift */; };
@@ -161,6 +162,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		98D2E62960D98012883A062C /* BoardTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardTab.swift; sourceTree = "<group>"; };
 		0582B6169BFC36E4BCD51C0D /* BotListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotListView.swift; sourceTree = "<group>"; };
 		0814BD0C30F01A163FBDF896 /* AppearanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettings.swift; sourceTree = "<group>"; };
 		0829A4FCADAC108E8C2DB2F1 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
@@ -408,6 +410,7 @@
 				4EB282B31FBC94EE70D07638 /* AccountSwitcherView.swift */,
 				DD3DE9A4EEB369C4F75C9448 /* ActivityGalleryView.swift */,
 				0814BD0C30F01A163FBDF896 /* AppearanceSettings.swift */,
+				98D2E62960D98012883A062C /* BoardTab.swift */,
 				0582B6169BFC36E4BCD51C0D /* BotListView.swift */,
 				70093609851E57B883D23DB9 /* BotRosterLine.swift */,
 				BF8D14F8B6D68D944F94ACD8 /* CapabilityRow.swift */,
@@ -994,6 +997,7 @@
 				0C0673CAE7FE759E7F549C7C /* AppStore+Account.swift in Sources */,
 				107232310A15C4D9A3BCF466 /* AppStore+Shortcuts.swift in Sources */,
 				16C24A622E33414C24B0C148 /* AppearanceSettings.swift in Sources */,
+				7C4820893FDB84F25E69779C /* BoardTab.swift in Sources */,
 				01A1F820EFEE49A8FCCFC3F3 /* BotListView.swift in Sources */,
 				518BD325D0FE6D7AAE973588 /* BotRosterLine.swift in Sources */,
 				E0D116BF893B81AEC0D2135A /* BotShortcuts.swift in Sources */,
