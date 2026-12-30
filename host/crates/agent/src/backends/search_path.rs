@@ -123,7 +123,7 @@ fn search_dirs(
         }
     }
     // Codync's Node last, so the computer's own comes first; listed even before it exists, so
-    // adding it (a separate `codync-host node` process) counts without another refresh.
+    // adding it (a separate `maneki-host node` process) counts without another refresh.
     for p in node {
         if seen.insert(p.clone()) {
             path.push(p);

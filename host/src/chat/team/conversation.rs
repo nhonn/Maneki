@@ -17,7 +17,7 @@ use crate::store::rounds::records::{of_work, stands};
 use crate::store::rounds::{Levels, Round};
 use crate::store::{BotConfig, BotKind, Conversation, Peer, PeerRule, Store};
 use anyhow::{Result, anyhow};
-use codync_network::Access;
+use maneki_network::Access;
 use serde_json::{Value, json};
 
 /// What holds `bot`'s fork in `conversation` now (docs/features/conversations.md#the-one-rule): the strictest of what the
@@ -254,7 +254,7 @@ fn peer_rule(hub: &Hub, rule: &PeerRule, bot: &str) -> Level {
             let Some(saved) = saved else { return Level::Ask };
             let rules = crate::access::network_rules(&hub.store, network);
             let Ok(to) = Addresses::read(&hub.store).map(|book| book.of_bot(&cfg)) else { return Level::Ask };
-            let level = Level::of(codync_network::rules::access(&rules, saved.default_now(), computer, agent, &to));
+            let level = Level::of(maneki_network::rules::access(&rules, saved.default_now(), computer, agent, &to));
             match cloud {
                 Some(client) => {
                     let names = [to.as_str()];

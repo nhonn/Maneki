@@ -1,5 +1,5 @@
 //! Why an MCP server's command that never answered failed: how it ended and the end of what it wrote to stderr
-//! (`codync-host mcp local` for a connector, `codync-host mcp project` for a project's server).
+//! (`maneki-host mcp local` for a connector, `maneki-host mcp project` for a project's server).
 
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWriteExt as _};

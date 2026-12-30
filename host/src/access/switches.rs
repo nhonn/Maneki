@@ -4,7 +4,7 @@
 use super::{Kind, Level, Row, change, closed_to_cloud, load};
 use crate::store::{BotConfig, Store};
 use anyhow::Result;
-use codync_network::rules::ANY;
+use maneki_network::rules::ANY;
 
 /// The cloud rows an older app's Cloud assistants switch turned off, kept for when it turns them on again.
 const ASIDE_KV: &str = "access_rules_aside";

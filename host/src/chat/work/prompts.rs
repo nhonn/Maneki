@@ -384,7 +384,7 @@ fn done_before<'a>(brief: Element, task: &Task, later: impl IntoIterator<Item = 
         Some(text) => report
             .attr("outcome", Outcome::Reported)
             .ours("What you reported when it ended:")
-            .data(&codync_agent::acp::truncate(text, 2_000)),
+            .data(&maneki_agent::acp::truncate(text, 2_000)),
     };
     let mut parts = vec![brief.data(&task.brief).to_string()];
     parts.extend(said(task, later));
@@ -407,7 +407,7 @@ fn told_line(told: &[String]) -> Option<Element> {
         ));
         shown
             .iter()
-            .fold(words, |words, w| words.data(&codync_agent::acp::truncate(w, TOLD_LONGEST).replace('\n', " ")))
+            .fold(words, |words, w| words.data(&maneki_agent::acp::truncate(w, TOLD_LONGEST).replace('\n', " ")))
     })
 }
 
@@ -422,7 +422,7 @@ pub(super) fn run_result(text: String, told: &[String]) -> String {
     }
     let quoted: Vec<String> = shown
         .iter()
-        .map(|w| format!("> {}", codync_agent::acp::truncate(w, TOLD_LONGEST).replace('\n', " ")))
+        .map(|w| format!("> {}", maneki_agent::acp::truncate(w, TOLD_LONGEST).replace('\n', " ")))
         .collect();
     format!("While it ran, you wrote to it:\n{}\n\n{text}", quoted.join("\n"))
 }

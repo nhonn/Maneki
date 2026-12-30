@@ -1,7 +1,7 @@
 import CodyncSpeech
 import Foundation
 
-// codync-speech hears the microphone for the Mac app's dictation and calls (apps/desktop/src/main/speech.ts), and prints
+// maneki-speech hears the microphone for the Mac app's dictation and calls (apps/desktop/src/main/speech.ts), and prints
 // what's said as one JSON event a line (`Hearing`).
 //   --locale zh-TW           the language picked in the call settings; without it, the system's
 //   --pause 1.5              a quiet this many seconds long ends what's being said, for a call

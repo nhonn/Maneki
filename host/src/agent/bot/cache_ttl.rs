@@ -1,4 +1,4 @@
-//! The live cache TTL of the bot's sessions (`codync_mem::cache_ttl`), kept per session in `kv` as
+//! The live cache TTL of the bot's sessions (`maneki_mem::cache_ttl`), kept per session in `kv` as
 //! `cache.<bot>.<session>` ([cold rebase, live TTL](../../../../docs/plans/cold-rebase.md#live-ttl)).
 //!
 //! Each source of it is a module of its own that answers with the same `Option<CacheTtl>`, and the most exact one that
@@ -7,7 +7,7 @@
 //! 1. [`reported`]: the provider's API or the account says it, and the agent passes it on;
 //! 2. [`setting`]: what the agent was started with;
 //! 3. [`observed`]: what a turn after a pause surely showed;
-//! 4. `codync_mem::prompt_caches`: what was found of the provider's cache, for the agent, its sign-in and its model.
+//! 4. `maneki_mem::prompt_caches`: what was found of the provider's cache, for the agent, its sign-in and its model.
 //!
 //! Who goes by it reads the answer alone ([`known_cache`], `Actor::prompt_cache`), never where it came from; only the
 //! apps' words name that (`crate::agent::idle_compaction`). The rebase condition and the idle stop read its lower
@@ -15,10 +15,10 @@
 
 use super::{Actor, Adapter};
 use crate::store::{BotConfig, Store};
-use codync_agent::events::ModelCall;
-use codync_mem::cache_ttl::{CacheTtl, Source};
-use codync_mem::compaction::LARGE;
-use codync_mem::prompt_caches::{self, PromptCache};
+use maneki_agent::events::ModelCall;
+use maneki_mem::cache_ttl::{CacheTtl, Source};
+use maneki_mem::compaction::LARGE;
+use maneki_mem::prompt_caches::{self, PromptCache};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -95,7 +95,7 @@ fn agent_of<'a>(cfg: &'a BotConfig, adapter: Adapter, record: Option<&'a Record>
         Adapter::Codex => "codex",
         Adapter::Other => {
             let seen = record.and_then(|r| r.agent.as_deref());
-            seen.unwrap_or_else(|| codync_agent::backends::agent_id(&cfg.backend))
+            seen.unwrap_or_else(|| maneki_agent::backends::agent_id(&cfg.backend))
         }
     }
 }
@@ -128,7 +128,7 @@ fn starting(store: &Store, cfg: &BotConfig, agent: &str, model: Option<&str>) ->
         // Its own requests keep the cache past the provider's time: only its turns tell how long.
         ttl.cold_after = None;
     }
-    let agent = codync_agent::backends::harness(agent).map_or("The agent", |h| h.name);
+    let agent = maneki_agent::backends::harness(agent).map_or("The agent", |h| h.name);
     KnownCache { ttl, provider, agent }
 }
 

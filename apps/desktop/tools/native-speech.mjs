@@ -1,5 +1,5 @@
-// Builds codync-speech (on-device speech recognition for dictation and calls, native/speech-macos) into
-// build/native/codync-speech for the Mac app to bundle, unsigned (electron-builder signs it with the
+// Builds maneki-speech (on-device speech recognition for dictation and calls, native/speech-macos) into
+// build/native/maneki-speech for the Mac app to bundle, unsigned (electron-builder signs it with the
 // app's entitlements). Without it the packaged app has no on-device speech. The helper is the same for
 // both environments, and always universal: it builds in seconds, so Codync Dev needs no shortcut.
 import { execFileSync } from 'node:child_process'
@@ -14,5 +14,5 @@ execFileSync('swift', args, { stdio: 'inherit' })
 const bin = execFileSync('swift', [...args, '--show-bin-path'], { encoding: 'utf8' }).trim()
 const out = join(root, 'build/native')
 mkdirSync(out, { recursive: true })
-copyFileSync(join(bin, 'codync-speech'), join(out, 'codync-speech'))
+copyFileSync(join(bin, 'maneki-speech'), join(out, 'maneki-speech'))
 console.log('speech: built')

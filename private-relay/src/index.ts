@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { RelayStore } from './store.ts'
 import { startRelay } from './http.ts'
 
-const dataDir = process.env.CODYNC_PRIVATE_RELAY_DATA ?? '/var/lib/codync-private-relay'
+const dataDir = process.env.CODYNC_PRIVATE_RELAY_DATA ?? '/var/lib/maneki-private-relay'
 const port = Number(process.env.PORT ?? 8788)
 const host = '127.0.0.1'
 const token = process.env.CODYNC_PRIVATE_RELAY_TOKEN ?? ''

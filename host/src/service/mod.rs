@@ -74,7 +74,7 @@ pub fn binary_identity() -> Option<&'static (String, String)> {
 }
 
 /// How long a stopping host may take: its bots get 5 s, then its agents and dev servers up to 10 s to end by themselves
-/// and 15 s to end from their leaves up (`codync_agent::acp`, `codync_agent::process`), then its analytics are sent (3 s). launchd
+/// and 15 s to end from their leaves up (`maneki_agent::acp`, `maneki_agent::process`), then its analytics are sent (3 s). launchd
 /// waits as long before it kills the host (`ExitTimeOut`), which would leave its agents running.
 const HOST_EXIT: Duration = Duration::from_secs(40);
 
@@ -104,7 +104,7 @@ fn ensure_port_free(port: u16) -> Result<()> {
     for addr in [bind::load()?, std::net::Ipv4Addr::LOCALHOST.into()] {
         std::net::TcpListener::bind((addr, port)).map_err(|e| {
             anyhow::anyhow!(
-                "port {port} is taken by another program ({e}), such as another user's Codync host: install on a free port with `codync-host install --port <port>`"
+                "port {port} is taken by another program ({e}), such as another user's Codync host: install on a free port with `maneki-host install --port <port>`"
             )
         })?;
     }
@@ -142,7 +142,7 @@ pub fn lock_host() -> Result<std::fs::File> {
     create_parent(&path)?;
     let file = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true).open(path)?;
     fs2::FileExt::try_lock_exclusive(&file)
-        .context("another codync-host is already running for this data directory")?;
+        .context("another maneki-host is already running for this data directory")?;
     Ok(file)
 }
 
@@ -300,9 +300,9 @@ fn write_settings(settings: &Path, v: &Value) -> Result<()> {
         .with_context(|| format!("writing {}", settings.display()))
 }
 
-/// Routes Claude Code's status line through `codync-host statusline` so usage
+/// Routes Claude Code's status line through `maneki-host statusline` so usage
 /// limits reach the host locally. An existing status line keeps working: it is
-/// wrapped as one quoted word (`codync-host statusline --command='<original>'`), so
+/// wrapped as one quoted word (`maneki-host statusline --command='<original>'`), so
 /// Claude Code's shell hands it over intact and the host runs it through a shell
 /// once, and it is restored on uninstall.
 pub fn ensure_statusline(settings: &Path) -> Result<bool> {
@@ -360,7 +360,7 @@ fn unwrap_statusline(cmd: &str) -> Option<String> {
     // Ours always starts with the quoted host path followed by ` statusline`: this host, or one that moved.
     let (program, _) = cmd.strip_prefix('\'')?.split_once("' statusline")?;
     let program = Path::new(program);
-    let named = program.file_name().is_some_and(|name| name == "codync-host" || name == "codync-host.exe");
+    let named = program.file_name().is_some_and(|name| name == "maneki-host" || name == "maneki-host.exe");
     if !named && current_exe().ok().as_deref() != Some(program) {
         return None;
     }

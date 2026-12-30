@@ -115,6 +115,6 @@ pub(crate) fn check(secret: &str, given: &str) -> Option<Grant> {
 fn sign(secret: &str, grant: &Grant) -> String {
     let mut mac =
         hmac::Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC takes a key of any length");
-    mac.update(format!("codync-sandbox\0{}\0{}", grant.kind.word(), grant.bot).as_bytes());
+    mac.update(format!("maneki-sandbox\0{}\0{}", grant.kind.word(), grant.bot).as_bytes());
     crate::chat::files::digest_hex(&mac.finalize().into_bytes())
 }

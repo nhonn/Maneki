@@ -12,7 +12,7 @@ pub const NAME: &str = if DEV { "Codync Dev" } else { "Codync" };
 pub const APP_ID: &str = if DEV { "com.pokai.Codync.dev.companion" } else { "com.pokai.Codync.companion" };
 const DEFAULT_PORT: u16 = if DEV { 19223 } else { 19222 };
 /// Where a remote computer keeps this environment's host data, under its home folder.
-pub const REMOTE_FOLDER: &str = if DEV { ".codync-dev" } else { ".codync" };
+pub const REMOTE_FOLDER: &str = if DEV { ".maneki-dev" } else { ".codync" };
 
 /// The host's port here; `CODYNC_PORT` points at a development host started by hand.
 pub fn port() -> u16 {

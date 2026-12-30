@@ -1,4 +1,4 @@
-//! `codync-host mcp project`: one server of a project's `.mcp.json`, started for a bot's chat in the project folder.
+//! `maneki-host mcp project`: one server of a project's `.mcp.json`, started for a bot's chat in the project folder.
 //! Its stdin and stdout are the agent's; what it writes to stderr is passed on, and its end kept ([`stderr::tail`]).
 //! When it can't start, or ends before it ever answered, the host is told (`projectMcpFailed`) and the chat says so:
 //! a project server never just goes missing.
@@ -6,7 +6,7 @@
 use crate::agent::server_notice;
 use crate::mcp::stderr;
 use anyhow::{Context as _, Result};
-use codync_agent::project_mcp::expand;
+use maneki_agent::project_mcp::expand;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -21,7 +21,7 @@ use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWriteExt as _};
 /// stay off the command line.
 pub const SERVER_ENV: &str = "CODYNC_PROJECT_MCP_ENV";
 
-/// What `codync-host mcp project` was started with.
+/// What `maneki-host mcp project` was started with.
 pub struct Args {
     pub bot: String,
     pub name: String,
@@ -88,7 +88,7 @@ fn command_with_env(args: &Args, server_env: Option<&str>) -> Result<(String, to
         .map(|(_, value)| value.as_str());
     let mut words = args.command.iter().map(|w| expand(w, var));
     let program = words.next().context("no command")?;
-    let resolved = codync_agent::shell::program_in(&program, server_path);
+    let resolved = maneki_agent::shell::program_in(&program, server_path);
     let mut child = tokio::process::Command::new(resolved);
     child.args(words).current_dir(&args.dir).env_remove(SERVER_ENV);
     for (key, value) in extra {

@@ -224,11 +224,11 @@ pub fn arm_all(hub: &Arc<Hub>) {
                 continue;
             }
             if let Some(profile) = super::login::login_profile(&login) {
-                codync_agent::backends::note_prompt_refused(profile, &[]);
+                maneki_agent::backends::note_prompt_refused(profile, &[]);
             } else {
                 let backend = super::login::backend_of(&login);
                 let env = crate::agent::auth::saved_vars(&hub.store, backend);
-                codync_agent::backends::note_prompt_refused(backend, &env);
+                maneki_agent::backends::note_prompt_refused(backend, &env);
             }
         }
         arm(hub, bot, pending);

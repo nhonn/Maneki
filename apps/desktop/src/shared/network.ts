@@ -1,6 +1,6 @@
 import type { Limit } from './limits'
 
-/** This computer's networks of the user's computers (codync-network), as the host describes them. */
+/** This computer's networks of the user's computers (maneki-network), as the host describes them. */
 
 export type NetworkRole = 'owner' | 'admin' | 'member'
 
@@ -49,7 +49,7 @@ export interface Network {
   defaultAccess?: NetworkRule['access']
 }
 
-/** A coding agent's session on this computer with a Network address (`codync-host mcp network`). */
+/** A coding agent's session on this computer with a Network address (`maneki-host mcp network`). */
 export interface NetworkSession {
   /** What bots and other agents message it at. */
   address: string

@@ -4,7 +4,7 @@
 // offline mailbox (`relay-mailbox.ts`), the queue of public routine webhook deliveries (`relay-hooks.ts`), the
 // cloud assistant's tool calls to the host (§7.9), and waking a sleeping Codync Cloud computer. It never parses
 // channel frames and never stores chat. Reached only through requests the Worker builds itself
-// (`X-Codync-Internal: 1`), never a client's own request.
+// (`X-Maneki-Internal: 1`), never a client's own request.
 
 import { DurableObject } from "cloudflare:workers";
 import { fromB64url, NONCE_TTL_MS, randomId, utf8, verifyEd25519 } from "./auth";
@@ -74,7 +74,7 @@ export class ComputerRelay extends DurableObject<Env> {
   // ---- entry points ----
 
   override async fetch(req: Request): Promise<Response> {
-    if (req.headers.get("X-Codync-Internal") !== "1") return errorResponse(404, "notFound");
+    if (req.headers.get("X-Maneki-Internal") !== "1") return errorResponse(404, "notFound");
     const { pathname } = new URL(req.url);
     if (pathname === "/relay") return this.relay(req);
     if (pathname === "/internal/block" && req.method === "POST") return this.block(req);
@@ -99,17 +99,17 @@ export class ComputerRelay extends DurableObject<Env> {
   private async relay(req: Request): Promise<Response> {
     const h = (name: string) => req.headers.get(name) ?? "";
     if (h("Upgrade").toLowerCase() !== "websocket") return errorResponse(426, "upgradeRequired");
-    const role = h("X-Codync-Role");
-    const key = h("X-Codync-Key");
-    const nonce = h("X-Codync-Nonce");
+    const role = h("X-Maneki-Role");
+    const key = h("X-Maneki-Key");
+    const nonce = h("X-Maneki-Nonce");
     if (!fromB64url(key, 32) || !fromB64url(nonce, 16)) return errorResponse(400, "badRequest");
     const now = Date.now();
     if (this.sql.exec("SELECT 1 FROM nonces WHERE kid = ? AND nonce = ?", key, nonce).toArray().length) {
       return errorResponse(401, "badSignature");
     }
     this.sql.exec("INSERT INTO nonces(kid, nonce, exp) VALUES (?, ?, ?)", key, nonce, now + NONCE_TTL_MS);
-    if (role === "host") return this.acceptHost(key, h("X-Codync-Computer"), now);
-    if (role === "device") return this.acceptDevice(key, h("X-Codync-Pair"), h("Sec-WebSocket-Protocol"), now);
+    if (role === "host") return this.acceptHost(key, h("X-Maneki-Computer"), now);
+    if (role === "device") return this.acceptDevice(key, h("X-Maneki-Pair"), h("Sec-WebSocket-Protocol"), now);
     return errorResponse(400, "badRequest");
   }
 

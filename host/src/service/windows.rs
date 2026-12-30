@@ -1,6 +1,6 @@
 //! The background service on Windows: the per-user Run key starts the host at
-//! sign-in through `codync-hostw.exe`, which keeps it running without a console
-//! window (`src/bin/codync-hostw.rs`).
+//! sign-in through `maneki-hostw.exe`, which keeps it running without a console
+//! window (`src/bin/maneki-hostw.rs`).
 
 use super::{current_exe, data_dir, wait_for_host_exit};
 use anyhow::{Context, Result, bail, ensure};
@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const VALUE: &str = crate::environment::Environment::current().windows_value();
 const SUPERVISOR: &str = crate::environment::Environment::current().supervisor();
-const HOST: &str = "codync-host.exe";
+const HOST: &str = "maneki-host.exe";
 
 const DETACHED_PROCESS: u32 = 0x0000_0008;
 const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
@@ -19,13 +19,13 @@ const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 /// dies with it, and the service must outlive the app that installed it).
 const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
 
-/// Whether the service runner (`codync-hostw.exe`) started this process; it sets `CODYNC_SERVICE`.
+/// Whether the service runner (`maneki-hostw.exe`) started this process; it sets `CODYNC_SERVICE`.
 pub fn started_by_service() -> bool {
     std::env::var_os("CODYNC_SERVICE").is_some()
 }
 
 /// Stops the running service. Its configuration stays for a later start; a
-/// manually started `codync-host serve` is left alone.
+/// manually started `maneki-host serve` is left alone.
 pub fn stop() -> Result<()> {
     // Not running is fine; `/T` takes the host and its agents with the supervisor.
     let _ = Command::new("taskkill")
@@ -91,7 +91,7 @@ pub fn require_executable(expected: &Path) -> Result<()> {
 
 /// Registers the host to start at sign-in and starts it now.
 pub fn install(port: u16) -> Result<()> {
-    let supervisor = current_exe().context("locating the codync-host binary")?.with_file_name(SUPERVISOR);
+    let supervisor = current_exe().context("locating the maneki-host binary")?.with_file_name(SUPERVISOR);
     ensure!(supervisor.is_file(), "{} is missing; reinstall Codync", supervisor.display());
     std::fs::create_dir_all(data_dir()).context("creating the data directory")?;
     stop()?;
@@ -151,7 +151,7 @@ fn configured() -> Result<(PathBuf, Vec<String>)> {
     parse_run_value(&value).context("cannot read the installed host service")
 }
 
-/// `"C:\…\codync-hostw.exe" serve --port 19222` → its parts.
+/// `"C:\…\maneki-hostw.exe" serve --port 19222` → its parts.
 fn parse_run_value(value: &str) -> Option<(PathBuf, Vec<String>)> {
     let (program, args) = value.trim().strip_prefix('"')?.split_once('"')?;
     Some((program.into(), args.split_whitespace().map(str::to_owned).collect()))

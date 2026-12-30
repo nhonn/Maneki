@@ -94,7 +94,7 @@ pub async fn take(hub: &Arc<Hub>, base: &str, waiting: Vec<Waiting>) {
 
 async fn join(hub: &Arc<Hub>, sealed: &str) -> Result<Outcome> {
     let inside = open(&hub.identity.box_secret, &hub.identity.cid_raw(), sealed)?;
-    let network = codync_network::read_invite(&inside.invite)?.network;
+    let network = maneki_network::read_invite(&inside.invite)?.network;
     if crate::network::is_in(hub, &network) {
         return Ok(Outcome::Already);
     }

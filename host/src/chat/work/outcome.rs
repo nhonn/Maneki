@@ -9,7 +9,7 @@ use crate::{
     store::{BotConfig, EntryKind, Lane, rounds::records::of_work},
 };
 use anyhow::Result;
-use codync_network::Access;
+use maneki_network::Access;
 use serde_json::{Value, json};
 
 /// What `task`'s bot has `thread` told in `data` leads to their conversation: a word of its bot's, never one of the

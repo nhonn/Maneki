@@ -1,5 +1,5 @@
 //! A connector a bot has turned on that its chat goes without: its command isn't on this computer (the session
-//! leaves it out), or `codync-host mcp local` couldn't start it (it answers with no tools instead). Either way the
+//! leaves it out), or `maneki-host mcp local` couldn't start it (it answers with no tools instead). Either way the
 //! chat says so, once in a while per connector (`agent::server_notice`), and the turn goes on with the rest. One that
 //! failed [`MAX_FAILURES`] times in a row is left out of new sessions for [`PAUSE`] (`docker` with its daemon stopped
 //! was started again for every session, all day; a start that answers ends the run), and each connector and stage is reported once while the host runs.
@@ -115,7 +115,7 @@ pub(super) fn count_failure(id: &str, now: Instant) {
 }
 
 /// Connector `id` just ran (a check in Extensions listed its tools, or it answered a session through
-/// `codync-host mcp local`, `connectorRan`): its failures start over, and sessions take it again at once.
+/// `maneki-host mcp local`, `connectorRan`): its failures start over, and sessions take it again at once.
 pub fn ran(id: &str) {
     if let Some(all) = FAILURES.locked().as_mut() {
         all.remove(id);
@@ -127,14 +127,14 @@ fn first_report(id: &str, stage: Stage) -> bool {
     REPORTED.locked().get_or_insert_with(HashSet::new).insert((id.to_owned(), stage))
 }
 
-/// A bare `command` of a connector that sets its own `PATH` may be found there: `codync-host mcp local` starts it with
+/// A bare `command` of a connector that sets its own `PATH` may be found there: `maneki-host mcp local` starts it with
 /// that `PATH`, and serves no tools if it isn't there either, so it's left to that.
 fn on_own_path(connector: &Connector, command: &str) -> bool {
     let bare = !(command.contains('/') || (cfg!(windows) && command.contains('\\')));
     bare && connector.env.keys().any(|k| if cfg!(windows) { k.eq_ignore_ascii_case("PATH") } else { k == "PATH" })
 }
 
-/// `connectorFailed`: `codync-host mcp local` couldn't start connector `id` for `bot`, or it ended before it answered.
+/// `connectorFailed`: `maneki-host mcp local` couldn't start connector `id` for `bot`, or it ended before it answered.
 pub fn failed(hub: &Hub, bot: &str, id: &str, stage: Stage, error: &str) -> Result<()> {
     hub.store.bot(bot)?.filter(|row| !row.deleted).context("unknown bot")?;
     let connector = super::connectors(&hub.store)?.into_iter().find(|c| c.id == id).context("unknown connector")?;
@@ -157,7 +157,7 @@ fn tell(hub: &Hub, bot: &str, connector: &Connector, stage: Stage, error: Option
         }
         Stage::Start | Stage::Exited => format!(
             "The connector {name} didn't start, so this chat goes on without it: {}",
-            codync_agent::acp::truncate(error.unwrap_or_default(), 600)
+            maneki_agent::acp::truncate(error.unwrap_or_default(), 600)
         ),
         Stage::Paused => format!(
             "The connector {name} isn't in this chat: it failed to start {MAX_FAILURES} times in a row. Codync tries it \

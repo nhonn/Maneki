@@ -11,7 +11,7 @@ LangString codyncAnalyticsUnsaved 1033 "Codync couldn't save this choice. Turn o
 !macro customInstall
   ${ifNot} ${isUpdated}
     MessageBox MB_YESNO|MB_ICONQUESTION "$(codyncAnalytics)$\n$\n$(codyncPrivacyPolicy)$\nhttps://www.codync.dev/privacy$\n$\n$(codyncAnalyticsAsk)" /SD IDYES IDYES codyncAnalyticsChosen
-    nsExec::Exec '"$INSTDIR\resources\codync-host.exe" analytics off'
+    nsExec::Exec '"$INSTDIR\resources\maneki-host.exe" analytics off'
     Pop $0
     ${if} $0 != 0
       MessageBox MB_OK|MB_ICONEXCLAMATION "$(codyncAnalyticsUnsaved)" /SD IDOK
@@ -27,6 +27,6 @@ LangString codyncAnalyticsUnsaved 1033 "Codync couldn't save this choice. Turn o
 ; An update reinstalls over the old version, and the new app starts the host again itself.
 !macro customUnInstall
   ${ifNot} ${isUpdated}
-    ExecWait '"$INSTDIR\resources\codync-host.exe" uninstall'
+    ExecWait '"$INSTDIR\resources\maneki-host.exe" uninstall'
   ${endIf}
 !macroend

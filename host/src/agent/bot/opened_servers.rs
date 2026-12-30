@@ -14,7 +14,7 @@ use serde_json::Value;
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub(super) struct Opened {
     name: String,
-    /// Codync's own server's arguments (`codync-host mcp …`) up to a project command's `--`, without `--port`: the
+    /// Codync's own server's arguments (`maneki-host mcp …`) up to a project command's `--`, without `--port`: the
     /// project's own command after it is read from its `.mcp.json` as it is now, which may hold its secrets.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     args: Vec<String>,

@@ -5,7 +5,7 @@
 use super::Actor;
 use super::turn::tool_open;
 use crate::analytics::{self, StepsClosed};
-use codync_agent::events::{Subagent, SubagentEnd};
+use maneki_agent::events::{Subagent, SubagentEnd};
 use serde_json::Value;
 
 /// Where a tool entry keeps the id of the subagent that made its call.

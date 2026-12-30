@@ -2,8 +2,8 @@
 //! in use readable when its build has an update not installed yet.
 
 use crate::store::Store;
-use codync_agent::backends;
-use codync_agent::registry::Candidate;
+use maneki_agent::backends;
+use maneki_agent::registry::Candidate;
 use std::collections::BTreeSet;
 
 /// Set once the agents in use before Codync noted them were, so that runs on one start only.

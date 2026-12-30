@@ -7,7 +7,7 @@ quinn-udp does since quinn-rs/quinn@a2c55b3681. macOS ignores `IP_RECVDSTADDR` a
 override, so a Mac reachable on several IPv4 addresses answered a QUIC handshake from the routed
 address instead of the one the client used; noq then dropped the client's next packets
 ("discarding packet sent to incorrect interface") and the connection never opened. That broke
-codync-network connections into a Mac from a computer that can reach two of its addresses.
+maneki-network connections into a Mac from a computer that can reach two of its addresses.
 
 Delete this folder and the patch entry once a noq-udp release carries the fix. Until then the host's CI
 fails when the patch stops applying (cargo only warns, for example once a newer noq-udp is on

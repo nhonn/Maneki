@@ -16,7 +16,7 @@ pub use model::{clear_model, clear_refused, model_key, model_resting, model_rest
 use super::{Reason, login};
 use crate::store::Store;
 use crate::usage::Usage;
-use codync_agent::models_chain::{self, Family};
+use maneki_agent::models_chain::{self, Family};
 
 use serde::{Deserialize, Serialize};
 
@@ -95,7 +95,7 @@ fn wait(before: Option<Rest>, login: &str, reason: Reason, now: i64, resets_at: 
         Reason::ModelMissing | Reason::ModeMissing => return None,
         Reason::UsageLimit => resets_at.filter(|t| *t > now).map_or(UNKNOWN_RESET, |t| t - now),
         Reason::OutOfCredits => OUT_OF_CREDITS,
-        Reason::SignedOut if codync_agent::backends::harness(login::backend_of(login)).is_some() => SIGNED_OUT,
+        Reason::SignedOut if maneki_agent::backends::harness(login::backend_of(login)).is_some() => SIGNED_OUT,
         Reason::SignedOut | Reason::ProviderAuth => SIGNED_OUT_ELSEWHERE,
         Reason::NotStarting => NOT_STARTING,
         Reason::RateLimited | Reason::Overloaded => BACKOFF[(failures as usize - 1).min(BACKOFF.len() - 1)],

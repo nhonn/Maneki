@@ -1,4 +1,4 @@
--- Short pairing codes (docs/plans/require-sign-in.md, phase 3): `codync-host pair` registers its QR link under a
+-- Short pairing codes (docs/plans/require-sign-in.md, phase 3): `maneki-host pair` registers its QR link under a
 -- code people can type, like QRTX-4821. One use, ten minutes.
 CREATE TABLE pairing_codes (
   code        TEXT PRIMARY KEY,

@@ -42,7 +42,7 @@ const deleteById = (key, id) =>
 /** This computer's id, made once and kept in Codync Dev's folder: each test account names the computer whose sandbox
  *  uses it (its public metadata), and `--prune` deletes only this computer's (dev-sandbox.ts `orphanTestAccounts`),
  *  so it never takes a live sandbox's account on another computer that uses the same Clerk key. */
-export const thisComputer = () => savedId(join(homedir(), '.codync-dev', 'sandbox-computer-id'))
+export const thisComputer = () => savedId(join(homedir(), '.maneki-dev', 'sandbox-computer-id'))
 
 /** The id saved in `file`, made by the first caller only: a new id is written beside it and hard-linked into place, which
  *  fails when the file exists, so sandboxes starting together all read the one id the winner saved, never a half-written one. */

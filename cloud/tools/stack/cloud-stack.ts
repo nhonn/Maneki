@@ -31,7 +31,7 @@ const providers = Boolean(key || tunneled);
 const release = providers ? lock("boat") : () => {};
 const cloud = new LocalCloud(Number(process.env.CODYNC_STACK_PORT ?? (await freePort())), { keep: process.env.CODYNC_STACK_DIR });
 const filesPort = await freePort();
-const files = serveFiles(HOST_LINUX_BIN ? { "codync-host": HOST_LINUX_BIN } : {}, filesPort);
+const files = serveFiles(HOST_LINUX_BIN ? { "maneki-host": HOST_LINUX_BIN } : {}, filesPort);
 
 // Set before anything starts, so a signal or a failed start stops all of it.
 let watch: ReturnType<typeof setInterval> | undefined;
@@ -66,7 +66,7 @@ await cloud.start({
   CLOUD_AUTO_STOP_SECONDS: "7200",
   CLOUD_MACHINE_PREFIX: TEST_PREFIX,
   CLOUD_HOST_ENV: [`CODYNC_CLOUD_URL=${hostCloudUrl}`, `CODYNC_DEVICE_CERT_KEY=${cloud.certPub}`, "CODYNC_ANALYTICS_ENV=dev", ...(idle ? [`CODYNC_SLEEP_IDLE_SECS=${idle}`] : [])].join(" "),
-  ...(filesUrl ? { CLOUD_HOST_BINARY_URL: `${filesUrl}/codync-host` } : {}),
+  ...(filesUrl ? { CLOUD_HOST_BINARY_URL: `${filesUrl}/maneki-host` } : {}),
 }).catch(async (e: unknown) => {
   console.error(String(e));
   await shutdown(1);

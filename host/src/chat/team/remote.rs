@@ -1,4 +1,4 @@
-//! Bot messages to and from the user's other computers, over codync-network. A question to a bot elsewhere is a letter to
+//! Bot messages to and from the user's other computers, over maneki-network. A question to a bot elsewhere is a letter to
 //! its address (`reviewer@desk`); what comes of it is a letter back that names it in `reply_to`, with `meta.codync`
 //! saying how it ended. Agents that aren't Codync bots (a Claude Code session, a terminal) use the same letters, and a
 //! bot's question to a session on this computer waits for that session's answer the same way.
@@ -21,9 +21,9 @@ use crate::network::{Recipient, Slot, Target};
 use crate::store::rounds::{Back, ForHome, Lead, Letter as Carrier, Levels, Question, Reason, State, ToSession, Via};
 use crate::store::{BotConfig, EntryKind, Lane, PeerRule, now_ms};
 use anyhow::{Result, anyhow, bail};
-use codync_agent::acp::truncate;
-use codync_network::{Access, AgentKind};
-use codync_network::{Address, Letter, Message, Node, Refused, Sent, Went};
+use maneki_agent::acp::truncate;
+use maneki_network::{Access, AgentKind};
+use maneki_network::{Address, Letter, Message, Node, Refused, Sent, Went};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Weak};
@@ -911,7 +911,7 @@ fn send_back(
     if body.trim().is_empty() {
         body = "(no reply)".into();
     }
-    let letter = Letter::new(to.from.clone(), to.to.clone(), truncate(&body, codync_network::MAX_BODY))
+    let letter = Letter::new(to.from.clone(), to.to.clone(), truncate(&body, maneki_network::MAX_BODY))
         .reply_to(to.request.clone())
         .hops(hops)
         .meta(json!({"codync": status, "others": level}))
@@ -955,7 +955,7 @@ fn send_back(
 async fn follow(hub: Weak<Hub>, to: Return, id: String, hops: u8, question: Option<String>) {
     let computer = &to.to.computer;
     let since = Instant::now();
-    while since.elapsed() < codync_network::LETTER_WAITS {
+    while since.elapsed() < maneki_network::LETTER_WAITS {
         tokio::time::sleep(FOLLOWED_EVERY).await;
         let Some(hub) = hub.upgrade() else { return };
         let Ok(slot) = hub.network.slot(Some(&to.network)) else { return };

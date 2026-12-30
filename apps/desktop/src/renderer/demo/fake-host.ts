@@ -12,7 +12,7 @@ import { DemoOrganization } from './organization'
 import { demoOnly, demoRefusal } from './notice'
 import { changedSandbox, demoSandbox } from './sandbox'
 
-// An in-memory codync-host for the website demo: the methods the renderer calls, with the
+// An in-memory maneki-host for the website demo: the methods the renderer calls, with the
 // host's JSON shapes (host/src/api/), and the events stream (hello, then catch-up in rev
 // order, then live). Every mutation stamps a global rev, like the real host.
 

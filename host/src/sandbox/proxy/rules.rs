@@ -57,7 +57,7 @@ pub(super) fn is_localhost(host: &str) -> bool {
 }
 
 /// Whether `host` (from [`host`]) is one `pattern` names: [`checked`]'s, or one of an agent's own
-/// (`codync_agent::network`), where a star may also stand for the start of a name (`*-x.example.com`)
+/// (`maneki_agent::network`), where a star may also stand for the start of a name (`*-x.example.com`)
 /// and `<region>` for an AWS region.
 pub(super) fn matches(pattern: &str, host: &str) -> bool {
     if let Some(domain) = pattern.strip_prefix("**.") {

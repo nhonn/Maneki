@@ -5,9 +5,9 @@ import type { Resolved } from './ssh-parse.ts'
 // Preserve the login shell's PATH, then try the supported installers and the Mac app bundle.
 const REMOTE_PATH = '$PATH:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:$HOME/.local/bin:/Applications/Codync.app/Contents/Resources'
 
-/** Where the Windows installer puts the desktop app, with the bundled `codync-host.exe` in its resources. */
-const WINDOWS_RESOURCES = 'Programs\\codync-desktop\\resources'
-const WINDOWS_DEV_RESOURCES = 'Programs\\codync-desktop-dev\\resources'
+/** Where the Windows installer puts the desktop app, with the bundled `maneki-host.exe` in its resources. */
+const WINDOWS_RESOURCES = 'Programs\\maneki-desktop\\resources'
+const WINDOWS_DEV_RESOURCES = 'Programs\\maneki-desktop-dev\\resources'
 
 /**
  * One probe every default shell answers: `cmd.exe` expands `%OS%`, PowerShell `$env:OS`, a POSIX shell
@@ -21,27 +21,27 @@ export const remoteShell = (stdout: string): RemoteShell =>
 
 /** A Mac or Linux computer: the login shell's PATH, or the development host's two fixed locations. */
 const posixInfoCommand = (port: number, dev: boolean) => dev
-  ? `sh -lc 'export CODYNC_HOME="$HOME/.codync-dev"; if [ -x "/Applications/Codync Dev.app/Contents/Resources/codync-host" ]; then exec "/Applications/Codync Dev.app/Contents/Resources/codync-host" info --json --port ${port}; elif [ -x "$HOME/.local/bin/codync-dev-host" ]; then exec "$HOME/.local/bin/codync-dev-host" info --json --port ${port}; else exit 127; fi'`
-  : `sh -lc 'PATH="${REMOTE_PATH}" codync-host info --json --port ${port}'`
+  ? `sh -lc 'export CODYNC_HOME="$HOME/.maneki-dev"; if [ -x "/Applications/Codync Dev.app/Contents/Resources/maneki-host" ]; then exec "/Applications/Codync Dev.app/Contents/Resources/maneki-host" info --json --port ${port}; elif [ -x "$HOME/.local/bin/maneki-dev-host" ]; then exec "$HOME/.local/bin/maneki-dev-host" info --json --port ${port}; else exit 127; fi'`
+  : `sh -lc 'PATH="${REMOTE_PATH}" maneki-host info --json --port ${port}'`
 
 /** cmd.exe: the app's own folder after the user's PATH, and a missing host exits 127, as a POSIX shell's would. */
 const cmdInfoCommand = (port: number, dev: boolean) => {
-  if (!dev) return `set "PATH=%PATH%;%LOCALAPPDATA%\\${WINDOWS_RESOURCES}" && (where codync-host >nul 2>nul || exit 127) && codync-host info --json --port ${port}`
-  const exe = `%LOCALAPPDATA%\\${WINDOWS_DEV_RESOURCES}\\codync-host.exe`
-  return `set "CODYNC_HOME=%USERPROFILE%\\.codync-dev" && (if not exist "${exe}" exit 127) && "${exe}" info --json --port ${port}`
+  if (!dev) return `set "PATH=%PATH%;%LOCALAPPDATA%\\${WINDOWS_RESOURCES}" && (where maneki-host >nul 2>nul || exit 127) && maneki-host info --json --port ${port}`
+  const exe = `%LOCALAPPDATA%\\${WINDOWS_DEV_RESOURCES}\\maneki-host.exe`
+  return `set "CODYNC_HOME=%USERPROFILE%\\.maneki-dev" && (if not exist "${exe}" exit 127) && "${exe}" info --json --port ${port}`
 }
 
 /** PowerShell: single quotes only, so the double quotes sshd puts around the command can't end a string of ours. */
 const powershellInfoCommand = (port: number, dev: boolean) => {
   const report = `info --json --port ${port}; exit $LASTEXITCODE`
-  if (!dev) return `$env:PATH = $env:PATH + ';' + $env:LOCALAPPDATA + '\\${WINDOWS_RESOURCES}'; if (-not (Get-Command codync-host -ErrorAction SilentlyContinue)) { exit 127 }; codync-host ${report}`
-  return `$env:CODYNC_HOME = $env:USERPROFILE + '\\.codync-dev'; $exe = $env:LOCALAPPDATA + '\\${WINDOWS_DEV_RESOURCES}\\codync-host.exe'; if (-not (Test-Path $exe)) { exit 127 }; & $exe ${report}`
+  if (!dev) return `$env:PATH = $env:PATH + ';' + $env:LOCALAPPDATA + '\\${WINDOWS_RESOURCES}'; if (-not (Get-Command maneki-host -ErrorAction SilentlyContinue)) { exit 127 }; maneki-host ${report}`
+  return `$env:CODYNC_HOME = $env:USERPROFILE + '\\.maneki-dev'; $exe = $env:LOCALAPPDATA + '\\${WINDOWS_DEV_RESOURCES}\\maneki-host.exe'; if (-not (Test-Path $exe)) { exit 127 }; & $exe ${report}`
 }
 
 /** The caller validates the port before constructing the remote shell command. */
 export const remoteInfoCommand = (port: number, folder = '.codync', shell: RemoteShell = 'posix') => {
   // Only the fixed development folder is accepted; no arbitrary input enters this shell command.
-  const dev = folder === '.codync-dev'
+  const dev = folder === '.maneki-dev'
   switch (shell) {
     case 'cmd':
       return cmdInfoCommand(port, dev)
@@ -54,12 +54,12 @@ export const remoteInfoCommand = (port: number, folder = '.codync', shell: Remot
 
 const INSTALL_SCRIPT = 'https://raw.githubusercontent.com/leepokai/Codync/main/packaging/install.sh'
 /** The service step prints this when linger is off and turning it on needs sudo (`SSH_LINGER_COMMAND`). */
-export const LINGER_NEEDED = 'codync-linger-needed'
+export const LINGER_NEEDED = 'maneki-linger-needed'
 
 /** Install's two remote steps, in order: each its own SSH command, so the card can say which one runs. */
 export const installSteps = [
-  { kind: 'download', title: 'Installing codync-host…', timeout: 300_000 },
-  { kind: 'service', title: 'Starting codync-host…', timeout: 120_000 },
+  { kind: 'download', title: 'Installing maneki-host…', timeout: 300_000 },
+  { kind: 'service', title: 'Starting maneki-host…', timeout: 120_000 },
 ] as const
 export type InstallStep = typeof installSteps[number]['kind']
 
@@ -72,7 +72,7 @@ export type InstallStep = typeof installSteps[number]['kind']
 export const remoteInstallCommand = (step: InstallStep, port: number) => step === 'download'
   // Read whole first: piped straight in, a failed download would be an empty script that "succeeds".
   ? `sh -lc 'script=$(curl -fsSL ${INSTALL_SCRIPT}) && printf "%s\\n" "$script" | CODYNC_BIN_DIR="$HOME/.local/bin" sh -s -- --host-only'`
-  : `sh -lc 'PATH="$HOME/.local/bin:$PATH"; codync-host install --port ${port} && { [ "$(uname -s)" != Linux ] || [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null)" = yes ] || loginctl --no-ask-password enable-linger 2>/dev/null || echo ${LINGER_NEEDED}; }'`
+  : `sh -lc 'PATH="$HOME/.local/bin:$PATH"; maneki-host install --port ${port} && { [ "$(uname -s)" != Linux ] || [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null)" = yes ] || loginctl --no-ask-password enable-linger 2>/dev/null || echo ${LINGER_NEEDED}; }'`
 
 /** Whether the service step said linger needs the user (`LINGER_NEEDED`). */
 export const needsLinger = (stdout: string) => stdout.split(/\r?\n/).some((line) => line.trim() === LINGER_NEEDED)

@@ -2,7 +2,7 @@
 -- takes it out of Codync, its sandbox stays (routes/cloud-computers.ts).
 ALTER TABLE cloud_machines ADD COLUMN imported INTEGER NOT NULL DEFAULT 0;
 
--- Invites into the owner's codync-network for their cloud computers (routes/network-invites.ts): one of their computers
+-- Invites into the owner's maneki-network for their cloud computers (routes/network-invites.ts): one of their computers
 -- already in a network makes one and seals it to the cloud computer's box key, so this cloud only carries it until the
 -- cloud computer says how it went.
 CREATE TABLE network_invites (

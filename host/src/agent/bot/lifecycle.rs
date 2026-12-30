@@ -10,7 +10,7 @@ use super::background_work::{background_work, what_holds};
 use super::{Actor, Conn};
 use crate::analytics::{IdleHold, IdleStop, IdleTimer, RebaseCause, Retired};
 use crate::chat::work::SettleWhy;
-use codync_mem::cache_ttl::CacheTtl;
+use maneki_mem::cache_ttl::CacheTtl;
 use serde_json::json;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};

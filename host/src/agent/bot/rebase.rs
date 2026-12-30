@@ -14,9 +14,9 @@ use crate::analytics::{self, IdleBy, RebaseCause, RebaseHeld, RebaseOutcome, Reb
 use crate::chat::{context, handoff, memory};
 use crate::prompt::PatchKind;
 use crate::store::{Lane, now_ms};
-use codync_agent::events::CompactionState;
-use codync_mem::cache_ttl::CacheTtl;
-use codync_mem::compaction::{self as rules, Cache, Conversation, Idle, When};
+use maneki_agent::events::CompactionState;
+use maneki_mem::cache_ttl::CacheTtl;
+use maneki_mem::compaction::{self as rules, Cache, Conversation, Idle, When};
 use tokio::sync::mpsc;
 
 /// A rebase decided on: what started it, the cache it runs on, and what it folds in (read as it starts).
@@ -203,7 +203,7 @@ impl Actor {
         let (store, owner) = (&self.hub.store, self.cfg.owner());
         let mut kinds = Vec::new();
         if let Some(snapshot) = context::load(store, owner, sid) {
-            let known = codync_agent::backends::harness(&self.cfg.backend).is_some();
+            let known = maneki_agent::backends::harness(&self.cfg.backend).is_some();
             if snapshot.stale || !super::turn::reminders(&snapshot.system, &snapshot.told, true, known).0.is_empty() {
                 kinds.push(PatchKind::Instructions);
             }

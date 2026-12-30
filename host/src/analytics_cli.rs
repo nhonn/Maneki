@@ -1,4 +1,4 @@
-//! `codync-host analytics on|off`: the computer owner's usage analytics choice from the command
+//! `maneki-host analytics on|off`: the computer owner's usage analytics choice from the command
 //! line. The Windows installer asks with it (docs/features/analytics.md).
 
 use crate::local_api::{NotRunning, local_call};
@@ -31,12 +31,12 @@ pub async fn run(args: AnalyticsArgs) -> Result<()> {
             tokio::task::spawn_blocking(move || {
                 // Held while saving, so no host starts on the old setting meanwhile.
                 let _lock = crate::service::lock_host()
-                    .with_context(|| format!("codync-host is running here, but not on port {port}: pass its --port"))?;
+                    .with_context(|| format!("maneki-host is running here, but not on port {port}: pass its --port"))?;
                 let (store, _, _) = crate::open_store()?;
                 crate::analytics::save_choice(&store, on)
             })
             .await??;
-            println!("Usage analytics {state} from codync-host's next start.");
+            println!("Usage analytics {state} from maneki-host's next start.");
         }
         Err(e) => return Err(e),
     }

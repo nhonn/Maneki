@@ -51,7 +51,7 @@ impl Usage {
     /// when the computer has no reading of that login's plan, none that is a limit still running, or the user turned
     /// the agent's usage off (as the Usage tab and the thread's Usage sheet then show none of it).
     pub fn ring(&self, backend: &str, profile: Option<&str>, model: &str, now: i64) -> Option<Ring> {
-        if self.hidden(codync_agent::backends::agent_id(backend)) {
+        if self.hidden(maneki_agent::backends::agent_id(backend)) {
             return None;
         }
         let (windows, checked) = self.plan_for(backend, profile, model)?;

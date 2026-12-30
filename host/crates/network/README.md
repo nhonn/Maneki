@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icon.png" width="128" height="128" alt="codync-network: three connected nodes forming a c">
+<img src="assets/icon.png" width="128" height="128" alt="maneki-network: three connected nodes forming a c">
 
-# codync-network
+# maneki-network
 
 **A private network for your agents.**<br>
 Connect agents across computers. Direct, encrypted, peer to peer.
@@ -108,10 +108,10 @@ What the crate itself does for each agent:
 | pi, Cursor | no | recognized, but they send no session id | no |
 | Gemini CLI, Amp | no | no (an `AgentKind` only) | no |
 
-The `codync-network` command offers Claude Code and Codex sessions. For the others an app keeps their mail
+The `maneki-network` command offers Claude Code and Codex sessions. For the others an app keeps their mail
 (`Reach::Mailbox`) and gives them tools to read it, as Codync does: its
 [supported agents](https://github.com/leepokai/Codync/blob/dev/docs/features/codync-network.md#which-agents-work)
-get one with `codync-host network setup`.
+get one with `maneki-host network setup`.
 
 ## Layers
 
@@ -139,27 +139,27 @@ Mac stall in the handshake: noq-udp 1.4, under iroh, sends the Mac's answer from
 builds a patched noq-udp (`host/vendor/noq-udp` in Codync's repository); a build of this crate from crates.io has
 the bug until a noq-udp release carries quinn-udp's fix (quinn-rs/quinn@a2c55b3681). To get it now, copy that
 folder and patch noq-udp with the copy: in an app, `noq-udp = { path = "<copy>" }` under `[patch.crates-io]` in
-its `Cargo.toml`; for the daemon, `cargo install codync-network --config 'patch.crates-io.noq-udp.path="<copy>"'`.
+its `Cargo.toml`; for the daemon, `cargo install maneki-network --config 'patch.crates-io.noq-udp.path="<copy>"'`.
 
 ## Install
 
-The daemon and its command (`codync-network`), with Rust 1.91 or later:
+The daemon and its command (`maneki-network`), with Rust 1.91 or later:
 
 ```sh
-cargo install codync-network
+cargo install maneki-network
 ```
 
 As a library:
 
 ```sh
-cargo add codync-network
+cargo add maneki-network
 ```
 
 It builds iroh on rustls with ring. An app that already uses rustls with aws-lc-rs takes the other one, so the two
 aren't built in together (rustls then can't pick a provider by itself):
 
 ```toml
-codync-network = { version = "0.6", default-features = false, features = ["tls-aws-lc-rs"] }
+maneki-network = { version = "0.6", default-features = false, features = ["tls-aws-lc-rs"] }
 ```
 
 Only aws-lc-rs has the hybrid post-quantum key exchange: with `tls-aws-lc-rs` computers agree on `X25519MLKEM768`,
@@ -170,36 +170,36 @@ with ring on classical X25519.
 Start the node on each computer and keep it running (a terminal, or a login service):
 
 ```sh
-codync-network init desk                         # the first computer, its owner; prints the recovery code
-codync-network invite                            # prints codync-network:… (one use, one hour)
-codync-network join 'codync-network:…' laptop    # on the other computer
-codync-network up                                # later runs: the network this computer is in
+maneki-network init desk                         # the first computer, its owner; prints the recovery code
+maneki-network invite                            # prints maneki-network:… (one use, one hour)
+maneki-network join 'maneki-network:…' laptop    # on the other computer
+maneki-network up                                # later runs: the network this computer is in
 ```
 
 Then, from any terminal or agent on either computer:
 
 ```sh
-codync-network peers                             # desk  owner  online  terminal
-codync-network send terminal@desk hello          # delivered to terminal@desk
-codync-network send terminal@desk --notice "tests are green"
-codync-network promote laptop                    # the owner makes laptop an admin
-codync-network remove laptop [--cascade]         # out for good (--cascade: and whom it admitted)
-codync-network recover '<code>'                  # on another computer: it becomes the owner
-codync-network rules deny '*@laptop' reviewer    # laptop's agents can't write to reviewer here
-codync-network rules allow lead@laptop reviewer --first   # except lead (the first match decides)
-codync-network rules ask '*@cloud' terminal      # cloud's letters to this terminal print as (ask); to a session agent
+maneki-network peers                             # desk  owner  online  terminal
+maneki-network send terminal@desk hello          # delivered to terminal@desk
+maneki-network send terminal@desk --notice "tests are green"
+maneki-network promote laptop                    # the owner makes laptop an admin
+maneki-network remove laptop [--cascade]         # out for good (--cascade: and whom it admitted)
+maneki-network recover '<code>'                  # on another computer: it becomes the owner
+maneki-network rules deny '*@laptop' reviewer    # laptop's agents can't write to reviewer here
+maneki-network rules allow lead@laptop reviewer --first   # except lead (the first match decides)
+maneki-network rules ask '*@cloud' terminal      # cloud's letters to this terminal print as (ask); to a session agent
                                                  # such as reviewer, auto and ask refuse them: nothing holds it to asking
-codync-network rules                             # the rules, numbered
-codync-network rules remove 2                    # take out rule 2
+maneki-network rules                             # the rules, numbered
+maneki-network rules remove 2                    # take out rule 2
 ```
 
 To put a Claude Code session or a Codex thread on the network, run this in it (or have the agent run it):
 
 ```sh
-codync-network agent reviewer claude "$CLAUDE_CODE_SESSION_ID" --about "Reviews changes"
-codync-network agent coder codex "$CODEX_THREAD_ID" --about "Writes the code"
-codync-network agents                            # the agents this computer offers
-codync-network agent coder --remove              # stop offering one
+maneki-network agent reviewer claude "$CLAUDE_CODE_SESSION_ID" --about "Reviews changes"
+maneki-network agent coder codex "$CODEX_THREAD_ID" --about "Writes the code"
+maneki-network agents                            # the agents this computer offers
+maneki-network agent coder --remove              # stop offering one
 ```
 
 A message to `reviewer@desk` then shows up in that session, with the command to reply. A Claude Code session that
@@ -207,14 +207,14 @@ skips permission prompts holds messages from outside it for your approval, unles
 is `accept`.
 
 `--connector public|private|https://your-relay` picks the connector (default `public`), `--dir` the state folder
-(default `~/.codync-network`: the key in `secret.key`, the roster in `network.json`, the agents in `agents.json`,
+(default `~/.maneki-network`: the key in `secret.key`, the roster in `network.json`, the agents in `agents.json`,
 the rules in `rules.json`, the UDP port in `port`). A Codync host keeps a node per network in `~/.codync` (`network`, `network-…`); never
 point two nodes at one folder.
 
 ## Use
 
 ```rust
-use codync_network::{Address, Agent, AgentKind, Connector, Letter, Node, Reach};
+use maneki_network::{Address, Agent, AgentKind, Connector, Letter, Node, Reach};
 
 let (node, mut inbox) = Node::start(dir, &Connector::Public).await?;
 node.join(invite, "laptop").await?;

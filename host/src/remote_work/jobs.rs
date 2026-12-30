@@ -10,7 +10,7 @@ use super::paths::{self, Private};
 use crate::LockExt;
 use crate::hub::Hub;
 use anyhow::{Context, Result, anyhow};
-use codync_agent::process::{self, Process};
+use maneki_agent::process::{self, Process};
 use serde_json::{Value, json};
 use std::collections::{HashMap, VecDeque};
 use std::fmt::Write as _;
@@ -217,7 +217,7 @@ pub async fn bash(
 
 /// Resolves when `call`'s caller goes away, to whether it cancelled the call: the cancel comes a moment after it
 /// stopped reading.
-pub async fn caller_gone(call: &codync_network::IncomingCall) -> bool {
+pub async fn caller_gone(call: &maneki_network::IncomingCall) -> bool {
     call.cancelled().await;
     let until = Instant::now() + CANCEL_HEARD;
     while Instant::now() < until {
@@ -237,7 +237,7 @@ fn start(owner: Owner, id: &str, command: &str, cwd: PathBuf, grant: &Grant) -> 
     }
     let folders: Vec<PathBuf> = grant.folders.iter().map(PathBuf::from).collect();
     let Launch { line, env, isolation } = launch(command, &folders, grant.sandbox)?;
-    let mut shell = codync_agent::shell::line(&line);
+    let mut shell = maneki_agent::shell::line(&line);
     shell.env.extend(env);
     let mut cmd = shell.tokio();
     cmd.current_dir(&cwd).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true);

@@ -111,7 +111,7 @@ function buildMismatch(health: Health, own: { hash: string; path: string }, wind
 export const buildKey = (health: Health) => `${health.binaryHash ?? ''}\n${health.binaryPath ?? ''}`
 
 /**
- * How long a `codync-host install` that succeeded took, in seconds, when that was long enough to count as slow (a
+ * How long a `maneki-host install` that succeeded took, in seconds, when that was long enough to count as slow (a
  * minute), else `null`: `host_install_slow`. It returns at once once the service starts; until #1275 the Windows
  * service kept the app waiting out the call's 2-minute limit.
  */

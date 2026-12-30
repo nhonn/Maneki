@@ -124,7 +124,7 @@ pub(super) fn bring_up(c: &Connection) -> Result<()> {
     migrate(c)?;
     drop_room_threads(c)?;
     ensure_ticket_level(c)?;
-    codync_mem::schema::migrate(c)?;
+    maneki_mem::schema::migrate(c)?;
     index_chats(c)
 }
 
@@ -359,7 +359,7 @@ fn pin_threads(c: &Connection) -> Result<()> {
 /// over: the access rules say that at every turn.
 fn floor_conversations(c: &Connection) -> Result<()> {
     use crate::access::{Level, stricter};
-    use codync_network::Access;
+    use maneki_network::Access;
     let rows = |sql: &str, id: &str| -> Result<Vec<(String, String)>> {
         Ok(c.prepare(sql)?.query_map([id], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<rusqlite::Result<_>>()?)
     };
@@ -419,7 +419,7 @@ fn slow_near_limit_off(c: &Connection) -> Result<()> {
 /// Codync's own Approvals setting (`permission`: `ask` or `auto`) is gone: the agent's mode alone says how a bot is
 /// approved. A bot (or parked thread bot) or a thread's own setup (in its bot's box `work.<bot>`, the archive, or
 /// what the last thread without a bot started on) that approved automatically in the agent's default mode takes
-/// `approveAll`, which approves the same way ([`codync_agent::modes::APPROVE`]); any other keeps its mode, which now
+/// `approveAll`, which approves the same way ([`maneki_agent::modes::APPROVE`]); any other keeps its mode, which now
 /// decides (Ask with Bypass permissions now works as Bypass permissions).
 fn approvals_to_modes(c: &Connection) -> Result<()> {
     for table in ["bots", "parked_threads"] {
@@ -430,7 +430,7 @@ fn approvals_to_modes(c: &Connection) -> Result<()> {
                           THEN json_set(config, '$.mode', ?1) ELSE config END, '$.permission')
                    WHERE json_valid(config) AND json_type(config, '$.permission') IS NOT NULL;"
             ),
-            [codync_agent::modes::APPROVE],
+            [maneki_agent::modes::APPROVE],
         )?;
     }
     each_setup(c, approval_to_mode)
@@ -475,7 +475,7 @@ fn approval_to_mode(value: &mut serde_json::Value, pointer: &str) -> bool {
     let Some(approval) = value.pointer_mut(pointer).and_then(serde_json::Value::as_object_mut) else { return false };
     let Some(permission) = approval.remove("permission") else { return false };
     if permission == "auto" && approval.get("mode").is_none_or(serde_json::Value::is_null) {
-        approval.insert("mode".into(), codync_agent::modes::APPROVE.into());
+        approval.insert("mode".into(), maneki_agent::modes::APPROVE.into());
     }
     true
 }
@@ -485,7 +485,7 @@ fn approval_to_mode(value: &mut serde_json::Value, pointer: &str) -> bool {
 /// for it, so every turn on another agent failed (#1312). Such a mode goes, leaving the agent's default, which is
 /// never freer than what the user picked; pi's kept model lists, which still offer them, go too and are read again.
 fn thinking_levels_out(c: &Connection) -> Result<()> {
-    let levels = serde_json::to_string(&codync_agent::pi::THINKING_LEVELS)?;
+    let levels = serde_json::to_string(&maneki_agent::pi::THINKING_LEVELS)?;
     // A bot's own mode, and the one its threads work in with Thread settings on (`BotConfig::thread_mode`).
     for (table, field) in [("bots", "mode"), ("bots", "threadMode"), ("parked_threads", "mode")] {
         c.execute(
@@ -499,7 +499,7 @@ fn thinking_levels_out(c: &Connection) -> Result<()> {
     c.execute("DELETE FROM kv WHERE k GLOB 'models.pi/*'", [])?;
     each_setup(c, |value, pointer| {
         let Some(mode) = value.pointer_mut(&format!("{pointer}/mode")) else { return false };
-        if !mode.as_str().is_some_and(|m| codync_agent::pi::THINKING_LEVELS.contains(&m)) {
+        if !mode.as_str().is_some_and(|m| maneki_agent::pi::THINKING_LEVELS.contains(&m)) {
             return false;
         }
         *mode = serde_json::Value::Null;
@@ -592,7 +592,7 @@ impl Store {
         c.execute_batch(super::durable::TABLES)?;
         c.execute_batch(super::rounds::TABLES)?;
         c.execute_batch(super::rounds::records::TABLES)?;
-        // An older one waits for the host that will serve it: `codync-host install` or `reset-token` may open it here
+        // An older one waits for the host that will serve it: `maneki-host install` or `reset-token` may open it here
         // while the host before goes on writing it.
         if version(&c)? == 0 {
             bring_up(&c)?;

@@ -71,7 +71,7 @@ fn publish(daemon: &ServiceDaemon, hub: &Hub, urls: &str) -> Result<String> {
     let info = ServiceInfo::new(
         SERVICE,
         &id,
-        &format!("codync-{id}.local."),
+        &format!("maneki-{id}.local."),
         "",
         hub.port,
         &[("id", id.as_str()), ("urls", urls)][..],

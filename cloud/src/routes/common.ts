@@ -57,7 +57,7 @@ export interface Ctx {
   env: Env;
   exec: ExecutionContext;
   url: URL;
-  /** Raw body bytes: Codync-Sig hashes exactly these. */
+  /** Raw body bytes: Maneki-Sig hashes exactly these. */
   raw: Uint8Array;
   now: number;
 }
@@ -132,7 +132,7 @@ export async function user(c: Ctx): Promise<User> {
   return { userId: clerk.userId, email: row.email, createdAt: row.created_at };
 }
 
-/** Codync-Sig with D1 replay protection (§5). */
+/** Maneki-Sig with D1 replay protection (§5). */
 export async function signed(c: Ctx): Promise<SignedRequest> {
   const s = await verifySig(c.req, c.raw, c.now);
   if (!s) throw new ApiError("badSignature");
@@ -259,7 +259,7 @@ async function tell(env: Env, computerId: string, blocked: Blocked[], wake: bool
   try {
     const res = await env.RELAY.get(env.RELAY.idFromName(computerId)).fetch(`https://do${path}`, {
       method: "POST",
-      headers: { "X-Codync-Internal": "1", "Content-Type": "application/json" },
+      headers: { "X-Maneki-Internal": "1", "Content-Type": "application/json" },
       body: JSON.stringify(blocked.length ? { devices: blocked } : wake ? { wake: true } : {}),
     });
     if (!res.ok) console.error("relay notify failed", { computerId, path, status: res.status });

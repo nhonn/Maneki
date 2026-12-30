@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 export const CLOUD_DIR = fileURLToPath(new URL("../..", import.meta.url));
 export const ROOT = join(CLOUD_DIR, "..");
 /** Test machines are named with this prefix (the cloud's `CLOUD_MACHINE_PREFIX`), on every provider. */
-export const TEST_PREFIX = "codync-e2e";
+export const TEST_PREFIX = "maneki-e2e";
 const WRANGLER = join(CLOUD_DIR, "node_modules/.bin/wrangler");
 
 /** Rows of a query. */
@@ -79,7 +79,7 @@ export function serveFiles(files: Record<string, string>, port: number): Server 
 
 /** One run at a time on this computer for runs sharing an outside resource (Boat's trial allows 2 machines). */
 export function lock(name: string): () => void {
-  const dir = join(homedir(), ".codync-e2e");
+  const dir = join(homedir(), ".maneki-e2e");
   mkdirSync(dir, { recursive: true });
   const path = join(dir, `${name}.lock`);
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -109,7 +109,7 @@ function alive(pid: number): boolean {
 /** A local cloud on `port`, with its own D1 and temp folder. With `keep`, its D1 and device certificate key live in
  * that folder and outlast the run (a worktree sandbox's own cloud, `npm run dev`); else they go with the temp folder. */
 export class LocalCloud {
-  readonly tmp = mkdtempSync(join(tmpdir(), "codync-e2e-"));
+  readonly tmp = mkdtempSync(join(tmpdir(), "maneki-e2e-"));
   readonly persist: string;
   readonly port: number;
   readonly url: string;
@@ -139,7 +139,7 @@ export class LocalCloud {
   /** Migrates the local D1 and starts `wrangler dev` with `vars`, accepting sessions of the dev Clerk instance (real
    * Codync Dev apps). */
   async start(vars: Record<string, string> = {}) {
-    const migrate = spawnSync(WRANGLER, ["d1", "migrations", "apply", "codync-local", "--local", "--env", "local", "--persist-to", this.persist], {
+    const migrate = spawnSync(WRANGLER, ["d1", "migrations", "apply", "maneki-local", "--local", "--env", "local", "--persist-to", this.persist], {
       cwd: CLOUD_DIR,
       encoding: "utf8",
       env: { ...process.env, CI: "1" },
@@ -165,7 +165,7 @@ export class LocalCloud {
   /// Async on purpose: a blocking spawn stalls the event loop past wrangler's keep-alive timeout, and
   /// the next `fetch` then reuses a socket the server already closed (ECONNRESET).
   d1(sql: string): Promise<Row[]> {
-    const args = ["d1", "execute", "codync-local", "--local", "--env", "local", "--persist-to", this.persist, "--json", "--command", sql];
+    const args = ["d1", "execute", "maneki-local", "--local", "--env", "local", "--persist-to", this.persist, "--json", "--command", sql];
     return new Promise((resolve, reject) =>
       execFile(WRANGLER, args, { cwd: CLOUD_DIR, encoding: "utf8" }, (err, stdout, stderr) => {
         if (err) return reject(new Error(`d1 failed: ${stderr}`));

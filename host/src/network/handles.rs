@@ -14,7 +14,7 @@ pub const MAX_NUMBERED: usize = MAX_LEN + 21;
 pub fn handle(name: &str) -> String {
     let mut out = String::new();
     for c in name.trim().chars().flat_map(char::to_lowercase) {
-        if (c.is_alphanumeric() && !codync_network::is_unseen(c)) || c == '_' {
+        if (c.is_alphanumeric() && !maneki_network::is_unseen(c)) || c == '_' {
             out.push(c);
         } else if !out.is_empty() && !out.ends_with('-') {
             out.push('-');

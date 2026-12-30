@@ -100,7 +100,7 @@ async fn fetch(
             },
             "background": background,
             "seconds": started.elapsed().as_secs(),
-            "providers": answer.as_ref().map_or(0, codync_agent::acp::models::provider_count),
+            "providers": answer.as_ref().map_or(0, maneki_agent::acp::models::provider_count),
         });
         analytics::capture(hub, Event::ModelListFetched, properties.as_object().cloned().unwrap_or_default());
         answer
@@ -148,7 +148,7 @@ fn keep(hub: &Hub, backend: &str, login_profile: Option<&str>, answer: &Result<V
 /// starts: the first model panel on a computer opens with its list. One with saved keys is read only once something
 /// opened the vault ([`vault::is_open`]); until then its list is read as a panel asks for it.
 pub async fn warm(hub: Arc<Hub>) {
-    if codync_agent::backends::agent_checks_off() {
+    if maneki_agent::backends::agent_checks_off() {
         return;
     }
     tokio::time::sleep(Duration::from_secs(30)).await;
@@ -181,7 +181,7 @@ fn waits_for_vault(store: &Store, backend: &str, login_profile: Option<&str>) ->
 /// A login was just signed in (maybe to another account or plan): its kept list answers once more and is read again.
 pub fn signed_in(store: &Store, backend: &str, login_profile: Option<&str>) {
     if backend == "antigravity" {
-        codync_agent::backends::antigravity::forget_server(login_profile);
+        maneki_agent::backends::antigravity::forget_server(login_profile);
     }
     if let Some(kept) = Kept::read(store, backend, login_profile) {
         Kept { at: 0, ..kept }.save(store, backend, login_profile);
@@ -191,7 +191,7 @@ pub fn signed_in(store: &Store, backend: &str, login_profile: Option<&str>) {
 /// A login profile was removed: its list goes with it.
 pub fn forget(store: &Store, backend: &str, login_profile: &str) {
     if backend == "antigravity" {
-        codync_agent::backends::antigravity::forget_server(Some(login_profile));
+        maneki_agent::backends::antigravity::forget_server(Some(login_profile));
     }
     if let Err(e) = store.kv_delete(&key(backend, Some(login_profile))) {
         tracing::warn!(backend, error = format!("{e:#}"), "couldn't forget the model list");

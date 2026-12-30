@@ -1,12 +1,12 @@
-//! The approval card of a call a script made (OpenCode's Code Mode, `codync_agent::acp::ScriptCall`): the call itself
+//! The approval card of a call a script made (OpenCode's Code Mode, `maneki_agent::acp::ScriptCall`): the call itself
 //! where the agent says it, else the whole script and that the agent doesn't say which of its actions asks. Codync
 //! never guesses the call from the script: what a card says is what the user approves.
 
 use super::own_tool::own_server;
 use super::tool_input;
-use codync_agent::acp::{Permission, ScriptCall};
-use codync_agent::events::{ToolCall, ToolContent};
-use codync_agent::mcp_names::Renamed;
+use maneki_agent::acp::{Permission, ScriptCall};
+use maneki_agent::events::{ToolCall, ToolContent};
+use maneki_agent::mcp_names::Renamed;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 

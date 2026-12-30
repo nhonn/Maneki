@@ -116,7 +116,7 @@ fn sandbox_changed(hub: &Hub, changed: &grants::Changed) {
 fn tell_home(hub: &Hub, grant: &Grant) {
     let (Some(hub), Ok(runtime)) = (hub.me(), tokio::runtime::Handle::try_current()) else { return };
     let Some(computer) = named_in(&hub, &grant.network, &grant.computer_id) else { return };
-    let caller = codync_network::Caller { agent: grant.bot.clone(), session: String::new() };
+    let caller = maneki_network::Caller { agent: grant.bot.clone(), session: String::new() };
     let ask = Ask::new(caller, Op::Granted, json!({"bot": grant.bot}));
     runtime.spawn(async move {
         if let Err(error) = crate::network::calls::ask(&hub, &computer, ask).await {
@@ -189,7 +189,7 @@ pub fn prune(hub: &Hub, network: &str, slot: Option<&crate::network::Slot>) {
 
 /// `remoteGrants`: every grant here, each with its computer's name now and whether it is online.
 pub fn list(hub: &Hub) -> Value {
-    let peers: Vec<(String, codync_network::Peer)> = hub
+    let peers: Vec<(String, maneki_network::Peer)> = hub
         .network
         .slots()
         .into_iter()
@@ -252,7 +252,7 @@ pub fn set(hub: &Hub, b: &Value) -> Result<Value> {
     Ok(list(hub))
 }
 
-/// How long asking another computer for its grants may take (`codync-host network grants ask` waits a little
+/// How long asking another computer for its grants may take (`maneki-host network grants ask` waits a little
 /// longer, so the host's own answer, "away" included, reaches it).
 pub const ASK_GRANTS_FOR: std::time::Duration = std::time::Duration::from_secs(30);
 
@@ -260,7 +260,7 @@ pub const ASK_GRANTS_FOR: std::time::Duration = std::time::Duration::from_secs(3
 /// address name) do there, asked now.
 pub async fn grants_there(hub: &Hub, network: Option<&str>, computer: &str, bot: &str) -> Result<Value> {
     let handle = hub.network.handle_of(bot).unwrap_or_else(|| bot.to_owned());
-    let caller = codync_network::Caller { agent: handle, session: String::new() };
+    let caller = maneki_network::Caller { agent: handle, session: String::new() };
     let computer = in_network(computer, network);
     let (answer, _) = crate::network::calls::ask(
         hub,

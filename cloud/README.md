@@ -3,7 +3,7 @@
 Cloudflare Worker for accounts and the off-LAN relay (spec: [docs/reference/remote-relay.md](../docs/reference/remote-relay.md)).
 
 - **`/v1` API** (`src/api.ts`, route groups in `src/routes/`): Clerk-authenticated account routes (devices, claims, computers, access
-  requests, grants), `Codync-Sig`-authenticated host routes (`/v1/host/*`), the Clerk webhook, and a
+  requests, grants), `Maneki-Sig`-authenticated host routes (`/v1/host/*`), the Clerk webhook, and a
   15-minute cron that expires requests and prunes nonces, a 5-minute cron that runs the release gate
   while a release waits behind GitHub's latest mark or the Homebrew tap trails it (`src/release-gate.ts`), on dev a daily cron for
   [idle dev accounts](../docs/guides/dev-app.md#idle-dev-accounts) (`src/idle-accounts.ts`), and the public routine
@@ -18,7 +18,7 @@ Cloudflare Worker for accounts and the off-LAN relay (spec: [docs/reference/remo
   read, reports presence, holds the offline mailbox (`src/relay-mailbox.ts`), queues routine webhook deliveries
   (`src/relay-hooks.ts`, checked against the keys the host registers; `src/hooks.ts`), and wakes a sleeping cloud
   computer (`src/cloud-machines.ts`). Limits and wire types: `src/relay-wire.ts`. It is reachable only through
-  requests the Worker builds itself (`X-Codync-Internal: 1`); `/internal/*` has no public route.
+  requests the Worker builds itself (`X-Maneki-Internal: 1`); `/internal/*` has no public route.
 - **Auth** (`src/auth.ts`): Clerk session JWTs via `@clerk/backend` (`CLERK_SECRET_KEY` → JWKS fetched and
   cached per isolate; `CLERK_JWT_KEY` → networkless, local only) and Ed25519 request signatures
   (WebCrypto).
@@ -41,9 +41,9 @@ npm run typecheck
 Development deployment (see [environment readiness](../docs/guides/environments-and-deployment.md); these commands change remote resources). Run them only from `dev`, never from a branch: a branch is tried on its own local Worker ([which cloud](../docs/guides/cloudflare-testing.md#which-cloud-a-change-is-walked-on)).
 
 ```bash
-# Only if the database does not exist: npx wrangler d1 create codync-dev
+# Only if the database does not exist: npx wrangler d1 create maneki-dev
 # Confirm its database_id in [env.dev] before applying migrations.
-npx wrangler d1 migrations apply codync-dev --env dev --remote   # includes 0005 (short pairing codes), 0006 (signed-out devices)
+npx wrangler d1 migrations apply maneki-dev --env dev --remote   # includes 0005 (short pairing codes), 0006 (signed-out devices)
 npx wrangler secret put CLERK_SECRET_KEY --env dev
 npx wrangler secret put CLERK_WEBHOOK_SECRET --env dev
 # The device certificate key: without it phones can't pair (503 notConfigured).

@@ -2,8 +2,8 @@ import CodyncKit
 import SwiftUI
 
 extension Image {
-    /// The codync-network mark (host/crates/network/assets/icon.png); SF Symbols has none.
-    public static var codyncNetwork: Image { Image("codync-network", bundle: .module) }
+    /// The maneki-network mark (host/crates/network/assets/icon.png); SF Symbols has none.
+    public static var codyncNetwork: Image { Image("maneki-network", bundle: .module) }
 }
 
 /// A computer's networks of the user's other computers, read-only: who is in each, whether each one
@@ -48,7 +48,7 @@ public struct NetworkSheet: View {
                 }
                 // The note that changes happen at a computer closes the networks, after the last one's rules.
                 if !networks.isEmpty {
-                    CardSection(footer: "Changes are made on a computer: in Codync's settings there, or with codync-host network.") {}
+                    CardSection(footer: "Changes are made on a computer: in Codync's settings there, or with maneki-host network.") {}
                 }
                 if let sessions = store.network?.sessions, !sessions.isEmpty {
                     // In the host's order: running first, then the most recent.

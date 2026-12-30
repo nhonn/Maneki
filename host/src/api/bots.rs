@@ -173,26 +173,26 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
                 crate::chat::outbox::call(hub, bot, name, &b["arguments"]).await?
             }
         }
-        // A coding agent's session on this computer that isn't a bot (`codync-host mcp network`).
+        // A coding agent's session on this computer that isn't a bot (`maneki-host mcp network`).
         "agentCall" => {
             let caller: crate::network::sessions::Caller =
                 serde_json::from_value(b["agent"].clone()).context("agent is {kind, session, process, cwd}")?;
             // A cloud assistant's mailbox shares the sessions' keys: no session here is one.
-            if caller.kind == codync_network::AgentKind::Cloud {
+            if caller.kind == maneki_network::AgentKind::Cloud {
                 bail!("a session on this computer can't be a cloud assistant");
             }
-            // An outside app's token, when the session brought one (`codync-host mcp network --token`).
+            // An outside app's token, when the session brought one (`maneki-host mcp network --token`).
             let token = b["mcpToken"].as_str();
             // Whether its client takes tasks on this call (the Tasks extension), as its MCP server says.
             let shape = crate::chat::team::control::tasks::Shape::of(b["tasks"] == true);
             let (name, args) = (str_arg(&b, "name")?, &b["arguments"]);
             crate::chat::team::assistant::local_call(hub, &caller, token, name, args, shape).await?
         }
-        // The turn tier: a coding agent's hook asks whether letters wait (`codync-host network hook`).
+        // The turn tier: a coding agent's hook asks whether letters wait (`maneki-host network hook`).
         "networkHook" => {
             use crate::network::sessions;
-            let kind: codync_network::AgentKind = serde_json::from_value(b["kind"].clone()).context("kind")?;
-            if kind == codync_network::AgentKind::Cloud {
+            let kind: maneki_network::AgentKind = serde_json::from_value(b["kind"].clone()).context("kind")?;
+            if kind == maneki_network::AgentKind::Cloud {
                 bail!("a session on this computer can't be a cloud assistant");
             }
             let ask = crate::chat::team::mailbox::HookAsk {
@@ -344,7 +344,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         "previewImport" => crate::import::preview(&b).await?,
         "importBots" => crate::import::apply(hub, &b).await?,
         "exportBots" => crate::import::export(hub, &b).await?,
-        "importSkill" => json!({"name": "codync-export", "text": crate::import::EXPORT_SKILL}),
+        "importSkill" => json!({"name": "maneki-export", "text": crate::import::EXPORT_SKILL}),
         "updateBot" => {
             let hub = hub.clone();
             let updated = tokio::task::spawn_blocking(move || {

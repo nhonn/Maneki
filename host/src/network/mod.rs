@@ -1,4 +1,4 @@
-//! This computer on codync-network: the user's other computers and the bots on them.
+//! This computer on maneki-network: the user's other computers and the bots on them.
 //!
 //! A computer can be in several networks (`home`, `work`). Each one has its own node, with its
 //! own key, roster, connector and rules, in its own folder, so the networks stay apart: members of
@@ -19,7 +19,7 @@ pub mod sessions;
 use crate::LockExt;
 use crate::hub::Hub;
 use anyhow::{Context, Result, anyhow, bail};
-use codync_network::{Address, Agent, AgentKind, CloudMember, Connector, Node, Peer, Reach};
+use maneki_network::{Address, Agent, AgentKind, CloudMember, Connector, Node, Peer, Reach};
 use serde_json::json;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
@@ -64,7 +64,7 @@ pub struct Network {
     asked: Mutex<Option<Instant>>,
     handles: Mutex<handles::Handles>,
     /// Names this computer sends letters as without offering them (`Node::set_senders`): the cloud
-    /// assistant, and agents that aren't bots (`codync-host mcp network`).
+    /// assistant, and agents that aren't bots (`maneki-host mcp network`).
     senders: Mutex<BTreeSet<String>>,
     /// The address names of the bots kept off the network (Offered to the network off): they
     /// still message the others and hear back.
@@ -324,7 +324,7 @@ fn list(names: &[impl AsRef<str>]) -> String {
 
 /// What a computer no rule matches gets: its bots' requests, and their answers, run under the `auto` ceiling
 /// ([ceilings](../../../docs/features/codync-network.md#ceilings-auto-and-ask)).
-pub const DEFAULT_ACCESS: codync_network::Access = codync_network::Access::Auto;
+pub const DEFAULT_ACCESS: maneki_network::Access = maneki_network::Access::Auto;
 
 /// Before any bot runs: what goes on from the last host is held by the networks' rules as they are now, which name this
 /// computer's bots by their address names. A network may take a while to come up ([`start`]).
@@ -391,7 +391,7 @@ async fn boot(hub: &Arc<Hub>, saved: &saved::Saved) -> Result<Slot> {
 async fn start_node(
     hub: &Hub,
     saved: &saved::Saved,
-) -> Result<(Node, tokio::sync::mpsc::Receiver<codync_network::Message>)> {
+) -> Result<(Node, tokio::sync::mpsc::Receiver<maneki_network::Message>)> {
     let (node, inbox) =
         Node::start(&saved::dir(&saved.id), &saved.connector).await.context("couldn't start the network")?;
     // Before its first hello, which tells the others.
@@ -406,7 +406,7 @@ fn take_in(
     hub: &Arc<Hub>,
     saved: &saved::Saved,
     node: Node,
-    inbox: tokio::sync::mpsc::Receiver<codync_network::Message>,
+    inbox: tokio::sync::mpsc::Receiver<maneki_network::Message>,
 ) -> Slot {
     node.set_default_access(saved.default_now());
     if let Err(error) = node.set_rules(crate::access::network_rules(&hub.store, &saved.id)) {
@@ -477,8 +477,8 @@ pub fn publish(hub: &Hub) {
             tracing::warn!(network = slot.name, error = format!("{error:#}"), "couldn't share the organization chart");
         }
         let Some(bots) = &bots else { continue };
-        // A session is offered only where a rule opens it by name ([`codync_network::rules::opens`]).
-        let opened = sessions.iter().filter(|s| codync_network::rules::opens(&rules, &s.address)).map(|s| {
+        // A session is offered only where a rule opens it by name ([`maneki_network::rules::opens`]).
+        let opened = sessions.iter().filter(|s| maneki_network::rules::opens(&rules, &s.address)).map(|s| {
             let name = s.title.clone().unwrap_or_else(|| s.address.clone());
             let (id, about) = (s.address.clone(), String::new());
             let agent = Agent { id, name, about, kind: s.kind, uid: None, department: None };

@@ -1,4 +1,4 @@
-//! `turbo_launch`: Antigravity's Turbo, the launch flag its official CLI takes (`codync_agent::turbo`), as a bot's chat
+//! `turbo_launch`: Antigravity's Turbo, the launch flag its official CLI takes (`maneki_agent::turbo`), as a bot's chat
 //! and its side questions start with it; never a path or an error's text.
 
 use super::turns::failure_kind;
@@ -42,7 +42,7 @@ pub fn turbo_launch(hub: &Hub, work: TurboWork, outcome: TurboLaunch<'_>) {
         TurboWork::Bot => "bot",
         TurboWork::Side => "side",
     };
-    let mut p = json!({"agent": codync_agent::turbo::BACKEND, "work": work});
+    let mut p = json!({"agent": maneki_agent::turbo::BACKEND, "work": work});
     match outcome {
         TurboLaunch::Started => p["outcome"] = "started".into(),
         TurboLaunch::Failed(error) => {

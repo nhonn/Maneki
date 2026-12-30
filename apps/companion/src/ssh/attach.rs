@@ -206,14 +206,14 @@ impl Attempt<'_> {
             InfoReply::Unreachable => return Err(unreachable()),
             InfoReply::HostMissing => {
                 let message = format!(
-                    "codync-host on {host} isn't answering. If it was removed, run `codync-host install` there."
+                    "maneki-host on {host} isn't answering. If it was removed, run `maneki-host install` there."
                 );
                 return Err(Stopped::Retry(with_detail(message, &out.last_line()), Problem::HostMissing));
             }
             InfoReply::NotInstalled => return Err(Stopped::NotInstalled { windows: shell.is_windows() }),
             InfoReply::NoIdentity => {
                 let message =
-                    format!("codync-host on {host} couldn't report its identity. Run `codync-host install` there.");
+                    format!("maneki-host on {host} couldn't report its identity. Run `maneki-host install` there.");
                 return Err(Stopped::Failed(with_detail(message, &out.last_line())));
             }
         };
@@ -227,7 +227,7 @@ impl Attempt<'_> {
         }
         if !info.running {
             let message =
-                format!("codync-host is installed on {} but not running. Run `codync-host install` there.", info.name);
+                format!("maneki-host is installed on {} but not running. Run `maneki-host install` there.", info.name);
             return Err(Stopped::Retry(message, Problem::HostMissing));
         }
         Ok(info)

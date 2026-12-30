@@ -10,7 +10,7 @@ use crate::hub::{BotStatus, Hub};
 use crate::prompt::{Element, Tag};
 use crate::store::{BotConfig, Entry, EntryKind, Lane};
 use crate::voice::Provider;
-use codync_mem::files::{self as mf, MAIN};
+use maneki_mem::files::{self as mf, MAIN};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -82,7 +82,7 @@ pub async fn instructions(
     for (title, from, body, n) in named {
         let body = body.trim();
         if !body.is_empty() {
-            out.push(format!("## {title} (from {from})\n{}", codync_agent::acp::truncate(body, cap(n))));
+            out.push(format!("## {title} (from {from})\n{}", maneki_agent::acp::truncate(body, cap(n))));
         }
     }
     let background = Element::new(Tag::CallBackground).data(&out.join("\n\n"));
@@ -121,7 +121,7 @@ fn now(language: Option<&str>) -> String {
     if let Some(language) = language.filter(|l| !l.trim().is_empty()) {
         lines.push(format!(
             "The phone's language setting: {} (only for speaking before the user has; then follow the language they speak)",
-            codync_agent::acp::truncate(language.trim(), 40)
+            maneki_agent::acp::truncate(language.trim(), 40)
         ));
     }
     lines.join("\n")
@@ -136,7 +136,7 @@ fn layer(hub: &Hub, layer: Option<&str>) -> String {
     let listed: Vec<String> = notes
         .iter()
         .map(|f| {
-            let about = f.description.as_deref().filter(|d| codync_mem::check::content(d).is_ok()).unwrap_or("");
+            let about = f.description.as_deref().filter(|d| maneki_mem::check::content(d).is_ok()).unwrap_or("");
             if about.is_empty() { format!("- {}", f.name) } else { format!("- {}: {about}", f.name) }
         })
         .collect();
@@ -182,14 +182,14 @@ fn bot(hub: &Hub, cfg: &BotConfig) -> String {
     lines.push(format!("Folder: {folder} (project {project})"));
     // What the bot does before it acts: the agent's mode, then what comes of what still asks.
     let mode = match cfg.mode.as_deref() {
-        None | Some(codync_agent::modes::ASK) => "the agent's default mode".to_owned(),
-        Some(codync_agent::modes::AUTO) => "the agent's Auto mode (it decides what's safe)".to_owned(),
-        Some(codync_agent::modes::APPROVE) => {
+        None | Some(maneki_agent::modes::ASK) => "the agent's default mode".to_owned(),
+        Some(maneki_agent::modes::AUTO) => "the agent's Auto mode (it decides what's safe)".to_owned(),
+        Some(maneki_agent::modes::APPROVE) => {
             "the agent's default mode, every request approved automatically".to_owned()
         }
         Some(mode) => format!("the agent's {mode} mode"),
     };
-    let rest = if codync_agent::modes::asks_nothing(cfg.mode.as_deref()) {
+    let rest = if maneki_agent::modes::asks_nothing(cfg.mode.as_deref()) {
         "Codync's own actions (dev servers, team changes) run without asking"
     } else {
         "what it still asks about, and Codync's own actions (dev servers, team changes), come to the user as approval cards"

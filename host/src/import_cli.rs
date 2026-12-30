@@ -1,4 +1,4 @@
-//! `codync-host import`: bots from another app's export file; `codync-host export`: this computer's bots to one
+//! `maneki-host import`: bots from another app's export file; `maneki-host export`: this computer's bots to one
 //! (see `import`).
 
 use crate::local_api::local_call_for;

@@ -1,4 +1,4 @@
--- The app version each device last reported (`Codync-App: <platform>/<version>; minHost=<version>`), so a
+-- The app version each device last reported (`Maneki-App: <platform>/<version>; minHost=<version>`), so a
 -- cloud computer can move to the host its owner's apps need (docs/plans/codync-cloud.md, cloud soft update).
 ALTER TABLE devices ADD COLUMN app_version TEXT;
 ALTER TABLE devices ADD COLUMN min_host TEXT;

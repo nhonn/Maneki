@@ -29,7 +29,7 @@ async function rpc(key: string, name: string, body = message()): Promise<Fields>
   return read;
 }
 
-/** Deletes test machines (named `codync-e2e-…`) older than `olderThanMs`, awake or hibernated; the organization's other
+/** Deletes test machines (named `maneki-e2e-…`) older than `olderThanMs`, awake or hibernated; the organization's other
  * machines are never touched. */
 export async function sweepBoxd(key: string, olderThanMs: number): Promise<string[]> {
   const stale: string[] = [];

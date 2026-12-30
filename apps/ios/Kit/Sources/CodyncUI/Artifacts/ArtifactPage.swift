@@ -46,7 +46,7 @@ final class ArtifactPage: WKWebView {
     /// went to the one it replaces.
     func tellBottom() {
         guard cover != nil else { return }
-        evaluateJavaScript("postMessage('codync-bottom:\(bottom)', '*')")
+        evaluateJavaScript("postMessage('maneki-bottom:\(bottom)', '*')")
     }
 
     /// None in the viewer, where `cover` is all there is: a page's `env(safe-area-inset-bottom)` would clear the Home

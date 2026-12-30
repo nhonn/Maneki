@@ -1,5 +1,5 @@
 //! Dreaming in the host: when a bot's run starts, what it reads, and running its model on the bot's own harness.
-//! What a run may change is the crate's decision (`codync_mem::dream`).
+//! What a run may change is the crate's decision (`maneki_mem::dream`).
 
 use crate::agent::fallback::jobs::{Gateways, Jobs, Waits};
 use crate::chat::naming;
@@ -7,8 +7,8 @@ use crate::chat::oneshot::{self, JobModel};
 use crate::hub::Hub;
 use crate::store::{BotConfig, Entry, EntryKind, Store};
 use anyhow::Result;
-use codync_mem::dream::{self, Edits, Message};
-use codync_mem::files::{self as mf, Author, Cause, Fact, MAIN};
+use maneki_mem::dream::{self, Edits, Message};
+use maneki_mem::files::{self as mf, Author, Cause, Fact, MAIN};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
@@ -282,7 +282,7 @@ fn failed(hub: &Hub, bot: &str, error: &anyhow::Error, failures: u32) {
 fn dreams_on(hub: &Hub, bot: &str) -> String {
     let first = |cfg: &BotConfig| Jobs::dreaming(cfg, &Gateways::default()).chain().backend.clone();
     let backend = hub.store.bot(bot).ok().flatten().map(|b| first(&b.config));
-    codync_agent::backends::agent_id(&backend.unwrap_or_default()).into()
+    maneki_agent::backends::agent_id(&backend.unwrap_or_default()).into()
 }
 
 /// A run went through after failing: the apps stop showing the failure.
@@ -361,7 +361,7 @@ fn today() -> String {
 
 /// `report` says which agent the run is on, and on which of its models.
 fn runs_on(report: &mut serde_json::Value, job: &BotConfig, model: JobModel) {
-    report["agent"] = codync_agent::backends::agent_id(&job.backend).into();
+    report["agent"] = maneki_agent::backends::agent_id(&job.backend).into();
     report["model"] = match model {
         JobModel::Cheapest => "cheapest",
         JobModel::AsSet => job.model.as_deref().filter(|m| !m.is_empty()).unwrap_or("default"),
@@ -411,7 +411,7 @@ async fn run(hub: &Arc<Hub>, bot_id: &str, pace: Pace, report: &mut serde_json::
     let today = today();
     let review = review_due(&hub.store, bot_id);
     let tidy = tidy_due(&hub.store, bot_id);
-    let worth = messages.iter().any(|m| m.from_user && m.text.iter().any(|run| codync_mem::evidence::substantive(run)));
+    let worth = messages.iter().any(|m| m.from_user && m.text.iter().any(|run| maneki_mem::evidence::substantive(run)));
     report["messages"] = messages.len().into();
     if !worth && !review && !tidy {
         set_bookmark(&hub.store, bot_id, last_seq)?;
@@ -587,7 +587,7 @@ fn within_batch(entries: &[Entry], batch: usize) -> &[Entry] {
 /// may rephrase or translate: the call's transcript holds what the user said). A call's line gives its transcript,
 /// line by line: the user's lines are their own words, the voice's are context.
 fn messages(e: &Entry) -> Vec<Message> {
-    let clip = |text: &str| codync_agent::acp::truncate(text, MESSAGE_CHARS);
+    let clip = |text: &str| maneki_agent::acp::truncate(text, MESSAGE_CHARS);
     let said: Vec<(bool, Vec<String>)> = if e.kind == EntryKind::Notice.as_str() {
         e.data["transcript"]
             .as_array()
@@ -622,5 +622,5 @@ fn messages(e: &Entry) -> Vec<Message> {
 fn typed(data: &serde_json::Value) -> Vec<String> {
     let pasted: Vec<String> =
         data["pasted"].as_array().into_iter().flatten().filter_map(|p| p.as_str().map(str::to_owned)).collect();
-    codync_mem::evidence::typed(data["text"].as_str().unwrap_or_default(), &pasted)
+    maneki_mem::evidence::typed(data["text"].as_str().unwrap_or_default(), &pasted)
 }

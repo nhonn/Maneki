@@ -16,7 +16,7 @@ export interface DreamRun {
   files?: { name: string; shared: boolean; version: number }[]
 }
 
-/** A long-form memory file as the host last recorded it (`codync_mem::files::File`). */
+/** A long-form memory file as the host last recorded it (`maneki_mem::files::File`). */
 export interface MemoryFile {
   bot: string | null
   name: string

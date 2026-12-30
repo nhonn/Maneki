@@ -12,7 +12,7 @@ use std::time::Duration;
 use tokio::sync::Mutex;
 
 /// The name it answers `initialize` with.
-pub const NAME: &str = "codync-claude";
+pub const NAME: &str = "maneki-claude";
 
 /// How long `claude auth status` gets to say whether it's signed in.
 const AUTH_STATUS_TIMEOUT: Duration = Duration::from_secs(20);

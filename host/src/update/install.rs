@@ -31,7 +31,7 @@ pub fn require_standalone(executable: &Path) -> Result<()> {
         Method::Standalone => Ok(()),
         Method::AppBundle => bail!("This host belongs to the Codync app. Update the app in Settings > Updates."),
         Method::Homebrew => bail!(
-            "This host belongs to Homebrew. Run `brew upgrade leepokai/codync/codync-host`, then `codync-host install`."
+            "This host belongs to Homebrew. Run `brew upgrade leepokai/codync/codync-host`, then `maneki-host install`."
         ),
         Method::Development => bail!("this is a development build; rebuild it instead of replacing it with a release"),
     }
@@ -131,7 +131,7 @@ where
     Restore: FnOnce() -> Restored,
     Restored: Future<Output = Result<()>>,
 {
-    let backup = target.with_file_name(format!(".codync-host-backup-{}", uuid::Uuid::new_v4()));
+    let backup = target.with_file_name(format!(".maneki-host-backup-{}", uuid::Uuid::new_v4()));
     std::fs::hard_link(target, &backup).context("creating the rollback copy")?;
     if let Err(error) = stop().await {
         let _ = std::fs::remove_file(&backup);
@@ -172,7 +172,7 @@ pub async fn apply(release: &release::Release, target: &Path, port: u16, force: 
         drop(service::lock_host().context("stop the manually started host before updating its executable")?);
     }
     let bytes = release::archive(release).await.context(Stage::Download)?;
-    let stage = target.with_file_name(format!(".codync-host-update-{}", uuid::Uuid::new_v4()));
+    let stage = target.with_file_name(format!(".maneki-host-update-{}", uuid::Uuid::new_v4()));
     let helpers: Vec<Helper> = HELPERS.iter().map(|name| Helper::new(target, name)).collect();
     let result = async {
         let mut shipped = vec![];
@@ -187,7 +187,7 @@ pub async fn apply(release: &release::Release, target: &Path, port: u16, force: 
             let output = tokio::time::timeout(Duration::from_secs(10), output).await??;
             ensure!(
                 output.status.success()
-                    && String::from_utf8_lossy(&output.stdout).trim() == format!("codync-host {}", release.version),
+                    && String::from_utf8_lossy(&output.stdout).trim() == format!("maneki-host {}", release.version),
                 "downloaded executable reported the wrong version"
             );
             Ok::<_, anyhow::Error>(())
@@ -248,7 +248,7 @@ pub async fn apply(release: &release::Release, target: &Path, port: u16, force: 
 
 /// Linux helpers in the host's archive: the Remote screen helper and the computer-use driver.
 /// The host starts them from beside itself, so an update replaces them there too.
-const HELPERS: &[&str] = &["codync-screen", "cua-driver"];
+const HELPERS: &[&str] = &["maneki-screen", "cua-driver"];
 
 /// Swaps a helper beside the host for the staged one, keeping a copy to roll back to.
 struct Helper {

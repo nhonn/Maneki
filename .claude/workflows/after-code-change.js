@@ -1,7 +1,7 @@
 export const meta = {
   name: 'after-code-change',
   description: 'Finish a code change (a diff with no code in it goes straight to its pull request): /simplify it (standard and full tiers), walk it end to end, open the pull request into dev, where CI, Claude, Codex and Greptile review it, check and fix what they found, one push a round, until no real finding is left, the walk again if code changed, the docs, and merge; someone else\'s pull request, which gets no cloud Claude review, is also read by a local reviewer first (docs/guides/after-code-change.md)',
-  whenToUse: 'For every code change of our own, once it is written, before its pull request (a diff of docs alone, or none, ends right after the plan; issues and PRs from other people go through review-issue-pr, which runs this on them). Run it from the change\'s worktree. args: {change: what changed, what it is for and which flows to walk, ship?: false to stop before the pull request (the workflows that have their own), externalPr?: {number, headRef, head: the security-checked sha} for an outside contributor\'s pull request (pushed to its branch and squash-merged; review-issue-pr sets it), check?: [findings the local reviewer must settle], sizeReason?: why a change over the size limit can\'t be split (docs/guides/after-code-change/splitting.md; without it the workflow stops at its plan), localReview?: true to have the local reviewer read our own change before its pull request (it also runs by itself when the cloud Claude review fails or has no usable token), untrusted?: true for an outside contributor\'s pull request the maintainer hasn\'t approved for this Mac (its code runs only in the codync-untrusted VM; review-issue-pr sets it), walk?: true to walk the change\'s flows (its reproduction) even when the plan says no app is reached, base?: git ref (default origin/dev), tier?: "light" | "standard" | "full" (forces the tier; by default tools/after-code-change/plan.mjs picks it from the diff), atLeast?: the lowest tier to run, (change states the reproduction for a fix, the acceptance criteria written before the work for a feature) dir?: the worktree\'s path when not run from it}',
+  whenToUse: 'For every code change of our own, once it is written, before its pull request (a diff of docs alone, or none, ends right after the plan; issues and PRs from other people go through review-issue-pr, which runs this on them). Run it from the change\'s worktree. args: {change: what changed, what it is for and which flows to walk, ship?: false to stop before the pull request (the workflows that have their own), externalPr?: {number, headRef, head: the security-checked sha} for an outside contributor\'s pull request (pushed to its branch and squash-merged; review-issue-pr sets it), check?: [findings the local reviewer must settle], sizeReason?: why a change over the size limit can\'t be split (docs/guides/after-code-change/splitting.md; without it the workflow stops at its plan), localReview?: true to have the local reviewer read our own change before its pull request (it also runs by itself when the cloud Claude review fails or has no usable token), untrusted?: true for an outside contributor\'s pull request the maintainer hasn\'t approved for this Mac (its code runs only in the maneki-untrusted VM; review-issue-pr sets it), walk?: true to walk the change\'s flows (its reproduction) even when the plan says no app is reached, base?: git ref (default origin/dev), tier?: "light" | "standard" | "full" (forces the tier; by default tools/after-code-change/plan.mjs picks it from the diff), atLeast?: the lowest tier to run, (change states the reproduction for a fix, the acceptance criteria written before the work for a feature) dir?: the worktree\'s path when not run from it}',
   phases: [
     { title: 'Plan', detail: 'tools/after-code-change/plan.mjs reads the diff: no code changed ends here; else it picks the tier and whether an app is walked' },
     { title: 'Simplify', detail: 'standard and full tiers, our own change only: the built-in /simplify cleans up the diff (no bug hunting), what it touched is built and linted again, and it commits' },
@@ -20,7 +20,7 @@ const base = input.base ?? 'origin/dev'
 // Someone else's pull request: its own branch takes our commits, and no pull request of ours is opened.
 const theirs = input.externalPr
 const mustCheck = input.check ?? []
-// An outside contributor's code, not yet approved for this Mac: everything from the branch runs in the codync-untrusted
+// An outside contributor's code, not yet approved for this Mac: everything from the branch runs in the maneki-untrusted
 // VM, and a walk that needs this Mac stops for the maintainer (docs/guides/security-check/outside-code.md#running-outside-code).
 const untrusted = input.untrusted === true
 const MAIN = '<main checkout> (the parent folder of `git rev-parse --path-format=absolute --git-common-dir`)'
@@ -537,7 +537,7 @@ if (!planned.code) {
 
 const e2eMinutes = LIMITS.e2e[tier]
 const platformsText = e2e.platforms === 'all'
-  ? 'This computer\'s platform, then Lima Linux (`codync-linux`, holding its lock while it runs: docs/guides/dev-app/worktree-sandboxes.md), and the Windows VM (docs/guides/windows-testing.md), skipping and reporting one that isn\'t installed.'
+  ? 'This computer\'s platform, then Lima Linux (`maneki-linux`, holding its lock while it runs: docs/guides/dev-app/worktree-sandboxes.md), and the Windows VM (docs/guides/windows-testing.md), skipping and reporting one that isn\'t installed.'
   : 'Only this computer\'s platform.'
 const phone = PHONE[e2e.phone] ?? PHONE.unknown
 const phonesText = e2e.phone === 'none'
@@ -733,7 +733,7 @@ if (macSteps.length) {
     docs: { status: 'skipped', why: 'waits for the maintainer\'s approval to run on this Mac' },
     unfinished: stuck(),
     blocked: `waits for the maintainer's approval to run on this Mac: ${macSteps.join('; ')}`,
-    macApproval: `the walk needs this Mac: ${macSteps.join('; ')}. Everything else ran in the codync-untrusted VM.`,
+    macApproval: `the walk needs this Mac: ${macSteps.join('; ')}. Everything else ran in the maneki-untrusted VM.`,
     next: 'Show the maintainer the diff and the VM results and ask whether its code may run on this Mac; only on a yes, run this again without untrusted.',
   }
 }

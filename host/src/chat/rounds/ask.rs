@@ -18,7 +18,7 @@ use crate::store::rounds::{
 };
 use crate::store::{BotConfig, EntryKind, Lane, now_ms};
 use anyhow::{Result, anyhow, bail, ensure};
-use codync_network::Access;
+use maneki_network::Access;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 
@@ -376,7 +376,7 @@ pub(super) fn finish(
     match end {
         End::Answered { text, held, .. } => {
             question.state = State::Answered;
-            question.answer = (!question.heard).then(|| codync_agent::acp::truncate(text, team::MAX_MESSAGE_BYTES));
+            question.answer = (!question.heard).then(|| maneki_agent::acp::truncate(text, team::MAX_MESSAGE_BYTES));
             question.held = held.clone();
         }
         End::Passed => question.state = State::Passed,

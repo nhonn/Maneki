@@ -50,7 +50,7 @@ pub async fn list(hub: &Hub, backend: &str) -> Value {
 /// The lists, and how many of a built-in agent's own skills they miss (`skills::unread`).
 fn scan(backend: &str) -> (Value, usize) {
     let home = dirs::home_dir().unwrap_or_default();
-    let built_in = codync_agent::backends::harness(backend).is_some();
+    let built_in = maneki_agent::backends::harness(backend).is_some();
     let unread = if built_in { skills::unread(backend, &home) } else { 0 };
     let skills = skills::list(backend, &home);
     let connectors = connectors::list(backend, &home);

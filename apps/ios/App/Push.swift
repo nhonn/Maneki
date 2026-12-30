@@ -170,13 +170,13 @@ final class LiveActivities {
     func previewIfRequested() async {
         #if targetEnvironment(simulator)
         guard let status = ProcessInfo.processInfo.environment["CODYNC_ACTIVITY_PREVIEW"] else { return }
-        for activity in Activity<BotActivityAttributes>.activities where activity.attributes.botId.hasPrefix("codync-design-preview-") {
+        for activity in Activity<BotActivityAttributes>.activities where activity.attributes.botId.hasPrefix("maneki-design-preview-") {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
         guard status != "stop", var bot = Bot.widgetPreview.first else { return }
         try? await Task.sleep(for: .milliseconds(500))
         for index in 0..<(status == "multiple" ? 2 : 1) {
-            bot.id = "codync-design-preview-\(index)"
+            bot.id = "maneki-design-preview-\(index)"
             bot.name = index == 0 ? "Reviewer" : "Builder"
             let state = BotActivityAttributes.ContentState(
                 status: status == "multiple" ? (index == 0 ? "needsInput" : "working") : status == "stale" ? "working" : status,

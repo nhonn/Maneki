@@ -6,7 +6,7 @@
 use super::super::reason;
 use super::ledger::{self, Ended, FILES, LINE, one_line};
 use crate::store::Entry;
-use codync_agent::acp::truncate;
+use maneki_agent::acp::truncate;
 
 /// Caps per section beside the ledger's; anything beyond is counted ("- and N more").
 const COMMANDS: usize = 8;

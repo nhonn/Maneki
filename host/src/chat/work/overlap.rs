@@ -139,7 +139,7 @@ fn side<'a>(task: &'a Task, checkout: String, base: Option<&str>) -> Result<Opti
         .iter()
         .filter_map(|rev| git(top, &["--git-dir", &repo, "rev-parse", "--verify", "-q", rev]).ok())
         .collect();
-    let index = path(top, &["rev-parse", "--git-path", "codync-overlap.index"])?;
+    let index = path(top, &["rev-parse", "--git-path", "maneki-overlap.index"])?;
     let head = git(top, &["rev-parse", "HEAD"])?;
     let stashed = plan::stash_commit(Path::new(top), Path::new(&index))?;
     let now = if stashed.is_empty() { head.clone() } else { stashed };
@@ -215,9 +215,9 @@ fn lockfile(path: &str) -> bool {
 }
 
 /// Those of `files` the repository's `.gitattributes` leaves out: generated (`linguist-generated`), binary (`-diff`),
-/// or marked `-codync-notice` (a file every change appends to).
+/// or marked `-maneki-notice` (a file every change appends to).
 fn left_out(top: &str, files: &[String]) -> Result<HashSet<String>> {
-    let mut check = vec!["check-attr", "-z", "linguist-generated", "diff", "codync-notice", "--"];
+    let mut check = vec!["check-attr", "-z", "linguist-generated", "diff", "maneki-notice", "--"];
     check.extend(files.iter().map(String::as_str));
     let answer = git(top, &check)?;
     // Triples: path, attribute, value.

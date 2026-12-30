@@ -1,6 +1,6 @@
 [package]
-name = "codync-network"
-version = "0.7.0"
+name = "maneki-network"
+version = "0.8.0"
 edition = "2024"
 # iroh 1.4 needs 1.91.
 rust-version = "1.91"
@@ -34,7 +34,7 @@ default = ["tls-ring"]
 tls-ring = ["iroh/tls-ring"]
 tls-aws-lc-rs = ["iroh/tls-aws-lc-rs", "rustls/prefer-post-quantum"]
 
-# Written out instead of inherited, so the crate also builds on its own (like codync-mem).
+# Written out instead of inherited, so the crate also builds on its own (like maneki-mem).
 [lints.rust]
 unsafe_code = "forbid"
 unused_qualifications = "warn"

@@ -1,6 +1,6 @@
 //! The host's own watchdog. A host whose runtime stops answering (every worker blocked, a lock that never comes
 //! free) is aborted, so the service that runs it starts a fresh one (launchd's `KeepAlive`, systemd's
-//! `Restart=always`, `codync-hostw` on Windows), which resumes the turns that were running. Only under the service:
+//! `Restart=always`, `maneki-hostw` on Windows), which resumes the turns that were running. Only under the service:
 //! nothing else would start the host again. `CODYNC_WATCHDOG_STALL_SECS` sets the stall, and turns it on outside the
 //! service too (the end-to-end test).
 

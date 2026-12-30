@@ -2,10 +2,10 @@
 //! logins `type_login` types included) and on macOS acts with Codync Screen's Screen Recording and
 //! Accessibility grants, so the host talks only to the helper Codync ships: on macOS a peer whose
 //! code signature is Codync's team's Codync Screen (read from the kernel's audit token, so a
-//! reused pid can't pass), on Linux the `codync-screen` this host started. The helpers check the
+//! reused pid can't pass), on Linux the `maneki-screen` this host started. The helpers check the
 //! host the same way (`apps/screen-macos/PeerIdentity.swift`, `apps/screen-linux/src/peer.rs`).
 
-use codync_screen_protocol::Refusal;
+use maneki_screen_protocol::Refusal;
 
 /// The Apple team that signs every Codync build, development builds included (`DEVELOPMENT_TEAM`
 /// in `apps/project.yml`).
@@ -30,7 +30,7 @@ pub(super) fn check_helper(stream: &tokio::net::UnixStream, _spawned: Option<u32
     signed_as(stream.as_raw_fd(), &screen_requirement(crate::environment::Environment::current()))
 }
 
-/// Whether the connected `stream` is the `codync-screen` this host started (`spawned`), run by this user.
+/// Whether the connected `stream` is the `maneki-screen` this host started (`spawned`), run by this user.
 #[cfg(target_os = "linux")]
 pub(super) fn check_helper(stream: &tokio::net::UnixStream, spawned: Option<u32>) -> Result<(), Refusal> {
     let cred = stream.peer_cred().map_err(|_| Refusal::Unidentified)?;

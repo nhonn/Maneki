@@ -41,7 +41,7 @@ pub(super) async fn clear_old_lock(lock: &Path, git_runs: impl Future<Output = b
 
 /// Whether a git runs anywhere on this computer, which may hold a lock; unsure counts as running.
 pub(super) async fn git_runs() -> bool {
-    use codync_agent::process;
+    use maneki_agent::process;
     match process::list_processes().await {
         Ok(listed) => listed.iter().any(|p| {
             let name = process::program_name(&p.name);

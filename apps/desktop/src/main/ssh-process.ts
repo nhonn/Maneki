@@ -81,7 +81,7 @@ export function run(bin: string, args: string[], input?: string, timeout = 30_00
  */
 export async function scanHostKeys(r: Resolved): Promise<string> {
   if (process.platform !== 'win32') return (await run(KEYSCAN, keyscanArguments(r))).stdout
-  const dir = await fs.mkdtemp(join(tmpdir(), 'codync-ssh-')).catch(() => null)
+  const dir = await fs.mkdtemp(join(tmpdir(), 'maneki-ssh-')).catch(() => null)
   if (dir === null) return ''
   const file = join(dir, 'known_hosts')
   await run(SSH, presentedKeyArguments(r, file))

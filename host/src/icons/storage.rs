@@ -25,7 +25,7 @@ async fn request(hub: &Hub, slot: u8, method: Method, bytes: Vec<u8>) -> Result<
     let signature = hub.identity.sign_request(method.as_str(), &cloud::authority(&base)?, &path, &bytes);
     let response = crate::http()
         .request(method, format!("{base}{path}"))
-        .header("Codync-Sig", signature)
+        .header("Maneki-Sig", signature)
         .header("Content-Type", "application/octet-stream")
         .timeout(Duration::from_secs(20))
         .body(bytes)

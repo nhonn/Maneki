@@ -8,8 +8,8 @@ use crate::chat::team::{Hold, conversation};
 use crate::hub::Hub;
 use crate::store::{BotConfig, Entry, EntryKind};
 use anyhow::{Result, anyhow, bail};
-use codync_agent::acp;
-use codync_mem::files::{self as mf, MAIN};
+use maneki_agent::acp;
+use maneki_mem::files::{self as mf, MAIN};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -174,7 +174,7 @@ async fn search_memory(hub: &Arc<Hub>, cfg: &BotConfig, query: &str) -> Result<V
         })?;
         // A shared fact may come from another bot's chat, which search_history can't open.
         sources.retain(|(layer, _), message| {
-            !codync_mem::layer::is_shared(layer.as_deref())
+            !maneki_mem::layer::is_shared(layer.as_deref())
                 || hub.store.entry(message).is_some_and(|e| e.bot_id == cfg.id)
         });
         Ok(hits
@@ -184,7 +184,7 @@ async fn search_memory(hub: &Arc<Hub>, cfg: &BotConfig, query: &str) -> Result<V
                     (hit.name == MAIN).then(|| sources.get(&(hit.bot.clone(), mf::fact_id(&hit.text)))).flatten();
                 json!({
                     "file": hit.name,
-                    "shared": codync_mem::layer::is_shared(hit.bot.as_deref()),
+                    "shared": maneki_mem::layer::is_shared(hit.bot.as_deref()),
                     "line": hit.line,
                     "text": acp::truncate(&hit.text, 300),
                     "source": source,

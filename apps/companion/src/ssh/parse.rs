@@ -66,7 +66,7 @@ pub fn host_keys(text: &str, authorities: bool) -> BTreeSet<String> {
         .collect()
 }
 
-/// A computer's identity as `codync-host info --json` prints it.
+/// A computer's identity as `maneki-host info --json` prints it.
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Info {

@@ -9,7 +9,7 @@ use crate::access::{Level, stricter};
 use crate::store::entries::{ENTRY_COLS, row_entry};
 use crate::store::{EntryKind, Lane, Store, next_rev};
 use anyhow::Result;
-use codync_network::Access;
+use maneki_network::Access;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

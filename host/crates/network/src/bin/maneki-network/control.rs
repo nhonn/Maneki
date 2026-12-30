@@ -1,4 +1,4 @@
-//! The running node's local door: `codync-network <command>` from any terminal or agent on this
+//! The running node's local door: `maneki-network <command>` from any terminal or agent on this
 //! computer sends its words over a socket only this user can open, and prints the answer.
 
 #[cfg(not(unix))]
@@ -28,7 +28,7 @@ mod unix {
         }
         let mut hasher = DefaultHasher::new();
         dir.hash(&mut hasher);
-        std::env::temp_dir().join(format!("codync-network-{:016x}.sock", hasher.finish()))
+        std::env::temp_dir().join(format!("maneki-network-{:016x}.sock", hasher.finish()))
     }
 
     pub fn serve(dir: &Path, daemon: Arc<Daemon>) -> Result<()> {
@@ -63,7 +63,7 @@ mod unix {
         use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
         let conn = tokio::net::UnixStream::connect(socket_path(dir))
             .await
-            .context("codync-network isn't running on this computer; start it with `codync-network up`")?;
+            .context("maneki-network isn't running on this computer; start it with `maneki-network up`")?;
         let (read, mut write) = conn.into_split();
         write.write_all(format!("{}\n", serde_json::to_string(words)?).as_bytes()).await?;
         let line = BufReader::new(read).lines().next_line().await?.unwrap_or_default();
@@ -91,6 +91,6 @@ mod other {
     }
 
     pub async fn ask(_dir: &Path, _words: &[String]) -> Result<String> {
-        bail!("on Windows, type commands where codync-network runs")
+        bail!("on Windows, type commands where maneki-network runs")
     }
 }

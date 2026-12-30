@@ -1,6 +1,6 @@
 //! Outside apps drive this computer's workers ([MCP access](../../../../../docs/features/mcp-access.md)): the worker
 //! tools of the `codync` MCP server (threads, routines, workflows), for a coding agent's session here
-//! (`codync-host mcp network`, with an app's token or without) and the user's cloud assistant alike. Each call is
+//! (`maneki-host mcp network`, with an app's token or without) and the user's cloud assistant alike. Each call is
 //! one principal's ([`clients`]), admitted by its tool's class and level ([`access`]) before its handler runs; none
 //! ever approves a request.
 

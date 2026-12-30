@@ -106,7 +106,7 @@ function dotIcon(online: boolean) {
   })
 }
 
-/** The Network row's codync-network mark: black for a macOS template image, else the menu's text color. */
+/** The Network row's maneki-network mark: black for a macOS template image, else the menu's text color. */
 function networkIcon() {
   return canvasImage('network', 16, 16, (ctx) => {
     ctx.scale(16 / 24, 16 / 24)

@@ -1,4 +1,4 @@
-/** Codync-Sig (§5). The signed authority is the public Host header, not the socket's own URL. */
+/** Maneki-Sig (§5). The signed authority is the public Host header, not the socket's own URL. */
 
 import { b64url, fromB64url, sha256, utf8, verifyEd25519, type WebCryptoBytes } from './codec.ts'
 
@@ -32,7 +32,7 @@ export async function sigCanonical(
   nonce: string,
   body: WebCryptoBytes,
 ): Promise<string> {
-  return ['codync-sig-v1', method.toUpperCase(), authority.toLowerCase(), pathAndQuery, String(ts), nonce, b64url(await sha256(body))].join('\n')
+  return ['maneki-sig-v1', method.toUpperCase(), authority.toLowerCase(), pathAndQuery, String(ts), nonce, b64url(await sha256(body))].join('\n')
 }
 
 /**

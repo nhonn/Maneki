@@ -222,7 +222,7 @@ async fn create(hub: &Arc<Hub>, manager: &Manager, args: &Value) -> Result<Value
     // A mode is its agent's: on another agent, the new bot would work in that one's default, which may ask less.
     // Codync's own (Auto, Ask me, Approve automatically) carry over to every agent.
     if cfg.backend != source.backend
-        && let Some(mode) = source.mode.as_deref().filter(|m| !codync_agent::modes::carries_over(m))
+        && let Some(mode) = source.mode.as_deref().filter(|m| !maneki_agent::modes::carries_over(m))
     {
         return Err(Refused::error(
             "mode",
@@ -511,7 +511,7 @@ async fn check_model_options(
         Err(_) => return Err(Refused::error("catalog", "the agent's model list took too long to load".to_owned())),
     };
     let options = options.iter().map(|(id, value)| (id.as_str(), value.as_str().unwrap_or_default()));
-    codync_agent::acp::models::check_options(&catalog, model.filter(|m| !m.is_empty()), options)
+    maneki_agent::acp::models::check_options(&catalog, model.filter(|m| !m.is_empty()), options)
         .map_err(|e| Refused::error("options", e.to_string()))
 }
 
@@ -601,7 +601,7 @@ fn field_line(store: &crate::store::Store, key: &str, value: &Value) -> Option<S
 
 /// What the apps call one of Codync's own modes; an agent's keeps its id.
 fn mode_name(id: &str) -> &str {
-    use codync_agent::modes::{APPROVE, ASK, AUTO};
+    use maneki_agent::modes::{APPROVE, ASK, AUTO};
     match id {
         AUTO => "Auto",
         ASK => "Ask me",

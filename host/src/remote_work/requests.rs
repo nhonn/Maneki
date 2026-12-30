@@ -11,7 +11,7 @@ use crate::analytics::GrantRefused;
 use crate::hub::Hub;
 use crate::store::ActionState;
 use anyhow::{Context, Result, anyhow, bail};
-use codync_network::CloudMember;
+use maneki_network::CloudMember;
 use serde_json::{Value, json};
 use std::path::Path;
 use std::sync::Arc;
@@ -31,7 +31,7 @@ pub fn is_request(kind: &str) -> bool {
 /// computer says it, and the card repeats it, so nothing else gets that far; `*` (every bot) is only the user's to give.
 pub fn is_address_name(bot: &str) -> bool {
     (1..=crate::network::MAX_NUMBERED).contains(&bot.chars().count())
-        && bot.chars().all(|c| (c.is_alphanumeric() && !codync_network::is_unseen(c)) || matches!(c, '-' | '_'))
+        && bot.chars().all(|c| (c.is_alphanumeric() && !maneki_network::is_unseen(c)) || matches!(c, '-' | '_'))
 }
 
 /// Where each of `folders` really is now: a full path with its links followed, anything else as it was asked for
@@ -49,7 +49,7 @@ fn shown(real: &[String]) -> Vec<String> {
 
 /// `text` with a mark for every character that wouldn't show.
 fn visible(text: &str) -> String {
-    text.chars().map(|c| if codync_network::is_unseen(c) { '\u{fffd}' } else { c }).collect()
+    text.chars().map(|c| if maneki_network::is_unseen(c) { '\u{fffd}' } else { c }).collect()
 }
 
 /// One request at a time, from reading what waits to saving its row: two quick ones never both miss each other,
@@ -99,7 +99,7 @@ pub fn request(
             bail!("{MAX_WAITING} requests are waiting on that computer already. Allow or decline some there first.");
         }
         let lead = crate::chat::lead::id(&hub.store)?.ok_or_else(|| {
-            anyhow!("That computer has no lead bot to show the request to. Allow it there with `codync-host network grants set`.")
+            anyhow!("That computer has no lead bot to show the request to. Allow it there with `maneki-host network grants set`.")
         })?;
         let ask = actions::Ask {
             kind: Kind::RemoteGrant,

@@ -25,8 +25,8 @@ impl Setup {
             return None;
         }
         let missing = error
-            .downcast_ref::<codync_agent::acp::Failure>()
-            .is_some_and(|f| f.kind == codync_agent::acp::FailureKind::NotSetUp);
+            .downcast_ref::<maneki_agent::acp::Failure>()
+            .is_some_and(|f| f.kind == maneki_agent::acp::FailureKind::NotSetUp);
         Some(if missing { Self::Install } else { Self::SignIn })
     }
 
@@ -259,7 +259,7 @@ impl Routines {
         tokio::spawn(async move {
             for agent in missing {
                 let id = agent.clone();
-                if tokio::task::spawn_blocking(move || codync_agent::backends::installed(&id)).await.unwrap_or(false) {
+                if tokio::task::spawn_blocking(move || maneki_agent::backends::installed(&id)).await.unwrap_or(false) {
                     hub.routines.stop_waiting(&hub.store, Via::Installed, |r| {
                         r.setup_wait.as_ref().is_some_and(|w| w.agent == agent && w.setup == Setup::Install)
                     });

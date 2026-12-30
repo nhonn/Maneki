@@ -5,7 +5,7 @@ use super::chart::Chart;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
 use anyhow::{Result, ensure};
-use codync_network::{Address, Agent, AgentKind};
+use maneki_network::{Address, Agent, AgentKind};
 
 /// The organization bot `cfg` is in: a thread's or a group chat's is its bot's.
 pub fn organization_of(store: &Store, chart: &Chart, cfg: &BotConfig) -> Result<String> {

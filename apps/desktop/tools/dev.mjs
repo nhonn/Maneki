@@ -1,6 +1,6 @@
 // `npm run dev`. The main checkout runs the default Codync Dev (its background host on 19223,
-// ~/.codync-dev). A linked worktree runs a sandbox beside it instead: host data in
-// ~/.codync-dev-<name>, a port kept in that folder's sandbox.json, its own app data, and a host
+// ~/.maneki-dev). A linked worktree runs a sandbox beside it instead: host data in
+// ~/.maneki-dev-<name>, a port kept in that folder's sandbox.json, its own app data, and a host
 // this run builds, starts and stops. Flags (`npm run dev -- --list`): --shared takes the default
 // Codync Dev from a worktree, --sandbox runs a sandbox from the main checkout, --name <name> runs
 // the sandbox of that name, --cloud lets the sandbox use the dev cloud, --local-cloud gives it its own
@@ -54,7 +54,7 @@ function run(cmd, args, env = process.env) {
   if (spawnSync(cmd, args, { stdio: 'inherit', env }).status !== 0) fail(`${basename(cmd)} ${args.join(' ')} failed.`)
 }
 
-/** Every sandbox on this computer: a `~/.codync-dev-<name>` folder with a sandbox.json. */
+/** Every sandbox on this computer: a `~/.maneki-dev-<name>` folder with a sandbox.json. */
 function sandboxes() {
   return readdirSync(homedir())
     .filter((folder) => folder.startsWith(SANDBOX_PREFIX) && existsSync(join(homedir(), folder, 'sandbox.json')))
@@ -75,7 +75,7 @@ const isFree = async (port) => (await bindable(port)) && !(await answers(port))
 
 async function firstFreePort() {
   for (const port of sandboxPorts(sandboxes().map((s) => s.port))) if (await isFree(port)) return port
-  return fail('Every sandbox port (19300-19399) is taken. Delete old sandboxes: npm run dev -- --prune (it needs CODYNC_CLERK_SECRET_KEY; without it delete the ~/.codync-dev-<name> folders and their phones by hand: docs/guides/dev-app.md#worktree-sandboxes)')
+  return fail('Every sandbox port (19300-19399) is taken. Delete old sandboxes: npm run dev -- --prune (it needs CODYNC_CLERK_SECRET_KEY; without it delete the ~/.maneki-dev-<name> folders and their phones by hand: docs/guides/dev-app.md#worktree-sandboxes)')
 }
 
 /** The host this worktree's code builds (or `CODYNC_HOST_BIN`), compiled for Codync Dev. */
@@ -83,10 +83,10 @@ function buildHost() {
   if (process.env.CODYNC_HOST_BIN) return process.env.CODYNC_HOST_BIN
   if (process.platform === 'linux') {
     run('cargo', ['build', '--manifest-path', join(root, 'host/Cargo.toml')], { ...process.env, CODYNC_ENV: 'dev' })
-    return join(process.env.CARGO_TARGET_DIR ?? join(root, 'host/target'), 'debug/codync-host')
+    return join(process.env.CARGO_TARGET_DIR ?? join(root, 'host/target'), 'debug/maneki-host')
   }
   run(process.execPath, [join(desktop, 'tools/native-host.mjs'), 'dev'])
-  return join(desktop, 'build/native', windows ? 'codync-host.exe' : 'codync-host')
+  return join(desktop, 'build/native', windows ? 'maneki-host.exe' : 'maneki-host')
 }
 
 /** electron-vite leaves Electron running when it stops alone, so the app gets its own process group and stops as a whole. */

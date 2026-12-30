@@ -4,12 +4,12 @@
 //! ([bot collaboration](../../../docs/features/bot-collaboration.md#the-agents-own-session-messaging)). One switch
 //! for all of a bot's sessions (threads and group chats follow the bot): Claude Code's prompt cache needs the same
 //! tool list in each, and the `ListAgents` deny rule is part of it. Which agents
-//! have one and how each is closed is the agent crate's (`codync_agent::session_messaging`); Claude Code's goes
+//! have one and how each is closed is the agent crate's (`maneki_agent::session_messaging`); Claude Code's goes
 //! through its session settings (`agent::bot::launch`).
 
 use crate::store::BotConfig;
 use anyhow::Context;
-use codync_agent::session_messaging;
+use maneki_agent::session_messaging;
 use serde_json::Value;
 
 /// Whether Codync can close the bot's agent's own messaging between sessions, and so offers the user a switch for it.

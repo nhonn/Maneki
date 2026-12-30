@@ -7,7 +7,7 @@ use crate::LockExt;
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::Result;
-use codync_mem::files as mf;
+use maneki_mem::files as mf;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};

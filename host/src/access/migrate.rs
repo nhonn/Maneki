@@ -7,8 +7,8 @@ use super::{Level, Row, change, counts};
 use crate::hub::Hub;
 use crate::store::Store;
 use anyhow::Result;
-use codync_network::Rule;
-use codync_network::rules::ANY;
+use maneki_network::Rule;
+use maneki_network::rules::ANY;
 use serde_json::Value;
 
 const DONE_KV: &str = "access_migrated";

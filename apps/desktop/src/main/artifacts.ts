@@ -7,7 +7,7 @@ import pageScript from '../../../ios/Kit/Sources/CodyncUI/Resources/ArtifactPage
 
 /**
  * Artifacts (a bot's HTML documents, `docs/features/artifacts.md`) shown in the chat window. Each loads from
- * `codync-artifact://<id>`: an origin of its own, apart from the app's, whose scripts run (the window's content
+ * `maneki-artifact://<id>`: an origin of its own, apart from the app's, whose scripts run (the window's content
  * security policy would block them in a `srcdoc` frame). The renderer hands over the HTML it read from the host.
  */
 const KEPT = 50
@@ -35,7 +35,7 @@ export function registerArtifacts() {
   })
   ipcMain.handle('artifacts:openInBrowser', async (_e, id: string, html: Uint8Array) => {
     check(id, html)
-    const folder = join(app.getPath('temp'), 'codync-artifacts')
+    const folder = join(app.getPath('temp'), 'maneki-artifacts')
     await mkdir(folder, { recursive: true })
     const path = join(folder, `${id}.html`)
     await writeFile(path, html)

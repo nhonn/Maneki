@@ -34,7 +34,7 @@ impl Environment {
     pub const fn data_folder(self) -> &'static str {
         match self {
             Self::Main => ".codync",
-            Self::Dev => ".codync-dev",
+            Self::Dev => ".maneki-dev",
         }
     }
 
@@ -49,8 +49,8 @@ impl Environment {
     #[cfg(unix)]
     pub const fn systemd_unit(self) -> &'static str {
         match self {
-            Self::Main => "codync-host.service",
-            Self::Dev => "codync-dev-host.service",
+            Self::Main => "maneki-host.service",
+            Self::Dev => "maneki-dev-host.service",
         }
     }
 
@@ -65,8 +65,8 @@ impl Environment {
     #[cfg(windows)]
     pub const fn supervisor(self) -> &'static str {
         match self {
-            Self::Main => "codync-hostw.exe",
-            Self::Dev => "codync-dev-hostw.exe",
+            Self::Main => "maneki-hostw.exe",
+            Self::Dev => "maneki-dev-hostw.exe",
         }
     }
 
@@ -88,7 +88,7 @@ impl Environment {
     pub const fn url_scheme(self) -> &'static str {
         match self {
             Self::Main => "codync",
-            Self::Dev => "codync-dev",
+            Self::Dev => "maneki-dev",
         }
     }
 

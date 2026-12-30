@@ -38,11 +38,11 @@ pub async fn with_defaults(hub: &Arc<Hub>, mut b: Value) -> Result<BotConfig> {
     }
     // A bot works in its agent's Auto mode and asks about the rest, unless the client picked a mode.
     if b["mode"].is_null() && b["kind"] != "group" {
-        b["mode"] = codync_agent::modes::AUTO.into();
+        b["mode"] = maneki_agent::modes::AUTO.into();
     }
     // And the agent, when the client names none.
     if b["backend"].as_str().is_none_or(str::is_empty) && b["kind"] != "group" {
-        let agents = codync_agent::backends::list_async().await?;
+        let agents = maneki_agent::backends::list_async().await?;
         b["backend"] = default_backend(&agents).into();
     }
     serde_json::from_value(b).context("invalid bot")

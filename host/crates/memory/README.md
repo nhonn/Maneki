@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icon.png" width="128" height="128" alt="codync-mem: layered ribbons forming an m">
+<img src="assets/icon.png" width="128" height="128" alt="maneki-mem: layered ribbons forming an m">
 
-# codync-mem
+# maneki-mem
 
 **Memory that stays with your agents.**<br>
 Layered Markdown memory, clear write rules, and a record of every change.
@@ -41,7 +41,7 @@ transaction, so a memory change commits together with whatever the caller record
 ## Architecture
 
 The caller owns execution: file reads and writes, model calls, scheduling, and the SQLite connection
-and transaction. `codync-mem` validates changes, records their history, and prepares memory context.
+and transaction. `maneki-mem` validates changes, records their history, and prepares memory context.
 
 ![Memory architecture separating caller-owned I/O and model execution from crate rules and records.](assets/architecture.svg)
 
@@ -69,14 +69,14 @@ send pull requests to [Codync's `dev` branch](https://github.com/leepokai/Codync
 ## Use
 
 ```sh
-cargo add codync-mem
+cargo add maneki-mem
 ```
 
 ```rust
-use codync_mem::rusqlite::Connection;
+use maneki_mem::rusqlite::Connection;
 
 let mut conn = Connection::open_in_memory()?;
-codync_mem::schema::migrate(&conn)?;
+maneki_mem::schema::migrate(&conn)?;
 ```
 
 The crate re-exports the `rusqlite` it builds against: use that one, because a build can link only one
@@ -103,7 +103,7 @@ cargo add rusqlite@0.41 --features bundled
   each review's rewrite with `mark_reviewed` and each line put under a heading with `mark_filed`), and the run's
   log. Every run also keeps `MEMORY.md` in order; when it is nearly full (`full`), the user's lines move into notes
   too.
-- `legacy`: the memory entries of codync-mem 0.1, read once to move them into files.
+- `legacy`: the memory entries of maneki-mem 0.1, read once to move them into files.
 - `evidence`: what counts as the user's own words (not pasted, quoted or forwarded text).
 - `compaction`: when to summarize a conversation ahead of time (early, near the limit or at a size the user picks;
   by default never, leaving it to the harness) or while nobody is there, the loop guard, the keep-list and the

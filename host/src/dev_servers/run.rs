@@ -10,7 +10,7 @@ use crate::hub::Hub;
 use crate::sandbox::Proxy;
 use crate::store::now_ms;
 use anyhow::{Context, Result, bail};
-use codync_agent::process::{self, Process};
+use maneki_agent::process::{self, Process};
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
@@ -125,12 +125,12 @@ async fn held_line(hub: &Arc<Hub>, saved: &Saved) -> Result<(String, Vec<(String
         };
         if let Some(ports) = ports {
             // There the sandbox has a loopback of its own, so nobody outside would reach the server.
-            if codync_sandbox::backend() == codync_sandbox::Backend::Bubblewrap {
+            if maneki_sandbox::backend() == maneki_sandbox::Backend::Bubblewrap {
                 bail!(
                     "this bot's sandbox limits its network, and on Linux a server in it can't be opened from outside"
                 );
             }
-            policy.network = codync_sandbox::Network::Ports(ports);
+            policy.network = maneki_sandbox::Network::Ports(ports);
         }
         let line = crate::sandbox::wrap_shell(&saved.command, &policy, &mut env)?;
         anyhow::Ok((line, env))
@@ -143,7 +143,7 @@ async fn spawn(hub: &Arc<Hub>, saved: &Saved) -> Result<()> {
     // Not `shell::exec`: a command line may start with variables or chain several commands. The login shell's
     // environment, never the agent's: that one can hold its API keys.
     let (line, env, proxy) = held_line(hub, saved).await?;
-    let mut command = codync_agent::shell::line(&line).tokio();
+    let mut command = maneki_agent::shell::line(&line).tokio();
     command.envs(env);
     command
         .current_dir(&saved.folder)

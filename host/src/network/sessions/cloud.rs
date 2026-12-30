@@ -7,7 +7,7 @@ use super::{Session, Sessions, Tier, load, load_mail, save, save_mail};
 use crate::LockExt;
 use crate::store::{Store, now_ms};
 use anyhow::Result;
-use codync_network::AgentKind;
+use maneki_network::AgentKind;
 
 /// Unread letters to a cloud assistant go after this long.
 const CLOUD_KEPT_FOR_MS: i64 = 30 * super::DAY_MS;

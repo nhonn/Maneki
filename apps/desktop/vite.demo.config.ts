@@ -9,7 +9,7 @@ import { defineConfig, type Plugin } from 'vite'
 // Not into out/, which the packaged app takes whole (electron-builder.yml).
 // The website is dark: its demo always uses the app's dark palette (bridge.ts answers matchMedia).
 const alwaysDark: Plugin = {
-  name: 'codync-demo-dark',
+  name: 'maneki-demo-dark',
   enforce: 'pre',
   transform: (code, id) => (id.endsWith('.css') ? code.replaceAll('@media (prefers-color-scheme: dark)', '@media all') : null),
 }

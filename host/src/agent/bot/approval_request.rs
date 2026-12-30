@@ -6,10 +6,10 @@ use super::script_call::{self, Scripts};
 use super::tool_entry::{calls, merge_tool_content};
 use super::tool_input;
 use super::updates::permission_card;
-use codync_agent::acp::Permission;
-use codync_agent::events::{ToolCall, ToolContent};
-use codync_agent::mcp_names::Renamed;
-use codync_network::Access;
+use maneki_agent::acp::Permission;
+use maneki_agent::events::{ToolCall, ToolContent};
+use maneki_agent::mcp_names::Renamed;
+use maneki_network::Access;
 use serde_json::{Map, Value, json};
 
 /// The approval card of a request that is on no entry of the bot's own (a side agent's, `chat::side`), which runs

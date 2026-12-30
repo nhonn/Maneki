@@ -1,5 +1,5 @@
 //! How a remote connector's last connection went: `ok`, `rejected` (its server refused the credential, or its sign-in
-//! ended) or `failed` (anything else). The `codync-host mcp remote` bridge reports what its server answered
+//! ended) or `failed` (anything else). The `maneki-host mcp remote` bridge reports what its server answered
 //! (`connectorHealth`), only when that differs from what's recorded; signing in or replacing a key clears it. Kept in
 //! the plain key-value table, never the vault: it holds no secret, and its error is written here from a status code,
 //! never from text a server or the bridge sent.

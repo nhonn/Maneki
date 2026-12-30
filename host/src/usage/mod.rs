@@ -1,6 +1,6 @@
 //! Subscription usage: which agents' plan limits this computer reads, when, and what the apps get.
 //!
-//! Each agent's reader is in the agent crate (`codync_agent::usage`): its CLI's own report, its server's account API,
+//! Each agent's reader is in the agent crate (`maneki_agent::usage`): its CLI's own report, its server's account API,
 //! or its files here (Cursor's saved login reads Cursor's own service, the only provider request). The host adds
 //! Claude's status line and the ACP rate-limit event ([`claude`]), chooses which agents are read and shown
 //! ([`services`]), lands each reading on its login, and reports failures ([`reading`]).
@@ -11,15 +11,15 @@ mod ring;
 mod services;
 
 pub use claude::{ingest_claude_rate_limit, ingest_statusline};
-pub use codync_agent::usage::Window;
+pub use maneki_agent::usage::Window;
 pub use ring::Ring;
 pub use services::{bots_changed, login_profiles_changed, set_order, set_shown};
 
 use crate::LockExt;
 use crate::hub::Hub;
-use codync_agent::usage::{self, Outcome};
 use futures::future::BoxFuture;
 use futures::stream::{FuturesUnordered, StreamExt};
+use maneki_agent::usage::{self, Outcome};
 use serde::Serialize;
 use services::ProfileRead;
 use services::{Reader, Service};
@@ -58,7 +58,7 @@ pub fn above(hub: &Hub, cfg: &crate::store::BotConfig, percent: f64) -> bool {
 /// can't tell which one it runs on: not knowing is not near.
 fn for_model(backend: &str, windows: &[Window], model: &str) -> Vec<Window> {
     let model = model.to_ascii_lowercase();
-    let antigravity = codync_agent::backends::agent_id(backend) == "antigravity";
+    let antigravity = maneki_agent::backends::agent_id(backend) == "antigravity";
     let applies = |w: &&Window| {
         if antigravity {
             antigravity_holds(&w.id, &model)
@@ -211,7 +211,7 @@ impl Usage {
 
     /// [`Self::windows`], with when they were read.
     fn plan(&self, backend: &str, profile: Option<&str>) -> Option<(&[Window], Checked)> {
-        let id = codync_agent::backends::agent_id(backend);
+        let id = maneki_agent::backends::agent_id(backend);
         let provider = self.providers.iter().find(|p| p.id == id)?;
         match profile {
             None => Some((&provider.windows, provider.checked)),
@@ -367,7 +367,7 @@ async fn readers(hub: &Arc<Hub>, pick: fn(&Hub) -> Vec<&'static Reader>) -> Vec<
 /// Each reading lands as it comes in: a slow agent doesn't hold back the others. A reader that can read a login
 /// profile reads each one listed under its agent, beside the default login.
 async fn read(hub: &Arc<Hub>, readers: Vec<&'static Reader>, asked: Asked) {
-    if codync_agent::backends::agent_checks_off() {
+    if maneki_agent::backends::agent_checks_off() {
         return;
     }
     let mut readings: FuturesUnordered<BoxFuture<'_, ()>> = FuturesUnordered::new();

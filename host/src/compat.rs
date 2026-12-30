@@ -6,4 +6,4 @@
 /// Raise it only when this host stops sending or accepting something older clients depend on;
 /// the release gate (tools/release-gate.py) then offers the release once the App Store has that
 /// iPhone app.
-pub const MIN_APP: &str = "2.66.0";
+pub const MIN_APP: &str = "2.70.0";

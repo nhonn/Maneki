@@ -1,11 +1,11 @@
 //! The harnesses' own memory, turned off wherever Codync can, so a bot has one memory and the user sees all of it:
 //! every bot unless the user keeps its harness's memory on, and Codync's background jobs
 //! ([design](../../../docs/design/bot-memory.md#instructions-in-every-harness)). How each harness's is turned off is
-//! the agent crate's (`codync_agent::own_memory`); Claude Code also gets its settings through `_meta` (see
+//! the agent crate's (`maneki_agent::own_memory`); Claude Code also gets its settings through `_meta` (see
 //! `agent::bot`).
 
 use crate::store::BotConfig;
-use codync_agent::own_memory::{self, Switch};
+use maneki_agent::own_memory::{self, Switch};
 use serde_json::Value;
 
 /// Whether Codync can turn the bot's harness's own memory off, and so offers the user a switch for it. A harness

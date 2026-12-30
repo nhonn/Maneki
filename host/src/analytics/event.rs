@@ -19,7 +19,7 @@ pub enum Event {
     HostStarted,
     /// The desktop app's full Quit: carried out (stopping the host), canceled at its prompt, or its host wouldn't stop.
     AppQuit,
-    /// The desktop app couldn't make the host's start at login follow its Open at login (`codync-host login`).
+    /// The desktop app couldn't make the host's start at login follow its Open at login (`maneki-host login`).
     HostLoginStartFailed,
     /// The watchdog aborted the last host process, which had stopped answering, and the service started this one.
     HostRestartedStuck,
@@ -116,7 +116,7 @@ pub enum Event {
     ComputerRenamed,
     BotDeleted,
     MessageSent,
-    /// A bot's message held web citations in its agent's own form (`codync_agent::native::codex::citations`).
+    /// A bot's message held web citations in its agent's own form (`maneki_agent::native::codex::citations`).
     MessageCitations,
     /// The user had a queued message handled now (`agent::bot::steer`).
     MessageSteered,
@@ -129,17 +129,17 @@ pub enum Event {
     /// file came or went since), so they were marked again (`agent::bot::commands::remark_saved`).
     AgentSkillsRemarked,
     /// As the host started, what the plugins' `<plugin>:<name>` commands in saved lists are: skills (chips),
-    /// commands, or unknown, a plugin layout Codync doesn't read (`codync_agent::skill_files::plugin_entry`).
+    /// commands, or unknown, a plugin layout Codync doesn't read (`maneki_agent::skill_files::plugin_entry`).
     PluginSkillsChecked,
     /// An agent's own skills folder holds skills Codync doesn't read, so its list misses them (`agent::gear`).
     AgentSkillsUnread,
     /// A host without a saved ACP registry couldn't download it: `outcome` `failed` at the first try, `recovered` when
-    /// a later one got it (`codync_agent::registry::FirstDownload`). Before 2.64.3 the next try was a day later.
+    /// a later one got it (`maneki_agent::registry::FirstDownload`). Before 2.64.3 the next try was a day later.
     AgentRegistryMissing,
-    /// A registry build was installed into its build folder, or failed to (`codync_agent::registry::Installed`): `agent`,
+    /// A registry build was installed into its build folder, or failed to (`maneki_agent::registry::Installed`): `agent`,
     /// `kind` (`download` | `npm`), `outcome`, the failure's `error` category, `seconds`.
     AgentBuildInstalled,
-    /// An agent runs with none of Codync's tools, and the chat said so (`codync_agent::pi::ToolsMissing`).
+    /// An agent runs with none of Codync's tools, and the chat said so (`maneki_agent::pi::ToolsMissing`).
     AgentToolsMissing,
     /// The user's message asked for skills by `/<id>` (`market::asked_skills`).
     SkillCommandSent,
@@ -200,7 +200,7 @@ pub enum Event {
     MemoryImported,
     /// A bot's new Codex session was put in Codex's own Codync section, or wasn't (`agent::bot::codex_section`).
     CodexSessionFiled,
-    /// A bot's Codex session opened, in the mode Codex's own config gave it (`agent::bot::modes`): a Codync-picked
+    /// A bot's Codex session opened, in the mode Codex's own config gave it (`agent::bot::modes`): a Maneki-picked
     /// preset there would be the bug where every Codex session opened in Auto review.
     CodexSessionOpened,
     QueuedMessageRemoved,
@@ -269,7 +269,7 @@ pub enum Event {
     /// An agent that runs either on its own CLI or on the registry build started for a bot, a one-shot, the model
     /// list or a sign-in (Antigravity: `agy acp` or the `antigravity-acp` build): `agent`, `server`
     /// (`cli`/`registry`, `none` when no candidate started for a bot or one-shot) and, unless on the CLI, `fallback`
-    /// (why not the CLI: [`Fallback`](codync_agent::backends::antigravity::Fallback)), and `cli_moved` when the
+    /// (why not the CLI: [`Fallback`](maneki_agent::backends::antigravity::Fallback)), and `cli_moved` when the
     /// `agy` checked before had been replaced, removed or put behind another. Usage readings aren't counted.
     AgentServerStarted,
     /// A Turbo-mode Antigravity launch, for a bot's own turns or a side question (`work`: `bot`/`side`), started,
@@ -491,7 +491,7 @@ pub enum Event {
     /// `not_found`; `other`; `project_settings::hook_failed`).
     ProjectHookFailed,
     /// A connector a bot has on went without in its chat (`stage`: `missing`, its command isn't on this computer;
-    /// `credentials` | `start`, `codync-host mcp local` couldn't start it; `runtime`: `docker` | `npx` | `uvx` | `dnx`
+    /// `credentials` | `start`, `maneki-host mcp local` couldn't start it; `runtime`: `docker` | `npx` | `uvx` | `dnx`
     /// | `custom`; on `missing`, `program`: `name` | `path` | `drive_relative`, the last a Windows command split with
     /// POSIX rules, #1267, fixed in 2.65.0; `market::unavailable`).
     ConnectorUnavailable,
@@ -792,7 +792,7 @@ pub enum Event {
     /// The user added a machine already in their provider account as a Codync Cloud computer (desktop; phones send
     /// their own).
     CloudComputerImported,
-    /// An added cloud computer's setup moved the bots of the host it ran before to Codync's (`codync-host import
+    /// An added cloud computer's setup moved the bots of the host it ran before to Codync's (`maneki-host import
     /// --moved`).
     CloudBotsMoved,
     /// A Ko-fi invitation (desktop only; at 3, 30 and 90 active days) was shown; on the desktop, then
@@ -916,7 +916,7 @@ pub enum Event {
     AssistantClient,
     /// A cloud assistant or a session here called one of the Codync tools (`assistant_tool`: the tool and how it went).
     AssistantTool,
-    /// `codync-host network setup` set up (or removed) one agent (`reported::SetupOutcome`).
+    /// `maneki-host network setup` set up (or removed) one agent (`reported::SetupOutcome`).
     NetworkSetup,
     /// Error tracking (`errors`): a panic or an uncaught error.
     Exception,

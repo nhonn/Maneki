@@ -1,7 +1,7 @@
 {
-  "name": "codync-desktop",
+  "name": "maneki-desktop",
   "productName": "Codync",
-  "version": "2.69.0",
+  "version": "2.70.0",
   "description": "Codync for macOS, Linux and Windows: your coding agents as teammates.",
   "author": {
     "name": "leepokai",

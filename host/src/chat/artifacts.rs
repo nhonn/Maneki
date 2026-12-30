@@ -11,7 +11,7 @@ use crate::hub::Hub;
 use crate::store::{Store, now_ms};
 use anyhow::{Context as _, Result, anyhow, bail, ensure};
 use base64::Engine as _;
-use codync_sandbox::Policy;
+use maneki_sandbox::Policy;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};

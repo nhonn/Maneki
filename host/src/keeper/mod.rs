@@ -1,4 +1,4 @@
-//! The keeper (`codync-host keeper`): on a Codync Cloud computer, a process under its own system user (`codync`) that
+//! The keeper (`maneki-host keeper`): on a Codync Cloud computer, a process under its own system user (`codync`) that
 //! holds the computer's secrets, so its agents, which run as the host's user, can use them but never read them
 //! (docs/plans/codync-cloud.md, "Agents and the host's secrets").
 //!
@@ -21,7 +21,7 @@ pub mod record;
 
 /// What a secret the keeper holds reads as everywhere else (an agent's variable, a connector's saved header or token):
 /// the keeper's proxy puts the real one in its place.
-pub const PLACEHOLDER: &str = "codync-keeper";
+pub const PLACEHOLDER: &str = "maneki-keeper";
 
 #[cfg(unix)]
 mod proxy;
@@ -42,8 +42,8 @@ pub use paths::*;
 mod paths {
     /// The keeper's socket (its unit's `RuntimeDirectory`). Fixed: the host's environment, which its agents can
     /// change, never decides where its secrets go.
-    pub const SOCKET: &str = "/run/codync-keeper/keeper.sock";
-    pub const DIR: &str = "/var/lib/codync-keeper";
+    pub const SOCKET: &str = "/run/maneki-keeper/keeper.sock";
+    pub const DIR: &str = "/var/lib/maneki-keeper";
     pub const PORT: u16 = 19230;
     /// What an op that needs the vault key answers until the cloud gave it.
     pub const LOCKED: &str = "locked";
@@ -51,7 +51,7 @@ mod paths {
     pub const MAX_GRANT_SECS: u64 = 86_400;
 }
 
-/// `codync-host keeper`: runs until stopped (or replaced by an update, which systemd restarts).
+/// `maneki-host keeper`: runs until stopped (or replaced by an update, which systemd restarts).
 #[cfg(not(unix))]
 #[expect(clippy::unused_async, reason = "Windows stub: keeps the Unix keeper's async signature")]
 pub async fn run() -> anyhow::Result<()> {

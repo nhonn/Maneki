@@ -1,5 +1,5 @@
 // Codync Cloud's own usage analytics (docs/features/analytics.md): what the Worker does for a cloud computer (its
-// wakes), sent to PostHog as `$lib: codync-cloud`. Only for a machine whose own host last said its owner shares
+// wakes), sent to PostHog as `$lib: maneki-cloud`. Only for a machine whose own host last said its owner shares
 // analytics (`cloud_machines.analytics`, sent when the switch changes and with each sleep request), and only where
 // `POSTHOG_HOST` is set (tests and local runs leave it out). Feature use only: counts and listed values, never ids, names, keys or error messages.
 
@@ -32,7 +32,7 @@ export async function capture(env: Env, m: Machine, e: CloudEvent, now: number):
         uuid: crypto.randomUUID(),
         properties: {
           ...properties,
-          $lib: "codync-cloud",
+          $lib: "maneki-cloud",
           env: env.ANALYTICS_ENV === "dev" ? "dev" : "main",
           provider: m.provider,
           ...(m.computer_id && { computer: await computerTag(m.computer_id) }),
@@ -55,8 +55,8 @@ export async function capture(env: Env, m: Machine, e: CloudEvent, now: number):
 }
 
 /** A computer's analytics key, as its host computes it (`computer_tag`): the first 8 bytes of SHA-256 of
- * `codync-analytics:<id>`, in hex, so the Worker's events join the host's without the id. */
+ * `maneki-analytics:<id>`, in hex, so the Worker's events join the host's without the id. */
 export async function computerTag(computerId: string): Promise<string> {
-  const hash = await sha256(utf8(`codync-analytics:${computerId}`));
+  const hash = await sha256(utf8(`maneki-analytics:${computerId}`));
   return [...hash.subarray(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

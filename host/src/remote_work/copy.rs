@@ -13,8 +13,8 @@ use crate::network::calls::{self, Ask, Cancelling, Op};
 use crate::sandbox;
 use anyhow::Context as _;
 use base64::Engine;
-use codync_network::{CallError, Frame};
-use codync_sandbox::Policy;
+use maneki_network::{CallError, Frame};
+use maneki_sandbox::Policy;
 use serde_json::{Value, json};
 use std::path::Path;
 use std::sync::Arc;
@@ -138,7 +138,7 @@ fn left_out(listed: &Value) -> String {
 
 struct Copier<'a> {
     hub: &'a Hub,
-    caller: codync_network::Caller,
+    caller: maneki_network::Caller,
     /// The sandbox of the bot it is for ([`held`]).
     held: Option<Arc<Policy>>,
 }

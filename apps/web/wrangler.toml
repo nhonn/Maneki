@@ -1,6 +1,6 @@
 # The browser app: static files only, deployed by CI (never from a computer). `npm run build` first, with `--mode main`
 # for the main environment. An unknown path answers index.html (the sign-in comes back to /sign-in/callback).
-name = "codync-app"
+name = "maneki-app"
 compatibility_date = "2026-09-01"
 
 [assets]
@@ -12,7 +12,7 @@ pattern = "app.codync.dev"
 custom_domain = true
 
 [env.dev]
-name = "codync-app-dev"
+name = "maneki-app-dev"
 
 [[env.dev.routes]]
 pattern = "dev-app.codync.dev"

@@ -6,11 +6,11 @@ use crate::analytics::IdleHold;
 use crate::chat::work::{self, SettleWhy};
 use crate::hub::{BackgroundKind, BackgroundTask};
 use crate::store::now_ms;
-use codync_agent::acp::{Acp, StopReason};
-use codync_agent::process::{self, JobProcess};
+use maneki_agent::acp::{Acp, StopReason};
+use maneki_agent::process::{self, JobProcess};
 use std::time::{Duration, Instant};
 
-/// Whether one of Codync's MCP servers (`codync-host mcp`) still runs under the agent. OpenCode 2.x drops them from a
+/// Whether one of Codync's MCP servers (`maneki-host mcp`) still runs under the agent. OpenCode 2.x drops them from a
 /// live session once it has been idle a while (#508). Unsure counts as running.
 #[cfg(unix)]
 pub(super) async fn codync_servers_run(acp: &Acp) -> bool {
@@ -129,8 +129,8 @@ async fn detached_sessions_of(leader: Option<u32>) -> Option<Vec<i32>> {
     detached_sessions(&processes, leader, &host, &servers, running_session)
 }
 
-/// The processes under `leader` that are Codync's MCP servers (`codync-host mcp`), told from a command of Codync's CLI
-/// (`codync-host send --wait`) by their arguments, which the process listing leaves out. None when they can't be read,
+/// The processes under `leader` that are Codync's MCP servers (`maneki-host mcp`), told from a command of Codync's CLI
+/// (`maneki-host send --wait`) by their arguments, which the process listing leaves out. None when they can't be read,
 /// so nothing is taken for a server's helper.
 #[cfg(unix)]
 async fn mcp_servers(processes: &[JobProcess], leader: u32, host: &str) -> Vec<u32> {
@@ -173,7 +173,7 @@ fn mcp_server(row: &str, host: &str) -> Option<u32> {
 /// `pid`'s session while it runs. A zombie is work that ended and its parent hasn't reaped yet: macOS gives no session
 /// for it, Linux still does.
 // ponytail: the crate's `process::session` belongs to answer None for a Linux zombie too; this stays here so the fix
-// costs no codync-agent release, and moves there with its next change.
+// costs no maneki-agent release, and moves there with its next change.
 #[cfg(unix)]
 fn running_session(pid: u32) -> Option<i32> {
     #[cfg(target_os = "linux")]
@@ -240,7 +240,7 @@ impl Actor {
     }
 
     /// What a thread's turn that just ended normally (`done`) left running in the background, which its task waits
-    /// on: work its agent reports running ([`Capabilities::tasks`](codync_agent::acp::Capabilities),
+    /// on: work its agent reports running ([`Capabilities::tasks`](maneki_agent::acp::Capabilities),
     /// `background_tasks`), or else something it runs detached since its task's round began ([`left_detached`]). None
     /// for any other turn.
     pub(super) async fn left_running(&mut self, done: &Done) -> Option<Left> {
@@ -416,7 +416,7 @@ fn detached_sessions(
             u32::try_from(sid).ok().and_then(find).is_some_and(runs_agent)
         }
     };
-    // Codync's own adapter (`codync-host agent-native`) starts each session's CLI in a session of its own: that
+    // Codync's own adapter (`maneki-host agent-native`) starts each session's CLI in a session of its own: that
     // session, with all it holds, is the agent itself, as the adapter's own session is for any other agent, and
     // bubblewrap's for a sandboxed one on Linux. What else runs right under bubblewrap lost its parent, and counts.
     let adapter =

@@ -1,13 +1,13 @@
 //! An account login profile's side: the folder (its slot) the agent keeps that sign-in in, the sign-in itself, and
-//! who each agent's default login is signed in as. What each agent needs for it is in `codync_agent::accounts`.
+//! who each agent's default login is signed in as. What each agent needs for it is in `maneki_agent::accounts`.
 
 use super::{accounts_of, find_account};
 use crate::LockExt;
 use crate::agent::term::LoginMode;
 use crate::store::Store;
 use anyhow::{Context, Result, anyhow};
-use codync_agent::accounts::{Account, Agent, SignedIn};
-use codync_agent::backends;
+use maneki_agent::accounts::{Account, Agent, SignedIn};
+use maneki_agent::backends;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -29,7 +29,7 @@ pub async fn refresh_default() {
     let Some(home) = dirs::home_dir() else { return };
     let read = move || {
         let named = |agent: &'static Agent| agent.own_identity(&home).map(|email| (agent.id, email));
-        codync_agent::accounts::agents().iter().filter_map(named).collect::<Vec<_>>()
+        maneki_agent::accounts::agents().iter().filter_map(named).collect::<Vec<_>>()
     };
     match tokio::task::spawn_blocking(read).await {
         Ok(found) => *DEFAULT.locked() = found,
@@ -78,7 +78,7 @@ pub(super) async fn remove(account: &Account) -> Result<()> {
 pub async fn login_command(store: &Store, id: &str, mode: LoginMode) -> Result<String> {
     let account = find_account(store, id)?;
     let env = env(&account)?;
-    let prefix = codync_agent::shell::env_prefix(env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+    let prefix = maneki_agent::shell::env_prefix(env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
     Ok(format!("{prefix}{}", mode.command(&account.agent).await?))
 }
 

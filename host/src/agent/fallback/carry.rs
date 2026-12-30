@@ -12,7 +12,7 @@ pub use turn_work::so_far;
 use super::Reason;
 use crate::prompt::{Element, Tag};
 use crate::store::{Entry, EntryKind, message_text};
-use codync_agent::acp::truncate;
+use maneki_agent::acp::truncate;
 use serde::{Deserialize, Serialize};
 
 /// Longest message quoted, in bytes: a pasted document mustn't fill the new session.

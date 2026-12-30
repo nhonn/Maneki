@@ -9,8 +9,8 @@ use super::{Served, record, revoke_own, state_for};
 use crate::LockExt;
 use crate::hub::Hub;
 use crate::network::calls::{Incoming, Op};
-use codync_network::IncomingCall;
 use futures::FutureExt as _;
+use maneki_network::IncomingCall;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -76,7 +76,7 @@ impl Outcome {
     /// This, or `TooLarge` when the network would drop the call instead of carrying its result.
     fn sendable(self) -> Self {
         match self {
-            Self::Done(answer) if answer.result.to_string().len() > codync_network::MAX_RESULT => Self::TooLarge,
+            Self::Done(answer) if answer.result.to_string().len() > maneki_network::MAX_RESULT => Self::TooLarge,
             other => other,
         }
     }
@@ -277,7 +277,7 @@ async fn send(mut call: IncomingCall, data: Data, answer: Result<Value, String>)
             Data::Bytes(bytes) => call.chunk(&bytes).await?,
             Data::File(path) => {
                 let mut file = crate::opened::stream(path).await?;
-                let mut buf = vec![0; codync_network::MAX_CHUNK];
+                let mut buf = vec![0; maneki_network::MAX_CHUNK];
                 loop {
                     let n = file.read(&mut buf).await?;
                     if n == 0 {

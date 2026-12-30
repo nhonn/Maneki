@@ -19,8 +19,8 @@ use crate::keeper::client::Grants;
 use crate::remote::managed::is_managed;
 use crate::store::Store;
 use anyhow::{Result, bail};
-use codync_agent::acp::{self, AUTH_REQUIRED, Incoming, RpcError};
-use codync_agent::backends;
+use maneki_agent::acp::{self, AUTH_REQUIRED, Incoming, RpcError};
+use maneki_agent::backends;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -38,8 +38,8 @@ mod used;
 pub use agent::authenticate;
 use agent::{NotDownloaded, start, start_downloaded};
 pub(crate) use agent::{Started, authenticate_account, start_with};
-pub use codync_agent::acp::auth::{Method, MethodKind};
-use codync_agent::acp::auth::{methods, reported_login};
+pub use maneki_agent::acp::auth::{Method, MethodKind};
+use maneki_agent::acp::auth::{methods, reported_login};
 pub use model_cache::{
     Wanted as ModelListWanted, forget as forget_model_list, kept as kept_models, shared_models,
     signed_in as model_list_signed_in, warm as warm_models,
@@ -83,7 +83,7 @@ fn visible(store: &Store, slot: &str) -> Result<BTreeMap<String, String>> {
 pub(crate) fn env_changes(vars: &Map<String, Value>) -> Result<Vec<(String, Option<String>)>> {
     let mut changes = Vec::new();
     for (k, v) in vars {
-        if !codync_agent::shell::is_env_name(k) {
+        if !maneki_agent::shell::is_env_name(k) {
             bail!("`{k}` isn't an environment variable name");
         }
         changes.push((k.clone(), v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned)));

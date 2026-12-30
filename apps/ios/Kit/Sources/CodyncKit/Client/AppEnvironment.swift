@@ -18,7 +18,7 @@ public enum AppEnvironment: String, Sendable {
         }
         return self == .dev ? "group.com.pokai.Codync.dev" : "group.com.pokai.Codync"
     }
-    public var urlScheme: String { self == .dev ? "codync-dev" : "codync" }
+    public var urlScheme: String { self == .dev ? "maneki-dev" : "codync" }
 
     public func link(_ destination: String) -> URL {
         // All callers supply a fixed app route.

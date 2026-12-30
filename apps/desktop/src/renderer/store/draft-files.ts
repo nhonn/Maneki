@@ -105,7 +105,7 @@ export class DraftFiles {
 }
 
 /** The IndexedDB database every shelf of this window is in. */
-export const draftFilesDatabase = 'codync-draft-files'
+export const draftFilesDatabase = 'maneki-draft-files'
 const table = 'drafts'
 
 function request<T>(r: IDBRequest<T>): Promise<T> {

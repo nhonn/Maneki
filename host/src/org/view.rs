@@ -3,7 +3,7 @@
 use super::chart::Chart;
 use super::share;
 use crate::hub::Hub;
-use codync_network::AgentKind;
+use maneki_network::AgentKind;
 use serde::Serialize;
 use serde_json::{Value, json};
 

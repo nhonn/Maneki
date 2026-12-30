@@ -79,7 +79,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             }
             json!({"command":c.command,"args":c.args,"env":env})
         }
-        // `codync-host mcp local` couldn't start a connector for a bot's chat, or it ended before it answered: the chat says so.
+        // `maneki-host mcp local` couldn't start a connector for a bot's chat, or it ended before it answered: the chat says so.
         "connectorFailed" => {
             // `paused` is the host's own stage, never sent.
             let stage = serde_json::from_value(b["stage"].clone())
@@ -89,7 +89,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             market::unavailable::failed(hub, str_arg(&b, "botId")?, str_arg(&b, "id")?, stage, str_arg(&b, "error")?)?;
             json!({})
         }
-        // `codync-host mcp local`'s connector answered a session: its failures in a row start over.
+        // `maneki-host mcp local`'s connector answered a session: its failures in a row start over.
         "connectorRan" => {
             market::unavailable::ran(str_arg(&b, "id")?);
             json!({})
@@ -109,7 +109,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             let id = str_arg(&b, "id")?;
             ending_pause(hub, id, market::details::details(&hub.store, id, hub.port)).await?
         }
-        // `codync-host mcp remote` telling what the server answered, when that differs from what's recorded.
+        // `maneki-host mcp remote` telling what the server answered, when that differs from what's recorded.
         "connectorHealth" => {
             let state = serde_json::from_value(b["state"].clone())
                 .map_err(|_| anyhow!("`state` is `ok`, `rejected` or `failed`"))?;
@@ -245,7 +245,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         // What this agent already has in the user's home. Codync's own skills and connectors stay on the bot.
         "agentGear" => crate::agent::gear::list(hub, b["backend"].as_str().unwrap_or("")).await,
         // Where the agent comes from on this computer: its CLI and version, or the registry build Codync runs.
-        "agentInstall" => codync_agent::backends::install_info(b["backend"].as_str().unwrap_or("")).await,
+        "agentInstall" => maneki_agent::backends::install_info(b["backend"].as_str().unwrap_or("")).await,
         "skillDetails" => market::skill_details(&hub.store, &b).await?,
         "installSkill" => {
             let before = Installed::Skills.ids(&hub.store)?;

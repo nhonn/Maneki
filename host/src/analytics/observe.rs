@@ -6,7 +6,7 @@ use crate::api::devices::Caller;
 use crate::chat::work::Steer;
 use crate::hub::Hub;
 use crate::store::BotConfig;
-use codync_mem::compaction::Threshold;
+use maneki_mem::compaction::Threshold;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
@@ -118,7 +118,7 @@ fn call_event(method: &str, b: &Value, p: &mut Map<String, Value>) -> Option<Eve
             } else {
                 p.insert("agent".into(), b["backend"].clone());
                 p.insert("model".into(), b["model"].clone());
-                if codync_agent::turbo::is_mode(b["backend"].as_str().unwrap_or_default(), b["mode"].as_str()) {
+                if maneki_agent::turbo::is_mode(b["backend"].as_str().unwrap_or_default(), b["mode"].as_str()) {
                     p.insert("turbo".into(), true.into());
                 }
             }
@@ -431,7 +431,7 @@ pub fn observe_call(hub: &Hub, caller: &Caller, method: &str, b: &Value) -> Opti
                 }
                 // Whether the pick turned Antigravity's Turbo on or off (its threads' mode too).
                 if let Ok(after) = crate::hub::patched(&row.config, b) {
-                    let turbo = |cfg: &BotConfig, mode: Option<&str>| codync_agent::turbo::is_mode(&cfg.backend, mode);
+                    let turbo = |cfg: &BotConfig, mode: Option<&str>| maneki_agent::turbo::is_mode(&cfg.backend, mode);
                     let (was, is) =
                         (turbo(&row.config, row.config.mode.as_deref()), turbo(&after, after.mode.as_deref()));
                     if fields.iter().any(|f| f == "mode") && was != is {
@@ -483,7 +483,7 @@ pub fn observe_call(hub: &Hub, caller: &Caller, method: &str, b: &Value) -> Opti
                     }
                 }
                 if fields.iter().any(|f| f == "dreamAgent") {
-                    let agent = b["dreamAgent"]["backend"].as_str().map_or("follow", codync_agent::backends::agent_id);
+                    let agent = b["dreamAgent"]["backend"].as_str().map_or("follow", maneki_agent::backends::agent_id);
                     p.insert("dreamAgent".into(), agent.into());
                 }
                 if fields.iter().any(|f| f == "dreamModelRule") {

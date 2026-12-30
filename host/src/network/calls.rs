@@ -1,4 +1,4 @@
-//! Calls between this computer and the user's other ones (codync-network's `Call`): the one place that takes each
+//! Calls between this computer and the user's other ones (maneki-network's `Call`): the one place that takes each
 //! node's incoming calls ([`serve`]) and routes them by `op` to the module that answers it, and the way out
 //! ([`call`], [`ask`]). A feature adds its ops to [`Op`] and an arm to [`route`]; it never takes a node's calls
 //! itself (a node has one taker).
@@ -8,7 +8,7 @@
 
 use super::{Slot, split_computer};
 use crate::hub::Hub;
-use codync_network::{Call, CallError, Caller, Calling, Frame, IncomingCall, Peer};
+use maneki_network::{Call, CallError, Caller, Calling, Frame, IncomingCall, Peer};
 use serde_json::Value;
 use std::sync::Arc;
 use std::time::{Duration, Instant};

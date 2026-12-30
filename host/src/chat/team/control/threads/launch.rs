@@ -81,7 +81,7 @@ fn setup_of(ceiling: Level, args: &Value) -> Result<(Level, work::Setup)> {
         // Allow without a mode approves every request, in the mode its session opens in; below Allow it works in its
         // bot's mode, and its ceiling holds it to its level.
         approval: mode
-            .or_else(|| (approval == Level::Allow).then(|| codync_agent::modes::APPROVE.to_owned()))
+            .or_else(|| (approval == Level::Allow).then(|| maneki_agent::modes::APPROVE.to_owned()))
             .map(|mode| work::Approval { mode: Some(mode) }),
         workflow: None,
         place,

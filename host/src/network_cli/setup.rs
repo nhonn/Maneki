@@ -1,4 +1,4 @@
-//! `codync-host network setup`: puts this host's `codync` MCP server, and the hooks that tell a
+//! `maneki-host network setup`: puts this host's `codync` MCP server, and the hooks that tell a
 //! session of new letters (`hooks.rs`), into the coding agents installed here. The server goes in
 //! through each agent's own `mcp add` where it has one. A `codync` entry that isn't this host's is
 //! left alone, and `--remove` takes out only ours.
@@ -7,8 +7,8 @@ use super::HookAgent;
 use crate::analytics::reported::{App, Reported, SetupFailure, SetupOutcome, Track};
 use anyhow::{Context as _, Result, bail};
 use clap::ValueEnum as _;
-use codync_agent::{mcp_names, shell};
-use codync_network::AgentKind;
+use maneki_agent::{mcp_names, shell};
+use maneki_network::AgentKind;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -146,7 +146,7 @@ impl SetupAgent {
     fn installed(self, home: &Path) -> bool {
         match self {
             Self::Cursor => self.dir(home).is_dir(),
-            _ => codync_agent::backends::which(self.cli()).is_some(),
+            _ => maneki_agent::backends::which(self.cli()).is_some(),
         }
     }
 }
@@ -159,7 +159,7 @@ pub struct Want {
 
 impl Want {
     pub fn new(port: u16) -> Result<Self> {
-        let exe = linked(std::env::current_exe().context("finding codync-host")?);
+        let exe = linked(std::env::current_exe().context("finding maneki-host")?);
         let port = (port != crate::service::DEFAULT_PORT).then_some(port);
         Ok(Self { exe: exe.to_string_lossy().into_owned(), port })
     }
@@ -189,7 +189,7 @@ impl Want {
 /// links), which the next `brew upgrade` deletes.
 fn linked(exe: PathBuf) -> PathBuf {
     let link =
-        exe.to_string_lossy().split_once("/Cellar/").map(|(prefix, _)| Path::new(prefix).join("bin/codync-host"));
+        exe.to_string_lossy().split_once("/Cellar/").map(|(prefix, _)| Path::new(prefix).join("bin/maneki-host"));
     link.filter(|l| l.exists()).unwrap_or(exe)
 }
 
@@ -199,7 +199,7 @@ enum Entry {
     Absent,
     /// This host's, as it should be.
     Current,
-    /// A codync-host network server, at another path or with other arguments (an older install).
+    /// A maneki-host network server, at another path or with other arguments (an older install).
     Stale,
     /// Someone else's server under our name.
     Foreign,
@@ -213,7 +213,7 @@ fn entry(server: Option<&Value>, want: &Want) -> Entry {
     let command = server["command"].as_str().unwrap_or_default();
     let args: Vec<&str> = server["args"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     let ours =
-        Path::new(command).file_stem().is_some_and(|s| s == "codync-host") && args.starts_with(&["mcp", "network"]);
+        Path::new(command).file_stem().is_some_and(|s| s == "maneki-host") && args.starts_with(&["mcp", "network"]);
     if !ours {
         Entry::Foreign
     } else if command == want.exe && args == want.mcp_args() && !off {
@@ -314,7 +314,7 @@ fn write(file: &Path, value: &Value) -> Result<()> {
             std::fs::create_dir_all(dir)?;
         }
         // One of its own, made new: two setups at once never write into the same one.
-        let tmp = target.with_extension(format!("codync-{}.tmp", uuid::Uuid::new_v4().simple()));
+        let tmp = target.with_extension(format!("maneki-{}.tmp", uuid::Uuid::new_v4().simple()));
         // Private from its first byte: the config may hold other servers' tokens.
         let mut open = std::fs::OpenOptions::new();
         open.write(true).create_new(true);

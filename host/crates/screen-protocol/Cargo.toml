@@ -1,11 +1,11 @@
 [package]
-name = "codync-screen-protocol"
+name = "maneki-screen-protocol"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.91"
-description = "The messages codync-host and its screen helpers exchange on screen.sock"
+description = "The messages maneki-host and its screen helpers exchange on screen.sock"
 license = "Apache-2.0"
-# Built only as part of the host and codync-screen (apps/screen-linux, its own workspace).
+# Built only as part of the host and maneki-screen (apps/screen-linux, its own workspace).
 publish = false
 
 [dependencies]

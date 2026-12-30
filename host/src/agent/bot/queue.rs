@@ -17,7 +17,7 @@ use crate::hub::BotStatus;
 use crate::prompt::{self, NoteKind};
 use crate::store::{Lane, now_ms};
 use anyhow::{Result, anyhow};
-use codync_agent::acp::StoppedPrompt;
+use maneki_agent::acp::StoppedPrompt;
 use std::time::Instant;
 use tokio::sync::mpsc;
 

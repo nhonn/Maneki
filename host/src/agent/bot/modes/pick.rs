@@ -4,8 +4,8 @@
 use super::turbo_allowed_under;
 use crate::chat::team::ceiling_of;
 use crate::store::BotConfig;
-use codync_agent::modes::{Mode, Modes, Switch, switch};
-use codync_network::Access;
+use maneki_agent::modes::{Mode, Modes, Switch, switch};
+use maneki_network::Access;
 
 /// Where a session works, as [`pick`] says.
 #[derive(Debug, PartialEq, Eq)]
@@ -30,7 +30,7 @@ pub(crate) enum Pick<'a> {
 /// one it opened in, or where that is freer than the ceiling in the freest that isn't.
 pub(crate) fn pick<'a>(cfg: &BotConfig, access: Access, flagged: bool, modes: Option<&'a Modes>) -> Pick<'a> {
     let wanted = cfg.mode.as_deref();
-    let turbo = codync_agent::turbo::is_mode(&cfg.backend, wanted);
+    let turbo = maneki_agent::turbo::is_mode(&cfg.backend, wanted);
     let wants_flag = turbo && !cfg.plan;
     if wants_flag && flagged {
         return if turbo_allowed_under(cfg, access) { Pick::Turbo } else { Pick::TurboRefused };

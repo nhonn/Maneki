@@ -8,7 +8,7 @@ import { parse, stringify } from 'yaml'
 export function mergeWindowsUpdateFeeds(x64, arm64) {
   if (!x64.version || x64.version !== arm64.version) throw new Error('Windows update feed versions must match')
   for (const [arch, feed] of [['x64', x64], ['arm64', arm64]]) {
-    const expected = `codync-windows-${arch}.exe`
+    const expected = `maneki-windows-${arch}.exe`
     if (feed.files?.length !== 1 || feed.files[0].url !== expected || !feed.files[0].sha512) {
       throw new Error(`Windows ${arch} update feed must describe ${expected} with its SHA-512`)
     }

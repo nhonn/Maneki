@@ -1,4 +1,4 @@
-# codync-sandbox
+# maneki-sandbox
 
 Run a process tree under an OS sandbox, set up in milliseconds whatever the size of the folders:
 everything readable but the hidden paths, nothing writable but the listed roots, and a lock list that stays

@@ -7,8 +7,8 @@ use crate::access::holding;
 use crate::chat::own_action::Approved;
 use crate::store::{BotConfig, Store};
 use anyhow::{Result, bail};
-use codync_agent::modes::{Ceiling, Modes};
-use codync_network::Access;
+use maneki_agent::modes::{Ceiling, Modes};
+use maneki_network::Access;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -265,10 +265,10 @@ impl Ceilings {
 
     /// How what `bot` asks of Codync (a dev server, a team change, its agent's request outside a turn) is approved:
     /// without a card only in a mode that asks nothing (Bypass permissions, Full access, YOLO, Approve automatically:
-    /// `codync_agent::modes::asks_nothing`), and never while a ceiling holds its work. Auto and the auto-edit modes
+    /// `maneki_agent::modes::asks_nothing`), and never while a ceiling holds its work. Auto and the auto-edit modes
     /// still ask: they leave risky actions to the user.
     pub fn own_action(&self, bot: &BotConfig) -> Approved {
-        match (codync_agent::modes::asks_nothing(bot.mode.as_deref()), self.holds(&bot.id)) {
+        match (maneki_agent::modes::asks_nothing(bot.mode.as_deref()), self.holds(&bot.id)) {
             (true, false) => Approved::Mode,
             (true, true) => Approved::Ceiling,
             (false, _) => Approved::Card,
@@ -284,14 +284,14 @@ impl Ceilings {
     /// nothing ([`Self::approves_by_itself`]), but never on Antigravity's Turbo, which is its own launch flag: what
     /// `agy` still asks there is never Codync's to answer.
     pub fn approves_in_background(&self, bot: &BotConfig) -> bool {
-        self.approves_by_itself(bot) && !codync_agent::turbo::is_mode(&bot.backend, bot.mode.as_deref())
+        self.approves_by_itself(bot) && !maneki_agent::turbo::is_mode(&bot.backend, bot.mode.as_deref())
     }
 
     /// Whether a request the agent itself asks in a turn is approved without a card: only on an agent without modes
-    /// set to Approve automatically ([`codync_agent::modes::APPROVE`]), and never under a ceiling. In any of its own
+    /// set to Approve automatically ([`maneki_agent::modes::APPROVE`]), and never under a ceiling. In any of its own
     /// modes, what the agent asks comes to the user: that mode decided it should.
     pub fn approves_agent_requests(&self, bot: &BotConfig) -> bool {
-        codync_agent::modes::approves_requests(bot.mode.as_deref()) && !self.holds(&bot.id)
+        maneki_agent::modes::approves_requests(bot.mode.as_deref()) && !self.holds(&bot.id)
     }
 }
 
@@ -332,12 +332,12 @@ fn step_can_hold(store: &Store, cfg: &BotConfig, live: Option<&Option<Modes>>, c
     };
     let Some(modes) = modes else { return false };
     let wanted =
-        if codync_agent::turbo::is_mode(&cfg.backend, cfg.mode.as_deref()) { None } else { cfg.mode.as_deref() };
+        if maneki_agent::turbo::is_mode(&cfg.backend, cfg.mode.as_deref()) { None } else { cfg.mode.as_deref() };
     modes.under(wanted, ceiling).is_some() || (ceiling == Ceiling::Auto && modes.under(wanted, Ceiling::Ask).is_some())
 }
 
 /// `auth::models::offer_own_modes` fills an agent with no modes of its own with Codync's `ask` and `approveAll`:
 /// those aren't ACP session modes `sync_mode_under` can switch to.
 fn is_synthetic_own_modes(list: &[serde_json::Value]) -> bool {
-    list.len() == 2 && list[0]["id"] == codync_agent::modes::ASK && list[1]["id"] == codync_agent::modes::APPROVE
+    list.len() == 2 && list[0]["id"] == maneki_agent::modes::ASK && list[1]["id"] == maneki_agent::modes::APPROVE
 }

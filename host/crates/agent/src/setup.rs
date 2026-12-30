@@ -22,5 +22,5 @@ pub fn init(setup: Setup) {
 }
 
 pub(crate) fn get() -> &'static Setup {
-    SETUP.get().expect("codync_agent::init runs at start, before any agent runs")
+    SETUP.get().expect("maneki_agent::init runs at start, before any agent runs")
 }

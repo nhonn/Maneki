@@ -46,9 +46,9 @@ pub fn memory_imported(hub: &Hub, properties: &Value) {
 /// A memory tool's refusal as a category: a check's own code, else the shape of the host's message.
 pub fn refusal(error: &anyhow::Error) -> &'static str {
     // A check's refusal comes as is, or wrapped in the store's error (`Store::memory_read`), whose source it isn't.
-    let code = error.chain().find_map(|c| match c.downcast_ref::<codync_mem::store::Error>() {
-        Some(codync_mem::store::Error::Refused(refusal)) => Some(refusal.code()),
-        _ => c.downcast_ref::<codync_mem::check::Refusal>().map(|r| r.code()),
+    let code = error.chain().find_map(|c| match c.downcast_ref::<maneki_mem::store::Error>() {
+        Some(maneki_mem::store::Error::Refused(refusal)) => Some(refusal.code()),
+        _ => c.downcast_ref::<maneki_mem::check::Refusal>().map(|r| r.code()),
     });
     if let Some(code) = code {
         return code;

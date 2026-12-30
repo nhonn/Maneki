@@ -20,7 +20,7 @@ use crate::hub::Hub;
 use crate::prompt::{Element, Tag};
 use crate::store::{BotConfig, is_thread_side_id};
 use anyhow::{Result, anyhow};
-use codync_network::Access;
+use maneki_network::Access;
 use serde_json::{Value, json};
 use std::sync::Arc;
 

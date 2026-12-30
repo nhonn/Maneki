@@ -149,7 +149,7 @@ public enum UpdateNeededText {
         if cloud { return "Codync Cloud updates it before it next sleeps." }
         return switch os {
         case "macos": "Open Codync on that Mac and choose Check for Updates."
-        case "linux": "Run codync-host update there."
+        case "linux": "Run maneki-host update there."
         default: "Update Codync on that computer."
         }
     }

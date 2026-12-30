@@ -5,7 +5,7 @@ use crate::LockExt;
 use crate::agent::bot::Cmd;
 use crate::store::BotConfig;
 use anyhow::{Result, anyhow, bail};
-use codync_agent::native::claude::launch_files;
+use maneki_agent::native::claude::launch_files;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -23,7 +23,7 @@ impl Hub {
         crate::agent::login_profiles::settle(&self.store, cfg)?;
         crate::agent::fallback::tidy(cfg);
         // A model picked for an agent the computer no longer has: nothing in the apps could clear it.
-        cfg.dream_models.retain(|agent, _| codync_agent::backends::is_known(agent));
+        cfg.dream_models.retain(|agent, _| maneki_agent::backends::is_known(agent));
         crate::org::settle(&self.store, cfg, before)?;
         projects::settle(cfg, before)?;
         // ponytail: validated under the lock, so a workspace folder on a hung network share (its `is_dir`)

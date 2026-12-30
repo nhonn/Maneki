@@ -26,7 +26,7 @@ impl Hub {
         let compacts = crate::agent::bot::offers_threshold(&self.store, cfg);
         v["compaction"] = if compacts { v["compaction"].take() } else { Value::Null };
         let window = compacts.then(|| crate::agent::bot::context_window(&self.store, cfg)).flatten();
-        v["compactionTokens"] = json!(window.and_then(codync_mem::compaction::sizes));
+        v["compactionTokens"] = json!(window.and_then(maneki_mem::compaction::sizes));
         // *Compact while idle* sits beside it, and goes where it goes.
         let session = row.session_id.as_deref();
         let idle = compacts.then(|| crate::agent::idle_compaction::wire(&self.store, cfg, session));
@@ -91,7 +91,7 @@ impl Hub {
         let rt = if cfg.is_group() {
             // A group has no agent: Fast mode belongs to its members.
             crate::hub::Runtime {
-                fast_mode: codync_agent::config::FastModeSupport::default(),
+                fast_mode: maneki_agent::config::FastModeSupport::default(),
                 ..self.group_runtime(cfg)
             }
         } else {
@@ -146,7 +146,7 @@ impl Hub {
             Some(_) => l.text.clone(),
             None => format!("You: {}", l.text),
         });
-        v["lastMessage"] = preview.map(|p| codync_agent::acp::truncate(&p, 280)).into();
+        v["lastMessage"] = preview.map(|p| maneki_agent::acp::truncate(&p, 280)).into();
         v["lastAt"] = last.map_or(cfg.created_at, |l| l.at).into();
         v
     }

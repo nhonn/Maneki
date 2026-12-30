@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub async fn capabilities(hub: &Arc<Hub>, me: &Caller<'_>, args: &Value) -> Result<Value> {
     let p = me.principal;
-    let mut agents: Vec<Value> = codync_agent::backends::list_async()
+    let mut agents: Vec<Value> = maneki_agent::backends::list_async()
         .await?
         .into_iter()
         .filter(|a| a["installed"] == true)

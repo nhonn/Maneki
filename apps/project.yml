@@ -22,7 +22,7 @@ configs:
   DevRelease: release
 settings:
   base:
-    MARKETING_VERSION: 2.69.0
+    MARKETING_VERSION: 2.70.0
     CURRENT_PROJECT_VERSION: 24
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
@@ -50,10 +50,10 @@ settings:
       CODYNC_IOS_BUNDLE_ID: com.pokai.Codync.ios.dev
       CODYNC_APP_GROUP: group.com.pokai.Codync.dev
       CODYNC_KEYCHAIN_GROUP: com.pokai.Codync.dev
-      CODYNC_URL_SCHEME: codync-dev
+      CODYNC_URL_SCHEME: maneki-dev
       CODYNC_SCREEN_NAME: CodyncDevScreen
       CODYNC_SCREEN_BUNDLE_ID: com.pokai.Codync.dev.screen
-      CODYNC_DATA_FOLDER: .codync-dev
+      CODYNC_DATA_FOLDER: .maneki-dev
       CODYNC_APNS_ENVIRONMENT: sandbox
     DevRelease:
       CODYNC_ENV: dev
@@ -61,10 +61,10 @@ settings:
       CODYNC_IOS_BUNDLE_ID: com.pokai.Codync.ios.dev
       CODYNC_APP_GROUP: group.com.pokai.Codync.dev
       CODYNC_KEYCHAIN_GROUP: com.pokai.Codync.dev
-      CODYNC_URL_SCHEME: codync-dev
+      CODYNC_URL_SCHEME: maneki-dev
       CODYNC_SCREEN_NAME: CodyncDevScreen
       CODYNC_SCREEN_BUNDLE_ID: com.pokai.Codync.dev.screen
-      CODYNC_DATA_FOLDER: .codync-dev
+      CODYNC_DATA_FOLDER: .maneki-dev
       CODYNC_APNS_ENVIRONMENT: production
 schemes:
   iOS:

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fmt::Write;
 
-pub const ALPN: &[u8] = b"codync-network/0";
+pub const ALPN: &[u8] = b"maneki-network/0";
 pub const MAX_BODY: usize = 64 * 1024;
 const MAX_META: usize = 16 * 1024;
 /// The longest `from`, `to` and `reply_to` in bytes: an agent's address name (40 characters of
@@ -30,7 +30,7 @@ const MAX_OP: usize = 64;
 /// The longest an app's chart as JSON: with the most agents a computer offers, a hello stays inside [`MAX_FRAME`].
 pub const MAX_CHART: usize = 512 * 1024;
 pub const MAX_ARGS: usize = 256 * 1024;
-const TICKET_PREFIX: &str = "codync-network:";
+const TICKET_PREFIX: &str = "maneki-network:";
 
 /// An agent a computer offers to the network.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -288,7 +288,7 @@ impl Ticket {
     }
 
     pub fn decode(text: &str) -> Result<Self> {
-        let body = text.trim().strip_prefix(TICKET_PREFIX).ok_or_else(|| anyhow!("not a codync-network invite"))?;
+        let body = text.trim().strip_prefix(TICKET_PREFIX).ok_or_else(|| anyhow!("not a maneki-network invite"))?;
         let bytes = URL_SAFE_NO_PAD.decode(body).context("the invite is cut off or mistyped")?;
         serde_json::from_slice(&bytes).context("the invite is cut off or mistyped")
     }

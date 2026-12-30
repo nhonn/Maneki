@@ -19,7 +19,7 @@ use crate::LockExt;
 use crate::agent::bot::Cmd;
 use crate::hub::Hub;
 use anyhow::{Result, ensure};
-use codync_mem::compaction::Threshold;
+use maneki_mem::compaction::Threshold;
 use serde_json::json;
 use std::sync::Arc;
 

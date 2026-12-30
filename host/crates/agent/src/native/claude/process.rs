@@ -156,7 +156,7 @@ impl Process {
     /// Asks Claude Code something on the control channel (`initialize`, `interrupt`, `set_model`, …) and waits for its
     /// answer.
     pub async fn control(&self, request: Value) -> Result<Value> {
-        let id = format!("codync-{}", self.next.fetch_add(1, Ordering::Relaxed));
+        let id = format!("maneki-{}", self.next.fetch_add(1, Ordering::Relaxed));
         let (tx, rx) = oneshot::channel();
         self.controls.lock().await.insert(id.clone(), tx);
         let subtype = request["subtype"].as_str().unwrap_or_default().to_owned();

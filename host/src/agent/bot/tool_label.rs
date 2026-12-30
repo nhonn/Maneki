@@ -4,7 +4,7 @@
 //! docs/features/chat-messages.md, "Tool calls".
 
 use super::own_tool::OwnCall;
-use codync_agent::mcp_names::Renamed;
+use maneki_agent::mcp_names::Renamed;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -42,7 +42,7 @@ pub enum ToolIcon {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ToolLabel {
-    /// The server as Codync names it (`chat`, not the `codync-chat` an agent may know it by), or the outside one's.
+    /// The server as Codync names it (`chat`, not the `maneki-chat` an agent may know it by), or the outside one's.
     pub server: String,
     pub name: String,
     pub title: String,
@@ -115,7 +115,7 @@ fn named<'a>((server, tool): (&'a str, &'a str)) -> Option<(&'a str, &'a str)> {
     (word(server) && word(tool)).then_some((server, tool))
 }
 
-/// The server as Codync requested it, for one the agent knows by another name (`codync-chat`, `codync_chat`), and
+/// The server as Codync requested it, for one the agent knows by another name (`maneki-chat`, `codync_chat`), and
 /// whether it is one of Codync's: a server under a name Codync's was renamed away from is the user's own.
 fn requested<'a>(server: &'a str, renamed: &'a Renamed) -> (&'a str, bool) {
     renamed

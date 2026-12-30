@@ -15,7 +15,7 @@ impl std::fmt::Display for SseError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Read(e) => write!(f, "{e}"),
-            // interface-text-ok: `codync-host send` prints it, and the command line speaks English
+            // interface-text-ok: `maneki-host send` prints it, and the command line speaks English
             Self::Json(e) => write!(f, "an event that isn't JSON ({e})"),
         }
     }

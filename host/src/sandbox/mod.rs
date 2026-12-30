@@ -1,8 +1,8 @@
-//! Bots' agents in the OS sandbox (`codync-sandbox`, [Codync sandbox](../../../docs/plans/codync-sandbox.md)): which
+//! Bots' agents in the OS sandbox (`maneki-sandbox`, [Codync sandbox](../../../docs/plans/codync-sandbox.md)): which
 //! profile a session runs under, the policy it becomes, and the command line that applies it.
 //!
-//! The agent's command line gets `codync-host sandbox-run <policy> --` in front ([`wrap_command`]): that helper
-//! applies the policy to itself and runs the agent, so it works through the shim unchanged and `codync-agent` needs
+//! The agent's command line gets `maneki-host sandbox-run <policy> --` in front ([`wrap_command`]): that helper
+//! applies the policy to itself and runs the agent, so it works through the shim unchanged and `maneki-agent` needs
 //! no sandbox of its own.
 
 mod git_config;
@@ -15,8 +15,8 @@ mod token;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
 use anyhow::{Context as _, Result, bail};
-use codync_agent::native::claude::launch_files;
-use codync_sandbox::{Policy, Snapshot, Support};
+use maneki_agent::native::claude::launch_files;
+use maneki_sandbox::{Policy, Snapshot, Support};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -124,12 +124,12 @@ pub(crate) fn is_sandboxed(under: &str) -> bool {
 }
 
 /// Whether the locked paths an outside app's thread `cfg` runs with can be copied before its agent starts, where the
-/// kernel can't keep them read only (Landlock, Windows: `codync_sandbox::snapshot_locked`). One too large to copy (a
+/// kernel can't keep them read only (Landlock, Windows: `maneki_sandbox::snapshot_locked`). One too large to copy (a
 /// big `.idea`) leaves the thread outside the sandbox, at Ask, instead of its agent never starting.
 fn locks_copied(cfg: &BotConfig) -> bool {
     // ponytail: copies them on each check (16 MiB at most, nothing on macOS or under bubblewrap); a size-only walk if
     // that ever shows.
-    codync_sandbox::snapshot_locked(&build(Profile::AppThread, cfg, &[], None, &[])).is_ok()
+    maneki_sandbox::snapshot_locked(&build(Profile::AppThread, cfg, &[], None, &[])).is_ok()
 }
 
 /// The git config of the agent's folder couldn't be read, so what it names (a hooks folder) can't be locked: the
@@ -174,8 +174,8 @@ pub(crate) async fn ready(
         given_folders(&hub.store, profile, &cfg).inspect_err(|e| crate::analytics::sandbox_failed(hub, profile, e))?;
     let readied = tokio::task::spawn_blocking(move || {
         let ready = prepare(profile, &cfg, &mut given, original.as_deref(), &folders).and_then(|mut policy| {
-            policy.network = ports.map_or(policy.network, codync_sandbox::Network::Ports);
-            let locks = codync_sandbox::snapshot_locked(&policy).map_err(anyhow::Error::from)?;
+            policy.network = ports.map_or(policy.network, maneki_sandbox::Network::Ports);
+            let locks = maneki_sandbox::snapshot_locked(&policy).map_err(anyhow::Error::from)?;
             Ok(Ready { policy, locks: Arc::new(locks), proxy: None })
         });
         (ready, given)
@@ -268,7 +268,7 @@ const NAMED: usize = 5;
 
 /// The chat notices for what [`restore`] found: the files put back (info), and those it couldn't put back (error),
 /// each named under `home` as `~`. A side question's (`ran`) stay out of every session (`side: true`).
-fn notices(restored: &codync_sandbox::Restored, home: Option<&Path>, ran: Ran) -> Vec<serde_json::Value> {
+fn notices(restored: &maneki_sandbox::Restored, home: Option<&Path>, ran: Ran) -> Vec<serde_json::Value> {
     use crate::agent::bot::NoticeStyle;
     let back = (!restored.put_back.is_empty()).then(|| {
         let files = named(&restored.put_back, home);
@@ -328,7 +328,7 @@ pub(crate) fn prepare(
         tracing::warn!(error = format!("{e:#}"), "couldn't make the sandbox's npm cache");
     }
     let npm = ("npm_config_cache".to_owned(), npm.to_string_lossy().into_owned());
-    for (key, value) in codync_agent::footprint::footprint(&cfg.backend, env).env.into_iter().chain([npm]) {
+    for (key, value) in maneki_agent::footprint::footprint(&cfg.backend, env).env.into_iter().chain([npm]) {
         env.retain(|(k, _)| *k != key);
         env.push((key, value));
     }
@@ -413,7 +413,7 @@ pub(crate) fn give_token(
     }
 }
 
-/// Puts `codync-host mcp listed` in place of each of `servers` that isn't Codync's own (a connector, a server of the
+/// Puts `maneki-host mcp listed` in place of each of `servers` that isn't Codync's own (a connector, a server of the
 /// project's), under its name, in a session in the sandbox: the listing the bot's chat got from it, every call refused
 /// (`mcp::listed`). Its tools stay the chat's, to the byte, as a fork's must; the server itself, and the keys a
 /// connector or a project's server is started with, never reach the sandbox. `bot`: the session's. `app`: as for
@@ -522,7 +522,7 @@ fn probe_support() -> Support {
     // Without a signed-in desktop (a service, SSH) agents' Node or PowerShell can't start in the container: no plan mode
     // there, rather than failing every turn.
     #[cfg(windows)]
-    if codync_sandbox::without_desktop() {
+    if maneki_sandbox::without_desktop() {
         return Support::Unsupported(
             "the host runs without a signed-in desktop (as a service or over SSH), where agents can't start in the \
              Windows sandbox; start Codync from your Windows sign-in"
@@ -531,10 +531,10 @@ fn probe_support() -> Support {
     }
     // Landlock before ABI 3 (Linux 6.2) can't stop a read-only file being truncated: no plan mode there.
     #[cfg(target_os = "linux")]
-    if codync_sandbox::backend() == codync_sandbox::Backend::Landlock && codync_sandbox::landlock_abi() < 3 {
+    if maneki_sandbox::backend() == maneki_sandbox::Backend::Landlock && maneki_sandbox::landlock_abi() < 3 {
         return Support::Unsupported(format!(
             "this Linux kernel can't keep files read only without bubblewrap (Linux 6.2 or later can): {}",
-            codync_sandbox::probe().reason()
+            maneki_sandbox::probe().reason()
         ));
     }
     // Hidden paths that don't exist yet are covered by their folder, which can't be done inside a writable one.
@@ -544,10 +544,10 @@ fn probe_support() -> Support {
         );
     }
     // The maintainer's call (2026-12-16): plans still run here, with the limit in the docs and the host's log.
-    if let Some(gap) = codync_sandbox::session_bus_gap() {
+    if let Some(gap) = maneki_sandbox::session_bus_gap() {
         tracing::warn!(gap, "the sandbox can't keep agents from this session's bus");
     }
-    codync_sandbox::probe()
+    maneki_sandbox::probe()
 }
 
 /// Whether the sandbox can run here at all (fully or with gaps).
@@ -559,14 +559,14 @@ pub(crate) fn usable() -> bool {
 /// Landlock can't do inside a writable folder without closing it, and MXC refuses (renaming a folder above a hidden
 /// one would reveal it).
 pub(crate) fn holds_copies() -> bool {
-    !cfg!(windows) && (!cfg!(target_os = "linux") || codync_sandbox::backend() != codync_sandbox::Backend::Landlock)
+    !cfg!(windows) && (!cfg!(target_os = "linux") || maneki_sandbox::backend() != maneki_sandbox::Backend::Landlock)
 }
 
 /// Why plan mode isn't offered (`plan_unavailable`'s `reason`, and what clients are told).
 #[derive(serde::Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Why {
-    /// The agent runs its tools outside its own process (`codync_agent::footprint::sandbox_gap`).
+    /// The agent runs its tools outside its own process (`maneki_agent::footprint::sandbox_gap`).
     Agent,
     /// This computer can't run the sandbox ([`support`]).
     Computer,
@@ -611,14 +611,14 @@ pub(crate) fn unavailable_for(
     start: Start,
     env: impl FnOnce() -> Vec<(String, String)>,
 ) -> Option<Unavailable> {
-    if let Some(gap) = codync_agent::footprint::sandbox_gap(backend) {
+    if let Some(gap) = maneki_agent::footprint::sandbox_gap(backend) {
         return Some(Unavailable::new(Why::Agent, gap));
     }
     if let Support::Unsupported(reason) = support() {
         return Some(Unavailable::new(Why::Computer, reason));
     }
-    if codync_agent::footprint::footprint(backend, &[]).keyring
-        && let Some(gap) = codync_sandbox::keyring_gap()
+    if maneki_agent::footprint::footprint(backend, &[]).keyring
+        && let Some(gap) = maneki_sandbox::keyring_gap()
     {
         return Some(Unavailable::new(Why::Computer, gap));
     }
@@ -669,7 +669,7 @@ pub(crate) fn unavailable_in(
 /// only the values the launch sets are read from the vault.
 fn agent_folders(store: &Store, backend: &str, login_profile: Option<&str>) -> Vec<(String, String)> {
     use crate::agent::auth;
-    auth::launch_sets(store, backend, login_profile, codync_agent::footprint::FOLDER_VARS)
+    auth::launch_sets(store, backend, login_profile, maneki_agent::footprint::FOLDER_VARS)
         .into_iter()
         .filter_map(|name| {
             let value = auth::launch_value(store, backend, login_profile, name).ok().flatten()?;
@@ -703,7 +703,7 @@ pub(crate) fn bots_shell(store: &Store, cfg: &BotConfig, folder: &Path) -> Resul
     }
     // An agent's locked files are put back after each turn there; a server runs on for days, with nobody to tell its
     // changes from the user's.
-    if codync_sandbox::backend() == codync_sandbox::Backend::Landlock {
+    if maneki_sandbox::backend() == maneki_sandbox::Backend::Landlock {
         bail!(
             "this bot's sandbox can't keep a project's git hooks and settings locked while a server runs on this \
              computer, so it didn't start: installing bubblewrap fixes that"
@@ -722,7 +722,7 @@ pub(crate) fn bots_shell(store: &Store, cfg: &BotConfig, folder: &Path) -> Resul
 /// (`policy::build`), the other agents' sign-in files stay out of sight, and a folder that is no git repository can't
 /// be made one, whose hooks would run outside the sandbox later.
 fn shell_policy(cfg: &BotConfig, folders: Vec<PathBuf>) -> Policy {
-    use codync_agent::footprint;
+    use maneki_agent::footprint;
     let mut policy = remote_shell(&folders);
     policy.hidden.extend(footprint::others_credentials(&cfg.backend, &footprint::footprint(&cfg.backend, &[]).state));
     policy.locked.extend(folders.iter().map(|folder| folder.join(".git")).filter(|git| !git.is_dir()));
@@ -745,7 +745,7 @@ pub(crate) fn in_temp(path: &Path) -> bool {
 /// [`in_temp`] for a path already canonical.
 fn is_temp(path: &Path) -> bool {
     path.is_absolute()
-        && codync_sandbox::temp_folders().iter().any(|temp| path.starts_with(temp) || path.starts_with(canonical(temp)))
+        && maneki_sandbox::temp_folders().iter().any(|temp| path.starts_with(temp) || path.starts_with(canonical(temp)))
 }
 
 /// The command line that runs `command` (one program and its arguments, as a shell line) under `policy`, through
@@ -766,7 +766,7 @@ pub(crate) fn wrap_command(
 /// [`wrap_command`] for a shell line of its own (variables first, several commands), not one program.
 pub(crate) fn wrap_shell(line: &str, policy: &Policy, env: &mut Vec<(String, String)>) -> Result<String> {
     let inner =
-        if cfg!(windows) { line.to_owned() } else { format!("/bin/sh -c {}", codync_agent::shell::quote(line)) };
+        if cfg!(windows) { line.to_owned() } else { format!("/bin/sh -c {}", maneki_agent::shell::quote(line)) };
     wrap_command(&std::env::current_exe()?, &inner, policy, env)
 }
 
@@ -779,7 +779,7 @@ fn wrapped(exe: &Path, command: &str, policy: &str, env: &mut Vec<(String, Strin
             env.retain(|(k, _)| k != key);
             env.push((key.to_owned(), value.to_owned()));
         }
-        Ok(format!("{} {RUN_ARG} {}", codync_agent::shell::quote(&exe.to_string_lossy()), run::FROM_ENV))
+        Ok(format!("{} {RUN_ARG} {}", maneki_agent::shell::quote(&exe.to_string_lossy()), run::FROM_ENV))
     }
     #[cfg(unix)]
     {

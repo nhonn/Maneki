@@ -1,15 +1,15 @@
 //! Memory on disk ([design](../../../../docs/design/bot-memory.md#memory-is-files)): the folders, the scan that
 //! turns what changed in them into versions, and the host's own compare-and-swap writes. Which bot's turn a change
 //! is credited to is `turns`. The rules (names, checks, who wrote each fact, what a bot may change, the index) are
-//! `codync_mem::files`.
+//! `maneki_mem::files`.
 
 use super::projects;
 use crate::LockExt;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
 use anyhow::{Context, Result, anyhow, bail};
-use codync_mem::check::Warning;
-use codync_mem::files::{self as mf, Author, Cause, Change, Version};
+use maneki_mem::check::Warning;
+use maneki_mem::files::{self as mf, Author, Cause, Change, Version};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -23,7 +23,7 @@ const KEEP_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 /// A layer's folder: one that bots share, or a bot's own.
 pub fn folder(layer: Option<&str>) -> PathBuf {
     let data = crate::service::data_dir();
-    match (layer, layer.and_then(codync_mem::layer::group_of)) {
+    match (layer, layer.and_then(maneki_mem::layer::group_of)) {
         (None, _) => data.join("shared-memory"),
         // An organization's id is letters, digits and dashes (`org::chart`), also one from another computer.
         (Some(_), Some(organization)) => data.join("organizations").join(organization).join("shared-memory"),
@@ -356,8 +356,8 @@ pub fn write(
         let version = hub
             .store
             .memory_read(|c| {
-                let file = mf::get(c, layer, name)?.ok_or(codync_mem::store::Error::NotFound)?;
-                mf::version(c, file.version)?.ok_or(codync_mem::store::Error::NotFound)
+                let file = mf::get(c, layer, name)?.ok_or(maneki_mem::store::Error::NotFound)?;
+                mf::version(c, file.version)?.ok_or(maneki_mem::store::Error::NotFound)
             })
             .context("the file has no recorded version")?;
         return Ok(Saved { version, warnings });

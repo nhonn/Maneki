@@ -159,7 +159,7 @@ impl Store {
 
     /// Takes over what an older host left: the database in its shape ([`super::schema::bring_up`]), its kv records
     /// ([`import_kv`]) and its pages of two sides (`schema::into_rounds`). The serving host runs it as it starts, never
-    /// [`Store::open`]: `codync-host install` of a new version opens the database while the older host still serves, and
+    /// [`Store::open`]: `maneki-host install` of a new version opens the database while the older host still serves, and
     /// that host goes on reading and writing it as it knows it until it stops.
     ///
     /// A large database takes a while: whoever waits for this host is told ([`Self::older`], `api::Startup::upgrading`).

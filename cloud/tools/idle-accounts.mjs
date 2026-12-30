@@ -17,7 +17,7 @@ const { CLERK_ISSUER, IDLE_ACCOUNTS_DELETE_FROM } = unstable_readConfig({ config
 const DB = {
   prepare: (sql) => ({
     all: async () => {
-      const args = ["--no-install", "wrangler", "d1", "execute", "codync-dev", "--env", "dev", "--remote", "--json", "--command", sql];
+      const args = ["--no-install", "wrangler", "d1", "execute", "maneki-dev", "--env", "dev", "--remote", "--json", "--command", sql];
       const out = execFileSync("npx", args, { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
       return JSON.parse(out)[0];
     },

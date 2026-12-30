@@ -11,7 +11,7 @@ use crate::hub::Hub;
 use crate::routines;
 use crate::store::{BotConfig, EntryKind, Lane, Store};
 use anyhow::{Context as _, Result, bail, ensure};
-use codync_network::Access;
+use maneki_network::Access;
 use serde_json::json;
 use std::sync::Arc;
 

@@ -5,7 +5,7 @@ import { accountState, sessionToken } from './account'
 import { accountConfig, appHeader } from './config'
 import { deviceKey, dropDeviceKey } from './device-key'
 
-/** One `/v1` request as the signed-in user; `signed` adds this browser's `Codync-Sig`. */
+/** One `/v1` request as the signed-in user; `signed` adds this browser's `Maneki-Sig`. */
 export async function cloudRequest(method: string, path: string, body?: unknown, signed = false): Promise<CloudResult> {
   const user = accountState().user
   try {
@@ -24,7 +24,7 @@ export async function openRelay(userId: string, computerId: string, query = ''):
   const url = new URL(`v1/relay/device/${computerId}?v=1${query}`, `${accountConfig.cloudURL}/`)
   const sig = await signatureHeader(await deviceKey(userId), 'GET', url)
   url.protocol = url.protocol === 'http:' ? 'ws:' : 'wss:'
-  return new WebSocket(url, ['codync.v1', `codync-sig.${b64url(utf8(sig))}`, `codync-app.${b64url(utf8(appHeader))}`])
+  return new WebSocket(url, ['codync.v1', `maneki-sig.${b64url(utf8(sig))}`, `maneki-app.${b64url(utf8(appHeader))}`])
 }
 
 /** Takes this browser out of the account before it signs out: its access ends at every computer, and its key is dropped. */

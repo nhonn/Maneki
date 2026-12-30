@@ -23,7 +23,7 @@ pub enum SideEnd<'a> {
 pub enum SideUnavailable {
     /// This computer can't run the sandbox (Windows, an old Linux kernel, turned off).
     NoSandbox,
-    /// The agent runs its tools outside its own process (`codync_agent::footprint::sandbox_gap`).
+    /// The agent runs its tools outside its own process (`maneki_agent::footprint::sandbox_gap`).
     Agent,
     /// The bot's folder is one the sandbox leaves writable: inside a temporary folder or the agent's own.
     Folder,

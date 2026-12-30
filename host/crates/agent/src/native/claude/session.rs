@@ -683,7 +683,7 @@ fn usage(usage: &Value) -> Option<Value> {
     );
     let mut acp = json!({"inputTokens": input, "cachedReadTokens": read, "cachedWriteTokens": write,
         "outputTokens": output, "totalTokens": input + read + write + output});
-    // What it wrote, by TTL: the host's exact cache life (`codync_mem::cache_ttl`). ACP's `Usage` has no field for it.
+    // What it wrote, by TTL: the host's exact cache life (`maneki_mem::cache_ttl`). ACP's `Usage` has no field for it.
     let by_ttl = &usage["cache_creation"];
     if by_ttl.is_object() {
         let bucket = |key: &str| by_ttl[key].as_u64().unwrap_or(0);

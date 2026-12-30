@@ -32,7 +32,7 @@ public struct Pairing: Hashable, Sendable {
         self = p
     }
 
-    /// A short code `codync-host pair` prints (`QRTX-4821`: 4 letters, an optional dash or space, 4 digits) as the
+    /// A short code `maneki-host pair` prints (`QRTX-4821`: 4 letters, an optional dash or space, 4 digits) as the
     /// cloud takes it, or nil for anything else. The cloud resolves it to the pairing link.
     public static func shortCode(_ text: String) -> String? {
         guard let match = text.trimmingCharacters(in: .whitespacesAndNewlines).wholeMatch(of: /([A-Za-z]{4})[- ]?([0-9]{4})/) else { return nil }

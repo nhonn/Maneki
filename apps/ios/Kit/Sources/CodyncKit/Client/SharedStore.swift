@@ -112,7 +112,7 @@ public enum SharedStore {
         public func draftFilesFolder(_ computer: ComputerID) -> URL {
             Self.draftFilesRoot.appending(path: id).appending(path: computer)
         }
-        fileprivate static var draftFilesRoot: URL { URL.cachesDirectory.appending(path: "codync-draft-files") }
+        fileprivate static var draftFilesRoot: URL { URL.cachesDirectory.appending(path: "maneki-draft-files") }
 
         /// A forgotten computer's draft files, references and copies.
         public func eraseDraftFiles(_ computer: ComputerID) {
@@ -179,11 +179,11 @@ public enum SharedStore {
             try? FileManager.default.removeItem(at: Self.draftFilesRoot.appending(path: id))
         }
 
-        /// Mirror caches (`BotStore.saveCache`), `codync-mirror-<app>-<id>-<computer>.json`: context `id`'s, or every one.
+        /// Mirror caches (`BotStore.saveCache`), `maneki-mirror-<app>-<id>-<computer>.json`: context `id`'s, or every one.
         fileprivate static func mirrorCaches(id: String?) -> [URL] {
             let caches = URL.cachesDirectory
             return ((try? FileManager.default.contentsOfDirectory(atPath: caches.path())) ?? [])
-                .filter { name in name.hasPrefix("codync-mirror-") && id.map { name.contains("-\($0)-") } ?? true }
+                .filter { name in name.hasPrefix("maneki-mirror-") && id.map { name.contains("-\($0)-") } ?? true }
                 .map { caches.appending(path: $0) }
         }
     }

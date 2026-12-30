@@ -72,7 +72,7 @@ pub async fn wait(hub: &Arc<Hub>, me: &Caller<'_>, args: &Value) -> Result<Value
             let mut out = json!({"status": target.status, "activity": activity, "needsYou": needs, "cursor": cursor,
                 "timedOut": timed_out && !changed && !(since.is_none() && settled)});
             if target.status.ended() {
-                out["result"] = target.result.map(|r| codync_agent::acp::truncate(&r, 4000)).into();
+                out["result"] = target.result.map(|r| maneki_agent::acp::truncate(&r, 4000)).into();
             }
             if out["timedOut"] == true {
                 out["next"] = "Still going: call thread_wait again without a cursor to wait for its end.".into();

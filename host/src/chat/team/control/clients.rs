@@ -312,7 +312,7 @@ pub fn allowed_folder(folder: &str) -> Result<String> {
 
 /// What a coding agent runs to reach this computer as the app: its token in the environment, never in its arguments.
 pub fn command(token: &str) -> String {
-    format!("CODYNC_MCP_TOKEN={token} codync-host mcp network")
+    format!("CODYNC_MCP_TOKEN={token} maneki-host mcp network")
 }
 
 /// `mcpClientCreate`: a new app, and its token, which is shown this once and never kept. What the grant leaves out
@@ -414,7 +414,7 @@ fn by_token(store: &Store, token: &str) -> Result<Client> {
     })
 }
 
-/// Who a call over `codync-host mcp network` is: the app its token names, else the session at `address` on this
+/// Who a call over `maneki-host mcp network` is: the app its token names, else the session at `address` on this
 /// computer (`session:<address>` to the rules).
 pub fn local(store: &Store, token: Option<&str>, address: &str) -> Result<Principal> {
     let rows = rules::load(store);
@@ -445,6 +445,6 @@ pub fn cloud_with(client: &str, rows: Vec<Row>) -> Principal {
     // A digest of the whole client id: two ids alike in their first 200 characters stay apart, and no app's uuid can
     // ever equal it.
     p.id = format!("{CLOUD}:{}", hash(client));
-    p.via = Some(codync_agent::acp::truncate(client, 200));
+    p.via = Some(maneki_agent::acp::truncate(client, 200));
     p
 }

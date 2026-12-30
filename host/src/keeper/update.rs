@@ -14,7 +14,7 @@ pub async fn install(version: &str) -> Result<()> {
     ensure!(wanted > current, "the keeper already runs {current}");
     let target = std::env::current_exe()?;
     let dir = target.parent().context("the keeper's binary has no folder")?.to_owned();
-    let probe = dir.join(format!(".codync-keeper-probe-{}", uuid::Uuid::new_v4()));
+    let probe = dir.join(format!(".maneki-keeper-probe-{}", uuid::Uuid::new_v4()));
     let writable = tokio::task::spawn_blocking(move || {
         let made = std::fs::OpenOptions::new().write(true).create_new(true).open(&probe).is_ok();
         let _ = std::fs::remove_file(&probe);
@@ -25,7 +25,7 @@ pub async fn install(version: &str) -> Result<()> {
     let release = release::tagged(&wanted).await?;
     let bytes = release::archive(&release).await?;
     tokio::task::spawn_blocking(move || {
-        let stage = dir.join(format!(".codync-host-update-{}", uuid::Uuid::new_v4()));
+        let stage = dir.join(format!(".maneki-host-update-{}", uuid::Uuid::new_v4()));
         let installed = release::extract(&bytes, &release.platform, &stage)
             .and_then(|()| std::fs::rename(&stage, &target).context("replacing the keeper's binary"));
         if installed.is_err() {

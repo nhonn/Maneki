@@ -42,7 +42,7 @@ fn require_self_updating(executable: &Path) -> Result<()> {
     install::require_standalone(executable)?;
     ensure!(
         service::installed(),
-        "background updates require an installed host service; run `codync-host update` in a terminal"
+        "background updates require an installed host service; run `maneki-host update` in a terminal"
     );
     service::require_executable(executable)
 }
@@ -195,7 +195,7 @@ pub enum Trigger {
     Cloud,
     /// A paired device's `installHostUpdate`.
     Device,
-    /// `codync-host update` at a terminal.
+    /// `maneki-host update` at a terminal.
     #[default]
     Cli,
 }
@@ -316,7 +316,7 @@ pub fn set_automatic(enabled: bool) -> Result<Value> {
     if enabled {
         require_updates()?;
         install::require_standalone(&executable)?;
-        ensure!(service::installed(), "Install the background service first: run `codync-host install`.");
+        ensure!(service::installed(), "Install the background service first: run `maneki-host install`.");
         service::require_executable(&executable)?;
     }
     write("update-config.json", &Config { automatic: enabled })?;
@@ -495,7 +495,7 @@ fn job_command(executable: &Path, args: &[String], releases: &str) -> std::proce
     if cfg!(target_os = "linux") {
         command = std::process::Command::new("systemd-run");
         command
-            .args(["--user", "--collect", "--unit=codync-host-update", "--property=Type=exec"])
+            .args(["--user", "--collect", "--unit=maneki-host-update", "--property=Type=exec"])
             .args(env.iter().map(|e| format!("--setenv={e}")))
             .arg("--")
             .arg(executable)

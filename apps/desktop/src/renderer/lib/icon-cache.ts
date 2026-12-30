@@ -3,7 +3,7 @@ import type { CustomIcons } from '@shared/custom-icons'
 /** Images stay out of localStorage's small quota and the transcript cache. One entry per computer/account. */
 async function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('codync-icons-v1', 1)
+    const request = indexedDB.open('maneki-icons-v1', 1)
     request.onupgradeneeded = () => request.result.createObjectStore('icons')
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)

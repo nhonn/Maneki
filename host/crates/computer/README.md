@@ -1,4 +1,4 @@
-# codync-computer
+# maneki-computer
 
 Operating the computer a program runs on, with no policy in it: who may do it, when, and what may be typed where are
 the caller's decisions (in Codync, `host/src/screen/`).

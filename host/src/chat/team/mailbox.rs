@@ -1,4 +1,4 @@
-//! The pull tier: a coding agent's session on this computer (`codync-host mcp network`) reads its
+//! The pull tier: a coding agent's session on this computer (`maneki-host mcp network`) reads its
 //! mail itself. `whoami` and `set_name` are its address, `check_inbox` its letters, and every
 //! tool result says its address and how many letters wait (a count, never their text). `hook`
 //! tells it the same count sooner: at its next step from its agent's hook (the turn tier), or as
@@ -10,14 +10,14 @@ use crate::network::sessions::inbox::{Only, Read, Taken};
 use crate::network::sessions::{Mail, Session, Tier, Wake};
 use crate::prompt::{Element, Nonce, Tag};
 use anyhow::{Result, anyhow, bail};
-use codync_network::AgentKind;
+use maneki_network::AgentKind;
 use serde_json::{Value, json};
 use std::fmt::Write;
 use std::time::Duration;
 
 /// The longest `check_inbox` waits; the MCP server allows it a little more (`mcp::call`).
 pub const WAIT_MAX_SECS: u64 = 50;
-/// The tool `codync-host mcp network` acknowledges a read with once it wrote its result; no agent lists it.
+/// The tool `maneki-host mcp network` acknowledges a read with once it wrote its result; no agent lists it.
 pub const ACK_TOOL: &str = "ack_inbox";
 
 /// How a mailbox is read: by a session here, or by a cloud assistant through Codync's cloud.
@@ -246,7 +246,7 @@ impl Default for HookAsk<'_> {
 
 /// `networkHook`: what `kind`'s session `id` is told — that letters wait, until it confirms it told
 /// them — as the text its agent reads; nothing for a session its MCP server never registered.
-/// Asked by its agent's hook (`codync-host network hook`, the turn tier) or by its own MCP server
+/// Asked by its agent's hook (`maneki-host network hook`, the turn tier) or by its own MCP server
 /// (`mcp::push`, the push tier, which waits and is held to the computer's wake limit when on).
 pub(crate) async fn hook(hub: &Hub, kind: AgentKind, id: &str, ask: HookAsk<'_>) -> Result<Value> {
     let key = crate::network::sessions::session_key(kind, id);

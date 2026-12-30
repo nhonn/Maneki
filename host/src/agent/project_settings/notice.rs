@@ -9,7 +9,7 @@ use crate::analytics::{self, Event};
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::{Context as _, Result};
-use codync_agent::events::HookFailure;
+use maneki_agent::events::HookFailure;
 use serde::Serialize;
 use serde_json::{Map, json};
 use std::path::Path;
@@ -19,7 +19,7 @@ use std::path::Path;
 pub fn mcp_failed(hub: &Hub, bot: &str, name: &str, stage: Stage, error: &str) -> Result<()> {
     let cfg = hub.store.bot(bot)?.filter(|row| !row.deleted).map(|row| row.config).context("unknown bot")?;
     let project = linked(&cfg).context("the bot doesn't use project settings")?.to_owned();
-    let error = codync_agent::acp::truncate(error, 600);
+    let error = maneki_agent::acp::truncate(error, 600);
     let text = format!("The project's MCP server {name} (.mcp.json in {project}) didn't start: {error}");
     if server_notice::tell(hub, bot, Server::Project, name, &text) {
         analytics::capture(hub, Event::ProjectMcpFailed, Map::from_iter([("stage".to_owned(), json!(stage))]));

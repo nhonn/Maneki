@@ -1,5 +1,5 @@
 {
-  "name": "codync-private-relay",
+  "name": "maneki-private-relay",
   "version": "0.1.0",
   "description": "Single-process Codync relay for one person's computers. A subset of the cloud WebSocket protocol.",
   "private": true,

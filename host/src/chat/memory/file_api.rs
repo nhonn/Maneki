@@ -5,7 +5,7 @@ use super::files;
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::{Result, anyhow};
-use codync_mem::files::{self as mf, MAIN};
+use maneki_mem::files::{self as mf, MAIN};
 use serde_json::{Value, json};
 
 /// Versions the detail view lists.

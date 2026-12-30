@@ -15,8 +15,8 @@ export interface Artifact {
   entryId?: string
 }
 
-/** The desktop app loads each artifact from `codync-artifact://<id>/` (`main/artifacts.ts`), an origin of its own. */
-export const ARTIFACT_SCHEME = 'codync-artifact'
+/** The desktop app loads each artifact from `maneki-artifact://<id>/` (`main/artifacts.ts`), an origin of its own. */
+export const ARTIFACT_SCHEME = 'maneki-artifact'
 
 /** An artifact's address in its viewer. `covered`: how much of the page's end the message box covers as it loads. */
 export const artifactViewerURL = (id: string, version: number, covered: number) => `${ARTIFACT_SCHEME}://${id}/?v=${version}&covered=${covered}`

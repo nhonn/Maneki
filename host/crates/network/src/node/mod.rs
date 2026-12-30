@@ -152,7 +152,7 @@ impl Node {
             conns: Mutex::default(),
             dialing: Mutex::default(),
             lanes: Mutex::default(),
-            reply_command: Mutex::new("codync-network".into()),
+            reply_command: Mutex::new("maneki-network".into()),
             network_name: Mutex::default(),
             calls: Mutex::default(),
             running: Mutex::default(),
@@ -384,7 +384,7 @@ impl Node {
         *locked(&self.inner.network_name) = name;
     }
 
-    /// The command agents the network knocks on run to reply (default `codync-network`).
+    /// The command agents the network knocks on run to reply (default `maneki-network`).
     pub fn set_reply_command(&self, command: impl Into<String>) {
         *locked(&self.inner.reply_command) = command.into();
     }

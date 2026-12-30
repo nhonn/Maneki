@@ -47,7 +47,7 @@ pub struct Setup {
     pub step: Step,
     /// The terminal to attach to (`/term/<id>`).
     pub term: String,
-    /// What it runs, for the user to read: `npm install -g <package>`, the vendor's script, `codync-host node`.
+    /// What it runs, for the user to read: `npm install -g <package>`, the vendor's script, `maneki-host node`.
     pub command: String,
     pub state: SetupState,
     /// The exit code once it ended.
@@ -175,15 +175,15 @@ pub fn start(hub: &Arc<Hub>) {
 }
 
 /// `banner` (the command line as run) without the path to Codync's own executable, which says nothing to the user:
-/// `'/Applications/Codync.app/…/codync-host' npm install -g x` reads `npm install -g x`.
+/// `'/Applications/Codync.app/…/maneki-host' npm install -g x` reads `npm install -g x`.
 pub(super) fn shown_command(banner: &str) -> String {
     // Quoted as `shell::quote` does: '…' on Unix, "…" on Windows, bare when it needs none.
     let quoted = |q: char| banner.strip_prefix(q).and_then(|rest| rest.split_once(q));
     let own = quoted('\'').or_else(|| quoted('"')).or_else(|| banner.split_once(' '));
     match own {
-        Some((exe, rest)) if exe.ends_with("codync-host") || exe.ends_with("codync-host.exe") => {
+        Some((exe, rest)) if exe.ends_with("maneki-host") || exe.ends_with("maneki-host.exe") => {
             let rest = rest.trim_start();
-            if rest == "node" { "codync-host node".to_owned() } else { rest.to_owned() }
+            if rest == "node" { "maneki-host node".to_owned() } else { rest.to_owned() }
         }
         _ => banner.to_owned(),
     }

@@ -38,7 +38,7 @@ pub enum RelayKind {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Address {
     pub url: String,
-    /// The private relay's registration token, sent only when enrolling (`Codync-Relay-Token`).
+    /// The private relay's registration token, sent only when enrolling (`Maneki-Relay-Token`).
     pub token: Option<String>,
     pub kind: RelayKind,
 }

@@ -13,8 +13,8 @@ const STATES: [(&str, State); 4] =
     [(" - ✔ ", State::Connected), (" - ! ", State::NeedsAuth), (" - ✘ ", State::Failed), (" - - ", State::Unchecked)];
 
 pub(super) async fn read(env: Vec<(String, String)>) -> Result<Vec<Server>, (Failure, anyhow::Error)> {
-    let harness = codync_agent::backends::harness("claude").expect("Claude Code is a known agent");
-    let Some(out) = codync_agent::backends::run_cli_within(harness, "mcp list", &env, TIMEOUT).await else {
+    let harness = maneki_agent::backends::harness("claude").expect("Claude Code is a known agent");
+    let Some(out) = maneki_agent::backends::run_cli_within(harness, "mcp list", &env, TIMEOUT).await else {
         return Err((Failure::Unavailable, anyhow!("`claude mcp list` didn't run")));
     };
     if !out.status.success() {

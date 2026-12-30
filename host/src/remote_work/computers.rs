@@ -6,8 +6,8 @@
 use super::grants::Sandbox;
 use crate::hub::Hub;
 use crate::network::calls::{Ask, Op};
-use codync_network::{CallError, Caller};
 use futures::future::join_all;
+use maneki_network::{CallError, Caller};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -52,7 +52,7 @@ impl Allowed {
     }
 }
 
-/// Whether a computer can run the sandbox around the commands it runs for bots (`codync_sandbox::Support`).
+/// Whether a computer can run the sandbox around the commands it runs for bots (`maneki_sandbox::Support`).
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum SandboxSupport {
@@ -64,11 +64,11 @@ pub enum SandboxSupport {
 }
 
 impl SandboxSupport {
-    pub fn of(support: &codync_sandbox::Support) -> Self {
+    pub fn of(support: &maneki_sandbox::Support) -> Self {
         match support {
-            codync_sandbox::Support::Full => Self::Full,
-            codync_sandbox::Support::Partial(_) => Self::Partial,
-            codync_sandbox::Support::Unsupported(_) => Self::Unsupported,
+            maneki_sandbox::Support::Full => Self::Full,
+            maneki_sandbox::Support::Partial(_) => Self::Partial,
+            maneki_sandbox::Support::Unsupported(_) => Self::Unsupported,
         }
     }
 }
@@ -169,7 +169,7 @@ pub fn any(hub: &Hub) -> bool {
 /// Every other computer in this computer's networks, as a row with nothing known yet.
 fn peers(hub: &Hub) -> Vec<Row> {
     let slots = hub.network.slots();
-    let all: Vec<(String, String, codync_network::Peer)> = slots
+    let all: Vec<(String, String, maneki_network::Peer)> = slots
         .iter()
         .flat_map(|s| s.node.directory().into_iter().filter(|p| !p.me).map(|p| (s.id.clone(), s.name.clone(), p)))
         .collect();

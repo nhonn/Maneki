@@ -180,7 +180,7 @@ async function answer(received: Request, env: Env, exec: ExecutionContext): Prom
     if (allowed) return allowed;
     const req = readBrowser(received, env);
     // An app below an emergency floor is told to update before anything else.
-    checkAppFloor(env, parseApp(req.headers.get("Codync-App")));
+    checkAppFloor(env, parseApp(req.headers.get("Maneki-App")));
     for (const [method, pattern, handler] of routes) {
       const m = pattern.exec(url.pathname);
       if (!m || req.method !== method) continue;

@@ -14,16 +14,16 @@ use crate::analytics::{Citations, CitedVia};
 use crate::hub::BotStatus;
 use crate::remote::push::{self, AlertKind, AlertSource, Words};
 use crate::store::{BotConfig, Entry, EntryKind, Lane};
-use codync_agent::acp::{ELICITATION, Incoming, Permission, Request};
-use codync_agent::events::{CompactionState, Event, ToolCall, Update};
-use codync_agent::native::codex::citations;
-use codync_agent::pi::ToolsMissing;
+use maneki_agent::acp::{ELICITATION, Incoming, Permission, Request};
+use maneki_agent::events::{CompactionState, Event, ToolCall, Update};
+use maneki_agent::native::codex::citations;
+use maneki_agent::pi::ToolsMissing;
 use serde_json::{Value, json};
 use std::time::{Duration, Instant};
 
 /// An approval card's data for the agent's `permission`, titled `title`, asked by an agent working in `cwd` and held to
 /// `held`: pending, with the agent's own options. [`approval_request::complete`] adds the rest of the request.
-pub(super) fn permission_card(permission: &Permission, title: &str, cwd: &str, held: codync_network::Access) -> Value {
+pub(super) fn permission_card(permission: &Permission, title: &str, cwd: &str, held: maneki_network::Access) -> Value {
     let tool = &permission.tool;
     let mut card = json!({
         "title": title,
@@ -145,19 +145,19 @@ impl Actor {
         match event {
             Event::Text { text, notice } => {
                 if let Some(error) =
-                    codync_agent::pi::turn_error_text(crate::agent::APP, &self.cfg.backend, notice.as_deref(), &text)
+                    maneki_agent::pi::turn_error_text(crate::agent::APP, &self.cfg.backend, notice.as_deref(), &text)
                 {
                     self.agent_error = Some(error.to_owned());
                     return;
                 }
                 if let Some(why) =
-                    codync_agent::pi::tools_missing(crate::agent::APP, &self.cfg.backend, notice.as_deref(), &text)
+                    maneki_agent::pi::tools_missing(crate::agent::APP, &self.cfg.backend, notice.as_deref(), &text)
                 {
                     self.tell_tools_missing(why);
                     return;
                 }
                 if let Some(limit) =
-                    codync_agent::acp::refusal::antigravity_limit_chunk(&self.cfg.backend, self.adapter_name(), &text)
+                    maneki_agent::acp::refusal::antigravity_limit_chunk(&self.cfg.backend, self.adapter_name(), &text)
                 {
                     self.flush_pending_limit_notice();
                     self.last_chunk_unrecognized_limit = false;
@@ -165,7 +165,7 @@ impl Actor {
                     return;
                 }
                 self.flush_pending_limit_notice();
-                self.last_chunk_unrecognized_limit = codync_agent::acp::refusal::antigravity_unrecognized_limit_chunk(
+                self.last_chunk_unrecognized_limit = maneki_agent::acp::refusal::antigravity_unrecognized_limit_chunk(
                     &self.cfg.backend,
                     self.adapter_name(),
                     &text,
@@ -795,7 +795,7 @@ const LATER: &str = "(a result of earlier background work: send it again once th
 
 /// A held turn's approval card never offers "Always allow" (which could persist beyond this turn) and records its
 /// ceiling for clients (`docs/plans/trust-domains.md`).
-fn hold_permission_card(data: &mut Value, held: codync_network::Access) {
+fn hold_permission_card(data: &mut Value, held: maneki_network::Access) {
     if let Some(options) = data["options"].as_array_mut() {
         options.retain(|o| o["kind"] != "allow_always");
     }

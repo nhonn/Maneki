@@ -74,7 +74,6 @@ pub(crate) use approval_request::card as approval_card;
 pub(crate) use cache_ttl::{KnownCache, known_cache};
 pub use cmd::{Cmd, Refresh};
 use cmd::{HostTurn, Queued};
-use codync_agent::mcp_names::Renamed;
 pub use commands::{
     NamedSkills, listed as agent_commands, listed_skills as agent_skills, opens_with_unlisted_skill,
     remark_saved as remark_agent_skills,
@@ -88,6 +87,7 @@ use inflight::Inflight;
 pub(crate) use inflight::{forget_running_turn, resumable};
 pub(crate) use kept_cards::expire_kept_cards;
 pub(crate) use launch::{Background, launch_commands, resolve_candidate, start_agent, start_first, system_prompt};
+use maneki_agent::mcp_names::Renamed;
 pub(crate) use modes::{
     Pick, add_turbo_flag, antigravity_cli_usable, configured_mode, mode_request, pick, running_mode, turbo_launched,
 };
@@ -103,8 +103,8 @@ use crate::chat::memory;
 use crate::hub::{BotStatus, Hub};
 use crate::store::{BotConfig, Entry, EntryKind, Lane};
 use anyhow::{Result, anyhow};
-use codync_agent::acp::{self, Acp, Capabilities, Incoming, Request};
-use codync_agent::config::FastModeSupport;
+use maneki_agent::acp::{self, Acp, Capabilities, Incoming, Request};
+use maneki_agent::config::FastModeSupport;
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -274,7 +274,7 @@ pub(crate) enum Instructions {
 
 /// Which adapter answered `initialize`, where Codync treats it apart from the others (Codex's `/compact` keep-list is
 /// in `CODEX_CONFIG`).
-pub(crate) use codync_agent::acp::Adapter;
+pub(crate) use maneki_agent::acp::Adapter;
 
 /// Why the agent starts again before the next turn that finds no work of its own in the background.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -297,7 +297,7 @@ pub(crate) enum ServerWatch {
     Seen,
 }
 
-#[derive(codync_handoff_derive::Handoff)]
+#[derive(maneki_handoff_derive::Handoff)]
 pub(crate) struct Conn {
     #[handoff(
         live = "the agent's link: its shim holds the agent, and the actor row names the shim (`Kept::socket`, `Kept::ack`)"
@@ -351,7 +351,7 @@ pub(crate) struct Conn {
     current_model: HashMap<String, String>,
     /// Each live session's modes, as the agent last listed them, and the sessions already switched to the bot's.
     #[handoff(durable)]
-    modes: HashMap<String, codync_agent::modes::Modes>,
+    modes: HashMap<String, maneki_agent::modes::Modes>,
     #[handoff(durable)]
     mode_set: HashSet<String>,
     /// The agent reports compactions (`compaction_update`); until it does, a fall in usage stands in for them.
@@ -362,12 +362,12 @@ pub(crate) struct Conn {
     own_compaction: Option<Instant>,
     /// The pages its web searches found, which a message it sends cites by id.
     #[handoff(derived = "not handed over: a page found before it leaves its citation out, a later one is linked")]
-    sources: codync_agent::native::codex::citations::Sources,
+    sources: maneki_agent::native::codex::citations::Sources,
     /// Each session's context use and window size at its last `usage_update` that reported use (a stream's
     /// provisional zero is skipped, see `record_usage`).
     #[handoff(derived = "its next `usage_update`")]
     usage: HashMap<String, (u64, u64)>,
-    /// Codync's MCP servers each session knows by another name (`codync_agent::mcp_names`), as it was created or loaded with.
+    /// Codync's MCP servers each session knows by another name (`maneki_agent::mcp_names`), as it was created or loaded with.
     #[handoff(durable)]
     renamed: HashMap<String, Renamed>,
     /// The login profile the process runs on, which isn't removed meanwhile.
@@ -379,7 +379,7 @@ pub(crate) struct Conn {
     /// The locked paths its sandbox can't block writes to (Linux), put back after each turn and when it ends. Some
     /// exactly when the process started in the OS sandbox (empty where the kernel blocks them).
     #[handoff(live = "an agent with paths to put back is never handed over (`Tie::Sandbox`)")]
-    locks: Option<Arc<codync_sandbox::Snapshot>>,
+    locks: Option<Arc<maneki_sandbox::Snapshot>>,
     /// Its only way out, where its bot's network is limited (`sandbox::Proxy`).
     #[handoff(live = "an agent that goes out through this process is never handed over (`Tie::Network`)")]
     proxy: Option<crate::sandbox::Proxy>,
@@ -484,7 +484,7 @@ struct Allowed {
     end: String,
 }
 
-#[derive(codync_handoff_derive::Handoff)]
+#[derive(maneki_handoff_derive::Handoff)]
 struct Actor {
     #[handoff(derived = "this process's")]
     hub: Arc<Hub>,
@@ -664,7 +664,7 @@ struct Actor {
     allowed: HashMap<String, Allowed>,
     /// The running turn's first model call, from an agent that tells each.
     #[handoff(derived = "not handed over: without it, a turn taken over shows nothing of its cache")]
-    first_call: Option<codync_agent::events::ModelCall>,
+    first_call: Option<maneki_agent::events::ModelCall>,
     /// The subagents whose start or end the agent said this turn, by their own id (`subagents`).
     #[handoff(
         derived = "not handed over: a call's entry names its subagent, so an end heard after the restart ends it"
@@ -758,18 +758,18 @@ struct Actor {
     /// Last stderr lines of an agent process that just exited.
     #[handoff(derived = "read as an agent exits, which ends what a host could hand over")]
     exit_tail: Option<String>,
-    /// The error the agent said its turn ended in while answering it as a success (pi, `codync_agent::pi::turn_result`).
+    /// The error the agent said its turn ended in while answering it as a success (pi, `maneki_agent::pi::turn_result`).
     #[handoff(derived = "set and read as a prompt is answered, which ends the turn before a hand-over")]
     agent_error: Option<String>,
     /// Why pi runs without Codync's tools, as the chat was last told (`tools_missing`).
     #[handoff(derived = "told again at most once after a take-over")]
-    tools_missing: Option<codync_agent::pi::ToolsMissing>,
+    tools_missing: Option<maneki_agent::pi::ToolsMissing>,
     /// The opening of the text the agent streamed this turn (`updates::AGENT_TEXT_KEPT`), so a refusal that opens
     /// with a limit notice can be told from a real one.
     #[handoff(durable)]
     agent_text: String,
     /// An Antigravity `"\n⚠ <limit>\n"` chunk held until the turn ends: flushed as ordinary text if more content
-    /// arrives, or turned into a limit [`RpcError`](codync_agent::acp::RpcError) when `end_turn` follows immediately.
+    /// arrives, or turned into a limit [`RpcError`](maneki_agent::acp::RpcError) when `end_turn` follows immediately.
     #[handoff(durable)]
     pending_limit_notice: Option<acp::refusal::LimitNotice>,
     /// The latest content chunk was an unrecognized Antigravity `"\n⚠ <quota/limit>\n"` notice; cleared by any
@@ -877,7 +877,7 @@ impl Actor {
         self.end_turn_mentions_limit =
             done.as_ref().is_ok_and(|r| r["stopReason"] == "end_turn") && unrecognized_end_turn;
         let done = background_tasks::joined_end(done, self.joined_failure.take());
-        let done = codync_agent::pi::turn_result(done, self.agent_error.take());
+        let done = maneki_agent::pi::turn_result(done, self.agent_error.take());
         let done = done.map_err(|e| acp::provider_auth::prompt_error(e, &self.cfg.backend, self.session_model()));
         if let Err(error) = &done
             && (self.fall_back(error, done_tx).await || self.retry_refused_as_busy(error, done_tx).await)

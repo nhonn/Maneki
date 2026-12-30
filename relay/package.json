@@ -1,5 +1,5 @@
 {
-  "name": "codync-relay",
+  "name": "maneki-relay",
   "version": "1.0.0",
   "description": "Codync APNs push relay (Cloudflare Worker)",
   "main": "src/index.ts",

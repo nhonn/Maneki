@@ -72,7 +72,7 @@ public struct DeviceIdentity: Sendable {
 
     func sign(_ data: Data) throws -> Data { try signing.signature(for: data) }
 
-    /// The `Codync-Sig` header value (§5).
+    /// The `Maneki-Sig` header value (§5).
     public func signatureHeader(method: String, authority: String, pathAndQuery: String, body: Data) throws -> String {
         try signatureHeader(method: method, authority: authority, pathAndQuery: pathAndQuery, body: body,
                             ts: Int64(Date.now.timeIntervalSince1970 * 1000), nonce: Data.random(16).base64URL)

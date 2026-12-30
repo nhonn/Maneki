@@ -125,9 +125,9 @@ export interface TraySummary {
     subtitle: string
     error: string | null
   } | null
-  /** This computer's networks (codync-network), lines already translated; null on hosts without them. */
+  /** This computer's networks (maneki-network), lines already translated; null on hosts without them. */
   networks: { title: string; computers: { label: string; dot: TrayImage | null }[] }[] | null
-  /** The Network row's codync-network mark (SF Symbols has none), drawn on every platform; a template image on macOS. */
+  /** The Network row's maneki-network mark (SF Symbols has none), drawn on every platform; a template image on macOS. */
   networkIcon: TrayImage | null
   /** Windows and Linux: the actions' symbols drawn by the renderer (macOS menus draw SF Symbols); null on macOS. */
   symbols: Partial<Record<TraySymbol, TrayImage>> | null
@@ -336,7 +336,7 @@ export interface CodyncBridge {
   }
   /** Artifacts shown in a frame of their own (`main/artifacts.ts`). */
   artifacts: {
-    /** Makes `codync-artifact://<id>` serve this HTML. */
+    /** Makes `maneki-artifact://<id>` serve this HTML. */
     show(id: string, html: Uint8Array): Promise<void>
     openInBrowser(id: string, html: Uint8Array): Promise<void>
   }

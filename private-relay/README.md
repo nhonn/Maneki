@@ -15,18 +15,18 @@ Node.js 22.13 or newer (built-in `node:sqlite` and `--experimental-strip-types`)
 ```bash
 cd private-relay
 npm ci
-export CODYNC_PRIVATE_RELAY_DATA=/var/lib/codync-private-relay
+export CODYNC_PRIVATE_RELAY_DATA=/var/lib/maneki-private-relay
 export CODYNC_PRIVATE_RELAY_TOKEN='a-long-random-secret'
 export CODYNC_PRIVATE_RELAY_PUBLIC_URL=https://relay.example.com
 export PORT=8788
 npm start
 ```
 
-`CODYNC_PRIVATE_RELAY_PUBLIC_URL` is the address computers put in their Relay address (`https://relay.example.com`, or `https://relay.example.com:8443`). Every `Codync-Sig` must be signed for it, so a signature made for another relay is refused here. The request's `Host` header is not used. Unset, only the loopback address itself verifies (`http://127.0.0.1:8788`), which suits a relay on the same machine and refuses everything that arrives through a proxy.
+`CODYNC_PRIVATE_RELAY_PUBLIC_URL` is the address computers put in their Relay address (`https://relay.example.com`, or `https://relay.example.com:8443`). Every `Maneki-Sig` must be signed for it, so a signature made for another relay is refused here. The request's `Host` header is not used. Unset, only the loopback address itself verifies (`http://127.0.0.1:8788`), which suits a relay on the same machine and refuses everything that arrives through a proxy.
 
 `CODYNC_PRIVATE_RELAY_TOKEN` is required: 16 to 256 visible ASCII characters (no spaces). A computer this relay does not already know can register only by presenting that token. Without it, anyone who can reach the relay could create a computer and hold a room. The process refuses to start without such a token. At most 32 computers are stored. One that is already registered can refresh its row and reconnect with its own key, without the token.
 
-The database is `$CODYNC_PRIVATE_RELAY_DATA/relay.sqlite` (mode `0600` on Unix). When `CODYNC_PRIVATE_RELAY_DATA` is unset it uses `/var/lib/codync-private-relay`.
+The database is `$CODYNC_PRIVATE_RELAY_DATA/relay.sqlite` (mode `0600` on Unix). When `CODYNC_PRIVATE_RELAY_DATA` is unset it uses `/var/lib/maneki-private-relay`.
 
 `GET /health` returns `{"ok":true}`.
 
@@ -41,13 +41,13 @@ After=network-online.target
 
 [Service]
 Type=simple
-User=codync-relay
-Group=codync-relay
+User=maneki-relay
+Group=maneki-relay
 Environment=PORT=8788
-Environment=CODYNC_PRIVATE_RELAY_DATA=/var/lib/codync-private-relay
+Environment=CODYNC_PRIVATE_RELAY_DATA=/var/lib/maneki-private-relay
 Environment=CODYNC_PRIVATE_RELAY_TOKEN=a-long-random-secret
 Environment=CODYNC_PRIVATE_RELAY_PUBLIC_URL=https://relay.example.com
-ExecStart=/usr/bin/node --experimental-strip-types /opt/codync-private-relay/src/index.ts
+ExecStart=/usr/bin/node --experimental-strip-types /opt/maneki-private-relay/src/index.ts
 Restart=always
 RestartSec=2
 NoNewPrivileges=true
@@ -57,7 +57,7 @@ PrivateTmp=true
 WantedBy=multi-user.target
 ```
 
-Create `/var/lib/codync-private-relay` owned by that user (`0700`) before starting.
+Create `/var/lib/maneki-private-relay` owned by that user (`0700`) before starting.
 
 ## Nginx
 
@@ -92,10 +92,10 @@ Open TCP 443 to the internet. Leave 8788 on loopback.
 
 ## Point a computer at it
 
-On the computer (not on the VPS), in Codync's Computers settings, turn on Reach from anywhere (choose Use your own relay if Codync asks you to add the computer to your account), set Relay address to `https://relay.example.com`, and paste the same value as `CODYNC_PRIVATE_RELAY_TOKEN` into Relay token. The token stays on that computer: it is sent only in the `Codync-Relay-Token` header when the computer enrolls, never in a URL, and phones never see it. Or:
+On the computer (not on the VPS), in Codync's Computers settings, turn on Reach from anywhere (choose Use your own relay if Codync asks you to add the computer to your account), set Relay address to `https://relay.example.com`, and paste the same value as `CODYNC_PRIVATE_RELAY_TOKEN` into Relay token. The token stays on that computer: it is sent only in the `Maneki-Relay-Token` header when the computer enrolls, never in a URL, and phones never see it. Or:
 
 ```bash
-codync-host cloud --url https://relay.example.com --token
+maneki-host cloud --url https://relay.example.com --token
 ```
 
 `--token` reads the token without echo (or one line from stdin when piped), so it does not land in shell history. `--clear-url` forgets the saved address and the token, and uses this build's Codync cloud again. Clearing the Relay address field does the same, and moving to another address drops the old token. Each computer keeps its own `identity.json`. Do not copy that file to a second machine; register the second machine on its own, with the token. Both can use this same relay. They are separate rooms.
@@ -109,11 +109,11 @@ Phones learn the address from the pairing code and from the next `hello`. They d
 The relay keeps each computer in `relay.sqlite`. Changing `CODYNC_PRIVATE_RELAY_TOKEN` only stops new enrollments: computers already registered keep refreshing and connecting with their own keys. To take one out (a lost machine, or a leaked token used to fill the 32 places), use `sqlite3` on the relay, then restart it so a live connection drops:
 
 ```bash
-cd /var/lib/codync-private-relay
+cd /var/lib/maneki-private-relay
 sqlite3 relay.sqlite "SELECT id, name, platform, status, datetime(updated_at / 1000, 'unixepoch') FROM computers"
 # Keep it out: it can no longer register, connect, or be reached by its devices.
 sqlite3 relay.sqlite "UPDATE computers SET status = 'disabled' WHERE id = '<computerId>'"
 # Or forget it and free its place; it can enroll again only with the token.
 sqlite3 relay.sqlite "DELETE FROM computers WHERE id = '<computerId>'; DELETE FROM acl WHERE computer_id = '<computerId>'; DELETE FROM mailbox WHERE computer_id = '<computerId>'"
-sudo systemctl restart codync-private-relay
+sudo systemctl restart maneki-private-relay
 ```

@@ -198,7 +198,7 @@ pub enum Install {
     Script(&'static str),
     /// Vendor install scripts for Unix and for Windows (PowerShell).
     Scripts { unix: &'static str, windows: &'static str },
-    /// A global npm package, installed on the computer's Node or else Codync's (`codync-host npm`).
+    /// A global npm package, installed on the computer's Node or else Codync's (`maneki-host npm`).
     Npm(&'static str),
 }
 

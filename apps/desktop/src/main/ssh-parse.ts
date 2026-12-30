@@ -68,7 +68,7 @@ export function consistent(id: string, signKey: string) {
   return key.length === 32 && createHash('sha256').update(key).digest().subarray(0, 16).toString('base64url') === id
 }
 
-/** What `codync-host info --json` prints. */
+/** What `maneki-host info --json` prints. */
 interface RemoteInfo {
   name: string
   computerId: string
@@ -90,10 +90,10 @@ export function parseInfo(text: string): RemoteInfo | null {
 }
 
 /**
- * What a `codync-host info` run over SSH said, ssh's own failure (255) aside. `run` reports a hung ssh it killed, or
+ * What a `maneki-host info` run over SSH said, ssh's own failure (255) aside. `run` reports a hung ssh it killed, or
  * one that couldn't start, as -1: ssh's `ConnectTimeout` only covers the TCP connect, so a computer going to sleep or
  * off the network mid sign-in hangs there. That's an unreachable computer, never a missing host. A computer that had
- * codync-host when it connected before (`remembered`) never reads as one without it either: a host missing or silent
+ * maneki-host when it connected before (`remembered`) never reads as one without it either: a host missing or silent
  * there is on its way back (an update replaces it, the computer is still waking), so it's `hostMissing`, retried.
  */
 export type InfoReply = { kind: 'info'; info: RemoteInfo } | { kind: 'unreachable' } | { kind: 'hostMissing' } | { kind: 'notInstalled' } | { kind: 'noIdentity' }

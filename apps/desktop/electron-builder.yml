@@ -1,8 +1,8 @@
 # Packaging for macOS (DMG + zip for updates), Linux (AppImage, deb, tar.gz) and Windows (NSIS).
 # The dist scripts build the native pieces first (tools/native-*.mjs):
-#   build/native/codync-host        the host for this platform (macOS: universal)
-#   build/native/codync-host.exe    Windows: the host, and codync-hostw.exe that runs it at sign-in
-#   build/native/codync-speech      macOS on-device speech helper
+#   build/native/maneki-host        the host for this platform (macOS: universal)
+#   build/native/maneki-host.exe    Windows: the host, and maneki-hostw.exe that runs it at sign-in
+#   build/native/maneki-speech      macOS on-device speech helper
 #   build/native/CodyncScreen.app   macOS screen helper (Xcode `Screen` target, with cua-driver inside)
 #   build/native/cua-driver.exe     Windows: the computer-use driver and its UI Automation helper
 # What the system reads from the packages by itself, in every language: the Linux launcher's line comes from this parent,
@@ -43,7 +43,7 @@ mac:
     - target: zip
       arch: universal
   # The zip (update feed) takes this name; the DMG sets its own.
-  artifactName: codync-macos.${ext}
+  artifactName: maneki-macos.${ext}
   hardenedRuntime: true
   # The computer-use driver keeps its maker's Developer ID signature (packaging/cua-driver).
   signIgnore:
@@ -56,13 +56,13 @@ mac:
     # sound goes to Apple.
     NSSpeechRecognitionUsageDescription: What you say becomes text and is sent to your bot as a message.
     NSLocalNetworkUsageDescription: Connect to model servers and devices on your local network.
-  # The host ships inside the Mac app; Linux uses the installed codync-host (an AppImage's
+  # The host ships inside the Mac app; Linux uses the installed maneki-host (an AppImage's
   # mount path changes every launch, so a service can't point into it).
   extraResources:
-    - from: build/native/codync-host
-      to: codync-host
-    - from: build/native/codync-speech
-      to: codync-speech
+    - from: build/native/maneki-host
+      to: maneki-host
+    - from: build/native/maneki-speech
+      to: maneki-speech
   extraFiles:
     # Registered with SMAppService.agent when Remote screen is turned on.
     - from: build/native/CodyncScreen.app
@@ -71,7 +71,7 @@ mac:
       to: Library/LaunchAgents/com.pokai.Codync.screen.plist
   notarize: true
 dmg:
-  artifactName: codync-macos.dmg
+  artifactName: maneki-macos.dmg
   background: build/dmg-background.tiff
   window: { width: 660, height: 400 }
   iconSize: 128
@@ -86,7 +86,7 @@ linux:
   executableName: codync
   synopsis: Your coding agents as teammates
   target: [AppImage, deb, tar.gz]
-  artifactName: codync-linux-${arch}.${ext}
+  artifactName: maneki-linux-${arch}.${ext}
   desktop:
     entry:
       StartupWMClass: Codync
@@ -95,14 +95,14 @@ win:
   icon: resources/icon.png
   target:
     - target: nsis
-  artifactName: codync-windows-${arch}.${ext}
+  artifactName: maneki-windows-${arch}.${ext}
   # The host ships inside the app, as on macOS: a per-user install keeps its path stable for
   # the sign-in entry that starts it.
   extraResources:
-    - from: build/native/codync-host.exe
-      to: codync-host.exe
-    - from: build/native/codync-hostw.exe
-      to: codync-hostw.exe
+    - from: build/native/maneki-host.exe
+      to: maneki-host.exe
+    - from: build/native/maneki-hostw.exe
+      to: maneki-hostw.exe
     # The computer-use driver bots act through; the host starts it from beside itself.
     - from: build/native/cua-driver.exe
       to: cua-driver.exe

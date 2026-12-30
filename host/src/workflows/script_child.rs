@@ -143,7 +143,7 @@ fn finish_child(
     Ok(bytes)
 }
 
-/// Entry point for `codync-host workflow-script`. Caps memory, runs one replay, writes JSON.
+/// Entry point for `maneki-host workflow-script`. Caps memory, runs one replay, writes JSON.
 pub fn worker() -> Result<()> {
     cap_memory();
     let mut bytes = Vec::new();

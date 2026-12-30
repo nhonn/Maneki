@@ -5,7 +5,7 @@
 
 use super::{Slot, saved};
 use crate::hub::Hub;
-use codync_network::CloudMember;
+use maneki_network::CloudMember;
 
 /// The member with key `computer_id` in `network` (this computer's id for it), when it is a cloud computer.
 pub fn of(hub: &Hub, network: &str, computer_id: &str) -> Option<CloudMember> {

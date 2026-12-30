@@ -2,7 +2,7 @@
 //! `503` and `{"starting": true}`, so a client tells a host that is still starting from one that doesn't answer (#813: a
 //! computer with many bots took longer than the desktop app waited). Every other request waits for the API, so a call
 //! made across a restart is answered late, never refused. That can't be left to the callers: an agent an update left
-//! running still calls through the earlier version's `codync-host mcp`.
+//! running still calls through the earlier version's `maneki-host mcp`.
 //!
 //! Bringing a large database up to date can outlast the 30 s in which an updater of 2.64.3 or older wants the new host's
 //! version from `/health`, or it puts the old one back. So a host still at it [`HELD`] after it came up answers with it, and

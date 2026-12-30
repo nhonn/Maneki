@@ -123,13 +123,13 @@ fn told(issue: &Issue, node: &Value) -> String {
         let _ = write!(text, "\nLabels: {}", issue.labels.join(", "));
     }
     if let Some(description) = node["description"].as_str().filter(|d| !d.trim().is_empty()) {
-        let _ = write!(text, "\n\n{}", codync_agent::acp::truncate(description, MAX_DESCRIPTION));
+        let _ = write!(text, "\n\n{}", maneki_agent::acp::truncate(description, MAX_DESCRIPTION));
     }
     // Linear gives the newest first.
     for comment in node["comments"]["nodes"].as_array().map_or(&[][..], Vec::as_slice).iter().rev() {
         let Some(body) = comment["body"].as_str() else { continue };
         let by = comment["user"]["name"].as_str().unwrap_or("an integration");
-        let _ = write!(text, "\n\nComment by {by}:\n{}", codync_agent::acp::truncate(body, MAX_COMMENT));
+        let _ = write!(text, "\n\nComment by {by}:\n{}", maneki_agent::acp::truncate(body, MAX_COMMENT));
     }
     text
 }

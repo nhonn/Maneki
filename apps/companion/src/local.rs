@@ -7,11 +7,11 @@ use crate::ssh::{INSTALL_LIMIT, Info, install_output};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-const BINARY: &str = if DEV { "codync-dev-host" } else { "codync-host" };
+const BINARY: &str = if DEV { "maneki-dev-host" } else { "maneki-host" };
 const MAC_APP: &str = if DEV {
-    "/Applications/Codync Dev.app/Contents/Resources/codync-host"
+    "/Applications/Codync Dev.app/Contents/Resources/maneki-host"
 } else {
-    "/Applications/Codync.app/Contents/Resources/codync-host"
+    "/Applications/Codync.app/Contents/Resources/maneki-host"
 };
 
 /// `CODYNC_HOST_BIN`, one shipped beside this app, then where the installers put it.
@@ -19,7 +19,7 @@ fn binary() -> Option<PathBuf> {
     if let Some(chosen) = std::env::var_os("CODYNC_HOST_BIN") {
         return Some(chosen.into());
     }
-    let beside = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("codync-host")));
+    let beside = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("maneki-host")));
     let folders = ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin"];
     beside
         .into_iter()
@@ -49,13 +49,13 @@ pub fn look(cancel: &Cancel) -> Here {
     match serde_json::from_str::<Info>(&out.stdout) {
         Ok(info) if info.running => Here::Running(info),
         Ok(_) => Here::Stopped,
-        Err(_) => Here::Broken(format!("codync-host couldn't report its identity.\n{}", out.last_line())),
+        Err(_) => Here::Broken(format!("maneki-host couldn't report its identity.\n{}", out.last_line())),
     }
 }
 
 /// Starts the installed host's service.
 pub fn start(cancel: &Cancel) -> Result<(), String> {
-    let binary = binary().ok_or("codync-host isn't installed.")?;
+    let binary = binary().ok_or("maneki-host isn't installed.")?;
     let out = host_command(&binary, &["install"], cancel);
     if out.succeeded() { Ok(()) } else { Err(install_output(&out.stdout, &out.stderr)) }
 }

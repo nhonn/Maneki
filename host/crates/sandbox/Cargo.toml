@@ -1,6 +1,6 @@
 [package]
-name = "codync-sandbox"
-version = "0.2.2"
+name = "maneki-sandbox"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.91"
 description = "Run a process tree under an OS sandbox: macOS Seatbelt, Linux bubblewrap or Landlock, Windows MXC; writable roots, locked and hidden paths"
@@ -29,7 +29,7 @@ seccompiler = "0.5"
 mxc-sdk = "1.2.0"
 windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem", "Win32_System_RemoteDesktop"] }
 
-# Written out instead of inherited, so the crate also builds on its own (like codync-mem); the same as the host's.
+# Written out instead of inherited, so the crate also builds on its own (like maneki-mem); the same as the host's.
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 unused_qualifications = "warn"

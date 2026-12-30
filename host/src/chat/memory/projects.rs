@@ -4,7 +4,7 @@
 use std::path::Path;
 
 /// The cross-topic folders at the top of a layer, which no project's topic folder may be named; nor may it be named
-/// like a folder about the user (`codync_mem::files::about_you`), whose notes a bot's own layer refuses.
+/// like a folder about the user (`maneki_mem::files::about_you`), whose notes a bot's own layer refuses.
 const TOP_FOLDERS: &[&str] = &["feedback", "reference"];
 
 /// Each project with the slug of its topic folder (`<slug>/`, the folder its notes go in): the project folder's own
@@ -23,7 +23,7 @@ pub fn slugs(projects: &[String]) -> Vec<(&str, String)> {
         let mut slug = base.clone();
         for n in 2.. {
             if !TOP_FOLDERS.contains(&slug.as_str())
-                && !codync_mem::files::about_you(&slug)
+                && !maneki_mem::files::about_you(&slug)
                 && !slugs.iter().any(|(_, taken)| *taken == slug)
             {
                 break;

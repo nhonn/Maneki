@@ -9,7 +9,7 @@ import { randomId } from "../auth";
 import { machineFor } from "../cloud-machines";
 import { ApiError, body, host, notify, str, type Ctx } from "./common";
 
-/** As long as the invite inside works (`codync_network::INVITE_FOR`). */
+/** As long as the invite inside works (`maneki_network::INVITE_FOR`). */
 const INVITE_TTL_MS = 3_600_000;
 
 const NETWORK = /^[A-Za-z0-9_-]{1,128}$/;

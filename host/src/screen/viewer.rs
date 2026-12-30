@@ -5,7 +5,7 @@ use super::{EndedViewer, KV_ENABLED, Screen, ScreenError, Viewer, ViewerState};
 use crate::LockExt;
 use crate::hub::Hub;
 use anyhow::{Context, Result, bail};
-use codync_screen_protocol::{Answer, Close, CloseAll, IceServer};
+use maneki_screen_protocol::{Answer, Close, CloseAll, IceServer};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -176,7 +176,7 @@ impl Screen {
     pub(super) fn session_stats(
         &self,
         session: &str,
-        sample: &codync_screen_protocol::Sample,
+        sample: &maneki_screen_protocol::Sample,
     ) -> Option<(Profile, Profile)> {
         let mut sessions = self.sessions.locked();
         let viewer = sessions.get_mut(session)?;

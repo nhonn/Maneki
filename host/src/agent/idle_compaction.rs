@@ -5,15 +5,15 @@
 //! The agents' self-triggered idle compaction stays off in Codync's launch (Claude Code's in its session
 //! settings, OpenCode's for its process), so no session is compacted twice; what the user set for it in the agent's
 //! own config is the switch's value, and the apps show it as coming from their agent config. Which agents have one and
-//! how it's read and kept off are the agent crate's (`codync_agent::idle_compaction`).
+//! how it's read and kept off are the agent crate's (`maneki_agent::idle_compaction`).
 
 use crate::agent::bot::KnownCache;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
-use codync_agent::idle_compaction;
-use codync_mem::cache_ttl::{CacheTtl, Source};
-use codync_mem::compaction::{IdleCompaction, When};
-use codync_mem::prompt_caches::{Evidence, PromptCache};
+use maneki_agent::idle_compaction;
+use maneki_mem::cache_ttl::{CacheTtl, Source};
+use maneki_mem::compaction::{IdleCompaction, When};
+use maneki_mem::prompt_caches::{Evidence, PromptCache};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::ops::RangeInclusive;

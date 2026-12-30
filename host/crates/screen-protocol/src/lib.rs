@@ -1,4 +1,4 @@
-//! What `codync-host` and its screen helpers (Codync Screen on macOS, `codync-screen` on Linux) say on
+//! What `maneki-host` and its screen helpers (Codync Screen on macOS, `maneki-screen` on Linux) say on
 //! `~/.codync/screen.sock`: newline-delimited JSON-RPC 2.0, requests from the host, notifications from the helper.
 //!
 //! Both Rust sides use these types, so they can't disagree. The Swift helper can't link them: change a message

@@ -327,7 +327,7 @@ extension BotStore {
     /// Where this device keeps the bytes of a file it sent or showed.
     static func attachmentCache(_ id: String) -> URL? {
         guard let uuid = UUID(uuidString: id) else { return nil }
-        return URL.cachesDirectory.appending(path: "codync-attachments").appending(path: uuid.uuidString)
+        return URL.cachesDirectory.appending(path: "maneki-attachments").appending(path: uuid.uuidString)
     }
 
     private static func cacheAttachment(_ id: String, _ data: Data) {

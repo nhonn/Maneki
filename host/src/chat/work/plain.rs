@@ -130,7 +130,7 @@ pub(super) fn remember(store: &Store, setup: &Setup) {
 /// What the last thread without a bot started on, for the next one to start on; none when there was none, or its
 /// agent isn't installed or its login is signed out or gone now (the app's own default then).
 pub fn last(hub: &Hub) -> Result<Option<Setup>> {
-    last_on(hub, &codync_agent::backends::list())
+    last_on(hub, &maneki_agent::backends::list())
 }
 
 /// [`last`] with the computer's `agents` (`backends::list`).

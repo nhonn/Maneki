@@ -1,7 +1,7 @@
 // `npm run dev` in a linked worktree runs a sandbox beside the main checkout's Codync Dev: its own
-// host data (`~/.codync-dev-<name>`), port, app data and host process (tools/dev.mjs).
+// host data (`~/.maneki-dev-<name>`), port, app data and host process (tools/dev.mjs).
 
-export const SANDBOX_PREFIX = '.codync-dev-'
+export const SANDBOX_PREFIX = '.maneki-dev-'
 
 /** A worktree folder name made safe for a data folder and a window title. */
 export const sandboxName = (folder: string) => folder.replace(/[^A-Za-z0-9._-]+/g, '-')
@@ -49,7 +49,7 @@ export function orphanTestAccounts<T extends ClerkUser>(users: T[], sandboxNames
   return users.filter((user) => isTestAccount(user) && !user.emails.some((e) => owned.has(e.toLowerCase())) && isOurs(user, computer, now))
 }
 
-/** `Codync Dev (feat-x)` for `~/.codync-dev-feat-x`; any other host data folder shows by its name. */
+/** `Codync Dev (feat-x)` for `~/.maneki-dev-feat-x`; any other host data folder shows by its name. */
 export function sandboxLabel(name: string, home: string) {
   const folder = home.split(/[\\/]/).filter(Boolean).pop() ?? home
   return `${name} (${folder.startsWith(SANDBOX_PREFIX) ? folder.slice(SANDBOX_PREFIX.length) : folder})`

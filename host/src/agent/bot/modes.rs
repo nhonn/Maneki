@@ -1,4 +1,4 @@
-//! Keeps each live session in the bot's mode (`BotConfig::mode`, see `codync_agent::modes`): set once per session, and
+//! Keeps each live session in the bot's mode (`BotConfig::mode`, see `maneki_agent::modes`): set once per session, and
 //! again after the user picks another, a running turn's session at once (none: the mode the session opened in). The
 //! agent may leave it during the session (Plan, once the plan is approved; Auto, on a model without it), and that
 //! stands until the next session.
@@ -21,11 +21,11 @@ use crate::chat::team::Hold;
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::{Result, anyhow, bail};
-use codync_agent::acp;
-use codync_agent::backends::{Server, antigravity};
-use codync_agent::modes::{Ceiling, Mode, Modes, Switch, switch};
-use codync_agent::registry::Cmd;
-use codync_network::Access;
+use maneki_agent::acp;
+use maneki_agent::backends::{Server, antigravity};
+use maneki_agent::modes::{Ceiling, Mode, Modes, Switch, switch};
+use maneki_agent::registry::Cmd;
+use maneki_network::Access;
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -43,7 +43,7 @@ pub(crate) fn running_mode(hub: &Hub, on: &BotConfig) -> Option<String> {
 pub(crate) fn configured_mode(store: &crate::store::Store, on: &BotConfig) -> Option<String> {
     let wanted = on.mode.as_deref()?;
     let list = crate::agent::auth::kept_models(store, &on.backend, on.login_profile.as_deref()).unwrap_or_default();
-    codync_agent::modes::in_effect(&list["modes"], &on.backend, Some(wanted))
+    maneki_agent::modes::in_effect(&list["modes"], &on.backend, Some(wanted))
 }
 
 /// Whether the bot's own setup still permits a Turbo process. A ceiling set by the next queued turn is as much a
@@ -55,7 +55,7 @@ pub(super) fn turbo_process_allowed(cfg: &BotConfig, hub: &Hub) -> bool {
 /// [`turbo_process_allowed`], under ceiling `access`.
 fn turbo_allowed_under(cfg: &BotConfig, access: Access) -> bool {
     !cfg.plan
-        && codync_agent::turbo::is_mode(&cfg.backend, cfg.mode.as_deref())
+        && maneki_agent::turbo::is_mode(&cfg.backend, cfg.mode.as_deref())
         && cfg.command.as_deref().is_none_or(|command| command.trim().is_empty())
         && crate::chat::team::access_allows_automatic_approval(access)
 }
@@ -69,7 +69,7 @@ pub(crate) fn add_turbo_flag(cfg: &BotConfig, access: Access, server: Server, cm
         if !cmd.args.is_empty() {
             cmd.args.push(' ');
         }
-        cmd.args.push_str(codync_agent::turbo::SKIP_PERMISSIONS);
+        cmd.args.push_str(maneki_agent::turbo::SKIP_PERMISSIONS);
     }
     turbo
 }
@@ -124,7 +124,7 @@ pub(super) fn turbo_process_wanted(cfg: &BotConfig, hub: &Hub, current: bool) ->
 
 /// Whether a mode change crosses Turbo's launch boundary, which needs a new process but keeps the session.
 pub(super) fn crosses_turbo(before: &BotConfig, after: &BotConfig) -> bool {
-    let turbo = |cfg: &BotConfig| codync_agent::turbo::is_mode(&cfg.backend, cfg.mode.as_deref());
+    let turbo = |cfg: &BotConfig| maneki_agent::turbo::is_mode(&cfg.backend, cfg.mode.as_deref());
     turbo(before) != turbo(after)
 }
 
@@ -148,7 +148,7 @@ impl Actor {
                 crate::analytics::capture(&self.hub, crate::analytics::Event::CodexSessionOpened, properties);
             }
             if conn.turbo && turbo_process_allowed(&self.cfg, &self.hub) {
-                modes.current = Some(codync_agent::modes::BYPASS.into());
+                modes.current = Some(maneki_agent::modes::BYPASS.into());
             }
             conn.modes.insert(sid.to_owned(), modes);
             if listing == Listing::Session || self.turn_session.as_deref() == Some(sid) {
@@ -190,7 +190,7 @@ impl Actor {
         let access = self.hub.ceilings.access(&self.cfg.id);
         let switch = match pick(&self.cfg, access, conn.turbo, modes) {
             Pick::Turbo => {
-                self.note_current_mode(sid, Some(codync_agent::modes::BYPASS));
+                self.note_current_mode(sid, Some(maneki_agent::modes::BYPASS));
                 self.mode_synced(sid);
                 return Ok(());
             }
@@ -228,7 +228,7 @@ impl Actor {
             Switch::StandIn(mode) => {
                 let agent = crate::agent::fallback::name(&self.cfg.backend);
                 let asked = wanted.as_deref().unwrap_or_default();
-                let notice = if codync_agent::turbo::is_mode(&self.cfg.backend, Some(asked)) {
+                let notice = if maneki_agent::turbo::is_mode(&self.cfg.backend, Some(asked)) {
                     // Turbo by its name: Antigravity can't run its flag here.
                     format!(
                         "{agent} can't run Turbo here, the mode this bot works in; it runs this bot as {} instead.",
@@ -299,7 +299,7 @@ impl Actor {
 
     /// Asks the agent to put session `sid` in `mode` (through the `config` option where it has one) and records it.
     async fn set_session_mode(&mut self, sid: &str, config: Option<String>, mode: &Mode) -> Result<()> {
-        if codync_agent::turbo::is_mode(&self.cfg.backend, Some(&mode.id)) {
+        if maneki_agent::turbo::is_mode(&self.cfg.backend, Some(&mode.id)) {
             bail!("not an ACP session mode: Antigravity's Turbo is a launch flag");
         }
         let (method, params) = mode_request(sid, config.as_deref(), &mode.id);
@@ -363,7 +363,7 @@ impl Actor {
             hold.own = crate::chat::work::ceiling_of(&self.hub, &self.cfg).0;
         }
         let modes = self.conn.as_ref()?.modes.get(self.turn_session.as_ref()?)?;
-        let turbo = codync_agent::turbo::is_mode(&self.cfg.backend, self.cfg.mode.as_deref());
+        let turbo = maneki_agent::turbo::is_mode(&self.cfg.backend, self.cfg.mode.as_deref());
         lowered(modes, self.cfg.mode.as_deref(), turbo, hold)
     }
 

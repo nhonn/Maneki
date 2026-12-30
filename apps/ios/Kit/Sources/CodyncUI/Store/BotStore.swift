@@ -309,7 +309,7 @@ public final class BotStore {
     }
 
     /// A Codync Cloud computer older than this app's `minHost`: the cloud updates it on its own (this app's
-    /// `Codync-App` header asks for it), so nobody has to update it.
+    /// `Maneki-App` header asks for it), so nobody has to update it.
     public var awaitsCloudUpdate: Bool {
         if case .updateHost = mismatch { cloudHosting != nil } else { false }
     }

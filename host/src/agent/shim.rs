@@ -1,4 +1,4 @@
-//! Bots' agents outlive a host restart: each one runs under a shim (`codync_agent::shim`), so a host that stops
+//! Bots' agents outlive a host restart: each one runs under a shim (`maneki_agent::shim`), so a host that stops
 //! mid-turn (an update, a restart) leaves the agent working, and the next host takes the turn over where it is
 //! (`Actor::adopt_turn`). Here: how shims start; the turns left to them are [`kept`].
 
@@ -10,14 +10,14 @@ pub(crate) use kept::{
 };
 
 use crate::hub::Hub;
-use codync_agent::acp::Acp;
+use maneki_agent::acp::Acp;
 use sha2::Digest as _;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-static SHIM: OnceLock<codync_agent::shim::Shim> = OnceLock::new();
+static SHIM: OnceLock<maneki_agent::shim::Shim> = OnceLock::new();
 
 /// Bots' agents start under shims from now on: the running host only, so one-off commands keep theirs.
 pub async fn enable(hub: &Hub) {
@@ -29,7 +29,7 @@ pub async fn enable(hub: &Hub) {
     match std::env::current_exe().and_then(|exe| program(&exe, &folder)) {
         Ok(program) => {
             warm(program.clone()).await;
-            let _ = SHIM.set(codync_agent::shim::Shim { program, args: vec![SUBCOMMAND.into()], dir: dir() });
+            let _ = SHIM.set(maneki_agent::shim::Shim { program, args: vec![SUBCOMMAND.into()], dir: dir() });
         }
         Err(error) => {
             tracing::warn!(
@@ -77,7 +77,7 @@ pub(crate) fn started(hub: &Hub, backend: &str, acp: &Acp) {
 fn program(exe: &Path, folder: &Path) -> std::io::Result<PathBuf> {
     let meta = std::fs::metadata(exe)?;
     let stamp = meta.modified()?.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let name = format!("codync-host-{}-{stamp}", meta.len());
+    let name = format!("maneki-host-{}-{stamp}", meta.len());
     std::fs::create_dir_all(folder)?;
     let copy = folder.join(&name);
     if !copy.exists() {
@@ -92,11 +92,11 @@ fn program(exe: &Path, folder: &Path) -> std::io::Result<PathBuf> {
     Ok(copy)
 }
 
-/// The hidden `codync-host` subcommand that runs a shim.
+/// The hidden `maneki-host` subcommand that runs a shim.
 pub const SUBCOMMAND: &str = "agent-shim";
 
 /// How bots' agents start under shims, once [`enable`]d.
-pub fn shim() -> Option<&'static codync_agent::shim::Shim> {
+pub fn shim() -> Option<&'static maneki_agent::shim::Shim> {
     SHIM.get()
 }
 
@@ -112,18 +112,18 @@ fn dir() -> PathBuf {
 
 fn sockets_dir(data: &Path) -> PathBuf {
     let own = data.join("shims");
-    if codync_agent::shim::fits(&own) {
+    if maneki_agent::shim::fits(&own) {
         return own;
     }
     let digest = sha2::Sha256::digest(data.as_os_str().as_encoded_bytes());
-    let name = digest.iter().take(6).fold(String::from("codync-shims-"), |mut name, b| {
+    let name = digest.iter().take(6).fold(String::from("maneki-shims-"), |mut name, b| {
         let _ = write!(name, "{b:02x}");
         name
     });
     std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, PathBuf::from).join(name)
 }
 
-/// Stops every agent a shim keeps (`codync-host uninstall`).
+/// Stops every agent a shim keeps (`maneki-host uninstall`).
 pub async fn stop_all() {
-    futures::future::join_all(codync_agent::shim::sockets(&dir()).iter().map(|s| codync_agent::shim::kill(s))).await;
+    futures::future::join_all(maneki_agent::shim::sockets(&dir()).iter().map(|s| maneki_agent::shim::kill(s))).await;
 }

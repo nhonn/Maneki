@@ -13,8 +13,8 @@ public enum VersionMismatch: Equatable, Sendable {
 
     /// The oldest host this app works with. Raise it only when the app starts depending on
     /// something older hosts don't have (an optional feature hides its control instead).
-    /// 2.58.1: the channel is X-Wing only (docs/reference/remote-relay.md).
-    public static let minHost = "2.58.1"
+    /// 2.70.0: the protocol's names are `maneki-*`.
+    public static let minHost = "2.70.0"
 
     /// Checks this app (`app`) against a host's version and `minApp` (nil from hosts that predate it).
     public static func check(app: String, minHost: String = minHost, hostVersion: String, minApp: String?) -> VersionMismatch? {

@@ -2,7 +2,7 @@
 
 use crate::store::BotConfig;
 use anyhow::{Result, bail};
-use codync_mem::compaction::Threshold;
+use maneki_mem::compaction::Threshold;
 
 pub(crate) fn validate(cfg: &BotConfig) -> Result<()> {
     if cfg.name.trim().is_empty() {
@@ -24,11 +24,11 @@ pub(crate) fn validate(cfg: &BotConfig) -> Result<()> {
         bail!("There's no folder {} on this computer.", cfg.cwd);
     }
     if cfg.command.as_deref().map(str::trim).unwrap_or_default().is_empty()
-        && !codync_agent::backends::is_known(&cfg.backend)
+        && !maneki_agent::backends::is_known(&cfg.backend)
     {
         bail!("unknown backend {}", cfg.backend);
     }
-    // An id the agent listed (`codync_agent::modes`), sent back to it as is.
+    // An id the agent listed (`maneki_agent::modes`), sent back to it as is.
     if cfg.mode.as_deref().is_some_and(|m| m.trim().is_empty() || m.len() > 64) {
         bail!("mode must be one of the agent's mode ids, or null for its default");
     }
@@ -62,7 +62,7 @@ pub(crate) fn validate(cfg: &BotConfig) -> Result<()> {
     if let Some((agent, _)) = cfg
         .dream_models
         .iter()
-        .find(|(agent, model)| codync_agent::backends::agent_id(agent) != agent.as_str() || model.trim().is_empty())
+        .find(|(agent, model)| maneki_agent::backends::agent_id(agent) != agent.as_str() || model.trim().is_empty())
     {
         bail!("dreamModels maps a known agent's id to a model; {agent} isn't one, or its model is empty");
     }
@@ -73,7 +73,7 @@ pub(crate) fn validate(cfg: &BotConfig) -> Result<()> {
 fn known_step(what: &str, step: Option<&crate::store::Fallback>) -> Result<()> {
     if let Some(agent) = step
         && agent.command.as_deref().map(str::trim).unwrap_or_default().is_empty()
-        && !codync_agent::backends::is_known(&agent.backend)
+        && !maneki_agent::backends::is_known(&agent.backend)
     {
         bail!("unknown {what} {}", agent.backend);
     }

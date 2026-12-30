@@ -1,6 +1,6 @@
 import Foundation
 
-// A bot as codync-host sends it (`bot` events, `sync`); field names match its camelCase JSON.
+// A bot as maneki-host sends it (`bot` events, `sync`); field names match its camelCase JSON.
 
 public struct Bot: Codable, Identifiable, Hashable, Sendable {
     public var id: String

@@ -16,7 +16,7 @@ use crate::{
     store::{BotConfig, EntryKind, Lane, now_ms},
 };
 use anyhow::{Result, anyhow};
-use codync_agent::backends;
+use maneki_agent::backends;
 use serde_json::{Value, json};
 use std::sync::Arc;
 

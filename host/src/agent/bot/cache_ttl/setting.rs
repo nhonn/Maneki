@@ -2,7 +2,7 @@
 //! tie theirs to the model (pi's `PI_CACHE_RETENTION`, Qwen Code's `cacheRetention`, OpenCode's `cache.ttl`), so their
 //! turns show it instead ([`super::observed`]).
 
-use codync_mem::cache_ttl::{CacheTtl, Source};
+use maneki_mem::cache_ttl::{CacheTtl, Source};
 
 const FORCE_FIVE_MINUTES: &str = "FORCE_PROMPT_CACHING_5M";
 const TTL: &str = "CLAUDE_CODE_PROMPT_CACHE_TTL";

@@ -8,8 +8,8 @@ use super::files::{self, Writer};
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::{Result, anyhow};
-use codync_mem::check::Refusal;
-use codync_mem::files::{self as mf, Author, Cause};
+use maneki_mem::check::Refusal;
+use maneki_mem::files::{self as mf, Author, Cause};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -38,7 +38,7 @@ pub fn sources(hub: &Hub, cfg: &BotConfig) -> Value {
                     let (shared, name) = destination(topic.as_deref(), &note);
                     json!({
                         "file": note.file, "type": note.kind, "description": note.description,
-                        "tokens": codync_mem::tokens::estimate(&note.body), "as": name, "shared": shared,
+                        "tokens": maneki_mem::tokens::estimate(&note.body), "as": name, "shared": shared,
                         "imported": done.contains(&mf::hash(&note.raw)),
                     })
                 })

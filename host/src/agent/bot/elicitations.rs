@@ -4,7 +4,7 @@
 
 use super::Actor;
 use crate::agent::elicitation::{self, Declined, Form};
-use codync_agent::acp::Request;
+use maneki_agent::acp::Request;
 use serde_json::Value;
 use tokio::sync::oneshot;
 

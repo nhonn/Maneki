@@ -151,7 +151,7 @@ pub struct BotConfig {
     /// worktree of it links to (`node_modules`), so a thread there doesn't fill them again (`chat::work::fill`).
     #[serde(default)]
     pub shared_folders: BTreeMap<String, Vec<String>>,
-    /// The agent mode to work in, which alone says how the bot is approved (see `codync_agent::modes`): its own id,
+    /// The agent mode to work in, which alone says how the bot is approved (see `maneki_agent::modes`): its own id,
     /// `auto` for its Auto mode under any id (an agent without one keeps its own), or on an agent that lists none
     /// `ask` or `approveAll`. None: the mode its sessions open in, the agent's default. Codync's own tools that act
     /// (a dev server, a team change) ask on a card unless it asks nothing (`Ceilings::approves_by_itself`).
@@ -183,7 +183,7 @@ pub struct BotConfig {
     pub thread_fast_mode: Option<bool>,
     /// With Thread settings on, when the threads' conversations are summarized; none: as the chat's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub thread_compaction: Option<codync_mem::compaction::Threshold>,
+    pub thread_compaction: Option<maneki_mem::compaction::Threshold>,
     /// The bot may set its own fallbacks (`chat` server's `set_fallbacks`). On unless the user turns it off.
     #[serde(default = "yes")]
     pub self_fallbacks: bool,
@@ -287,7 +287,7 @@ pub struct BotConfig {
     /// Which model of the bot's own agent dreaming runs on, when it follows the bot (`dream_agent` none).
     #[serde(default, deserialize_with = "or_default")]
     pub dream_model_rule: DreamModelRule,
-    /// The model dreaming runs on for each agent (`codync_agent::backends::agent_id`) under
+    /// The model dreaming runs on for each agent (`maneki_agent::backends::agent_id`) under
     /// [`DreamModelRule::PerAgent`]; an agent it doesn't name runs the cheapest. Kept under the other rules.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub dream_models: BTreeMap<String, String>,
@@ -302,9 +302,9 @@ pub struct BotConfig {
     /// When Codync summarizes the bot's chat ahead of time (see `agent::bot::compaction`); only for an agent it can
     /// ask to, and the apps show it only there. `null` and values from a newer app read as the default.
     #[serde(default)]
-    pub compaction: codync_mem::compaction::Threshold,
+    pub compaction: maneki_mem::compaction::Threshold,
     /// Codync compacts the bot's chat while it sits idle, before its prompt cache goes cold, when the context is large
-    /// (`codync_mem::compaction::Idle`): the user's *Compact while idle*, on unless turned off, whatever the
+    /// (`maneki_mem::compaction::Idle`): the user's *Compact while idle*, on unless turned off, whatever the
     /// threshold above (Auto included). Only where the apps show `compaction`.
     #[serde(default = "yes")]
     pub idle_compaction: bool,
@@ -530,7 +530,7 @@ impl BotConfig {
 pub enum DreamModelRule {
     /// The bot's own model.
     Same,
-    /// The agent's cheapest (`codync_agent::models_chain::cheapest_model`), else the bot's own.
+    /// The agent's cheapest (`maneki_agent::models_chain::cheapest_model`), else the bot's own.
     #[default]
     Cheapest,
     /// The one `dream_models` names for the agent, else the cheapest.

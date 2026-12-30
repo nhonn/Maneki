@@ -1,6 +1,6 @@
 //! The bot's conversations as they fill up ([design](../../../../docs/design/bot-memory.md#compaction)): what the
 //! agent reports about its context and its own compactions, and the rollovers the host starts; the compactions it
-//! starts are rebases (`rebase`). The rules are `codync_mem::compaction`; this records what it needs and acts on what
+//! starts are rebases (`rebase`). The rules are `maneki_mem::compaction`; this records what it needs and acts on what
 //! it decides.
 
 use std::collections::HashMap;
@@ -15,22 +15,22 @@ use crate::agent::fallback::login;
 use crate::analytics::{CompactionFailure, RebaseCause};
 use crate::chat::{context, handoff, memory};
 use crate::store::{BotConfig, EntryKind, Store, now_ms};
-use codync_agent::acp::StopReason;
-use codync_agent::acp::claude::compact_room;
-use codync_agent::events::{Compaction, CompactionState};
-use codync_mem::compaction::{self as rules, Cache, Conversation, Decision, Threshold};
+use maneki_agent::acp::StopReason;
+use maneki_agent::acp::claude::compact_room;
+use maneki_agent::events::{Compaction, CompactionState};
+use maneki_mem::compaction::{self as rules, Cache, Conversation, Decision, Threshold};
 use serde_json::{Value, json};
 
 /// Context use below which a fall isn't read as a compaction: a short session has little to summarize.
 const COMPACTED_FROM: u64 = 20_000;
 /// How long a compaction no turn runs is waited for, one the agent began by itself or one in place (`in_place`).
-pub(super) const AGENT_COMPACTS: Duration = codync_agent::compaction::LONGEST;
+pub(super) const AGENT_COMPACTS: Duration = maneki_agent::compaction::LONGEST;
 /// What a chat shows while Codync compacts it.
 pub(super) const SUMMARIZING: &str = "Summarizing the earlier conversation…";
 
 /// Whether Codync summarizes the bot's chat ahead of time, so the apps offer the user a [`Threshold`] for it: its
 /// agent is Claude Code or Codex, or any other agent once it has reported its context window (ACP `usage_update`),
-/// which Codync then compacts with the command it lists for that ([`codync_agent::compaction`]) or, listing none,
+/// which Codync then compacts with the command it lists for that ([`maneki_agent::compaction`]) or, listing none,
 /// rolls over into a new conversation. An agent that never tells how full its context is can't be timed.
 pub fn offers_threshold(store: &Store, cfg: &BotConfig) -> bool {
     !cfg.is_group()
@@ -60,13 +60,13 @@ pub(crate) fn compact_command(store: &Store, cfg: &BotConfig) -> Option<String> 
 
 /// The command that makes agent `adapter` of bot `cfg` compact, without Claude's keep-list: Codex's `/compact` goes
 /// through `thread/compact/start`, another agent's is the one it lists for that, if any
-/// ([`codync_agent::compaction::command`]).
+/// ([`maneki_agent::compaction::command`]).
 fn command_of(store: &Store, cfg: &BotConfig, adapter: Adapter) -> Option<String> {
     match adapter {
         Adapter::Claude | Adapter::Codex => Some("/compact".into()),
         Adapter::Other => {
             let listed = super::commands::listed(store, cfg, &cfg.backend);
-            codync_agent::compaction::command(&cfg.backend, listed.iter().filter(|c| !c.skill).map(|c| c.name.as_str()))
+            maneki_agent::compaction::command(&cfg.backend, listed.iter().filter(|c| !c.skill).map(|c| c.name.as_str()))
         }
     }
 }
@@ -158,7 +158,7 @@ impl Actor {
     }
 
     /// The command that makes the agent compact, with the keep-list where it takes one; for another agent, the one it
-    /// lists for that, if any ([`codync_agent::compaction::command`]).
+    /// lists for that, if any ([`maneki_agent::compaction::command`]).
     pub(super) fn compact_command(&self) -> Option<String> {
         let adapter = self.adapter();
         let command = command_of(&self.hub.store, &self.cfg, adapter)?;
@@ -285,7 +285,7 @@ impl Actor {
     /// the user's own, that size is why, not the large file Claude Code's words suggest.
     pub(super) fn explain_thrashing(&self, done: Done) -> Done {
         let error = match done {
-            Err(error) if codync_agent::acp::claude::compaction_thrashed(&error.to_string()) => error,
+            Err(error) if maneki_agent::acp::claude::compaction_thrashed(&error.to_string()) => error,
             done => return done,
         };
         let raised = self.turn_session.as_deref().and_then(|sid| self.raised_size(sid));
@@ -489,7 +489,7 @@ impl Actor {
         stopped: bool,
     ) -> bool {
         let cancelled = stopped || done.as_ref().is_ok_and(|answer| StopReason::of(answer) == StopReason::Cancelled);
-        let answers_early = !codync_agent::compaction::done_when_answered(&self.cfg.backend);
+        let answers_early = !maneki_agent::compaction::done_when_answered(&self.cfg.backend);
         let failure = match done {
             _ if cancelled => Some(CompactionFailure::Cancelled),
             Err(_) => Some(CompactionFailure::TurnFailed),

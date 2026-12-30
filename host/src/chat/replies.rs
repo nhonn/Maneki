@@ -7,7 +7,7 @@ use crate::hub::Hub;
 use crate::prompt::{Element, Tag};
 use crate::store::{EntryKind, Store, message_text};
 use anyhow::{Result, anyhow, ensure};
-use codync_agent::acp;
+use maneki_agent::acp;
 use serde_json::{Value, json};
 
 /// How much of the answered message's text the reply keeps.

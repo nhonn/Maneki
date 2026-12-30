@@ -17,7 +17,7 @@ function peArch(file) {
 module.exports = async (context) => {
   if (context.electronPlatformName === 'win32') {
     // tools/native-host.mjs builds the host for the machine it runs on, which a cross-arch package wouldn't match.
-    const host = peArch(join(context.packager.projectDir, 'build/native/codync-host.exe'))
+    const host = peArch(join(context.packager.projectDir, 'build/native/maneki-host.exe'))
     const target = Arch[context.arch]
     if (host !== target) throw new Error(`Packaging the Windows ${target} app with a host built for ${host}; package it on Windows ${target}.`)
   }
@@ -26,7 +26,7 @@ module.exports = async (context) => {
   if (config.environment !== expected) throw new Error(`Packaging ${expected} with ${config.environment} account config; run the matching dist script.`)
   if (context.electronPlatformName === 'darwin') {
     // electron-builder skips a missing extraResources file without a word.
-    for (const name of ['codync-host', 'codync-speech']) {
+    for (const name of ['maneki-host', 'maneki-speech']) {
       if (!existsSync(join(context.packager.projectDir, 'build/native', name))) {
         throw new Error(`The macOS build is missing ${name}; run the matching dist script.`)
       }

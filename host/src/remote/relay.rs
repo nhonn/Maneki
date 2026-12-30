@@ -1,7 +1,7 @@
 //! The outbound WebSocket to this computer's relay in the Codync cloud (spec §7, §9.6).
 //!
 //! Every connection runs the same order: register (once per URL) → connect with
-//! `Codync-Sig` → pull the cloud state (≤ 10 s; account devices wait for it; a private relay
+//! `Maneki-Sig` → pull the cloud state (≤ 10 s; account devices wait for it; a private relay
 //! has none) → publish the signed ACL → `acl.ok` → `ready`. Then device links are multiplexed
 //! onto `channel::run` (the relay only ever sees ciphertext), queued mailbox sends are
 //! delivered in order and acknowledged, and every change to the device table republishes the
@@ -255,7 +255,7 @@ type Sink = futures::stream::SplitSink<
 async fn session(hub: &Arc<Hub>, address: &cloud::Address, outage: &mut Option<Outage>) -> Result<Option<u16>> {
     let mut req = relay_url(&address.url)?.into_client_request()?;
     let sig = hub.identity.sign_request("GET", &cloud::authority(&address.url)?, PATH, b"");
-    req.headers_mut().insert("Codync-Sig", sig.parse()?);
+    req.headers_mut().insert("Maneki-Sig", sig.parse()?);
     let (ws, _) = timeout(CONNECT_TIMEOUT, tokio_tungstenite::connect_async(req))
         .await
         .map_err(|_| anyhow!("timed out connecting to the relay"))??;

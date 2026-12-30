@@ -37,7 +37,7 @@ export const oauthCallback = async (c: Ctx) =>
 
 /** Separate callback route keeps installed production clients and older dev builds working. */
 export const oauthDevCallback = async (c: Ctx) =>
-  new Response(null, { status: 302, headers: { Location: `codync-dev://oauth${c.url.search}`, "Cache-Control": "no-store" } });
+  new Response(null, { status: 302, headers: { Location: `maneki-dev://oauth${c.url.search}`, "Cache-Control": "no-store" } });
 
 // ---- cron (every 15 minutes) ----
 

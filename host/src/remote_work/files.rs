@@ -9,7 +9,7 @@ use crate::opened;
 use anyhow::{Context, Result, anyhow, bail};
 use base64::Engine;
 use cap_std::fs::{Dir, OpenOptions};
-use codync_sandbox::Policy;
+use maneki_sandbox::Policy;
 use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -42,7 +42,7 @@ const COPY_FILES: usize = 20_000;
 /// How many of the entries a copy left out it names.
 const LEFT_OUT_NAMED: usize = 20;
 /// What a copy writes into before its last piece renames it over the file.
-const PARTIAL: &str = "codync-copy";
+const PARTIAL: &str = "maneki-copy";
 
 /// A failed op: refused by the grant (counted apart), or failed doing it.
 #[derive(Debug)]
@@ -269,7 +269,7 @@ pub fn write(fence: &Fence, args: &Value) -> Result<Answer, OpError> {
 fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     let dir = opened::folder(path.parent().context("a file needs a folder")?)?;
     let name = file_name(path);
-    let temp = format!(".{name}.codync-{}", uuid::Uuid::new_v4().simple());
+    let temp = format!(".{name}.maneki-{}", uuid::Uuid::new_v4().simple());
     let written = dir.write(&temp, bytes).map_err(anyhow::Error::from).and_then(|()| put_over(&dir, &temp, &name));
     if written.is_err() {
         let _ = dir.remove_file(&temp);

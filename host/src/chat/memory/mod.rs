@@ -1,5 +1,5 @@
 //! Bot memory ([design](../../../../docs/design/bot-memory.md)): it records what makes the bot better next time (how
-//! the user wants work done, decisions, fixes, the person), in Markdown files the bot keeps itself. The rules (checks, who wrote what, the opening, dreaming) live in the `codync_mem`
+//! the user wants work done, decisions, fixes, the person), in Markdown files the bot keeps itself. The rules (checks, who wrote what, the opening, dreaming) live in the `maneki_mem`
 //! crate; this module runs them in the host: the files on disk, the session opening, the bot's memory tools, the
 //! apps' view and the user's own edits there, dreaming, and the one-time moves from the memory Codync kept before.
 
@@ -28,8 +28,8 @@ use rusqlite::OptionalExtension;
 use crate::hub::Hub;
 use crate::prompt::PatchKind;
 use crate::store::{BotConfig, Store};
-use codync_mem::check::Warning;
-use codync_mem::layer::{Shared, is_shared};
+use maneki_mem::check::Warning;
+use maneki_mem::layer::{Shared, is_shared};
 
 /// Whether a bot uses the memory its organization's bots share: unless the user turned it off, it does.
 pub fn shared(cfg: &BotConfig) -> bool {
@@ -81,7 +81,7 @@ pub fn work_only(cfg: &BotConfig) -> Option<&'static str> {
 
 /// The memory section of a bot's instructions: each `MEMORY.md` it sees, then the index of its notes.
 pub fn opening(store: &Store, cfg: &BotConfig) -> String {
-    let memory = match store.memory_read(|c| codync_mem::opening::load(c, &cfg.id, shared_layer(cfg).as_ref())) {
+    let memory = match store.memory_read(|c| maneki_mem::opening::load(c, &cfg.id, shared_layer(cfg).as_ref())) {
         Ok(opening) => opening.render(|bot| files::folder(bot).display().to_string()),
         Err(error) => {
             tracing::warn!(bot = %cfg.id, error = format!("{error:#}"), "couldn't read memory");
@@ -373,11 +373,11 @@ fn changed_since(store: &Store, cfg: &BotConfig, heard: &str) -> Vec<String> {
         rev_number(heard)
     };
     // With nothing to go by, a file gone before it was ever told of is no news.
-    let news = |f: &codync_mem::files::File| f.rev > after && !(after == 0 && f.deleted);
+    let news = |f: &maneki_mem::files::File| f.rev > after && !(after == 0 && f.deleted);
     let mut names = Vec::new();
     for layer in files::layers(cfg) {
         let whose = if is_shared(layer.as_deref()) { "shared" } else { "your" };
-        match store.memory_read(|c| codync_mem::files::layer(c, layer.as_deref())) {
+        match store.memory_read(|c| maneki_mem::files::layer(c, layer.as_deref())) {
             Ok(files) => names.extend(files.iter().filter(|f| news(f)).map(|f| {
                 let gone = if f.deleted { " (deleted)" } else { "" };
                 format!("{whose} {}{gone}", f.name)

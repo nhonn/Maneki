@@ -70,7 +70,7 @@ pub fn state() -> Option<State> {
     Some(if root().join(".installed").exists() { State::Added } else { State::Missing })
 }
 
-/// `codync-host node`: adds Codync's Node (an agent's setup step runs it in a terminal).
+/// `maneki-host node`: adds Codync's Node (an agent's setup step runs it in a terminal).
 pub async fn add() -> Result<()> {
     if state().is_none() {
         println!("This computer already has Node.js.");
@@ -81,7 +81,7 @@ pub async fn add() -> Result<()> {
     Ok(())
 }
 
-/// `codync-host npm …`: npm on the computer's Node, else on Codync's, whose global installs
+/// `maneki-host npm …`: npm on the computer's Node, else on Codync's, whose global installs
 /// land in `global_prefix`. Setup terminals install npm CLIs through it.
 pub async fn npm(args: &[String]) -> Result<i32> {
     let mut command =
@@ -149,7 +149,7 @@ fn place(root: &Path, stage: &Path, name: &str, file: &str, bytes: &[u8]) -> Res
     let out = std::process::Command::new(stage.join(&node)).arg("--version").output()?;
     let runs = out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == format!("v{VERSION}");
     ensure!(runs, "the downloaded Node.js doesn't run on this computer");
-    // Another process (a setup terminal's `codync-host npm`) may have finished first.
+    // Another process (a setup terminal's `maneki-host npm`) may have finished first.
     if !root.join(".installed").exists() {
         let _ = std::fs::remove_dir_all(root);
         std::fs::rename(stage.join(name), root)?;

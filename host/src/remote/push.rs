@@ -211,8 +211,8 @@ fn alert_text(title: Words, body: Words) -> Value {
         .filter_map(|(field, words)| matches!(words, Words::Ours(_)).then_some(field))
         .collect();
     json!({
-        "title": codync_agent::acp::truncate(title.text(), 80),
-        "body": codync_agent::acp::truncate(body.text(), 400),
+        "title": maneki_agent::acp::truncate(title.text(), 80),
+        "body": maneki_agent::acp::truncate(body.text(), 400),
         "ours": ours,
     })
 }
@@ -281,14 +281,14 @@ fn trim_body(secret: &mut Value) {
     }
     secret["body"] = cut(lo);
     if secret.to_string().len() > SEALED_MAX {
-        secret["subtitle"] = codync_agent::acp::truncate(secret["subtitle"].as_str().unwrap_or_default(), 40).into();
+        secret["subtitle"] = maneki_agent::acp::truncate(secret["subtitle"].as_str().unwrap_or_default(), 40).into();
     }
 }
 
 /// What an alert seals for the phone: its text, the faces to draw and the unread total for the app icon.
 fn sealed_alert(hub: &Hub, bot: &BotConfig, from: Option<&str>, title: Words, subtitle: &str, body: Words) -> Value {
     let mut secret = alert_text(title, body);
-    secret["subtitle"] = codync_agent::acp::truncate(subtitle, 80).into();
+    secret["subtitle"] = maneki_agent::acp::truncate(subtitle, 80).into();
     if let Some(from) = from.filter(|f| *f != bot.id) {
         secret["from"] = from.into();
     }

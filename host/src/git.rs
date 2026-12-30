@@ -14,7 +14,7 @@ pub async fn program() -> Option<PathBuf> {
 
 /// [`program`], on a thread that may block.
 pub fn blocking_program() -> Option<PathBuf> {
-    let git = codync_agent::backends::which("git")?;
+    let git = maneki_agent::backends::which("git")?;
     if cfg!(target_os = "macos") && git == Path::new("/usr/bin/git") {
         let tools = std::process::Command::new("/usr/bin/xcode-select").arg("-p").output().ok()?;
         if !tools.status.success() {

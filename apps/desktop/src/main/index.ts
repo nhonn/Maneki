@@ -200,7 +200,7 @@ function registerIPC(tray: Tray) {
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
   ipcMain.handle('app:saveExport', async (e) => {
-    const result = await saveDialog(e, { defaultPath: join(app.getPath('downloads'), `codync-export-${new Date().toISOString().slice(0, 10)}.zip`), filters: botExport() })
+    const result = await saveDialog(e, { defaultPath: join(app.getPath('downloads'), `maneki-export-${new Date().toISOString().slice(0, 10)}.zip`), filters: botExport() })
     return result.canceled ? null : (result.filePath ?? null)
   })
   ipcMain.handle('app:clipboardFiles', () => readClipboardFiles())

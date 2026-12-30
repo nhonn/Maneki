@@ -129,7 +129,7 @@ pub async fn set_key(store: &Store, key: &str) -> Result<Value> {
         let mut c = load(store)?.unwrap_or_default();
         c.key = api::keep(store, key)?;
         if c.user_id.is_empty() {
-            c.user_id = format!("codync-{}", uuid::Uuid::new_v4());
+            c.user_id = format!("maneki-{}", uuid::Uuid::new_v4());
         }
         save(store, &c)?;
     }
@@ -447,7 +447,7 @@ pub async fn call(store: &Store, bot: &str, name: &str, args: &Value) -> Result<
                 for t in v["items"].as_array().into_iter().flatten() {
                     found.push(json!({
                         "slug": t["slug"], "name": t["name"], "app": app.toolkit,
-                        "description": t["description"].as_str().map(|d| codync_agent::acp::truncate(d, 300)),
+                        "description": t["description"].as_str().map(|d| maneki_agent::acp::truncate(d, 300)),
                     }));
                 }
             }

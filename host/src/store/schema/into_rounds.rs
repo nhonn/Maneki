@@ -27,7 +27,7 @@ use crate::chat::uploads;
 use crate::chat::work::level::{FIELD, stamp};
 use crate::chat::work::names::{FROM, Signed};
 use anyhow::Result;
-use codync_network::Access;
+use maneki_network::Access;
 use rusqlite::{Connection, OptionalExtension, Params, Transaction, params};
 use serde::Deserialize;
 use serde_json::{Value, json};

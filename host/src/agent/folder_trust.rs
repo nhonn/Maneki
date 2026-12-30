@@ -1,4 +1,4 @@
-//! The user's consent that an agent with workspace trust (`codync_agent::trust`: Cursor) may trust a folder: asked on
+//! The user's consent that an agent with workspace trust (`maneki_agent::trust`: Cursor) may trust a folder: asked on
 //! a card the first time the agent refuses it (`market::folder_trust`), then kept per agent and folder, so the agent
 //! starts there with its official trust flag from then on. Codync never trusts a folder for the user, apart from its
 //! own empty folders ([`codync_owned`]).
@@ -22,7 +22,7 @@ static WRITES: Mutex<()> = Mutex::new(());
 /// Whether bot `cfg`'s agent starts with its trust flag: the agent has one, and the user trusted the folder it works
 /// in ([`subject`]) for it.
 pub fn trusts(store: &Store, cfg: &BotConfig) -> bool {
-    codync_agent::trust::flag(&cfg.backend).is_some() && trusted(store, &cfg.backend, &subject(store, cfg))
+    maneki_agent::trust::flag(&cfg.backend).is_some() && trusted(store, &cfg.backend, &subject(store, cfg))
 }
 
 /// The folder whose consent counts for bot `cfg`: a thread's Codync worktree counts as the project its task names,

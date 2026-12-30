@@ -14,8 +14,8 @@ use crate::chat::team::{Hold, conversation};
 use crate::chat::work::{self, SettleWhy};
 use crate::hub::{BackgroundKind, BackgroundTask, BotStatus};
 use crate::store::Lane;
-use codync_agent::acp::RpcError;
-use codync_agent::events::{Task, TaskChange, TaskEnd, TaskKind};
+use maneki_agent::acp::RpcError;
+use maneki_agent::events::{Task, TaskChange, TaskEnd, TaskKind};
 use serde_json::json;
 use std::time::{Duration, Instant};
 

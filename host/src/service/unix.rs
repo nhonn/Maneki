@@ -146,7 +146,7 @@ fn systemd_quote(s: &str, exec: bool) -> String {
 /// Installs and starts the host as a per-user background service. The current
 /// PATH is captured so the service finds `npx`, `claude`, `codex`, …
 pub fn install(port: u16) -> Result<()> {
-    let exe = current_exe().context("locating the codync-host binary")?;
+    let exe = current_exe().context("locating the maneki-host binary")?;
     let associated = app_bundle_id(&exe).map_or_else(String::new, |id| {
         format!("\n  <key>AssociatedBundleIdentifiers</key><array><string>{}</string></array>", xml_escape(&id))
     });

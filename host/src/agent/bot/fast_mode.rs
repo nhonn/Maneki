@@ -2,7 +2,7 @@
 //! the agent offers (docs/features/marketplace.md, "Fast mode").
 
 use super::{Actor, NoticeStyle};
-use codync_agent::config::{FastModeSupport, fast_mode_change, fast_mode_config, fast_mode_on, fast_mode_refusal};
+use maneki_agent::config::{FastModeSupport, fast_mode_change, fast_mode_config, fast_mode_on, fast_mode_refusal};
 use serde_json::{Value, json};
 
 /// Where a session's config options come from.
@@ -29,7 +29,7 @@ impl Actor {
             return;
         }
         let Some(conn) = self.conn.as_mut() else { return };
-        if let Some(model) = codync_agent::acp::models::current(options) {
+        if let Some(model) = maneki_agent::acp::models::current(options) {
             conn.current_model.insert(sid.to_owned(), model);
         }
         let option = fast_mode_config(options).cloned();

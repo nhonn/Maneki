@@ -1,4 +1,4 @@
-//! `codync-host`: runs coding-agent bots over ACP and serves the Codync apps.
+//! `maneki-host`: runs coding-agent bots over ACP and serves the Codync apps.
 
 mod access;
 mod actions;
@@ -46,8 +46,8 @@ mod voice;
 mod watchdog;
 mod workflows;
 
-use codync_agent::{backends, shell};
 use local_api::local_call;
+use maneki_agent::{backends, shell};
 use remote::identity;
 
 use anyhow::{Context, Result};
@@ -84,7 +84,7 @@ pub fn http() -> &'static reqwest::Client {
 
 #[derive(Parser)]
 #[command(
-    name = "codync-host",
+    name = "maneki-host",
     version,
     about = "Codync host: runs your coding-agent bots and serves the Codync phone app"
 )]
@@ -93,9 +93,9 @@ struct Cli {
     cmd: Option<Sub>,
 }
 
-/// Whether this version's command line takes `args` (what follows `codync-host`).
+/// Whether this version's command line takes `args` (what follows `maneki-host`).
 fn takes_args<'a>(args: impl Iterator<Item = &'a str>) -> bool {
-    Cli::try_parse_from(std::iter::once("codync-host").chain(args)).is_ok()
+    Cli::try_parse_from(std::iter::once("maneki-host").chain(args)).is_ok()
 }
 
 #[derive(Subcommand)]
@@ -236,7 +236,7 @@ enum Sub {
     /// Hold one agent's stdio so it outlives a host restart (`agent::shim`). The host spawns this itself.
     #[command(hide = true, name = "agent-shim")]
     AgentShim { socket: std::path::PathBuf },
-    /// Codync's own ACP adapter for Claude Code or Codex (`codync_agent::native`), started as `cli`. The host
+    /// Codync's own ACP adapter for Claude Code or Codex (`maneki_agent::native`), started as `cli`. The host
     /// starts this itself, as the agent of a bot on that harness.
     #[command(hide = true, name = "agent-native")]
     AgentNative { harness: String, cli: std::path::PathBuf },
@@ -337,7 +337,7 @@ enum McpServer {
     /// bot: each session gets its own Network address and mailbox, lists the user's bots and the
     /// other sessions (here and on their other computers), messages them and reads its mail.
     /// It also starts and follows threads on this computer's agents, at the level the user gave.
-    /// `codync-host network setup` adds it to the agents installed here.
+    /// `maneki-host network setup` adds it to the agents installed here.
     Network {
         #[arg(long, default_value_t = service::DEFAULT_PORT)]
         port: u16,
@@ -435,8 +435,8 @@ fn write_token_file(token: &str) -> Result<()> {
 fn main() -> Result<()> {
     // Inside a Linux sandbox whose network is limited: this program opens its ports, then becomes the agent.
     #[cfg(target_os = "linux")]
-    if std::env::args_os().nth(1).is_some_and(|arg| arg == codync_sandbox::RELAY_ARG) {
-        let error = codync_sandbox::enter_relay(&std::env::args_os().skip(2).collect::<Vec<_>>());
+    if std::env::args_os().nth(1).is_some_and(|arg| arg == maneki_sandbox::RELAY_ARG) {
+        let error = maneki_sandbox::enter_relay(&std::env::args_os().skip(2).collect::<Vec<_>>());
         eprintln!("codync sandbox: {error}");
         std::process::exit(126);
     }
@@ -505,7 +505,7 @@ async fn host_main() -> Result<()> {
                 }
             }
             service::install(port)?;
-            println!("Codync host installed and started on port {port}. Run `codync-host pair` to connect your phone.");
+            println!("Codync host installed and started on port {port}. Run `maneki-host pair` to connect your phone.");
             Ok(())
         }
         Sub::Compat => {
@@ -596,9 +596,9 @@ async fn host_main() -> Result<()> {
             );
             Ok(())
         }
-        Sub::Node => codync_agent::node::add().await,
+        Sub::Node => maneki_agent::node::add().await,
         Sub::Keeper => keeper::run().await,
-        Sub::Npm { args } => std::process::exit(codync_agent::node::npm(&args).await?),
+        Sub::Npm { args } => std::process::exit(maneki_agent::node::npm(&args).await?),
         Sub::Statusline { port, command, wrapped } => {
             statusline(port, command.unwrap_or_else(|| wrapped.join(" "))).await;
             Ok(())
@@ -638,17 +638,17 @@ async fn host_main() -> Result<()> {
             agent::project_settings::run::serve(agent::project_settings::run::Args { bot, name, port, dir, command })
                 .await
         }
-        Sub::AgentShim { socket } => codync_agent::shim::serve(socket).await,
+        Sub::AgentShim { socket } => maneki_agent::shim::serve(socket).await,
         Sub::AgentNative { harness, cli } => {
-            let runtime = codync_agent::native::Runtime::of(&harness)
+            let runtime = maneki_agent::native::Runtime::of(&harness)
                 .ok_or_else(|| anyhow::anyhow!("Codync has no adapter of its own for {harness}"))?;
             // Its stdout is the protocol: lines go to stderr, which the host logs as the agent's.
             tracing_subscriber::fmt()
                 .with_writer(std::io::stderr)
                 .with_ansi(false)
-                .with_env_filter("codync_agent=info,agent=info")
+                .with_env_filter("maneki_agent=info,agent=info")
                 .init();
-            codync_agent::native::run(runtime, cli).await
+            maneki_agent::native::run(runtime, cli).await
         }
     }
 }
@@ -707,7 +707,7 @@ async fn serve(bind: Option<std::net::IpAddr>, port: u16) -> Result<()> {
     let agent_checks = background::start(&hub, bind);
     tokio::spawn(commit_identity_upgrade());
     startup.ready(api::router(hub.clone()));
-    tracing::info!(version = env!("CARGO_PKG_VERSION"), %bind, port, "codync-host listening");
+    tracing::info!(version = env!("CARGO_PKG_VERSION"), %bind, port, "maneki-host listening");
     // SSE/WebSocket clients can stay connected forever. Stop agents immediately
     // on the signal instead of waiting for those connections to finish.
     tokio::select! {
@@ -718,9 +718,9 @@ async fn serve(bind: Option<std::net::IpAddr>, port: u16) -> Result<()> {
     server.abort();
     hub.shutdown().await;
     background::stop_agent_checks(agent_checks).await;
-    codync_agent::acp::stop_all().await;
+    maneki_agent::acp::stop_all().await;
     analytics::flush_now(&hub).await;
-    tracing::info!("codync-host stopped");
+    tracing::info!("maneki-host stopped");
     // A keychain read may still wait on an unlock prompt; dropping the runtime would wait for it.
     std::process::exit(0)
 }
@@ -783,7 +783,7 @@ async fn shutdown_signal() {
 async fn info(port: u16, as_json: bool) -> Result<()> {
     let dir = service::data_dir();
     let (Some(id), Ok(token)) = (identity::Identity::load(&dir)?, std::fs::read_to_string(dir.join("token"))) else {
-        eprintln!("start codync-host once first");
+        eprintln!("start maneki-host once first");
         std::process::exit(1);
     };
     let running = http()

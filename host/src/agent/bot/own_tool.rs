@@ -4,7 +4,7 @@
 //! from words the model chose: what a label says is what the user approves.
 
 use super::tool_input;
-use codync_agent::mcp_names::{Renamed, name_of};
+use maneki_agent::mcp_names::{Renamed, name_of};
 use serde_json::Value;
 use std::borrow::Cow;
 

@@ -5,9 +5,9 @@ use super::files::{self, Writer};
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::{Result, anyhow, bail};
-use codync_mem::check::Warning;
-use codync_mem::files::{self as mf, Author, Cause, MAIN};
-use codync_mem::layer::is_shared;
+use maneki_mem::check::Warning;
+use maneki_mem::files::{self as mf, Author, Cause, MAIN};
+use maneki_mem::layer::is_shared;
 use serde_json::{Value, json};
 use std::sync::Arc;
 

@@ -1,7 +1,7 @@
 //! Claude's windows that arrive without a check: its status line and the ACP adapter's rate-limit event, each on
-//! the login it came from. The `/usage` check itself is the agent crate's (`codync_agent::usage::claude`).
+//! the login it came from. The `/usage` check itself is the agent crate's (`maneki_agent::usage::claude`).
 
-use codync_agent::usage::claude;
+use maneki_agent::usage::claude;
 use serde_json::Value;
 
 use super::{Reading, Window};

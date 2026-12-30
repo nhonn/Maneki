@@ -11,7 +11,7 @@ use crate::chat::team::control::access::Scope;
 use crate::chat::team::control::clients;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
-use codync_network::Access;
+use maneki_network::Access;
 use serde_json::{Value, json};
 
 /// The field of a message's `data` that holds its level.

@@ -17,8 +17,8 @@ use crate::store::rounds::records::{CARRIED, stands};
 use crate::store::rounds::{Cause, Concluded, Levels, Panel, Question, Reason, Round, SideState, State};
 use crate::store::{BotConfig, Entry, EntryKind, Lane};
 use anyhow::Result;
-use codync_agent::acp::truncate;
-use codync_network::Access;
+use maneki_agent::acp::truncate;
+use maneki_network::Access;
 use std::collections::BTreeMap;
 
 /// How much of an earlier round's message a turn reads.

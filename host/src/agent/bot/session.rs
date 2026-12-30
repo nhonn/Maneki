@@ -14,10 +14,10 @@ use crate::chat::work::SetupTimedOut;
 use crate::chat::{context, memory};
 use crate::store::{BotConfig, EntryKind, Lane, run_session_key};
 use anyhow::Result;
-use codync_agent::acp::{self, Capabilities, Incoming};
-use codync_agent::events::{Event, Task, TaskChange, Update};
-use codync_agent::mcp_names::{self, Renamed};
-use codync_agent::registry::Candidate;
+use maneki_agent::acp::{self, Capabilities, Incoming};
+use maneki_agent::events::{Event, Task, TaskChange, Update};
+use maneki_agent::mcp_names::{self, Renamed};
+use maneki_agent::registry::Candidate;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -46,7 +46,7 @@ fn in_own_folder(cfg: &BotConfig) -> bool {
 const PI_CALL_TIMEOUT: u64 = crate::chat::own_action::APPROVAL_TIMEOUT.as_secs() + 60;
 
 impl Actor {
-    /// Renames the servers `agent`'s own config already names (`codync_agent::mcp_names`).
+    /// Renames the servers `agent`'s own config already names (`maneki_agent::mcp_names`).
     async fn avoid_clashes(&self, agent: mcp_names::Agent, servers: &mut Value) -> Renamed {
         let home = self.saved_env(agent.home_var());
         mcp_names::avoid_clashes(agent, servers, &self.cfg.cwd, home, crate::agent::APP).await
@@ -182,7 +182,7 @@ impl Actor {
             return Ok(json!([]));
         }
         let Ok(exe) = std::env::current_exe() else {
-            tracing::warn!("can't locate codync-host for MCP servers");
+            tracing::warn!("can't locate maneki-host for MCP servers");
             return Ok(json!([]));
         };
         let port = self.hub.port;
@@ -335,7 +335,7 @@ impl Actor {
         candidate: Candidate,
         mut env: Vec<(String, String)>,
         budget: Duration,
-        sandbox: Option<&codync_sandbox::Policy>,
+        sandbox: Option<&maneki_sandbox::Policy>,
         progress: impl Fn(&str),
     ) -> Result<Conn> {
         let (mut cmd, server) = resolve_candidate(&self.cfg, candidate, &env, progress).await?;
@@ -343,10 +343,10 @@ impl Actor {
         let turbo = add_turbo_flag(&self.cfg, self.hub.ceilings.access(&self.cfg.id), server, &mut cmd);
         // The agent's official trust flag, only for a folder the user trusted on its card, and never on a command
         // the user set (it is theirs as it is).
-        if server != codync_agent::backends::Server::Custom
+        if server != maneki_agent::backends::Server::Custom
             && crate::agent::folder_trust::trusts(&self.hub.store, &self.cfg)
         {
-            codync_agent::trust::add_flag(&self.cfg.backend, &mut cmd);
+            maneki_agent::trust::add_flag(&self.cfg.backend, &mut cmd);
         }
         let mut command = [cmd.acp()];
         // A user-scope `codync` network server the agent loads knows it serves a bot.
@@ -371,7 +371,7 @@ impl Actor {
         })?;
         conn.command.clone_from(&agent_line);
         // Read off the agent's own line: a sandbox's helper quotes it, or (Windows) carries it apart.
-        conn.trusted = codync_agent::trust::in_command(&agent_line);
+        conn.trusted = maneki_agent::trust::in_command(&agent_line);
         self.hub.dev_servers.agent_started(&self.cfg, &conn.acp, &agent_line);
         crate::agent::shim::started(&self.hub, &self.cfg.backend, &conn.acp);
         Ok(conn)
@@ -452,7 +452,7 @@ impl Actor {
         let mut sent = opened_servers::of(&servers, &exe);
         let as_now = servers.clone();
         self.sandbox_servers(sandbox, &mut servers);
-        // pi gets its servers when it starts (`codync_agent::pi`), so they take pi's names before that.
+        // pi gets its servers when it starts (`maneki_agent::pi`), so they take pi's names before that.
         let pi = self.cfg.backend == "pi";
         let mut renamed =
             if pi { self.avoid_clashes(mcp_names::Agent::Pi, &mut servers).await } else { Renamed::new() };
@@ -468,12 +468,12 @@ impl Actor {
             let profile = self.cfg.login_profile.as_deref();
             let on_profile = crate::agent::login_profiles::prepare(&self.hub, &self.cfg.backend, profile).await?;
             let (mut env, grants) = crate::agent::auth::launch_env(&self.hub.store, &self.cfg.backend, profile)?;
-            if self.cfg.backend == "codex" && !env.iter().any(|(k, _)| k == codync_agent::native::codex::CODEX_CONFIG) {
-                env.push((codync_agent::native::codex::CODEX_CONFIG.into(), codex_config(&self.cfg).to_string()));
+            if self.cfg.backend == "codex" && !env.iter().any(|(k, _)| k == maneki_agent::native::codex::CODEX_CONFIG) {
+                env.push((maneki_agent::native::codex::CODEX_CONFIG.into(), codex_config(&self.cfg).to_string()));
             }
             if pi {
                 let dir = crate::service::data_dir().join("pi");
-                env.extend(codync_agent::pi::env(dir, crate::agent::APP, &servers, PI_CALL_TIMEOUT).await?);
+                env.extend(maneki_agent::pi::env(dir, crate::agent::APP, &servers, PI_CALL_TIMEOUT).await?);
             }
             let ready = match sandbox {
                 crate::sandbox::Profile::Off => None,
@@ -797,7 +797,7 @@ impl Actor {
         conn.opening = false;
         if let Ok(result) = answered {
             // Cursor's refusal of a folder it doesn't trust comes as `session/new`'s error answer.
-            return result.map_err(codync_agent::trust::typed);
+            return result.map_err(maneki_agent::trust::typed);
         }
         self.kill_agent().await;
         let message = format!("the agent didn't answer {method} within {}s", SESSION_TIMEOUT.as_secs());

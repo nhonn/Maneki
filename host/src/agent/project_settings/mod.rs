@@ -29,9 +29,9 @@ use crate::analytics::{self, Event};
 use crate::hub::Hub;
 use crate::store::{BotConfig, ProjectChoice, Store};
 use anyhow::{Context as _, Result};
-use codync_agent::project_config::{Found, Kind};
-use codync_agent::project_mcp::ClaudeHome;
 use links::{Planned, Record, Status};
+use maneki_agent::project_config::{Found, Kind};
+use maneki_agent::project_mcp::ClaudeHome;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
@@ -127,7 +127,7 @@ fn used(cfg: &BotConfig, found: Vec<Found>) -> Vec<Found> {
 
 /// The agent config of `project` that `cfg`'s chat would use. Blocking.
 fn find(cfg: &BotConfig, project: &str) -> Vec<Found> {
-    used(cfg, codync_agent::project_config::find(Path::new(project)))
+    used(cfg, maneki_agent::project_config::find(Path::new(project)))
 }
 
 /// How one project file reaches the chat, as clients show it.
