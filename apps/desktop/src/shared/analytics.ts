@@ -284,13 +284,17 @@ export type AnalyticsEvent =
   | { event: 'channel_version_refused'; needs: 'host' | 'app' }
   /** The channel to a cloud computer gave up on its relay socket (#1459). */
   | { event: 'relay_socket_dropped'; cause: RelaySocketDrop }
+  /** The web app asked an account computer for access, and how that ended. */
+  | { event: 'web_access_answered'; outcome: 'approved' | 'denied' | 'expired' | 'failed' }
+  /** The web app paired from a computer's link or short code, and how that ended. */
+  | { event: 'web_pairing_ended'; outcome: 'paired' | 'refused' | 'failed' }
   /** A Codync Cloud computer stayed behind this app's `minHost` for the whole wait for its update (#802), once per wait. */
   | { event: 'cloud_update_stalled' }
   /** A bot's change waited over 5 s for the window to take it in (once per run): the window can't keep up, or hung. */
   | { event: 'window_fell_behind'; seconds: number; catch_up: boolean }
 
-/** `track`'s body: the event with its properties, from the desktop app. */
-export const trackBody = (event: AnalyticsEvent) => ({ ...event, app: 'desktop' as const })
+/** `track`'s body: the event with its properties, from the desktop app unless `app` says otherwise. */
+export const trackBody = (event: AnalyticsEvent, app: 'desktop' | 'web' = 'desktop') => ({ ...event, app })
 
 /**
  * Whether the app may send `host_setup_failed` itself (`host` is the owner's analytics setting as

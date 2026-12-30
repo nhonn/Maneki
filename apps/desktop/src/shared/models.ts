@@ -590,7 +590,7 @@ export const isAudioName = (name: string) => ['mp3', 'm4a', 'wav', 'aac'].includ
 const INLINE_BYTES = 20 * 1024 * 1024
 
 /** A shared image small enough to show in the chat. */
-export const showsAsImage = (file: SharedFile) => isImageName(file.name) && file.size <= INLINE_BYTES
+export const showsAsImage = (file: Pick<SharedFile, 'name' | 'size'>) => isImageName(file.name) && file.size <= INLINE_BYTES
 
 
 /** The voice note playing at the top of a message's bubble; none when its files show as their own cards. */

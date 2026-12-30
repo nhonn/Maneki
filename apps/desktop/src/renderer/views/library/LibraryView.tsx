@@ -11,9 +11,11 @@ import { libraryGroups } from '../../lib/library-groups'
 import { useTr } from '../../lib/use-language'
 import { useScreenViewed } from '../../store/analytics'
 import { useStore } from '../../store/context'
-import { AttachmentImage, AttachmentViewer, attachmentSymbol } from '../chat/Attachments'
+import { AttachmentImage, AttachmentViewer } from '../chat/Attachments'
+import { attachmentSymbol } from '../chat/attachment-symbol'
 import { FilePreview } from '../chat/FilePreview'
-import { byteCount, downloadAction, downloadDetail } from '../chat/file-card'
+import { byteCount } from '../../lib/byte-count'
+import { downloadAction, downloadDetail } from '../chat/file-card'
 import { artifactShareItems, renameArtifact, TitleField } from './ArtifactParts'
 
 /**

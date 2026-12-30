@@ -1,5 +1,6 @@
 import { fill } from '../../../shared/fill.ts'
 import type { Entry, EntryData, NetworkRequest, PermissionOption } from '@shared/models'
+import { trNow } from '../../lib/tr-now.ts'
 
 const nativeName = (name?: string | null) => (typeof name === 'string' ? name.trim() : '')
 
@@ -238,3 +239,27 @@ export function paramRows(value: unknown): [string, string][] | null {
   const rows = Object.entries(value).map(([k, v]): [string, string] => [k, typeof v === 'string' ? v : JSON.stringify(v)])
   return rows.length ? rows : null
 }
+
+/** What the agent wants, from the tool's kind (also the notch island's headline). */
+export const permissionHeadline = (toolKind?: string) => {
+  switch (toolKind) {
+    case 'execute':
+      return trNow('Wants to run a command')
+    case 'edit':
+    case 'delete':
+    case 'move':
+      return trNow('Wants to change files')
+    case 'fetch':
+      return trNow('Wants to access the web')
+    case 'read':
+    case 'search':
+      return trNow('Wants to read files')
+    default:
+      return trNow('Wants to use a tool')
+  }
+}
+
+const rank: Record<string, number> = { allow_once: 0, allow_conversation: 1, allow_always: 2, reject_once: 3, reject_always: 4 }
+
+/** Allow before deny, once before always. */
+export const sortedOptions = (options: PermissionOption[]) => [...options].sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9))

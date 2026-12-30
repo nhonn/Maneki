@@ -10,7 +10,8 @@ import { useTr } from '../../lib/use-language'
 import { analytics } from '../../store/analytics'
 import { useStore, useStoreRef } from '../../store/context'
 import { loadPreview, type Preview } from '../../store/file-preview'
-import { byteCount, downloadAction, downloadDetail } from './file-card'
+import { byteCount } from '../../lib/byte-count'
+import { downloadAction, downloadDetail } from './file-card'
 
 /** A shared PDF or text file, in a sheet. Its content is data: a PDF goes to the system's viewer, text is shown as typed. */
 export function FilePreview({ entryId, file, open, close }: { entryId: string; file: SharedFile; open: boolean; close: () => void }) {

@@ -7,11 +7,10 @@ import { HStack, VStack } from '../../components/Stack'
 import { Text } from '../../components/Text'
 import './permission-card.css'
 import { useTr } from '../../lib/use-language'
-import { trNow } from '../../lib/tr-now.ts'
 import { fill } from '@shared/fill'
 import {
-  STATE_WORDS, grantOptionLabel, isGrantRequest, isNetworkRequest, permissionOptionLabel, requestEnding, requestIcon, requestLine, requestName, requestSays,
-  requestState, runWords, type RequestState,
+  STATE_WORDS, grantOptionLabel, isGrantRequest, isNetworkRequest, permissionHeadline, permissionOptionLabel, requestEnding, requestIcon, requestLine, requestName, requestSays,
+  requestState, runWords, sortedOptions, type RequestState,
 } from './requests'
 import type { ApprovalRow } from '@shared/analytics'
 import { analytics } from '../../store/analytics'
@@ -20,30 +19,6 @@ import { OptionBadge } from './DecisionCard'
 import { ToolMark } from './ToolMark'
 import { runMark, toolComputer } from './tool-labels'
 import { useRequestLineOverflow } from './use-request-line-overflow'
-
-/** What the agent wants, from the tool's kind (also the notch island's headline). */
-export const permissionHeadline = (toolKind?: string) => {
-  switch (toolKind) {
-    case 'execute':
-      return trNow('Wants to run a command')
-    case 'edit':
-    case 'delete':
-    case 'move':
-      return trNow('Wants to change files')
-    case 'fetch':
-      return trNow('Wants to access the web')
-    case 'read':
-    case 'search':
-      return trNow('Wants to read files')
-    default:
-      return trNow('Wants to use a tool')
-  }
-}
-
-const rank: Record<string, number> = { allow_once: 0, allow_conversation: 1, allow_always: 2, reject_once: 3, reject_always: 4 }
-
-/** Allow before deny, once before always. */
-export const sortedOptions = (options: PermissionOption[]) => [...options].sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9))
 
 /** Under what came to the chat from elsewhere: a thread's approval or choice card, file or artifact says it is the bot's
  * work, and which task; a choice card from a conversation says whom that is with. Nothing for the chat's own. */

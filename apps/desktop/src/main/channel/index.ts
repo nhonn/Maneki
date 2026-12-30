@@ -1,12 +1,12 @@
-import { app, BrowserWindow, ipcMain, type WebContents } from 'electron'
-import { appHeader } from '../../shared/compat'
+import { BrowserWindow, ipcMain, type WebContents } from 'electron'
+import { unb64url } from '../../shared/bytes'
+import { signatureHeader } from '../../shared/channel/cloud-call'
+import { RelayChannel, subscription, unreachable, type ChannelError, type Socket } from '../../shared/channel/relay-channel'
 import type { AccountService } from '../account'
 import type { AnalyticsEvent } from '../../shared/analytics'
 import { isAttended, onAttention, onWake } from '../attention'
-import { identity, signatureHeader } from '../cloud'
+import { appVersionHeader, identity } from '../cloud'
 import { streamStamp } from '../stream-stamp'
-import { unb64url } from './crypto.ts'
-import { RelayChannel, unreachable, type ChannelError, type Socket } from './relay-channel.ts'
 
 // The renderer's way to account computers over the relay: the same calls and streams as the loopback proxy
 // (`host-proxy.ts`), carried by one `RelayChannel` per computer, and each presence the relay tells one.
@@ -35,10 +35,10 @@ async function channelFor(account: AccountService, computerId: string, signKey: 
   const channel = new RelayChannel({
     computerId,
     signKey,
-    device: { key: id.key, pub: unb64url(id.publicKey) },
-    dial: () => {
+    device: { pub: unb64url(id.publicKey), sign: id.sign },
+    dial: async () => {
       const url = new URL(`v1/relay/device/${computerId}?v=1`, `${base}/`)
-      const headers = { 'Codync-Sig': signatureHeader(id, 'GET', url, Buffer.alloc(0)), 'Codync-App': appHeader(app.getVersion()) }
+      const headers = { 'Codync-Sig': await signatureHeader(id, 'GET', url), 'Codync-App': appVersionHeader() }
       url.protocol = url.protocol === 'http:' ? 'ws:' : 'wss:'
       // Node's WebSocket (undici) takes request headers in its init object.
       const socket = new WebSocket(url, { headers } as unknown as string[])
@@ -54,14 +54,6 @@ async function channelFor(account: AccountService, computerId: string, signKey: 
   channel.setAttended(isAttended())
   channels.set(key, channel)
   return channel
-}
-
-/** `/events?since&client` and `/term/{id}`, the loopback stream paths, as channel subscriptions (§6.5). */
-function subscription(path: string): { sub: 'events' | 'term'; body: unknown } | null {
-  const url = new URL(path, 'http://host')
-  if (url.pathname === '/events') return { sub: 'events', body: { since: Number(url.searchParams.get('since') ?? 0), client: url.searchParams.get('client') ?? 'desktop' } }
-  const term = /^\/term\/([^/]+)$/.exec(url.pathname)
-  return term ? { sub: 'term', body: { term: decodeURIComponent(term[1]!) } } : null
 }
 
 function openStream(account: AccountService, sender: WebContents, id: string, computerId: string, signKey: string, path: string) {

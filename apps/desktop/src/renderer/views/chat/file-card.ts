@@ -2,24 +2,10 @@ import type { SharedFile } from '@shared/models'
 import type { MenuItem } from '../../components/Menu'
 import type { DownloadState } from '../../store/file-downloads'
 import { fill } from '../../../shared/fill.ts'
+import { byteCount } from '../../lib/byte-count.ts'
 import { clock } from '../../lib/clock.ts'
 import { trNow } from '../../lib/tr-now.ts'
 import type { AudioSnapshot } from './shared-audio'
-
-/** A byte count the way Apple's `ByteCountFormatter(.file)` writes it: decimal units, no needless zeros. */
-export function byteCount(bytes: number) {
-  if (bytes <= 0) return trNow('Zero KB')
-  if (bytes < 1000) return bytes === 1 ? trNow('1 byte') : fill(trNow('{count} bytes'), { count: String(bytes) })
-  const units = ['KB', 'MB', 'GB']
-  const decimals = [0, 1, 2]
-  let value = bytes / 1000
-  let unit = 0
-  while (unit < units.length - 1 && Number(value.toFixed(decimals[unit])) >= 1000) {
-    value /= 1000
-    unit++
-  }
-  return `${parseFloat(value.toFixed(decimals[unit]))} ${units[unit]}`
-}
 
 /** What the download button does now (also the Library's file rows). */
 export function downloadAction(state: DownloadState | undefined) {
