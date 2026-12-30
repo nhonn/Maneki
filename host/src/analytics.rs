@@ -562,6 +562,7 @@ fn platform(p: &str) -> &'static str {
     match p {
         "ios" => "ios",
         "macos" => "macos",
+        "web" => "web",
         _ => "other",
     }
 }
