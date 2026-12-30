@@ -51,7 +51,7 @@ pub fn changed(hub: &Hub) {
     moved(hub);
 }
 
-/// A bot came, went, or moved to another department.
+/// A bot went.
 pub fn moved(hub: &Hub) {
     if let Err(error) = lead::fill(hub) {
         tracing::warn!(error = format!("{error:#}"), "couldn't give each department a lead");

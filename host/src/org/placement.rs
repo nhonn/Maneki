@@ -48,7 +48,8 @@ pub fn settle(store: &Store, cfg: &mut BotConfig, before: Option<&BotConfig>) ->
 
 /// The department of `organization` called `name`, made when there is none.
 fn called(chart: &mut Chart, store: &Store, organization: &str, name: &str) -> Result<String> {
-    if let Some(department) = chart.named(organization, name) {
+    let there = chart.labelled(organization, name).map(|(department, _)| department);
+    if let Some(department) = there.or_else(|| chart.named(organization, name)) {
         return Ok(department.id.clone());
     }
     let id = uuid::Uuid::new_v4().to_string();
@@ -63,7 +64,8 @@ fn called(chart: &mut Chart, store: &Store, organization: &str, name: &str) -> R
 /// Puts `cfg` where the chart has its department now, with what is shared there. Whether that changed it.
 fn file(cfg: &mut BotConfig, chart: &Chart, shares: &Shares) -> bool {
     let at = chart.place(cfg.department.as_deref());
-    let name = chart.department(at).map(|d| d.name.clone());
+    // One department alone is no section: an app that knows sections alone lists its bots plainly.
+    let name = chart.department(at).filter(|_| chart.has_several()).map(|d| chart.label(d));
     let organization = chart.organization_of(Some(at));
     let shared = if cfg.is_group() { share::Shared::default() } else { shares.of(&organization.id, at) };
     let changed = cfg.department.as_deref() != Some(at) || cfg.section != name || cfg.shared != shared;

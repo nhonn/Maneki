@@ -566,7 +566,7 @@ async fn send_away(hub: &Arc<Hub>, from: &str, turn: &str, to: &str, text: &str)
 }
 
 /// The outside app that started the thread `turn` is, if one did.
-fn app_of(hub: &Hub, turn: &str) -> Option<StartedBy> {
+pub(crate) fn app_of(hub: &Hub, turn: &str) -> Option<StartedBy> {
     let cfg = hub.store.bot(turn).ok()??.config;
     external::of_thread(&hub.store, &cfg)
 }

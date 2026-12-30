@@ -97,7 +97,7 @@ impl Hub {
         }
         self.emit_bot(&cfg.id);
         crate::usage::bots_changed(self);
-        crate::org::moved(self);
+        crate::org::changed(self);
         Ok(self.bot_value(&cfg.id).unwrap_or(Value::Null))
     }
 
@@ -230,7 +230,7 @@ impl Hub {
         self.emit_bot(&id);
         crate::usage::bots_changed(self);
         if cfg.department != before.department || cfg.hidden != before.hidden {
-            crate::org::moved(self);
+            crate::org::changed(self);
         }
         Ok(self.bot_value(&id).unwrap_or(Value::Null))
     }

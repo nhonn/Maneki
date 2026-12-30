@@ -49,6 +49,9 @@ pub fn tools() -> Vec<Value> {
 
 /// Bot `bot`'s call to one of the tools.
 pub async fn call(hub: &Arc<Hub>, bot: &str, caller: &str, name: &str, args: &Value) -> Result<Value> {
+    if crate::chat::team::app_of(hub, caller).is_some() {
+        return Err(Refused::error("outside_app", "a thread an outside app started doesn't have this"));
+    }
     let cfg = hub.store.bot(bot)?.filter(|row| !row.deleted).context("unknown bot")?.config;
     let chart = Chart::load(&hub.store)?;
     let department = chart.department(chart.place(cfg.department.as_deref())).context("unknown department")?;

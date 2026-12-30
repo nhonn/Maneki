@@ -157,6 +157,11 @@ impl Unit {
     }
 }
 
+/// The organization in a department's [`Chart::label`].
+fn suffix(organization: &Unit) -> String {
+    format!(" · {}", organization.name)
+}
+
 fn is_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= MAX_ID_BYTES && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
@@ -286,6 +291,34 @@ impl Chart {
         let first =
             self.organizations().into_iter().find_map(|o| self.departments(&o.id).first().map(|d| d.id.as_str()));
         first.expect("a chart keeps a department (`keep_one`)")
+    }
+
+    /// Whether there is more than one department.
+    pub fn has_several(&self) -> bool {
+        self.sorted(|unit| unit.kind == UnitKind::Department).len() > 1
+    }
+
+    /// What an app that lists departments by name alone calls `department`: with its organization where another one
+    /// has a department of that name.
+    pub fn label(&self, department: &Unit) -> String {
+        let name = department.name.trim().to_lowercase();
+        let twice = self.sorted(|unit| {
+            unit.kind == UnitKind::Department
+                && unit.parent != department.parent
+                && unit.name.trim().to_lowercase() == name
+        });
+        let organization = department.parent.as_deref().and_then(|id| self.get(id)).filter(|_| !twice.is_empty());
+        organization.map_or_else(|| department.name.clone(), |o| format!("{}{}", department.name, suffix(o)))
+    }
+
+    /// The department an app calls `label` ([`Self::label`]), and what it calls the organization in it (nothing where it
+    /// leaves that out); one of `organization` first.
+    pub fn labelled(&self, organization: &str, label: &str) -> Option<(&Unit, String)> {
+        let label = label.trim().to_lowercase();
+        let mut departments = self.sorted(|unit| unit.kind == UnitKind::Department);
+        departments.sort_by_key(|d| d.parent.as_deref() != Some(organization));
+        let found = departments.into_iter().find(|d| self.label(d).trim().to_lowercase() == label)?;
+        Some((found, self.label(found).strip_prefix(&found.name).unwrap_or_default().to_owned()))
     }
 
     /// The department of `organization` called `name`, in any case.

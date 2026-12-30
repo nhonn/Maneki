@@ -1,7 +1,7 @@
 //! What the user changes in the chart, from the apps (`createOrganization`, `updateUnit`…). A bot moves with
 //! `updateBot`'s `department`.
 
-use super::chart::{Chart, Link, Unit, UnitKind};
+use super::chart::{Chart, FIRST_ORGANIZATION, Link, Unit, UnitKind};
 use super::{edit, lead, share};
 use crate::hub::Hub;
 use anyhow::{Context, Result, bail, ensure};
@@ -175,10 +175,12 @@ fn delete(hub: &Hub, id: &str, into: &str) -> Result<()> {
 /// to the one of that name or, with none, to the organization's first.
 pub fn rename_named(hub: &Hub, from: &str, to: Option<&str>) -> Result<()> {
     let chart = Chart::load(&hub.store)?;
-    let found =
-        chart.organizations().into_iter().find_map(|o| chart.named(&o.id, from).map(|d| (o.id.clone(), d.id.clone())));
-    let Some((organization, id)) = found else { bail!("There is no department called {from}.") };
-    let to = to.map(str::trim).filter(|name| !name.is_empty());
+    let Some((found, suffix)) = chart.labelled(FIRST_ORGANIZATION, from) else {
+        bail!("There is no department called {from}.")
+    };
+    let (organization, id) = (chart.organization_of(Some(&found.id)).id.clone(), found.id.clone());
+    // The name it has in the app, edited: without the organization that stood after it.
+    let to = to.map(|name| name.strip_suffix(suffix.as_str()).unwrap_or(name).trim()).filter(|name| !name.is_empty());
     let into = match to {
         Some(name) => match chart.named(&organization, name) {
             Some(same) if same.id == id => None,
