@@ -63,7 +63,8 @@ pub fn tools() -> Value {
             "to":{"type":"string","description":"user, bot:<list_bots id>, thread:<work_status taskId> or group:<list_bots id>. Several, separated by commas, get the same message."},
             "text":{"type":"string","minLength":1},
             "quote":{"type":"string","description":REPLY_TO},
-            "replyTo":{"type":"string","description":"Answer the open request with this id in its conversation."}
+            "replyTo":{"type":"string","description":"Answer the open request with this id in its conversation."},
+            "askBack":{"type":"boolean","description":"true: this asks whoever sent the request your turn is on for something you can't answer it without. The request stays open and their answer starts your next turn on it. Without it, a message to them is your answer."}
         }},
         "annotations":{"readOnlyHint":false,"idempotentHint":false},
         "_meta":{"anthropic/alwaysLoad":true},

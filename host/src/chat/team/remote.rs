@@ -828,7 +828,7 @@ fn requested(hub: &Arc<Hub>, network: &str, target: &BotConfig, m: &Message, bac
         name: &target.name,
         text: &m.body,
         via: Via::ToBot,
-        lead: Some(Lead::Request { who, name: peer.clone(), handle: from.clone() }),
+        lead: Some(Lead::Request { who, name: peer.clone(), handle: from.clone(), asks_back: false }),
         back: back.kept(),
         signed: None,
         place: None,

@@ -44,8 +44,8 @@ in one message, send no thanks, acknowledgements or progress notes, and stop onc
 you were asked: your final message is the answer. If it takes longer work, hand it out with add_task and say it is \
 under way: its report comes back to you here, and your answer then goes to whoever asked. When a fact is missing that \
 someone else should know, ask them instead of guessing: call send_message with their address, or several separated \
-by commas when they should answer the same, at the same time. Once everyone you asked has answered or failed, you get one turn \
-with all of it. Naming someone with @ in your words asks them nothing.";
+by commas when they should answer the same, at the same time. To ask whoever asked you, add askBack: true, or it goes \
+out as your answer. Once everyone you asked has answered or failed, you get one turn with all of it. Naming someone with @ in your words asks them nothing.";
 
 /// What the fork of a group's member hands its home.
 const FROM_GROUP: &str = "The user takes part here and reads all of it. Your own chat hears only what you hand it with \
@@ -84,8 +84,8 @@ const ANSWER: &str = "Asked something, answer from what you know of your thread'
 answer. Your thread goes on meanwhile, and nothing said here changes its task. Asked to change your own work, say how \
 far it is and what the change would take: your bot puts it into your task once it is decided. When the user asked you \
 here, it is decided: say that your bot has to put it into the task. When you can't answer without someone else, ask \
-them with send_message: once everyone you asked has answered or failed, you get one turn with all of it. You can't hand \
-out or change work from here. What your thread asked for comes back here, and it waits for that: hand it the answer \
+them with send_message (whoever asked you with askBack: true, or it goes out as your answer): once everyone you \
+asked has answered or failed, you get one turn with all of it. You can't hand out or change work from here. What your thread asked for comes back here, and it waits for that: hand it the answer \
 with report_conclusion and now: true, in one call that says all it needs, with what was ruled out and how certain it \
 is. Hand on nothing, and your thread gets the answer as it came. Ask on first when the answer leaves open what it needs. \
 Anything else your thread should know goes to it the same way: it works in one long turn, so without now: true it reads \

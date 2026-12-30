@@ -497,8 +497,11 @@ fn ended(hub: &Hub, question: &Question) {
 
 /// `question_ended`: how, why, and whether work was left behind it for a while.
 fn count(hub: &Hub, question: &Question) {
+    // It asked whoever sent the request it serves for something ([`asked_back`]).
+    let serves = question.serves.as_deref().and_then(|id| hub.store.question(id).ok().flatten());
     let properties = json!({
         "state": question.state, "reason": question.reason, "underWay": question.under_way.is_some(),
+        "askedBack": serves.is_some_and(|request| request.asker == question.recipient),
     });
     analytics::capture(hub, Event::QuestionEnded, properties.as_object().cloned().unwrap_or_default());
 }
@@ -755,6 +758,16 @@ pub(crate) fn answering(hub: &Hub, chat: &str, to: &str, reply_to: Option<&str>)
         None if open.is_empty() => Ok(None),
         None => bail!("several requests are open: specify replyTo"),
     }
+}
+
+/// The open question that the running turn of `chat` is on, where `to` asked it: what that turn asks them back for, which
+/// is a question of its own that serves it, so it waits for that one's answer ([`left_for`]).
+pub(crate) fn asked_back(hub: &Hub, chat: &str, to: &str) -> Result<Question> {
+    let on = hub.rounds.question_of(chat).ok_or_else(|| {
+        anyhow!("askBack is for a turn on a request, to ask whoever sent it: leave it out here, nothing was sent")
+    })?;
+    let asked = answering(hub, chat, to, Some(&on))?;
+    asked.map(|asked| asked.question).ok_or_else(|| anyhow!("request {on} already ended"))
 }
 
 /// `text`, from the running turn that has `answering`, answers it: now when it names the question or nothing started for

@@ -13,6 +13,9 @@ pub(super) struct Message {
     text: String,
     quote: Option<String>,
     reply_to: Option<String>,
+    /// It asks whoever sent the request its turn is on for something, rather than answering it.
+    #[serde(default)]
+    ask_back: bool,
 }
 
 /// Whom a message is for: an address, or several separated by commas (or as a list).
@@ -92,6 +95,14 @@ impl Message {
         ensure!(
             self.reply_to.is_none() || to.len() == 1 && !to.user && to.group.is_none(),
             "replyTo must answer a request, and goes to whoever asked it alone"
+        );
+        ensure!(
+            !self.ask_back || to.len() == 1 && !to.user && to.group.is_none(),
+            "askBack asks whoever sent the request, and goes to them alone"
+        );
+        ensure!(
+            !self.ask_back || self.reply_to.is_none(),
+            "replyTo answers the request and askBack keeps it open: use one of them"
         );
         Ok(to)
     }
@@ -175,8 +186,10 @@ pub async fn call(hub: &Arc<Hub>, caller: &str, args: &Value) -> Result<Value> {
         Ok(_) => "sent",
         Err(e) => e.downcast_ref::<work::ThreadRefused>().map_or("refused", |r| r.category),
     };
-    let properties =
-        json!({"destination": kind, "recipients": recipients, "outcome": outcome, "failed": result.is_err()});
+    let properties = json!({
+        "destination": kind, "recipients": recipients, "outcome": outcome, "failed": result.is_err(),
+        "askBack": read.is_ok_and(|message| message.ask_back),
+    });
     crate::analytics::capture(
         hub,
         crate::analytics::Event::MessageRouted,
@@ -219,6 +232,11 @@ async fn route(hub: &Arc<Hub>, caller: &str, message: &Message, to: Destination<
         );
         Some(work::acting_as(hub, caller, work::SEND)?)
     };
+    if message.ask_back
+        && let (Some(bot), [to]) = (&bot, to.bots.as_slice())
+    {
+        return team::ask_back(hub, bot, caller, to, text).await;
+    }
     let mut sent = Vec::new();
     for task in &to.threads {
         sent.push((format!("thread:{task}"), to_thread(hub, caller, source, task, message).await));
@@ -270,7 +288,10 @@ fn of_each(mut sent: Vec<team::Sent>) -> Result<Value> {
 
 /// `message` goes to the thread of task `id`.
 async fn to_thread(hub: &Arc<Hub>, caller: &str, source: ChatOf, id: &str, message: &Message) -> Result<Value> {
-    if source == ChatOf::ThreadSide
+    if message.ask_back {
+        let bot = work::acting_as(hub, caller, work::SEND)?;
+        rounds::asked_back(hub, caller, &work::thread_of(hub, &bot, id)?)?;
+    } else if source == ChatOf::ThreadSide
         && let Some(answered) = answer_thread(hub, caller, id, message)?
     {
         return Ok(answered);

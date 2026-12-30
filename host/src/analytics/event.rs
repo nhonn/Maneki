@@ -385,7 +385,7 @@ pub enum Event {
     BotMessageHeld,
     /// What one side of a conversation asked another ended (`state`: `answered`, `passed`, `failed`; `reason`: why it
     /// failed, `store::rounds::Reason`, of which `lost` must stay zero (Bug fixes dashboard); `underWay`: work was left
-    /// between it and its answer for a while) (`chat::rounds`).
+    /// between it and its answer for a while; `askedBack`: it asked whoever sent the request it was for) (`chat::rounds`).
     QuestionEnded,
     /// The user stopped a request while its recipient took it up, so its turn didn't run (it ran anyway before 2.62.0).
     BotRequestStoppedStarting,
@@ -599,7 +599,7 @@ pub enum Event {
     /// A working task's thread was found in no phase: nothing would ever move it, a bug (`agent`, `found_by`: `idle`,
     /// `sweep`, `watchdog`).
     ThreadPhaseInvalid,
-    /// An agent's `send_message` finished (`destination`, `outcome`).
+    /// An agent's `send_message` finished (`destination`, `outcome`; `askBack`: it asked whoever sent the request its turn is on).
     MessageRouted,
     /// A task was given new words (`update_task`, `thread_update`): what they did (`state`: `waiting` | `working` |
     /// `ended`) or why not (`error`), who gave them (`by`: `chat` | `fork` | `app`), whether a new title came along

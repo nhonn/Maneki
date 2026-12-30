@@ -533,6 +533,9 @@ pub enum Lead {
         /// Their name, and the address `send_message` answers them at.
         name: String,
         handle: String,
+        /// It asks for something its recipient's own request can't be answered without.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        asks_back: bool,
     },
     /// Words made as it was asked.
     #[serde(rename_all = "camelCase")]
