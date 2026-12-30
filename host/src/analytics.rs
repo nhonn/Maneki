@@ -119,6 +119,34 @@ pub enum NetworkStage {
     KeepClouds,
 }
 
+/// Where the organization chart failed (`organization_failed`'s `stage`).
+#[derive(Clone, Copy)]
+pub enum OrganizationStage {
+    /// Making departments from the roster's sections.
+    Migrate,
+    /// Filing the bots, or giving a department its lead.
+    File,
+    /// Taking over another computer's changes.
+    Merge,
+}
+
+/// Reports a step of the organization chart that failed; never a name.
+pub fn organization_failed(hub: &Hub, stage: OrganizationStage) {
+    let stage = match stage {
+        OrganizationStage::Migrate => "migrate",
+        OrganizationStage::File => "file",
+        OrganizationStage::Merge => "merge",
+    };
+    capture(hub, Event::OrganizationFailed, Map::from_iter([("stage".into(), stage.into())]));
+}
+
+/// Something of `kind` is shared with a unit, or no longer, by the user or on a lead's card (`by`); never what.
+pub fn organization_shared(hub: &Hub, kind: &str, on: bool, by: &str) {
+    let props = [("kind", kind.into()), ("on", on.into()), ("by", by.into()), ("outcome", "changed".into())];
+    let props = props.into_iter().map(|(key, value): (&str, Value)| (key.to_owned(), value));
+    capture(hub, Event::OrganizationShareChanged, props.collect());
+}
+
 /// A cloud computer joined a network with the sealed invite another computer of the account sent it.
 pub fn network_joined_by_cloud(hub: &Hub) {
     capture(hub, Event::NetworkJoined, Map::from_iter([("via".into(), "cloud".into())]));

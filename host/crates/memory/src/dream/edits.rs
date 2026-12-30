@@ -280,7 +280,7 @@ pub(super) fn forgotten(
     source: Option<&Message>,
 ) -> store::Result<bool> {
     if let Some(message) = source
-        && store::spent(conn, &snapshot.bot, &message.id)?
+        && store::spent(conn, &snapshot.bot, &snapshot.shared.clone().unwrap_or_default(), &message.id)?
     {
         return Ok(true);
     }

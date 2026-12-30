@@ -142,7 +142,7 @@ pub(super) fn alert(
 
 /// The skills any of the group's members has on: what a `/<id>` in the room can ask for.
 pub(crate) fn members_skills(hub: &Hub, group: &BotConfig) -> Vec<String> {
-    members(hub, group).into_iter().flat_map(|m| m.skills).collect()
+    members(hub, group).into_iter().flat_map(|m| m.all_skills()).collect()
 }
 
 pub(super) fn members(hub: &Hub, group: &BotConfig) -> Vec<BotConfig> {
@@ -213,8 +213,12 @@ pub(super) fn line(
         let root = crate::chat::uploads::root(group);
         let message = message.attr("from", "user");
         let message = message.children(crate::chat::replies::note(hub, &me.id, &quoted(hub, e, hold)).as_ref());
-        let mut asked =
-            crate::chat::prompt::of_message(&hub.store, crate::market::Askable::codync(&me.skills), &root, &e.data);
+        let mut asked = crate::chat::prompt::of_message(
+            &hub.store,
+            crate::market::Askable::codync(&me.all_skills()),
+            &root,
+            &e.data,
+        );
         asked.words.push_str(&reacted);
         return asked.within(message);
     }

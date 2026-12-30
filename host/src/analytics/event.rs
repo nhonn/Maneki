@@ -105,7 +105,14 @@ pub enum Event {
     BotsReordered,
     /// The user made a bot the lead, or took the role from one (`setLead`, `removeLead`).
     LeadChanged,
-    SectionRenamed,
+    /// The user changed the organization chart (`action`), or an app that knows sections alone renamed one.
+    OrganizationChanged,
+    /// The user shared a connector, skill or folder with an organization or department, or stopped (`kind`, `on`).
+    OrganizationShareChanged,
+    /// The first start with departments made them from the roster's sections (`departments`: how many).
+    OrganizationMigrated,
+    /// The organization chart couldn't be made, applied or merged (`OrganizationStage`).
+    OrganizationFailed,
     ComputerRenamed,
     BotDeleted,
     MessageSent,
@@ -961,7 +968,10 @@ impl Event {
             Self::BypassMigrated => "bypass_migrated",
             Self::BotsReordered => "bots_reordered",
             Self::LeadChanged => "lead_changed",
-            Self::SectionRenamed => "section_renamed",
+            Self::OrganizationChanged => "organization_changed",
+            Self::OrganizationShareChanged => "organization_share_changed",
+            Self::OrganizationMigrated => "organization_migrated",
+            Self::OrganizationFailed => "organization_failed",
             Self::ComputerRenamed => "computer_renamed",
             Self::BotDeleted => "bot_deleted",
             Self::MessageSent => "message_sent",

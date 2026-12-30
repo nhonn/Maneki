@@ -4,6 +4,7 @@ use rusqlite::Connection;
 
 use crate::check;
 use crate::files::{self, MAIN};
+use crate::layer::Shared;
 use crate::store;
 use crate::tokens;
 
@@ -11,15 +12,16 @@ use crate::tokens;
 pub struct Opening {
     /// The bot the opening is for.
     pub owner: String,
-    /// The shared layer's `MEMORY.md`; `None` when this bot doesn't use it.
-    pub yours: Option<String>,
+    /// The layer it shares with others, and its `MEMORY.md`; `None` when this bot doesn't use it.
+    pub yours: Option<(Shared, String)>,
     pub bot: String,
 }
 
-pub fn load(conn: &Connection, bot: &str, shared: bool) -> store::Result<Opening> {
+pub fn load(conn: &Connection, bot: &str, shared: Option<&Shared>) -> store::Result<Opening> {
     let main =
         |layer: Option<&str>| -> store::Result<String> { Ok(files::current(conn, layer, MAIN)?.unwrap_or_default()) };
-    Ok(Opening { owner: bot.to_owned(), yours: if shared { Some(main(None)?) } else { None }, bot: main(Some(bot))? })
+    let yours = shared.map(|shared| Ok::<_, store::Error>((shared.clone(), main(shared.key())?))).transpose()?;
+    Ok(Opening { owner: bot.to_owned(), yours, bot: main(Some(bot))? })
 }
 
 impl Opening {
@@ -35,9 +37,12 @@ impl Opening {
              read that note when the topic comes up."
                 .to_owned(),
         ];
-        if let Some(yours) = &self.yours {
-            lines.push(format!("\n# About the user, shared with the user's other bots ({}/{MAIN})\n", folder(None)));
-            lines.extend(body(yours, None));
+        if let Some((shared, yours)) = &self.yours {
+            let folder = folder(shared.key());
+            lines.push(format!(
+                "\n# About the user, shared with the other bots of your organization ({folder}/{MAIN})\n"
+            ));
+            lines.extend(body(yours, shared.key()));
         }
         lines.push(format!("\n# This bot's own memory ({}/{MAIN})\n", folder(Some(&self.owner))));
         lines.extend(body(&self.bot, Some(&self.owner)));

@@ -9,7 +9,7 @@ mod manifest;
 mod schedule;
 
 use crate::hub::Hub;
-use crate::market::{self, Installed};
+use crate::market;
 use crate::store::{AVATAR_COLORS, AVATAR_SHAPES};
 use anyhow::{Context, Result, bail};
 use archive::Archive;
@@ -202,7 +202,7 @@ impl Importer {
         for dir in &bot.skills {
             skills.push(self.skill(id, dir).with_context(|| format!("the skill {dir}"))?);
         }
-        market::turn_on(&self.hub, Installed::Skills, skills, Some(id))?;
+        market::turn_on_skills(&self.hub, skills, id)?;
         match &bot.files {
             Some(dir) => self.archive.extract(dir, imported),
             None => Ok(0),

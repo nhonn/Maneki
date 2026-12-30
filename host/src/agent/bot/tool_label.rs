@@ -224,6 +224,8 @@ fn built_in(server: &str, tool: &str, input: &Value, names: &dyn Names) -> Optio
         ("chat", "set_fallbacks") => Some((I::Fallbacks, "Set fallback agents".into())),
         ("chat", "react") => Some((I::React, "React".into())),
         ("team" | "manage" | "codync", "list_bots" | "list_team") => Some((I::Bot, "List bots".into())),
+        ("team", "department_work") => Some((I::Task, "Check the department's work".into())),
+        ("team", "propose_share") => Some((I::Extensions, "Suggest sharing with the department".into())),
         ("manage", "create_bot") => with(I::Bot, "Create bot", "Create bot: {name}", "{name}", arg("name")),
         ("manage", "update_bot") => {
             let bot = arg("botId").map(|id| names.bot_name(&id).unwrap_or(id));

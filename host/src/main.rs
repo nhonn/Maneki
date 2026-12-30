@@ -27,6 +27,7 @@ mod mcp;
 mod network;
 mod network_cli;
 mod opened;
+mod org;
 mod pair_cli;
 mod prompt;
 mod remote;

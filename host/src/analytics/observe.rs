@@ -147,10 +147,31 @@ fn call_event(method: &str, b: &Value, p: &mut Map<String, Value>) -> Option<Eve
             p.insert("outcome".into(), "changed".into());
             Event::LeadChanged
         }
-        "renameSection" => {
-            // Whether it took the section away; the names never leave the computer.
-            p.insert("removed".into(), b["to"].as_str().is_none_or(|t| t.trim().is_empty()).into());
-            Event::SectionRenamed
+        // What was done to what kind of unit; the names never leave the computer.
+        "createOrganization" | "createDepartment" | "updateUnit" | "deleteUnit" | "setDepartmentLead"
+        | "renameSection" => {
+            let action = match method {
+                "createOrganization" => "organization_created",
+                "createDepartment" => "department_created",
+                "deleteUnit" => "deleted",
+                "setDepartmentLead" => "lead_picked",
+                "renameSection" => "section_renamed",
+                _ if !b["links"].is_null() => "links_changed",
+                _ if !b["position"].is_null() => "moved",
+                _ => "edited",
+            };
+            p.insert("action".into(), action.into());
+            p.insert("outcome".into(), "changed".into());
+            Event::OrganizationChanged
+        }
+        "setShare" => {
+            // The kind as it is one of the three; never what is shared.
+            let kind = serde_json::from_value::<crate::org::share::Kind>(b["share"]["kind"].clone());
+            p.insert("kind".into(), kind.map_or("unknown", crate::org::share::Kind::as_str).into());
+            p.insert("on".into(), (b["on"] == true).into());
+            p.insert("by".into(), "user".into());
+            p.insert("outcome".into(), "changed".into());
+            Event::OrganizationShareChanged
         }
         "setComputerName" => {
             // Whether it went back to the hostname; never the name.
@@ -666,6 +687,8 @@ pub fn failed(event: Event, mut p: Map<String, Value>, error: &anyhow::Error) ->
         Event::LoginProfileChanged
         | Event::HostUpdateInstalled
         | Event::LeadChanged
+        | Event::OrganizationChanged
+        | Event::OrganizationShareChanged
         | Event::WorkMessaged
         | Event::ThreadModelSwitched
         | Event::ThreadOptionsSet

@@ -214,7 +214,7 @@ fn file_wire(
         v["at"] = link.clone().into();
     }
     if item.kind == Kind::McpServers {
-        match mcp::servers(Path::new(project), &mcp::taken(Path::new(&cfg.cwd), &cfg.connectors), claude) {
+        match mcp::servers(Path::new(project), &mcp::taken(Path::new(&cfg.cwd), &cfg.all_connectors()), claude) {
             Ok(servers) => {
                 let names: Vec<Value> = servers.iter().map(|s| json!({"name": s.server.name, "as": s.name})).collect();
                 v["servers"] = names.into();
@@ -355,7 +355,7 @@ pub fn forget(hub: &Hub, cfg: &BotConfig) -> impl FnOnce() + Send + use<> {
 /// file it is), named past `codync` (the servers it has already). Blocking.
 pub fn session_servers(store: &Store, cfg: &BotConfig, codync: &[Value], exe: &Path, port: u16) -> Vec<Value> {
     let Some(project) = linked(cfg).filter(|_| gets_mcp_servers(cfg)) else { return Vec::new() };
-    let mut taken = mcp::taken(Path::new(&cfg.cwd), &cfg.connectors);
+    let mut taken = mcp::taken(Path::new(&cfg.cwd), &cfg.all_connectors());
     taken.extend(codync.iter().filter_map(|s| s["name"].as_str().map(str::to_owned)));
     match mcp::servers(Path::new(project), &taken, claude_home(store, cfg).as_ref()) {
         Ok(servers) => servers.iter().map(|s| mcp::acp(s, &cfg.id, Path::new(project), exe, port)).collect(),

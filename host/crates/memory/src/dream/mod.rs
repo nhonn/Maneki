@@ -22,6 +22,7 @@ use crate::check;
 use crate::compaction::defang;
 use crate::evidence;
 use crate::files::{self, Author, FILE_CAP, Fact, KINDS, MAIN};
+use crate::layer::{Shared, is_shared};
 use crate::store::{self, fingerprint};
 use rusqlite::Connection;
 use serde::Deserialize;
@@ -56,8 +57,8 @@ pub struct Layer {
 #[derive(Clone, Debug)]
 pub struct Snapshot {
     pub bot: String,
-    /// Whether this bot uses the shared "yours" layer.
-    pub shared: bool,
+    /// The layer this bot shares with others ("yours"); `None` when it doesn't use it.
+    pub shared: Option<Shared>,
     /// The bot's own `MEMORY.md`, then the shared one when it uses it.
     pub layers: Vec<Layer>,
     /// The notes the bot sees.
@@ -87,9 +88,14 @@ impl Snapshot {
         self.files.iter().find(|f| f.name == name && f.bot.as_deref() == layer)
     }
 
-    /// The bot whose folder holds a layer; `None` for the shared one.
+    /// The key of the bot's own layer, or of the one it shares.
     pub fn layer_bot(&self, shared: bool) -> Option<&str> {
-        (!shared).then_some(self.bot.as_str())
+        if shared { self.shared.as_ref().and_then(Shared::key) } else { Some(self.bot.as_str()) }
+    }
+
+    /// Whether it uses a shared layer.
+    fn shares(&self) -> bool {
+        self.shared.is_some()
     }
 
     /// Whether a layer's `MEMORY.md` is nearly full ([`full`]): only then do its lines move out to notes.
@@ -99,18 +105,18 @@ impl Snapshot {
     }
 }
 
-pub fn snapshot(conn: &Connection, bot: &str, shared: bool, today: &str) -> store::Result<Snapshot> {
+pub fn snapshot(conn: &Connection, bot: &str, shared: Option<&Shared>, today: &str) -> store::Result<Snapshot> {
     let mut layers = Vec::new();
-    for (layer, is_shared) in std::iter::once((Some(bot), false)).chain(shared.then_some((None, true))) {
+    for (layer, is_shared) in std::iter::once((Some(bot), false)).chain(shared.map(|shared| (shared.key(), true))) {
         let content = files::current(conn, layer, MAIN)?;
         layers.push(Layer { shared: is_shared, content, facts: files::facts_of(conn, layer)? });
     }
     let index = files::index(conn, bot, shared)?;
     let mut snapshot = Snapshot {
         bot: bot.to_owned(),
-        shared,
+        shared: shared.cloned(),
         layers,
-        files: index.yours.unwrap_or_default().into_iter().chain(index.bot).collect(),
+        files: index.yours.map(|(_, notes)| notes).unwrap_or_default().into_iter().chain(index.bot).collect(),
         full: false,
         today: today.to_owned(),
         person: true,
@@ -128,7 +134,7 @@ pub fn full(content: &str, layer: Option<&str>) -> bool {
 /// Whether a run that changed a layer's `MEMORY.md` should go over what it `left` once more: the file is nearly full,
 /// or a bot's own still holds lines under no heading (a line a merge just wrote is filed by the next run).
 pub fn unsettled(left: &str, layer: Option<&str>) -> bool {
-    full(left, layer) || (layer.is_some() && !organize::unfiled(left).is_empty())
+    full(left, layer) || (!is_shared(layer) && !organize::unfiled(left).is_empty())
 }
 
 /// How every run keeps MEMORY.md in order, the way a project's CLAUDE.md stays short and points into its docs.
@@ -209,7 +215,7 @@ fn tagged(tag: &str, body: &str) -> String {
 
 /// The model's job: a system prompt and the material.
 pub fn prompt(snapshot: &Snapshot, messages: &[Message]) -> (String, String) {
-    let shared = if snapshot.shared {
+    let shared = if snapshot.shares() {
         "\"shared\": true is the memory all the user's bots share, the only place for the user as a person (name, \
          time zone, language, people, health, lasting preferences); false is this bot's own, which keeps only the \
          work (how the user wants work done here, decisions, projects, commitments made to this bot)."
@@ -276,7 +282,7 @@ Output only one JSON object:
     } else {
         let layers: [(&str, Vec<files::File>); 2] = [true, false].map(|shared| {
             let label = if shared { "Shared (\"shared\": true)" } else { "This bot's (\"shared\": false)" };
-            (label, snapshot.files.iter().filter(|f| f.bot.is_none() == shared).cloned().collect())
+            (label, snapshot.files.iter().filter(|f| is_shared(f.bot.as_deref()) == shared).cloned().collect())
         });
         layers
             .iter()
@@ -380,7 +386,7 @@ pub fn audit(snapshot: &Snapshot, messages: &[Message], plan: Plan) -> (Plan, Ve
     let mut rejected = Vec::new();
     let cited = |quote: &str, label: &str| cite(messages, quote, label);
     let changeable = |shared: bool, line: &str| -> Result<&Fact, &'static str> {
-        let fact = snapshot.fact(shared && snapshot.shared, line).ok_or("no such line in MEMORY.md")?;
+        let fact = snapshot.fact(shared && snapshot.shares(), line).ok_or("no such line in MEMORY.md")?;
         if fact.author.is_users() {
             return Err("the user wrote it");
         }
@@ -389,7 +395,7 @@ pub fn audit(snapshot: &Snapshot, messages: &[Message], plan: Plan) -> (Plan, Ve
 
     let mut kept = Plan::default();
     for mut add in plan.add {
-        add.shared &= snapshot.shared;
+        add.shared &= snapshot.shares();
         let verdict = check::text(&add.text)
             .and_then(|()| files::person_allows(snapshot.person, add.shared))
             .map_err(check::Refusal::message)
@@ -406,7 +412,7 @@ pub fn audit(snapshot: &Snapshot, messages: &[Message], plan: Plan) -> (Plan, Ve
             .and_then(|fact| newer(fact, cited(&remove.quote, &remove.message)?))
         {
             Ok(_) => {
-                remove.shared &= snapshot.shared;
+                remove.shared &= snapshot.shares();
                 kept.remove.push(remove);
             }
             Err(why) => rejected.push(format!("remove \"{}\": {why}", remove.line)),
@@ -424,7 +430,7 @@ pub fn audit(snapshot: &Snapshot, messages: &[Message], plan: Plan) -> (Plan, Ve
         });
         match verdict {
             Ok(()) => {
-                review.shared &= snapshot.shared;
+                review.shared &= snapshot.shares();
                 kept.review.push(review);
             }
             Err(why) => rejected.push(format!("review \"{}\": {why}", review.line)),

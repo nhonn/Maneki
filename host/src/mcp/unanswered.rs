@@ -26,6 +26,7 @@ pub(super) fn reads(name: &str) -> bool {
         || matches!(
             name,
             "work_status"
+                | "department_work"
                 | "recall_task"
                 | "worker_capabilities"
                 | "routine_list"

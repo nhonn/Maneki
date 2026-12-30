@@ -141,7 +141,7 @@ fn report_skills(hub: &Hub, cfg: &BotConfig, e: &Entry) {
     let (enabled, agent) = if cfg.is_group() {
         (crate::chat::group::members_skills(hub, cfg), crate::agent::bot::NamedSkills::default())
     } else {
-        (cfg.skills.clone(), crate::agent::bot::agent_skills(hub, cfg, text))
+        (cfg.all_skills(), crate::agent::bot::agent_skills(hub, cfg, text))
     };
     let skills = crate::market::Askable { enabled: &enabled, agent: &agent.found };
     let Some(asked) = crate::market::asked_skills(skills, &agent.gone, text, crate::market::Words::of(&e.data)) else {

@@ -20,6 +20,7 @@ use sha2::{Digest, Sha256};
 use std::fmt::Write as _;
 
 use crate::check::{self, Refusal, Warning};
+use crate::layer::{Shared, is_shared};
 use crate::store::{self, Result};
 use crate::tokens;
 
@@ -79,7 +80,7 @@ pub enum Cause {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct File {
-    /// The bot whose folder holds it; `None` for the shared one.
+    /// The layer that holds it ([`crate::layer`]).
     pub bot: Option<String>,
     pub name: String,
     /// SHA-256 of the content; empty once deleted.
@@ -164,9 +165,9 @@ fn slug(part: &str) -> bool {
     !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
-/// The most a layer's `MEMORY.md` may hold (`bot`: `None` for the shared one), in estimated tokens.
+/// The most a layer's `MEMORY.md` may hold (`bot`: as in [`crate::layer`]), in estimated tokens.
 pub fn cap(bot: Option<&str>) -> usize {
-    if bot.is_some() { tokens::BOT_CAP } else { tokens::YOURS_CAP }
+    if is_shared(bot) { tokens::YOURS_CAP } else { tokens::BOT_CAP }
 }
 
 /// SHA-256 of a file's content, as hex.
@@ -223,10 +224,10 @@ pub fn check_change(
     check::secrets_added(before, after)?;
     // What a bot's own memory already holds there may still be edited away; it gains nothing more.
     if !new.is_empty() {
-        if bot.is_some() && about_you(name) {
+        if !is_shared(bot) && about_you(name) {
             return Err(Refusal::AboutYou);
         }
-        person_allows(person, bot.is_none())?;
+        person_allows(person, is_shared(bot))?;
     }
     if name != MAIN && after.trim().is_empty() {
         return Err(Refusal::Empty);
@@ -272,7 +273,7 @@ pub(crate) fn warnings(bot: Option<&str>, name: &str, before: Option<&str>, afte
     warnings
 }
 
-/// The file in a layer (`bot`: `None` for the shared one), deleted or not.
+/// The file in a layer (`bot`: as in [`crate::layer`]), deleted or not.
 pub fn get(conn: &Connection, bot: Option<&str>, name: &str) -> Result<Option<File>> {
     Ok(conn.query_row(&format!("{SELECT} WHERE bot = ?1 AND name = ?2"), params![key(bot), name], file).optional()?)
 }
@@ -404,16 +405,17 @@ pub struct Hit {
 
 /// Lines of the live files a bot sees (its own, and the shared ones when it uses them) that contain `query`,
 /// ignoring case.
-pub fn search(conn: &Connection, bot: &str, shared: bool, query: &str, limit: usize) -> Result<Vec<Hit>> {
+pub fn search(conn: &Connection, bot: &str, shared: Option<&Shared>, query: &str, limit: usize) -> Result<Vec<Hit>> {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
         return Ok(Vec::new());
     }
     let mut stmt = conn.prepare(
         "SELECT f.bot, f.name, v.content FROM memory_files f JOIN memory_file_versions v ON v.id = f.version
-         WHERE f.hash != '' AND (f.bot = ?1 OR (?2 AND f.bot = '')) ORDER BY f.bot = '', f.name",
+         WHERE f.hash != '' AND (f.bot = ?1 OR f.bot = ?2) ORDER BY f.bot != ?1, f.name",
     )?;
-    let rows = stmt.query_map(params![bot, shared], |row| {
+    // No layer is NULL: a bot without the shared one finds its own alone.
+    let rows = stmt.query_map(params![bot, shared.map(|shared| key(shared.key()))], |row| {
         Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, Option<String>>(2)?))
     })?;
     let mut hits = Vec::new();

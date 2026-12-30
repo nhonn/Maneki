@@ -600,8 +600,13 @@ pub fn own_thread(hub: &Hub, bot: &str, id: &str) -> Result<BotConfig> {
 
 fn status(hub: &Hub, bot: &str) -> Result<Value> {
     let cfg = hub.store.bot(bot)?.ok_or_else(|| anyhow!("unknown bot"))?.config;
+    Ok(json!({"tasks": task_rows(hub, &cfg), "talks": talks(hub, &cfg)}))
+}
+
+/// `cfg`'s tasks as it, and the lead of its department (`org::tools`), read them.
+pub fn task_rows(hub: &Hub, cfg: &BotConfig) -> Vec<Value> {
     let now = now_ms();
-    let tasks: Vec<Value> = tasks::seen_by_bot(hub, &cfg)
+    tasks::seen_by_bot(hub, cfg)
         .into_iter()
         .map(|Shown { task, status, activity, wait, background, phase, .. }| {
             let seconds = task.started_at.map(|at| (task.ended_at.unwrap_or(now) - at) / 1000);
@@ -620,8 +625,7 @@ fn status(hub: &Hub, bot: &str) -> Result<Value> {
             super::plan::status_fields(&hub.store, &task, &mut row);
             row
         })
-        .collect();
-    Ok(json!({"tasks": tasks, "talks": talks(hub, &cfg)}))
+        .collect()
 }
 
 /// The open talks of `home`, a bot or a thread, as `work_status` lists them beside the tasks.

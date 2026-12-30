@@ -238,6 +238,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
                 Some(toolkit) => market::composio::disconnect(&hub.store, toolkit).await?,
                 None => market::remove_connector(&hub.store, id)?,
             }
+            crate::org::share::forget(hub, crate::org::share::Kind::Connector, id)?;
             json!({})
         }
         "skills" => market::list_skills(&hub.store),
@@ -260,6 +261,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         }
         "removeSkill" => {
             market::remove_skill(&hub.store, str_arg(&b, "id")?)?;
+            crate::org::share::forget(hub, crate::org::share::Kind::Skill, str_arg(&b, "id")?)?;
             json!({})
         }
         _ => return Ok(ControlFlow::Continue(b)),

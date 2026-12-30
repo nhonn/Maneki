@@ -203,6 +203,8 @@ pub struct Peer {
     pub agents: Vec<Agent>,
     /// It is a cloud computer, as far as this computer knows ([`Node::set_clouds`](crate::Node::set_clouds)).
     pub cloud: Option<CloudMember>,
+    /// The app's chart as that computer last sent it ([`Node::set_chart`](crate::Node::set_chart)).
+    pub chart: Option<Value>,
 }
 
 /// The computer a letter was for won't take it ([`Node::send`](crate::Node::send)), now or later.

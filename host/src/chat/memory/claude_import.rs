@@ -107,7 +107,8 @@ fn bring(hub: &Hub, cfg: &BotConfig, topic: Option<&str>, note: &Note) -> Result
     if shared && !super::shared(cfg) {
         return Err(Refusal::AboutYou.code());
     }
-    let layer = (!shared).then_some(cfg.id.as_str());
+    let organization = super::organization_layer(cfg);
+    let layer = if shared { organization.key() } else { Some(cfg.id.as_str()) };
     let content = mf::compose_note(&note.description, &note.body);
     match mf::check_users(&name, layer, None, &content) {
         Ok(_) => {}

@@ -447,6 +447,10 @@ async fn send(port: u16, token: &str, server: Server, params: &Value, mut body: 
             ("chatCall", crate::chat::own_action::APPROVAL_TIMEOUT + Duration::from_secs(25))
         }
         Server::Chat => ("chatCall", Duration::from_secs(if params["name"] == "send_file" { 70 } else { 30 })),
+        // Waits on an approval card.
+        Server::Team if params["name"] == crate::org::tools::PROPOSE => {
+            ("teamCall", crate::chat::own_action::APPROVAL_TIMEOUT + Duration::from_secs(30))
+        }
         Server::Team => ("teamCall", Duration::from_secs(30)),
         Server::Manage => ("manageCall", crate::chat::own_action::APPROVAL_TIMEOUT + Duration::from_secs(30)),
         Server::Memory => ("memoryCall", Duration::from_mins(2)),

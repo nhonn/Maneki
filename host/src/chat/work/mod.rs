@@ -51,7 +51,7 @@ mod thread;
 mod thread_chain;
 mod thread_model;
 mod thread_options;
-mod tools;
+pub mod tools;
 mod update;
 mod watch;
 mod worktree;
@@ -384,6 +384,8 @@ pub fn of(store: &Store, bot: &str) -> Vec<BotConfig> {
 fn follow(store: &Store, cfg: &BotConfig, tasks: &[Task], thread: &mut BotConfig) {
     thread.computer = cfg.computer;
     thread.manage_team = cfg.manage_team;
+    thread.department.clone_from(&cfg.department);
+    thread.shared.clone_from(&cfg.shared);
     thread.agent_messaging = cfg.agent_messaging;
     thread.harness_memory = cfg.harness_memory;
     thread.codync_memory = cfg.codync_memory;

@@ -27,6 +27,8 @@ pub const MAX_CHUNK: usize = 512 * 1024;
 pub const MAX_RESULT: usize = MAX_FRAME - 1024;
 /// The longest a call's `op`, and its arguments as JSON.
 const MAX_OP: usize = 64;
+/// The longest an app's chart as JSON: with the most agents a computer offers, a hello stays inside [`MAX_FRAME`].
+pub const MAX_CHART: usize = 512 * 1024;
 pub const MAX_ARGS: usize = 256 * 1024;
 const TICKET_PREFIX: &str = "codync-network:";
 
@@ -42,6 +44,12 @@ pub struct Agent {
     /// sessions the network knocks on itself.
     #[serde(default)]
     pub kind: AgentKind,
+    /// The app's own lasting id for it, which stays when its name (and so its address) changes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uid: Option<String>,
+    /// The department it is in, as the app's chart ([`Offer::chart`]) names it; none from a computer without one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub department: Option<String>,
 }
 
 /// What kind of agent is offered: a Codync bot, a coding agent's session (Claude Code, a Codex
@@ -147,6 +155,10 @@ pub struct Offer {
     /// The members this computer knows for cloud computers, itself included.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clouds: Vec<CloudMember>,
+    /// What the app keeps the same on all of the user's computers ([`Node::set_chart`](crate::Node::set_chart)). The
+    /// network carries it and reads none of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chart: Option<Value>,
 }
 
 /// A member that is a cloud computer: a machine whose provider can use whatever it can.

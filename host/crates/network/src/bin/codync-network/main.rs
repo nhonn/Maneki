@@ -174,7 +174,14 @@ impl Daemon {
                     _ => bail!("an agent is reached through claude or codex"),
                 };
                 let kind = reach.kind().unwrap_or_default();
-                let agent = Agent { id: id.into(), name: id.into(), about: about.unwrap_or_default(), kind };
+                let agent = Agent {
+                    id: id.into(),
+                    name: id.into(),
+                    about: about.unwrap_or_default(),
+                    kind,
+                    uid: None,
+                    department: None,
+                };
                 self.add(LocalAgent { agent, reach })
             }
             ["agents"] => Ok(self.listing()),
@@ -299,6 +306,8 @@ impl Daemon {
             name: "Terminal".into(),
             about: "A person at a terminal".into(),
             kind: AgentKind::Terminal,
+            uid: None,
+            department: None,
         };
         let agents = self.agents();
         let offered = agents.iter().map(|a| (a.agent.clone(), a.reach.clone()));

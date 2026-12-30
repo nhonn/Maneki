@@ -10,6 +10,7 @@ pub mod compaction;
 pub mod dream;
 pub mod evidence;
 pub mod files;
+pub mod layer;
 pub mod legacy;
 pub mod opening;
 pub mod prompt_caches;

@@ -16,7 +16,8 @@ use serde_json::{Value, json};
 /// file changed since the app read it. A refused edit is an error saying why.
 pub fn call(hub: &Hub, cfg: &BotConfig, method: &str, b: &Value) -> Result<Value> {
     let op = Op::of(method, b)?;
-    let layer = (b["shared"] != true).then_some(cfg.id.as_str());
+    let shared = super::organization_layer(cfg);
+    let layer = if b["shared"] == true { shared.key() } else { Some(cfg.id.as_str()) };
     let edit = Edit { hub, layer };
     let result = match op {
         Op::FileCreate | Op::MainSave | Op::FileSave => edit.save(b),
@@ -24,7 +25,7 @@ pub fn call(hub: &Hub, cfg: &BotConfig, method: &str, b: &Value) -> Result<Value
         Op::FileDelete => edit.delete(b),
         Op::FileRestore => edit.restore(b),
     };
-    report(hub, op, layer.is_none(), &result);
+    report(hub, op, b["shared"] == true, &result);
     match result {
         Err(error) => match error.downcast_ref::<Conflict>() {
             Some(changed) => conflict(&changed.name, layer),

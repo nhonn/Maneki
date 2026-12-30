@@ -43,7 +43,7 @@ fn inputs(cfg: &BotConfig) -> Value {
         "choice": cfg.project_settings,
         "backend": cfg.backend,
         "loginProfile": cfg.login_profile,
-        "connectors": cfg.connectors,
+        "connectors": cfg.all_connectors(),
         "fallbacks": cfg.fallbacks.iter().map(logins).collect::<Vec<_>>(),
         "threadAgent": cfg.thread_agent.as_ref().map(logins),
         "dreamAgent": cfg.dream_agent.as_ref().map(logins),

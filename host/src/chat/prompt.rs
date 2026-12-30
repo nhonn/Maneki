@@ -74,7 +74,8 @@ pub fn of_entry(hub: &Hub, bot: &BotConfig, e: &Entry) -> String {
     }
     // The agent's own skills count later in the user's message too: it reads their files first.
     let agent_skills = crate::agent::bot::agent_skills(hub, bot, data["text"].as_str().unwrap_or_default());
-    let skills = crate::market::Askable { enabled: &bot.skills, agent: &agent_skills.found };
+    let enabled = bot.all_skills();
+    let skills = crate::market::Askable { enabled: &enabled, agent: &agent_skills.found };
     let asked = of_message(&hub.store, skills, &uploads::root(bot), data);
     let app = crate::chat::work::external::app(data);
     // An app's message is always its own, even one that starts with `/`: it never runs as the agent's command.

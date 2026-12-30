@@ -126,7 +126,7 @@ fn saved(store: &Store, cfg: &BotConfig, agent: &str) -> Option<Listed> {
 fn offered(cfg: &BotConfig, commands: Vec<AgentCommand>) -> Vec<AgentCommand> {
     commands
         .into_iter()
-        .filter(|c| !BUILT_IN.contains(&c.name.as_str()) && !cfg.skills.contains(&c.name))
+        .filter(|c| !BUILT_IN.contains(&c.name.as_str()) && !cfg.has_skill(&c.name))
         .map(|c| AgentCommand { source: CommandSource::of(&c.name, c.skill), ..c })
         .collect()
 }
@@ -268,7 +268,7 @@ pub fn listed_skills(hub: &Hub, cfg: &BotConfig, text: &str) -> NamedSkills {
 /// goes as plain text. `false` before the agent sent a list. Blocking: it looks at the disk.
 pub fn opens_with_unlisted_skill(hub: &Hub, cfg: &BotConfig, text: &str) -> bool {
     let Some((name, _)) = crate::market::slash_command(text) else { return false };
-    if BUILT_IN.contains(&name) || cfg.skills.iter().any(|s| s == name) {
+    if BUILT_IN.contains(&name) || cfg.has_skill(name) {
         return false;
     }
     let agent = hub.running_agent(cfg);

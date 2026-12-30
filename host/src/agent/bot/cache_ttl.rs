@@ -172,7 +172,7 @@ impl Actor {
             cfg.model,
             cfg.model_options,
             cfg.fast_mode,
-            cfg.connectors,
+            cfg.all_connectors(),
             cfg.computer,
             cfg.manage_team,
             crate::chat::context::epoch(store, cfg.owner(), session),

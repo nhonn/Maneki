@@ -131,7 +131,7 @@ pub(super) fn audit(
     let loose: Vec<String> = unfiled(own).into_iter().map(fingerprint).collect();
     kept.file = filings.into_iter().filter(|f| loose.contains(&fingerprint(&f.line))).take(MAX_FILED).collect();
     for mut merge in merges {
-        merge.shared &= snapshot.shared;
+        merge.shared &= snapshot.shares();
         merge.text = unmarked(&merge.text).into();
         let verdict = mergeable(snapshot, &merge).and_then(|()| {
             let left = room.checked_sub(1).ok_or("the run already makes as many changes as it may")?;

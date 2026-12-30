@@ -31,7 +31,6 @@ mod order;
 mod patch;
 pub(crate) mod projects;
 mod reactions;
-mod sections;
 mod switch;
 mod sync;
 mod validate;
@@ -339,6 +338,7 @@ impl Hub {
         projects::migrate(self);
         projects::unstamp_shared_memory(self);
         crate::agent::project_settings::migrate(self);
+        crate::org::migrate(self);
         let paused = self.routines.restore(&self.store)?;
         crate::routines::report_paused(self, paused);
         crate::market::turn_on_installed_once(&self.store)?;

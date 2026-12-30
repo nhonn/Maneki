@@ -29,10 +29,25 @@ use crate::hub::Hub;
 use crate::prompt::PatchKind;
 use crate::store::{BotConfig, Store};
 use codync_mem::check::Warning;
+use codync_mem::layer::{Shared, is_shared};
 
-/// Whether a bot uses the memory all bots share: unless the user turned it off, it does.
+/// Whether a bot uses the memory its organization's bots share: unless the user turned it off, it does.
 pub fn shared(cfg: &BotConfig) -> bool {
     cfg.shared_memory.unwrap_or(true)
+}
+
+/// The memory the bots of `cfg`'s organization share, whether it uses it or not. The first organization's is the one
+/// all bots shared before there were organizations.
+pub fn organization_layer(cfg: &BotConfig) -> Shared {
+    match cfg.shared.organization.as_str() {
+        "" | crate::org::chart::FIRST_ORGANIZATION => Shared::first(),
+        id => Shared::group(id),
+    }
+}
+
+/// [`organization_layer`], when it uses it.
+pub fn shared_layer(cfg: &BotConfig) -> Option<Shared> {
+    shared(cfg).then(|| organization_layer(cfg))
 }
 
 /// Whether the bot uses Codync's memory: unless the user kept only its harness's own (`BotConfig::codync_memory`).
@@ -66,7 +81,7 @@ pub fn work_only(cfg: &BotConfig) -> Option<&'static str> {
 
 /// The memory section of a bot's instructions: each `MEMORY.md` it sees, then the index of its notes.
 pub fn opening(store: &Store, cfg: &BotConfig) -> String {
-    let memory = match store.memory_read(|c| codync_mem::opening::load(c, &cfg.id, shared(cfg))) {
+    let memory = match store.memory_read(|c| codync_mem::opening::load(c, &cfg.id, shared_layer(cfg).as_ref())) {
         Ok(opening) => opening.render(|bot| files::folder(bot).display().to_string()),
         Err(error) => {
             tracing::warn!(bot = %cfg.id, error = format!("{error:#}"), "couldn't read memory");
@@ -81,18 +96,19 @@ pub fn opening(store: &Store, cfg: &BotConfig) -> String {
 const UPDATES: &str = "When a message says memory was updated, the files it names changed since this was written: \
 read them if they matter now.";
 
-/// After memory changed in `bot`'s own layer, or in the shared one (`None`): the apps fetch it again, and every
+/// After memory changed in a bot's own `layer`, or in one bots share: the apps fetch it again, and every
 /// session of a bot that sees the layer hears it on its next message (see [`change_notice`]). The opening itself
 /// stays as it is, so the prompt cache does too.
-pub fn changed(hub: &Hub, bot: Option<&str>) {
-    let bots: Vec<(String, bool)> = match bot {
-        Some(bot) => vec![(bot.to_owned(), true)],
-        None => hub
+pub fn changed(hub: &Hub, layer: Option<&str>) {
+    let bots: Vec<(String, bool)> = match layer {
+        Some(bot) if !is_shared(layer) => vec![(bot.to_owned(), true)],
+        _ => hub
             .store
             .bots()
             .map(|rows| {
                 rows.into_iter()
                     .filter(|r| !r.deleted && !r.config.is_group())
+                    .filter(|r| organization_layer(&r.config).key() == layer)
                     .map(|r| {
                         let sees = shared(&r.config);
                         (r.config.id, sees)
@@ -128,6 +144,18 @@ pub fn shared_switched(hub: &Hub, cfg: &BotConfig) {
     changed(hub, Some(&cfg.id));
 }
 
+/// `cfg` moved to another organization, whose bots share another memory: each of its sessions hears so, and its
+/// instructions are rendered again as soon as its cache allows.
+pub fn organization_moved(hub: &Hub, cfg: &BotConfig) {
+    if shared(cfg) && on(cfg) {
+        tell_sessions(hub, cfg, SHARED_MOVED);
+    }
+    if let Err(error) = crate::chat::context::invalidate(&hub.store, &cfg.id) {
+        tracing::warn!(bot = %cfg.id, error = format!("{error:#}"), "couldn't have a moved bot's instructions renewed");
+    }
+    changed(hub, Some(&cfg.id));
+}
+
 /// The user turned remembering things about them on or off for `cfg`: each of its sessions hears so on its next
 /// message.
 pub fn person_switched(hub: &Hub, cfg: &BotConfig) {
@@ -156,8 +184,9 @@ fn tell_sessions(hub: &Hub, cfg: &BotConfig, note: &str) {
     }
 }
 
-/// The two states of each switch a session is told of.
-const SWITCHES: [[&str; 2]; 3] = [[SHARED_ON, SHARED_OFF], [PERSON_ON, WORK_ONLY], [CODYNC_ON, CODYNC_OFF]];
+/// The states of each switch a session is told of.
+const SWITCHES: [&[&str]; 3] =
+    [&[SHARED_ON, SHARED_OFF, SHARED_MOVED], &[PERSON_ON, WORK_ONLY], &[CODYNC_ON, CODYNC_OFF]];
 
 /// Whether notes `a` and `b` are states of the same switch.
 fn same_switch(a: &str, b: &str) -> bool {
@@ -177,6 +206,9 @@ memory in your instructions no longer applies; don't use or change it.";
 
 const SHARED_ON: &str = "Shared memory is now on for you: the shared MEMORY.md and notes, what all bots who share it \
 know about the user, are yours to read and keep. Read shared MEMORY.md if it matters now.";
+const SHARED_MOVED: &str = "You are in another organization now, whose bots share a memory of their own: the shared \
+MEMORY.md and notes in your instructions belong to the one you left, so don't use them or pass them on. Read shared \
+MEMORY.md with read_memory for the new one.";
 const SHARED_OFF: &str = "Shared memory is now off for you: the shared MEMORY.md and notes in your instructions are no \
 longer yours to use or change.";
 
@@ -344,7 +376,7 @@ fn changed_since(store: &Store, cfg: &BotConfig, heard: &str) -> Vec<String> {
     let news = |f: &codync_mem::files::File| f.rev > after && !(after == 0 && f.deleted);
     let mut names = Vec::new();
     for layer in files::layers(cfg) {
-        let whose = if layer.is_some() { "your" } else { "shared" };
+        let whose = if is_shared(layer.as_deref()) { "shared" } else { "your" };
         match store.memory_read(|c| codync_mem::files::layer(c, layer.as_deref())) {
             Ok(files) => names.extend(files.iter().filter(|f| news(f)).map(|f| {
                 let gone = if f.deleted { " (deleted)" } else { "" };

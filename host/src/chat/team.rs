@@ -82,14 +82,14 @@ collaborating with the user's existing bots.";
 
 // interface-text-ok: what the agent's tools say of themselves
 pub fn tools() -> Value {
-    json!([
-        {
+    [
+        json!({
             "name": "list_bots",
-            "description": "List the Codync bots you can message, with their IDs, kinds, specialties and status: this computer's first, then the coding agents' sessions here (tier pull: they read their mail themselves, so an answer may take a while or not come; tier turn: their hook tells them of it at their next step; tier push: told as soon as a letter comes, an idle session starts a turn), then those on the user's other computers (where Claude Code sessions and Codex threads can be offered too). Narrow it with query (words in a bot's name or description), computer, kind, or online; it returns at most limit at a time, with next for the rest. `groups` are the group chats you are in with the user.",
+            "description": "List the Codync bots you can message, with their IDs, kinds, specialties and status: this computer's first (your own department's before the others; `leads` marks a department's lead), then the coding agents' sessions here (tier pull: they read their mail themselves, so an answer may take a while or not come; tier turn: their hook tells them of it at their next step; tier push: told as soon as a letter comes, an idle session starts a turn), then those on the user's other computers (where Claude Code sessions and Codex threads can be offered too). Narrow it with query (words in a bot's name or description), computer, kind, or online; it returns at most limit at a time, with next for the rest. `groups` are the group chats you are in with the user.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "query": {"type": "string", "description": "Words that must all appear in the bot's name or description."},
+                    "query": {"type": "string", "description": "Words that must all appear in the bot's name, description or department."},
                     "computer": {"type": "string", "description": "Only the bots on the computer with this name (`this`: the one you run on)."},
                     "kind": directory::kind_property(),
                     "online": {"type": "boolean", "description": "Only bots whose computer can take a message now."},
@@ -101,8 +101,11 @@ pub fn tools() -> Value {
             // Always in the agent's prompt: Claude Code defers MCP tools behind tool search, and a bot then called
             // these without their schema ("botId is required").
             "_meta": {"anthropic/alwaysLoad": true},
-        },
-    ])
+        }),
+    ]
+    .into_iter()
+    .chain(crate::org::tools::tools())
+    .collect()
 }
 
 /// Why a request got no reply, as the asking bot reads it.
@@ -452,7 +455,11 @@ pub async fn list_bots(hub: &Arc<Hub>, from: &str, turn: &str, args: &Value) -> 
         let reads = |bot: &BotConfig| msg_level::on_other_bot(hub, &source, bot, &by, turn) >= access::Level::Read;
         return directory::list(hub, from, args, &[], &[], reads);
     }
-    let remote = hub.network.directory().await;
+    let (chart, mut remote) = (crate::org::Chart::load(&hub.store)?, hub.network.directory().await);
+    let organization = crate::org::boundary::organization_of(&hub.store, &chart, &source)?;
+    for peer in &mut remote {
+        peer.agents.retain(|agent| crate::org::boundary::reaches(&chart, &organization, agent));
+    }
     let sessions = assistant::sessions_here(hub, None, args).await?;
     let mut listed = directory::list(hub, from, args, &remote, &sessions, |_| true)?;
     let groups = directory::groups(hub, from, args)?;
@@ -709,6 +716,7 @@ fn request_level(
     target: &BotConfig,
     by: Option<&StartedBy>,
 ) -> Result<(Levels, Access)> {
+    crate::org::boundary::check(hub, source, target)?;
     let row = msg_level::own_row(hub, &[by]);
     if !row.sends() {
         bail!(

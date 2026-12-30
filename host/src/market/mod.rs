@@ -59,7 +59,7 @@ pub(crate) use skills::{body as skill_body, front_matter};
 pub use updates::{automatic_loop, refresh_connector};
 
 use crate::LockExt;
-use anyhow::{Result, bail};
+use anyhow::{Context as _, Result, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -250,7 +250,7 @@ pub fn connector_ids(store: &crate::store::Store) -> Result<Vec<String>> {
 /// The bots that have this connector turned on.
 pub fn bots_using(store: &crate::store::Store, id: &str) -> Result<Vec<crate::store::BotRow>> {
     let mut bots = store.bots()?;
-    bots.retain(|row| !row.deleted && !row.config.is_group() && row.config.connectors.iter().any(|c| c == id));
+    bots.retain(|row| !row.deleted && !row.config.is_group() && row.config.has_connector(id));
     Ok(bots)
 }
 
@@ -271,36 +271,25 @@ impl Installed {
     }
 }
 
-/// A connector or skill installed on the computer is on for every bot; each bot can turn it off.
-pub fn enable_new(hub: &Arc<crate::hub::Hub>, kind: Installed, before: &[String]) -> Result<()> {
+/// What was installed since `before`: shared with every bot where there is one organization (`org::share::installed`).
+pub fn enable_new(hub: &crate::hub::Hub, kind: Installed, before: &[String]) -> Result<()> {
     let new: Vec<String> = kind.ids(&hub.store)?.into_iter().filter(|id| !before.contains(id)).collect();
-    turn_on(hub, kind, &new, None)
+    let kind = match kind {
+        Installed::Connectors => crate::org::share::Kind::Connector,
+        Installed::Skills => crate::org::share::Kind::Skill,
+    };
+    crate::org::share::installed(hub, kind, &new)
 }
 
-/// Turns `ids` on for `bot`, or for every bot. One call at a time reads and writes the bots' lists, so two
-/// installs can't drop each other's ids; a bot that can't take the change (its folder is gone, say) is skipped.
-pub fn turn_on(hub: &Arc<crate::hub::Hub>, kind: Installed, ids: &[String], bot: Option<&str>) -> Result<()> {
+/// Turns skills `ids` on for `bot` alone. One call at a time reads and writes its list, so two can't drop each other's.
+pub fn turn_on_skills(hub: &Arc<crate::hub::Hub>, ids: &[String], bot: &str) -> Result<()> {
     static TURN_ON: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    if ids.is_empty() {
-        return Ok(());
-    }
     let _guard = TURN_ON.locked();
-    for row in hub.store.bots()? {
-        if row.deleted || row.config.is_group() || bot.is_some_and(|b| b != row.config.id) {
-            continue;
-        }
-        let (key, mut on) = match kind {
-            Installed::Connectors => ("connectors", row.config.connectors),
-            Installed::Skills => ("skills", row.config.skills),
-        };
-        for id in ids {
-            if !on.contains(id) {
-                on.push(id.clone());
-            }
-        }
-        if let Err(e) = hub.update_bot(&json!({"id": row.config.id, key: on})) {
-            tracing::warn!(bot = %row.config.id, error = format!("{e:#}"), "couldn't turn on a new install");
-        }
+    let cfg = hub.store.bot(bot)?.filter(|row| !row.deleted).context("unknown bot")?.config;
+    let mut on = cfg.skills.clone();
+    on.extend(ids.iter().filter(|id| !cfg.has_skill(id)).cloned());
+    if on != cfg.skills {
+        hub.update_bot(&json!({"id": bot, "skills": on}))?;
     }
     Ok(())
 }

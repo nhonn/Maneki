@@ -399,8 +399,8 @@ async fn run(hub: &Arc<Hub>, bot_id: &str, pace: Pace, report: &mut serde_json::
         Ok((job, model)) => runs_on(report, &job, model),
         Err(waits) => return Ok(waited(hub, report, waits)),
     }
-    let shared = super::shared(&cfg);
-    let _turn = if shared { Some(SHARED.lock().await) } else { None };
+    let shared = super::shared_layer(&cfg);
+    let _turn = if shared.is_some() { Some(SHARED.lock().await) } else { None };
     let after = bookmark(&hub.store, bot_id);
     let limit = pace.read_limit();
     let entries = hub.store.conversation_since(bot_id, &groups(&hub.store, bot_id)?, after, limit)?;
@@ -421,7 +421,7 @@ async fn run(hub: &Arc<Hub>, bot_id: &str, pace: Pace, report: &mut serde_json::
 
     let (h, c) = (hub.clone(), cfg.clone());
     tokio::task::spawn_blocking(move || super::files::scan(&h, &c)).await?;
-    let mut snapshot = hub.store.memory_read(|c| dream::snapshot(c, bot_id, shared, &today))?;
+    let mut snapshot = hub.store.memory_read(|c| dream::snapshot(c, bot_id, shared.as_ref(), &today))?;
     snapshot.person = super::person(&cfg);
     let (system, mut material) = dream::prompt(&snapshot, &messages);
     if let Some(line) = super::projects::line(&super::projects::slugs(&cfg.projects)) {
@@ -487,10 +487,11 @@ async fn run(hub: &Arc<Hub>, bot_id: &str, pace: Pace, report: &mut serde_json::
 }
 
 /// Whether the bot's saved memory settings differ from `cfg`'s, the ones a run planned on: memory off now (or the bot
-/// gone), or remembering the user or the shared layer switched.
+/// gone), or remembering the user or the shared layer switched, or another organization's.
 fn settings_changed(store: &Store, cfg: &BotConfig) -> Result<bool> {
-    Ok(dreaming_config(store, &cfg.id)?
-        .is_none_or(|now| super::person(&now) != super::person(cfg) || super::shared(&now) != super::shared(cfg)))
+    Ok(dreaming_config(store, &cfg.id)?.is_none_or(|now| {
+        super::person(&now) != super::person(cfg) || super::shared_layer(&now) != super::shared_layer(cfg)
+    }))
 }
 
 /// Writes a run's files over what it saw, and logs it. False when a file changed meanwhile: what was written stays,
