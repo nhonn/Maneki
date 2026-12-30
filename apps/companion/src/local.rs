@@ -9,14 +9,14 @@ use std::time::Duration;
 
 const BINARY: &str = if DEV { "maneki-dev-host" } else { "maneki-host" };
 const MAC_APP: &str = if DEV {
-    "/Applications/Codync Dev.app/Contents/Resources/maneki-host"
+    "/Applications/Maneki Dev.app/Contents/Resources/maneki-host"
 } else {
-    "/Applications/Codync.app/Contents/Resources/maneki-host"
+    "/Applications/Maneki.app/Contents/Resources/maneki-host"
 };
 
-/// `CODYNC_HOST_BIN`, one shipped beside this app, then where the installers put it.
+/// `MANEKI_HOST_BIN`, one shipped beside this app, then where the installers put it.
 fn binary() -> Option<PathBuf> {
-    if let Some(chosen) = std::env::var_os("CODYNC_HOST_BIN") {
+    if let Some(chosen) = std::env::var_os("MANEKI_HOST_BIN") {
         return Some(chosen.into());
     }
     let beside = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("maneki-host")));

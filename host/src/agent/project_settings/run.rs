@@ -19,7 +19,7 @@ use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWriteExt as _};
 
 /// The wrapper's variable holding the server's `env` (a JSON object, `${VAR}`s not filled in yet), so its values
 /// stay off the command line.
-pub const SERVER_ENV: &str = "CODYNC_PROJECT_MCP_ENV";
+pub const SERVER_ENV: &str = "MANEKI_PROJECT_MCP_ENV";
 
 /// What `maneki-host mcp project` was started with.
 pub struct Args {

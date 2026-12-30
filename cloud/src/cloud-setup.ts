@@ -10,9 +10,9 @@ import { releasesUrl } from "./host-releases";
 import type { Env } from "./index";
 
 const URL = /^https?:\/\/[A-Za-z0-9.:[\]_/-]+$/;
-const VAR = /^(CODYNC_[A-Z_]{1,40})=([A-Za-z0-9:/._-]{1,200})$/;
+const VAR = /^(MANEKI_[A-Z_]{1,40})=([A-Za-z0-9:/._-]{1,200})$/;
 
-/** `CLOUD_HOST_ENV`: `CODYNC_…=value` pairs separated by spaces, for the host's service. */
+/** `CLOUD_HOST_ENV`: `MANEKI_…=value` pairs separated by spaces, for the host's service. */
 export function hostEnv(raw: string | undefined): [string, string][] {
   return (raw ?? "")
     .split(/\s+/)
@@ -120,17 +120,17 @@ function agentLines(vars: [string, string][]): string[] {
     `id -u ${AGENT} >/dev/null 2>&1 || sudo -n useradd --create-home --home-dir "$AH" --shell /bin/bash --user-group ${AGENT}`,
     `AU="$(id -u ${AGENT})"`,
     ...guardLines,
-    `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0700 "$AH/.codync"`,
+    `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0700 "$AH/.maneki"`,
     `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0755 "$AH/.local" "$AH/.local/bin"`,
     `sudo -n install -o ${AGENT} -g ${AGENT} -m 0755 "$HOME/.local/bin/maneki-host" "$AH/.local/bin/maneki-host"`,
     `for b in maneki-screen cua-driver; do if [ -f "$HOME/.local/bin/$b" ]; then sudo -n install -o ${AGENT} -g ${AGENT} -m 0755 "$HOME/.local/bin/$b" "$AH/.local/bin/$b"; fi; done`,
-    `sudo -n install -o ${AGENT} -g ${AGENT} -m 0600 "$HOME/.codync/managed.json" "$AH/.codync/managed.json"`,
-    "rm -f ~/.codync/managed.json",
+    `sudo -n install -o ${AGENT} -g ${AGENT} -m 0600 "$HOME/.maneki/managed.json" "$AH/.maneki/managed.json"`,
+    "rm -f ~/.maneki/managed.json",
     // Its own port when it was set up before (a second setup), else the first free one from the default: another host
     // on the machine keeps its own (a user's, installed before Codync added the machine).
     `P="$(sudo -n ${portOf('"$AH/.config/systemd/user/maneki-host.service"')})"`,
     // The port of a host taken over (`OP`) stays free, so it can be put back if its move fails.
-    'if [ -z "$P" ]; then P=19222; while [ "$P" = "$OP" ] || ss -Hltn "sport = :$P" 2>/dev/null | grep -q .; do P=$((P + 1)); done; fi',
+    'if [ -z "$P" ]; then P=19232; while [ "$P" = "$OP" ] || ss -Hltn "sport = :$P" 2>/dev/null | grep -q .; do P=$((P + 1)); done; fi',
     `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0755 "$AH/.config" "$AH/.config/systemd" "$AH/.config/systemd/user" "$AH/.config/systemd/user/maneki-host.service.d"`,
     writeFile('"$AH/.config/systemd/user/maneki-host.service.d/maneki-cloud.conf"', ["[Service]", ...envLines([...vars, ["DISPLAY", DESKTOP_DISPLAY]])], AGENT),
     `sudo -n loginctl enable-linger ${AGENT}`,
@@ -158,7 +158,7 @@ const takeOverLines = [
   'OU="$(systemctl --user show -P FragmentPath maneki-host.service 2>/dev/null || true)"',
   'restore() { mv "$OU.maneki-moved" "$OU"; systemctl --user daemon-reload || true; systemctl --user enable --now maneki-host.service || true; }',
   'if [ -n "$OU" ] && [ -f "$OU" ]; then',
-  `  OP="$(${portOf('"$OU"')})"; OP="\${OP:-19222}"`,
+  `  OP="$(${portOf('"$OU"')})"; OP="\${OP:-19232}"`,
   "  MOVED=export",
   `  if "$HOME/.local/bin/maneki-host" export "$HOME/${MOVED}" --port "$OP" >/dev/null; then MOVED=ok; fi`,
   "  systemctl --user disable --now maneki-host.service || true",
@@ -270,7 +270,7 @@ export function setupScript(env: Env): string {
     SESSION_BUS,
     ...takeOverLines,
     SWAP,
-    `curl -fsSL ${releases}/latest/download/install.sh | CODYNC_RELEASES_URL=${releases} sh -s -- --host-only`,
+    `curl -fsSL ${releases}/latest/download/install.sh | MANEKI_RELEASES_URL=${releases} sh -s -- --host-only`,
     'export PATH="$HOME/.local/bin:$PATH"',
   ];
   const binary = env.CLOUD_HOST_BINARY_URL;
@@ -284,7 +284,7 @@ export function setupScript(env: Env): string {
     );
   }
   // The host and the keeper update from the same channel.
-  const vars: [string, string][] = [["CODYNC_RELEASES_URL", releases], ...hostEnv(env.CLOUD_HOST_ENV)];
+  const vars: [string, string][] = [["MANEKI_RELEASES_URL", releases], ...hostEnv(env.CLOUD_HOST_ENV)];
   lines.push(...keeperLines(vars), ...agentLines(vars), ...movedLines, PROVIDER_AGENTS, ...desktopLines());
   return `${lines.join("\n")}\n`;
 }
@@ -293,7 +293,7 @@ export function setupScript(env: Env): string {
  * setup script. */
 export function machineSetup(env: Env, claimId: string, nonce: string, userId: string): Setup {
   const ticket = JSON.stringify({ claimId, nonce, userId, approval: "auto" });
-  return { files: [{ path: ".codync/managed.json", content: ticket }], setupScript: setupScript(env) };
+  return { files: [{ path: ".maneki/managed.json", content: ticket }], setupScript: setupScript(env) };
 }
 
 /** The provider's name for one of a user's machines (`machineId`: its `cm_…` id); test clouds use their own prefix so

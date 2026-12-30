@@ -63,8 +63,8 @@ function computerName() {
 app.commandLine.appendSwitch('force-fieldtrials', 'WebRTC-EnableDtlsPqc/Enabled/')
 
 // UI checks drive the renderer over the DevTools protocol (development builds only).
-if (!app.isPackaged && process.env.CODYNC_REMOTE_DEBUG) {
-  app.commandLine.appendSwitch('remote-debugging-port', process.env.CODYNC_REMOTE_DEBUG)
+if (!app.isPackaged && process.env.MANEKI_REMOTE_DEBUG) {
+  app.commandLine.appendSwitch('remote-debugging-port', process.env.MANEKI_REMOTE_DEBUG)
   // As Playwright does for the Chromium it launches. Reloading the dev server's unbundled modules holds about 750 MB of
   // shared memory until a garbage collection; past a Linux VM's /dev/shm (half its memory) requests fail and the window stays blank.
   app.commandLine.appendSwitch('disable-dev-shm-usage')
@@ -120,8 +120,8 @@ function openChat(backgroundLaunch = false) {
     titleBarStyle: isMac ? 'hidden' : 'default',
     webPreferences: webPreferences(join(__dirname, '../preload/index.js')),
   })
-  // CODYNC_SHOW_INACTIVE: development and UI checks open the window without taking focus.
-  if (!backgroundLaunch) chat.on('ready-to-show', () => chat && present(chat, Boolean(process.env.CODYNC_SHOW_INACTIVE)))
+  // MANEKI_SHOW_INACTIVE: development and UI checks open the window without taking focus.
+  if (!backgroundLaunch) chat.on('ready-to-show', () => chat && present(chat, Boolean(process.env.MANEKI_SHOW_INACTIVE)))
   holdPageMinimum(chat, (event) => track(host, event))
   // Closing hides: the window keeps the stores (and the menu bar's data) alive.
   chat.on('close', (e) => quitLifecycle.closeToBackground(e, () => chat?.hide()))
@@ -175,11 +175,11 @@ function registerIPC(tray: Tray) {
   // `reset` is answered once per start, so a reload or another window doesn't bring the welcome flow back mid-session.
   let onboardingReset = false
   ipcMain.on('app:devOnboarding', (e) => {
-    const mode = process.env.CODYNC_DEV_ONBOARDING
+    const mode = process.env.MANEKI_DEV_ONBOARDING
     const dev = !app.isPackaged && identity.environment === 'dev'
     e.returnValue = dev && mode === 'skip' ? 'skip' : dev && mode === 'reset' && !onboardingReset ? ((onboardingReset = true), 'reset') : null
   })
-  ipcMain.on('app:debugOpen', (e) => (e.returnValue = app.isPackaged ? null : (process.env.CODYNC_DEBUG_OPEN ?? null)))
+  ipcMain.on('app:debugOpen', (e) => (e.returnValue = app.isPackaged ? null : (process.env.MANEKI_DEBUG_OPEN ?? null)))
   ipcMain.handle('host:snapshot', () => snapshot())
   ipcMain.on('host:install', () => void host.install())
   ipcMain.on('host:restart', () => host.restart())

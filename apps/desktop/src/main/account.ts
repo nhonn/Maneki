@@ -13,7 +13,7 @@ import { readSealed, writeSealed } from './sealed-file'
 /**
  * The Codync account through Clerk's Frontend API, the way ClerkKit drives it on the native
  * apps: a device token in the `Authorization` header (`_is_native=true`), OAuth in the system
- * browser returning to `com.pokai.Codync://callback`, the token kept encrypted with the OS
+ * browser returning to `com.nhonn.Maneki://callback`, the token kept encrypted with the OS
  * keychain. An account never grants access to a computer by itself (spec §4.2).
  */
 
@@ -26,11 +26,11 @@ interface Config {
   cloudURL: string | null
 }
 
-/** `CODYNC_CLERK_PUBLISHABLE_KEY` / `CODYNC_CLOUD_URL`, else the build's account config. */
+/** `MANEKI_CLERK_PUBLISHABLE_KEY` / `MANEKI_CLOUD_URL`, else the build's account config. */
 function loadConfig(): Config {
   const file = buildConfig
-  const key = (process.env.CODYNC_CLERK_PUBLISHABLE_KEY ?? file.clerkPublishableKey ?? '').trim()
-  const cloud = (process.env.CODYNC_CLOUD_URL ?? file.cloudURL ?? '').trim()
+  const key = (process.env.MANEKI_CLERK_PUBLISHABLE_KEY ?? file.clerkPublishableKey ?? '').trim()
+  const cloud = (process.env.MANEKI_CLOUD_URL ?? file.cloudURL ?? '').trim()
   return {
     clerkPublishableKey: key.startsWith('pk_test_') || key.startsWith('pk_live_') ? key : null,
     cloudURL: isCloudURL(cloud) ? cloud.replace(/\/$/, '') : null,
@@ -144,7 +144,7 @@ export class AccountService extends EventEmitter {
 
   /** An unpackaged Codync Dev run with a test account's one-time sign-in token (tools/dev-account.mjs): signs in without a browser. */
   private async signInWithDevTicket() {
-    const ticket = process.env.CODYNC_DEV_SIGN_IN_TICKET
+    const ticket = process.env.MANEKI_DEV_SIGN_IN_TICKET
     if (!ticket || app.isPackaged || identity.environment !== 'dev' || !this.config.clerkPublishableKey?.startsWith('pk_test_') || this.activeSession) return
     try {
       await this.request<SignInResource>('POST', '/v1/client/sign_ins', { strategy: 'ticket', ticket })

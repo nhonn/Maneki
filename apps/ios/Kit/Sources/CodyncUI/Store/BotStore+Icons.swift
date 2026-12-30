@@ -31,7 +31,7 @@ extension BotStore {
         // Off the main thread, the references first, then the PNGs none of them names any more; the Live Activities
         // read the reference from disk, so they hear of the new icon only once it's written.
         BackgroundWrite.enqueue("Save icons", {
-            let log = Logger(subsystem: "com.pokai.Codync", category: "CustomIcon")
+            let log = Logger(subsystem: "com.nhonn.Maneki", category: "CustomIcon")
             for target in changed {
                 do {
                     try ActivityIconCache.writeReference(updated[target], computerId: computerId, botId: String(target.dropFirst(4)), context: context)

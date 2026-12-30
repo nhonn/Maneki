@@ -81,22 +81,22 @@ final class AccountSession {
         let config = Bundle.main.url(forResource: "AccountConfig", withExtension: "plist")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? PropertyListDecoder().decode(Configuration.self, from: $0) }
-        cloudURL = (env["CODYNC_CLOUD_URL"] ?? config?.cloudURL)
+        cloudURL = (env["MANEKI_CLOUD_URL"] ?? config?.cloudURL)
             .flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
             .flatMap { Pairing.isCloudURL($0) ? $0 : nil }
-        let key = (env["CODYNC_CLERK_PUBLISHABLE_KEY"] ?? config?.clerkPublishableKey ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = (env["MANEKI_CLERK_PUBLISHABLE_KEY"] ?? config?.clerkPublishableKey ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard key.hasPrefix("pk_test_") || key.hasPrefix("pk_live_") else {
             clerk = nil
             return
         }
-        let scheme = Bundle.main.bundleIdentifier ?? "com.pokai.Codync"
+        let scheme = Bundle.main.bundleIdentifier ?? "com.nhonn.Maneki"
         clerk = Clerk.configure(publishableKey: key, options: .init(
             telemetryEnabled: false,
             redirectConfig: .init(redirectUrl: "\(scheme)://callback", callbackUrlScheme: scheme)
         ))
         // Clerk's own launch refresh tries three times within a few seconds, then only logs.
         Task { restoreGaveUp = !(await waitUntilReady(timeout: .seconds(10))) }
-        if key.hasPrefix("pk_test_"), let ticket = env["CODYNC_DEV_SIGN_IN_TICKET"], !ticket.isEmpty {
+        if key.hasPrefix("pk_test_"), let ticket = env["MANEKI_DEV_SIGN_IN_TICKET"], !ticket.isEmpty {
             Task { await signInForDevelopment(ticket: ticket) }
         }
     }
@@ -240,7 +240,7 @@ final class AccountSession {
     }
 
     #if DEBUG
-    /// End-to-end tests (`CODYNC_TEST_SIGN_IN`, docs/guides/cloud-computer-testing.md): signs in a Clerk test address
+    /// End-to-end tests (`MANEKI_TEST_SIGN_IN`, docs/guides/cloud-computer-testing.md): signs in a Clerk test address
     /// (`…+clerk_test@…`, whose code is always 424242 on a development instance), creating it the first time.
     func signInTestAccount(_ email: String) async {
         guard let clerk, !isSignedIn, email.contains("+clerk_test@") else { return }
@@ -248,22 +248,22 @@ final class AccountSession {
             let sessionID: String?
             do {
                 let signIn = try await clerk.auth.signInWithEmailCode(emailAddress: email).verifyCode("424242")
-                NSLog("CODYNC_TEST_SIGN_IN: sign-in %@", String(describing: signIn.status))
+                NSLog("MANEKI_TEST_SIGN_IN: sign-in %@", String(describing: signIn.status))
                 sessionID = signIn.createdSessionId
             } catch {
-                NSLog("CODYNC_TEST_SIGN_IN: no account yet (%@), signing up", String(describing: error))
+                NSLog("MANEKI_TEST_SIGN_IN: no account yet (%@), signing up", String(describing: error))
                 // The instance asks for a password at sign-up; later sign-ins use the email code.
                 let password = UUID().uuidString + UUID().uuidString
                 let signUp = try await clerk.auth.signUp(emailAddress: email, password: password).sendEmailCode().verifyEmailCode("424242")
-                NSLog("CODYNC_TEST_SIGN_IN: sign-up %@, missing %@", String(describing: signUp.status), String(describing: signUp.missingFields))
+                NSLog("MANEKI_TEST_SIGN_IN: sign-up %@, missing %@", String(describing: signUp.status), String(describing: signUp.missingFields))
                 sessionID = signUp.createdSessionId
             }
             if let sessionID { try await clerk.auth.setActive(sessionId: sessionID) }
-            NSLog("CODYNC_TEST_SIGN_IN: done, session %@", sessionID ?? "none")
+            NSLog("MANEKI_TEST_SIGN_IN: done, session %@", sessionID ?? "none")
         } catch {
             // interface-text-ok: only a test build signs in this way
             errorMessage = "Test sign-in failed: \(error.localizedDescription)"
-            NSLog("CODYNC_TEST_SIGN_IN: failed: %@", String(describing: error))
+            NSLog("MANEKI_TEST_SIGN_IN: failed: %@", String(describing: error))
         }
     }
     #endif
@@ -274,7 +274,7 @@ final class AccountSession {
         catch { errorMessage = "Couldn't finish signing in. Please try again." }
     }
 
-    /// `AccountConfig.plist` (`CODYNC_CLERK_PUBLISHABLE_KEY` / `CODYNC_CLOUD_URL` override it).
+    /// `AccountConfig.plist` (`MANEKI_CLERK_PUBLISHABLE_KEY` / `MANEKI_CLOUD_URL` override it).
     private struct Configuration: Decodable {
         let clerkPublishableKey: String?
         let cloudURL: String?

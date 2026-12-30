@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "BotStore")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "BotStore")
 
 extension BotStore {
     func composerDraft(for botId: String) -> String {

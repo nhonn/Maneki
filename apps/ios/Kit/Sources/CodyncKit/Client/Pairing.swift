@@ -1,7 +1,7 @@
 import Foundation
 
 /// A scanned QR / pairing link (§4.1). Short-lived: only the resulting `Computer` is kept.
-/// `codync://pair?v=4&name=…&id=<computerId>&sk=…&code=…&urls=a,b&cloud=…`. No mailbox key: the first
+/// `maneki://pair?v=4&name=…&id=<computerId>&sk=…&code=…&urls=a,b&cloud=…`. No mailbox key: the first
 /// channel's `hello` pins it.
 public struct Pairing: Hashable, Sendable {
     public var computer: Computer

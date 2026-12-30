@@ -153,7 +153,7 @@ public final class BotStore {
     public var lastError: String?
     /// The open conversation (navigation path).
     public var selection: String?
-    /// The remote screen viewer (iPhone); `codync://screen` opens it.
+    /// The remote screen viewer (iPhone); `maneki://screen` opens it.
     public var screenRequest: ScreenRequest?
 
     /// A bot whose details its conversation should open (from the view of all bots' work), on which page, consumed

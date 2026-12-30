@@ -5,7 +5,7 @@ import Foundation
 import Observation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// The provider's speech models without a live conversation: each utterance is cut at a pause,
 /// transcribed with the provider's speech-to-text, and sent as an ordinary message; the bot's

@@ -4,7 +4,7 @@ import Observation
 import UIKit
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Account")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Account")
 
 /// One bot across an account context's computers, for lists that mix them.
 public struct RosterItem: Identifiable, Sendable {

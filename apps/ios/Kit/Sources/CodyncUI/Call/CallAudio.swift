@@ -4,7 +4,7 @@ import Foundation
 @preconcurrency import WebRTC
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// A realtime call's audio on the phone: the voice-processing microphone (16 kHz PCM16 up) and the speaker (24 kHz
 /// PCM16 down). Tests use a scripted one.

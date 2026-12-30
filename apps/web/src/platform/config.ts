@@ -7,7 +7,7 @@ export const accountConfig = __ACCOUNT__
 export const appHeader = `web/${__VERSION__}; minHost=${MIN_HOST}`
 
 /** The scheme of a computer's pairing link, which names the environment it belongs to. */
-export const pairScheme = accountConfig.environment === 'main' ? 'codync' : 'maneki-dev'
+export const pairScheme = accountConfig.environment === 'main' ? 'maneki' : 'maneki-dev'
 
 /** Where Clerk comes back to after a sign-in with a provider. */
 export const CALLBACK_PATH = '/sign-in/callback'

@@ -12,11 +12,11 @@ import { hostEnvironmentError } from '../shared/environment'
 import { buildKey, healthProbe, hostProblem, slowInstallSeconds, STARTING_LIMIT_MS, type Health, type HealthProbe, type HostSetupStage, type SetupProblem } from '../shared/host-setup'
 import { launchAtLogin } from './login-item'
 
-/** `CODYNC_PORT` / `CODYNC_HOME` point the app at a dev host started with `maneki-host serve`. */
-export const devPort = process.env.CODYNC_PORT ? Number(process.env.CODYNC_PORT) : null
+/** `MANEKI_PORT` / `MANEKI_HOME` point the app at a dev host started with `maneki-host serve`. */
+export const devPort = process.env.MANEKI_PORT ? Number(process.env.MANEKI_PORT) : null
 export const port = devPort ?? identity.port
-export const dataDir = process.env.CODYNC_HOME ?? join(homedir(), identity.dataFolder)
-if (identity.environment === 'dev' && (port === 19222 || resolve(dataDir) === resolve(homedir(), '.codync'))) {
+export const dataDir = process.env.MANEKI_HOME ?? join(homedir(), identity.dataFolder)
+if (identity.environment === 'dev' && (port === 19232 || resolve(dataDir) === resolve(homedir(), '.maneki'))) {
   throw new Error('Codync Dev requires its own host port and data directory')
 }
 export const baseURL = `http://127.0.0.1:${port}`
@@ -75,7 +75,7 @@ function runKeyValue(): string | null {
   const file = join(tmpdir(), `maneki-run-${process.pid}.reg`)
   try {
     execFileSync('reg', ['export', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', file, '/y'], { stdio: 'ignore', windowsHide: true })
-    // `"CodyncHost"="\"C:\\…\\maneki-hostw.exe\" serve --port 19222"`, with `\` and `"` escaped.
+    // `"ManekiHost"="\"C:\\…\\maneki-hostw.exe\" serve --port 19232"`, with `\` and `"` escaped.
     const line = readFileSync(file, 'utf16le').split(/\r?\n/).find((l) => l.startsWith(`"${identity.windowsService}"=`))
     return line?.replace(/\\(.)/g, '$1') ?? null
   } finally {
@@ -123,7 +123,7 @@ export class HostController extends EventEmitter<{ change: []; setupFailed: [fai
     const candidates = [
       app.isPackaged && isMac ? join(process.resourcesPath, 'maneki-host') : null,
       app.isPackaged && isWindows ? join(process.resourcesPath, 'maneki-host.exe') : null,
-      process.env.CODYNC_HOST_BIN ?? null,
+      process.env.MANEKI_HOST_BIN ?? null,
       ...(identity.environment === 'dev' ? [
         join(__dirname, '../../build/native/maneki-host'),
         join(__dirname, '../../../../host/target/debug/maneki-host'),

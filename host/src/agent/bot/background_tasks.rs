@@ -20,11 +20,11 @@ use serde_json::json;
 use std::time::{Duration, Instant};
 
 /// How long after its background work ended an agent has to begin its own turn about it before the host asks a thread
-/// for its report (`work::settle`), and a chat is free for its rebase; `CODYNC_OWN_TURN_WAIT_SECS` sets it for the
+/// for its report (`work::settle`), and a chat is free for its rebase; `MANEKI_OWN_TURN_WAIT_SECS` sets it for the
 /// end-to-end test.
 pub(super) fn own_turn_wait() -> Duration {
     static SET: std::sync::LazyLock<Duration> = std::sync::LazyLock::new(|| {
-        std::env::var("CODYNC_OWN_TURN_WAIT_SECS")
+        std::env::var("MANEKI_OWN_TURN_WAIT_SECS")
             .ok()
             .and_then(|s| s.parse().ok())
             .map_or(Duration::from_mins(1), Duration::from_secs)

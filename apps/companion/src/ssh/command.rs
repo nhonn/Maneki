@@ -35,7 +35,7 @@ pub fn remote_shell(stdout: &str) -> RemoteShell {
 }
 
 /// The login shell's PATH, then where the supported installers and the Mac app put the host.
-const REMOTE_PATH: &str = "$PATH:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:$HOME/.local/bin:/Applications/Codync.app/Contents/Resources";
+const REMOTE_PATH: &str = "$PATH:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:$HOME/.local/bin:/Applications/Maneki.app/Contents/Resources";
 const INSTALL_SCRIPT: &str = "https://raw.githubusercontent.com/leepokai/Codync/main/packaging/install.sh";
 /// The service step prints this when keeping the host running after logout needs sudo.
 const LINGER_NEEDED: &str = "maneki-linger-needed";
@@ -45,7 +45,7 @@ fn info_command(port: u16, dev: bool, shell: RemoteShell) -> String {
     match (shell, dev) {
         (RemoteShell::Posix, false) => format!("sh -lc 'PATH=\"{REMOTE_PATH}\" maneki-host info --json --port {port}'"),
         (RemoteShell::Posix, true) => format!(
-            "sh -lc 'export CODYNC_HOME=\"$HOME/.maneki-dev\"; for h in \"/Applications/Codync Dev.app/Contents/Resources/maneki-host\" \"$HOME/.local/bin/maneki-dev-host\"; do [ -x \"$h\" ] && exec \"$h\" info --json --port {port}; done; exit 127'"
+            "sh -lc 'export MANEKI_HOME=\"$HOME/.maneki-dev\"; for h in \"/Applications/Maneki Dev.app/Contents/Resources/maneki-host\" \"$HOME/.local/bin/maneki-dev-host\"; do [ -x \"$h\" ] && exec \"$h\" info --json --port {port}; done; exit 127'"
         ),
         (RemoteShell::Cmd, false) => format!(
             "set \"PATH=%PATH%;%LOCALAPPDATA%\\Programs\\maneki-desktop\\resources\" && (where maneki-host >nul 2>nul || exit 127) && maneki-host info --json --port {port}"
@@ -53,7 +53,7 @@ fn info_command(port: u16, dev: bool, shell: RemoteShell) -> String {
         (RemoteShell::Cmd, true) => {
             let exe = "%LOCALAPPDATA%\\Programs\\maneki-desktop-dev\\resources\\maneki-host.exe";
             format!(
-                "set \"CODYNC_HOME=%USERPROFILE%\\.maneki-dev\" && (if not exist \"{exe}\" exit 127) && \"{exe}\" info --json --port {port}"
+                "set \"MANEKI_HOME=%USERPROFILE%\\.maneki-dev\" && (if not exist \"{exe}\" exit 127) && \"{exe}\" info --json --port {port}"
             )
         }
         // Single quotes only, so the double quotes sshd puts around the command can't end a string of ours.
@@ -61,7 +61,7 @@ fn info_command(port: u16, dev: bool, shell: RemoteShell) -> String {
             "$env:PATH = $env:PATH + ';' + $env:LOCALAPPDATA + '\\Programs\\maneki-desktop\\resources'; if (-not (Get-Command maneki-host -ErrorAction SilentlyContinue)) {{ exit 127 }}; maneki-host info --json --port {port}; exit $LASTEXITCODE"
         ),
         (RemoteShell::PowerShell, true) => format!(
-            "$env:CODYNC_HOME = $env:USERPROFILE + '\\.maneki-dev'; $exe = $env:LOCALAPPDATA + '\\Programs\\maneki-desktop-dev\\resources\\maneki-host.exe'; if (-not (Test-Path $exe)) {{ exit 127 }}; & $exe info --json --port {port}; exit $LASTEXITCODE"
+            "$env:MANEKI_HOME = $env:USERPROFILE + '\\.maneki-dev'; $exe = $env:LOCALAPPDATA + '\\Programs\\maneki-desktop-dev\\resources\\maneki-host.exe'; if (-not (Test-Path $exe)) {{ exit 127 }}; & $exe info --json --port {port}; exit $LASTEXITCODE"
         ),
     }
 }
@@ -88,7 +88,7 @@ impl InstallStep {
     pub fn script(self, port: u16) -> String {
         match self {
             Self::Download => format!(
-                r#"script=$(curl -fsSL {INSTALL_SCRIPT}) && printf "%s\n" "$script" | CODYNC_BIN_DIR="$HOME/.local/bin" sh -s -- --host-only"#
+                r#"script=$(curl -fsSL {INSTALL_SCRIPT}) && printf "%s\n" "$script" | MANEKI_BIN_DIR="$HOME/.local/bin" sh -s -- --host-only"#
             ),
             Self::Service => format!(
                 r#"PATH="$HOME/.local/bin:$PATH"; maneki-host install --port {port} && {{ [ "$(uname -s)" != Linux ] || [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null)" = yes ] || loginctl --no-ask-password enable-linger 2>/dev/null || echo {LINGER_NEEDED}; }}"#

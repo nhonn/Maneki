@@ -19,7 +19,7 @@ export interface SignedRequest {
 export function publicAuthority(publicUrl: string): string {
   const url = new URL(publicUrl)
   if (!['http:', 'https:'].includes(url.protocol) || url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
-    throw new Error('CODYNC_PRIVATE_RELAY_PUBLIC_URL must be an http(s) address with no path, such as https://relay.example.com.')
+    throw new Error('MANEKI_PRIVATE_RELAY_PUBLIC_URL must be an http(s) address with no path, such as https://relay.example.com.')
   }
   return url.host.toLowerCase()
 }

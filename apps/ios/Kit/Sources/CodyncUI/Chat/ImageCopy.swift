@@ -4,7 +4,7 @@ import OSLog
 import UIKit
 import UniformTypeIdentifiers
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Attachments")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Attachments")
 
 /// The picture itself on the clipboard: the file's own bytes as their image type, plus a PNG of them (upright, at most
 /// `ImageData.largestPixels` on its long side) when that type isn't one every app pastes.

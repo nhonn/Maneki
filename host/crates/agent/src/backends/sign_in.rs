@@ -15,10 +15,10 @@ static ENDING: LazyLock<watch::Sender<bool>> = LazyLock::new(|| watch::Sender::n
 /// How many CLI checks are running, for [`end_checks`] to wait out.
 static RUNNING: AtomicUsize = AtomicUsize::new(0);
 
-/// `CODYNC_AGENT_CHECKS=off`, the tests' disposable hosts: nothing runs the computer's agent CLIs to check on their
+/// `MANEKI_AGENT_CHECKS=off`, the tests' disposable hosts: nothing runs the computer's agent CLIs to check on their
 /// sign-in or usage, so a test never starts one on the user's own login.
 pub fn agent_checks_off() -> bool {
-    std::env::var("CODYNC_AGENT_CHECKS").is_ok_and(|value| value == "off")
+    std::env::var("MANEKI_AGENT_CHECKS").is_ok_and(|value| value == "off")
 }
 
 /// How a harness's CLI tells its sign-in.

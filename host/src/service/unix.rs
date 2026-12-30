@@ -162,7 +162,7 @@ pub fn install(port: u16) -> Result<()> {
 <dict>
   <key>Label</key><string>{LABEL}</string>{associated}
   <key>ProgramArguments</key><array><string>{exe}</string><string>serve</string><string>--port</string><string>{port}</string></array>
-  <key>EnvironmentVariables</key><dict><key>PATH</key><string>{path}</string><key>CODYNC_HOME</key><string>{data}</string></dict>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>{path}</string><key>MANEKI_HOME</key><string>{data}</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ExitTimeOut</key><integer>{exit}</integer>
@@ -196,10 +196,10 @@ pub fn install(port: u16) -> Result<()> {
         bootstrap(&file)?;
     } else {
         let unit = format!(
-            "[Unit]\nDescription=Codync host\nAfter=network-online.target\n\n[Service]\nExecStart={exe} serve --port {port}\nEnvironment={path}\nEnvironment={data}\nRestart=always\nRestartSec=3\n\n[Install]\nWantedBy=default.target\n",
+            "[Unit]\nDescription=Maneki host\nAfter=network-online.target\n\n[Service]\nExecStart={exe} serve --port {port}\nEnvironment={path}\nEnvironment={data}\nRestart=always\nRestartSec=3\n\n[Install]\nWantedBy=default.target\n",
             exe = systemd_quote(&exe, true),
             path = systemd_quote(&format!("PATH={path}"), false),
-            data = systemd_quote(&format!("CODYNC_HOME={}", data_dir().display()), false),
+            data = systemd_quote(&format!("MANEKI_HOME={}", data_dir().display()), false),
         );
         let file = systemd_unit();
         create_parent(&file)?;

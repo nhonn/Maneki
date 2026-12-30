@@ -86,7 +86,7 @@ const WORKERS_DEV_RELAY: &str = "https://codync-relay.kevin2005ha.workers.dev";
 const RELAY: &str = "https://push.codync.dev";
 
 fn relay_url(hub: &Hub) -> Option<String> {
-    std::env::var("CODYNC_RELAY_URL")
+    std::env::var("MANEKI_RELAY_URL")
         .ok()
         .or_else(|| hub.store.kv_get("relay_url").map(reachable_relay))
         .filter(|u| !u.is_empty())

@@ -6,7 +6,7 @@ import UIKit
 import UserNotifications
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync.ios", category: "Push")
+private let log = Logger(subsystem: "com.nhonn.Maneki.ios", category: "Push")
 
 private var apnsEnvironment: String {
     Bundle.main.object(forInfoDictionaryKey: "CodyncAPNSEnvironment") as? String ?? "production"
@@ -19,7 +19,7 @@ private func relayTicket(token: Data, kind: String) async throws -> String {
     var req = URLRequest(url: URL(string: "\(SharedStore.relayURL)/register")!)
     req.httpMethod = "POST"
     req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    req.httpBody = try JSONEncoder().encode(Body(token: token.map { String(format: "%02x", $0) }.joined(), env: apnsEnvironment, kind: kind, bundleId: Bundle.main.bundleIdentifier ?? "com.pokai.Codync.ios"))
+    req.httpBody = try JSONEncoder().encode(Body(token: token.map { String(format: "%02x", $0) }.joined(), env: apnsEnvironment, kind: kind, bundleId: Bundle.main.bundleIdentifier ?? "com.nhonn.Maneki.ios"))
     req.timeoutInterval = 15
     let (data, response) = try await URLSession.shared.data(for: req)
     guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
@@ -46,7 +46,7 @@ final class PushRegistrar {
     /// Device acceptance checks can inspect only the explicitly selected test bot's notifications.
     /// No keys, tickets, account identifiers, or unrelated notification content are logged.
     func verifyDeliveryIfRequested() {
-        guard let botId = ProcessInfo.processInfo.environment["CODYNC_PUSH_VERIFY_BOT"] else { return }
+        guard let botId = ProcessInfo.processInfo.environment["MANEKI_PUSH_VERIFY_BOT"] else { return }
         let activities = Activity<BotActivityAttributes>.activities.filter { $0.attributes.botId == botId }.map {
             ["status": $0.content.state.status, "state": String(describing: $0.activityState)]
         }
@@ -60,7 +60,7 @@ final class PushRegistrar {
                 ["title": $0.request.content.title, "subtitle": $0.request.content.subtitle,
                  "body": $0.request.content.body, "category": $0.request.content.categoryIdentifier]
             }
-            if ProcessInfo.processInfo.environment["CODYNC_PUSH_CLEAR_TEST_NOTIFICATIONS"] == "1" {
+            if ProcessInfo.processInfo.environment["MANEKI_PUSH_CLEAR_TEST_NOTIFICATIONS"] == "1" {
                 center.removeDeliveredNotifications(withIdentifiers: delivered.map { $0.request.identifier })
             }
             let result: [String: Any] = [
@@ -71,7 +71,7 @@ final class PushRegistrar {
             ]
             if let data = try? JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]),
                let text = String(data: data, encoding: .utf8) {
-                print("CODYNC_PUSH_VERIFICATION \(text)")
+                print("MANEKI_PUSH_VERIFICATION \(text)")
             }
         }
     }
@@ -169,7 +169,7 @@ final class LiveActivities {
     /// Simulator-only visual verification. No host, relay, or APNs request.
     func previewIfRequested() async {
         #if targetEnvironment(simulator)
-        guard let status = ProcessInfo.processInfo.environment["CODYNC_ACTIVITY_PREVIEW"] else { return }
+        guard let status = ProcessInfo.processInfo.environment["MANEKI_ACTIVITY_PREVIEW"] else { return }
         for activity in Activity<BotActivityAttributes>.activities where activity.attributes.botId.hasPrefix("maneki-design-preview-") {
             await activity.end(nil, dismissalPolicy: .immediate)
         }

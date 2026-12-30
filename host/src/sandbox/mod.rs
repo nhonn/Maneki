@@ -497,7 +497,7 @@ pub(crate) fn check_write(policy: Option<&Policy>, path: &Path) -> Result<()> {
 }
 
 /// Turns the sandbox off for a whole host (`off`): a host whose agents log into the folder they work in.
-const SWITCH: &str = "CODYNC_SANDBOX";
+const SWITCH: &str = "MANEKI_SANDBOX";
 
 /// What this computer's kernel can enforce (cached), as far as the host uses it.
 pub(crate) fn support() -> Support {

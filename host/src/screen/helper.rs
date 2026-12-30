@@ -96,7 +96,7 @@ pub(super) struct RefusalTally {
     reported: Option<Instant>,
 }
 
-/// Accepts screen helpers on `~/.codync/screen.sock`. The newest connection that passes
+/// Accepts screen helpers on `~/.maneki/screen.sock`. The newest connection that passes
 /// [`super::peer`]'s check wins; one that fails is closed unread and never displaces the current helper.
 #[cfg(unix)]
 pub async fn serve_helpers(hub: Arc<crate::hub::Hub>) {
@@ -109,7 +109,7 @@ pub async fn serve_helpers(hub: Arc<crate::hub::Hub>) {
     }));
     let unverified = super::peer::unverified_allowed();
     if unverified {
-        tracing::warn!("taking any screen helper: CODYNC_SCREEN_HELPER_UNVERIFIED is set (development e2e only)");
+        tracing::warn!("taking any screen helper: MANEKI_SCREEN_HELPER_UNVERIFIED is set (development e2e only)");
     }
     let path = crate::service::data_dir().join("screen.sock");
     let _ = std::fs::remove_file(&path);

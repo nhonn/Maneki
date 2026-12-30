@@ -25,7 +25,7 @@ fn slot(id: &str) -> String {
 /// A variable the user may keep in a profile: a name of their own, never Codync's.
 fn offered(name: &str) -> bool {
     maneki_agent::shell::is_env_name(name)
-        && !name.starts_with("CODYNC_")
+        && !name.starts_with("MANEKI_")
         && !name.starts_with("LC_")
         && !NOT_KEYS.contains(&name)
 }

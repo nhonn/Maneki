@@ -14,7 +14,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 /// The service phones browse for; `NSBonjourServices` on iOS and `LocalDiscovery.kt` name it too.
-const SERVICE: &str = "_codync._tcp.local.";
+const SERVICE: &str = "_maneki._tcp.local.";
 /// How often addresses are read again: a network change shows up within this.
 const EVERY: Duration = Duration::from_mins(1);
 /// One TXT entry holds 255 bytes, its key included.

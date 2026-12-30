@@ -1,7 +1,7 @@
 //! The host's own watchdog. A host whose runtime stops answering (every worker blocked, a lock that never comes
 //! free) is aborted, so the service that runs it starts a fresh one (launchd's `KeepAlive`, systemd's
 //! `Restart=always`, `maneki-hostw` on Windows), which resumes the turns that were running. Only under the service:
-//! nothing else would start the host again. `CODYNC_WATCHDOG_STALL_SECS` sets the stall, and turns it on outside the
+//! nothing else would start the host again. `MANEKI_WATCHDOG_STALL_SECS` sets the stall, and turns it on outside the
 //! service too (the end-to-end test).
 
 use crate::hub::Hub;
@@ -72,7 +72,7 @@ pub fn restarted(data: &Path) -> bool {
 
 /// Starts the watchdog where something starts the host again after an abort.
 pub fn start(hub: &Arc<Hub>, data: PathBuf, service: bool) {
-    let stall = std::env::var("CODYNC_WATCHDOG_STALL_SECS")
+    let stall = std::env::var("MANEKI_WATCHDOG_STALL_SECS")
         .ok()
         .and_then(|s| s.parse().ok())
         .filter(|s| *s > 0)
@@ -167,11 +167,11 @@ fn restart(data: &Path, now: i64, stalled_ms: i64) -> ! {
     std::process::abort();
 }
 
-/// A debug build told to act hung (`CODYNC_WATCHDOG_TEST_HANG`), for a walk: `1` from the start, or the
+/// A debug build told to act hung (`MANEKI_WATCHDOG_TEST_HANG`), for a walk: `1` from the start, or the
 /// path of a file, once it exists.
 fn hangs_for_test() -> bool {
     if !cfg!(debug_assertions) {
         return false;
     }
-    std::env::var_os("CODYNC_WATCHDOG_TEST_HANG").is_some_and(|hang| hang == "1" || Path::new(&hang).exists())
+    std::env::var_os("MANEKI_WATCHDOG_TEST_HANG").is_some_and(|hang| hang == "1" || Path::new(&hang).exists())
 }

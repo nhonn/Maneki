@@ -19,9 +19,9 @@ const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 /// dies with it, and the service must outlive the app that installed it).
 const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
 
-/// Whether the service runner (`maneki-hostw.exe`) started this process; it sets `CODYNC_SERVICE`.
+/// Whether the service runner (`maneki-hostw.exe`) started this process; it sets `MANEKI_SERVICE`.
 pub fn started_by_service() -> bool {
-    std::env::var_os("CODYNC_SERVICE").is_some()
+    std::env::var_os("MANEKI_SERVICE").is_some()
 }
 
 /// Stops the running service. Its configuration stays for a later start; a
@@ -151,7 +151,7 @@ fn configured() -> Result<(PathBuf, Vec<String>)> {
     parse_run_value(&value).context("cannot read the installed host service")
 }
 
-/// `"C:\…\maneki-hostw.exe" serve --port 19222` → its parts.
+/// `"C:\…\maneki-hostw.exe" serve --port 19232` → its parts.
 fn parse_run_value(value: &str) -> Option<(PathBuf, Vec<String>)> {
     let (program, args) = value.trim().strip_prefix('"')?.split_once('"')?;
     Some((program.into(), args.split_whitespace().map(str::to_owned).collect()))

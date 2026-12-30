@@ -57,7 +57,7 @@ Rules for the iPhone and desktop apps and the site's pictures of them in `web/`,
 - It manages; it never serves a page, opens a port of its own but a tunnel's, or gives a host's token to a browser: a browser pairs over the relay and is approved by its code.
 - ssh is the system's, started with an argument list. The host key is confirmed by the user, the computer's identity is remembered, and the token goes into a tunnel only once our own ssh is shown to hold its port (`src/ssh/attach.rs`).
 - One thread per computer (`src/computers.rs`); the window draws a copy of the cards and nothing in it waits.
-- `cd apps/companion && cargo clippy && cargo run`; `CODYNC_ENV=main` builds the production one. `CODYNC_HOST_BIN`, `CODYNC_PORT` and `CODYNC_WEB_URL` point it at a development host and web app.
+- `cd apps/companion && cargo clippy && cargo run`; `MANEKI_ENV=main` builds the production one. `MANEKI_HOST_BIN`, `MANEKI_PORT` and `MANEKI_WEB_URL` point it at a development host and web app.
 
 ## Builds and environments
 

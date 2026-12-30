@@ -1,7 +1,7 @@
 // `npm run phone-account -- --ios [<udid>] [--name <sandbox>]`: signs the Codync Dev on this worktree sandbox's iPhone
 // simulator (or on another one, by its udid) into the sandbox's Clerk test account, the one `npm run dev` signs the
 // desktop app into, so a phone and the sandbox share an account. The app trades the one-time token (the
-// CODYNC_DEV_SIGN_IN_TICKET launch variable) only while it is signed out, and this returns once the app says it is in that account: restarted
+// MANEKI_DEV_SIGN_IN_TICKET launch variable) only while it is signed out, and this returns once the app says it is in that account: restarted
 // during the trade, by a flow that comes next, it would lose the token. The main checkout's Codync Dev keeps your own
 // account: there this needs an explicit --name.
 import { spawnSync } from 'node:child_process'
@@ -17,7 +17,7 @@ import { SANDBOX_PREFIX, sandboxName } from '../src/shared/dev-sandbox.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const { values: flags, positionals: [named] } = parseArgs({ allowPositionals: true, options: { ios: { type: 'boolean' }, name: { type: 'string' } } })
-const IOS_APP = 'com.pokai.Codync.ios.dev'
+const IOS_APP = 'com.nhonn.Maneki.ios.dev'
 /** The file the app leaves in its data once the trade has ended: the signed-in account's email, else what went wrong. */
 const OUTCOME = 'dev-sign-in-outcome'
 
@@ -37,7 +37,7 @@ function signInOnIphone(device, token) {
   const file = join(run('xcrun', ['simctl', 'get_app_container', device, IOS_APP, 'data']), 'tmp', OUTCOME)
   rmSync(file, { force: true })
   run('xcrun', ['simctl', 'launch', '--terminate-running-process', device, IOS_APP],
-    { env: { ...process.env, SIMCTL_CHILD_CODYNC_DEV_SIGN_IN_TICKET: token } })
+    { env: { ...process.env, SIMCTL_CHILD_MANEKI_DEV_SIGN_IN_TICKET: token } })
   return () => existsSync(file) && readFileSync(file, 'utf8').trim()
 }
 
@@ -62,7 +62,7 @@ const name = sandboxName(flags.name ?? basename(root))
 if (!existsSync(join(homedir(), SANDBOX_PREFIX + name, 'sandbox.json'))) fail(`No sandbox ${name}: start it first with npm run dev.`)
 const device = serial(phone, name)
 const account = await mintTicket(name)
-if (!account) fail('No Clerk test key: set CODYNC_CLERK_SECRET_KEY in the main checkout\'s .env.development (see docs/guides/dev-app.md).')
+if (!account) fail('No Clerk test key: set MANEKI_CLERK_SECRET_KEY in the main checkout\'s .env.development (see docs/guides/dev-app.md).')
 
 const readOutcome = signInOnIphone(device, account.token)
 const outcome = await until(readOutcome, { timeout: 120_000, every: 500, what: `The app on ${phone.kind} ${device} saying who is signed in` })

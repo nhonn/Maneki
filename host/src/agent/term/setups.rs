@@ -175,7 +175,7 @@ pub fn start(hub: &Arc<Hub>) {
 }
 
 /// `banner` (the command line as run) without the path to Codync's own executable, which says nothing to the user:
-/// `'/Applications/Codync.app/…/maneki-host' npm install -g x` reads `npm install -g x`.
+/// `'/Applications/Maneki.app/…/maneki-host' npm install -g x` reads `npm install -g x`.
 pub(super) fn shown_command(banner: &str) -> String {
     // Quoted as `shell::quote` does: '…' on Unix, "…" on Windows, bare when it needs none.
     let quoted = |q: char| banner.strip_prefix(q).and_then(|rest| rest.split_once(q));

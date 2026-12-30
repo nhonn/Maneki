@@ -77,7 +77,7 @@ pub use turns::{
 };
 
 const KV_ENABLED: &str = "analytics_enabled";
-/// Set to `dev` on test machines (`CODYNC_ANALYTICS_ENV=dev`): their events say `env: dev`, outside every chart.
+/// Set to `dev` on test machines (`MANEKI_ANALYTICS_ENV=dev`): their events say `env: dev`, outside every chart.
 const KV_ENV: &str = "analytics_env";
 /// The account the install id was merged into. An id merges into one account and a second is
 /// refused, so a later account on this computer starts its own profile.
@@ -522,12 +522,12 @@ impl Analytics {
     pub fn load(store: &Store) -> Self {
         // Test machines (Dev and end-to-end cloud computers) mark their events instead of guessing them from
         // location or version. Stored, so a release the machine updates to keeps the mark.
-        if std::env::var("CODYNC_ANALYTICS_ENV").as_deref() == Ok("dev")
+        if std::env::var("MANEKI_ANALYTICS_ENV").as_deref() == Ok("dev")
             && let Err(e) = store.kv_set(KV_ENV, "dev")
         {
             tracing::warn!(error = format!("{e:#}"), "couldn't mark this machine's analytics as dev");
         }
-        let built = if option_env!("CODYNC_ENV") == Some("main") { "main" } else { "dev" };
+        let built = if option_env!("MANEKI_ENV") == Some("main") { "main" } else { "dev" };
         let env = if store.kv_get(KV_ENV).as_deref() == Some("dev") { "dev" } else { built };
         let enabled = store.kv_get(KV_ENABLED).as_deref() != Some("0");
         let (tx, rx) = mpsc::unbounded_channel();
@@ -699,7 +699,7 @@ pub async fn flush_now(hub: &Hub) {
 
 async fn send(batch: &[Value]) -> bool {
     // Debug builds (`cargo run`) are throwaway hosts: each fresh home would count as a new user, and one built
-    // with `CODYNC_ENV=main` lands in production.
+    // with `MANEKI_ENV=main` lands in production.
     if cfg!(debug_assertions) {
         return true;
     }

@@ -1,6 +1,6 @@
-//! `maneki-host network setup`: puts this host's `codync` MCP server, and the hooks that tell a
+//! `maneki-host network setup`: puts this host's `maneki` MCP server, and the hooks that tell a
 //! session of new letters (`hooks.rs`), into the coding agents installed here. The server goes in
-//! through each agent's own `mcp add` where it has one. A `codync` entry that isn't this host's is
+//! through each agent's own `mcp add` where it has one. A `maneki` entry that isn't this host's is
 //! left alone, and `--remove` takes out only ours.
 
 use super::HookAgent;
@@ -16,7 +16,7 @@ use std::process::Command;
 mod hooks;
 
 /// The name each agent knows our server by.
-const NAME: &str = "codync";
+const NAME: &str = "maneki";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, clap::ValueEnum)]
 pub enum SetupAgent {
@@ -94,7 +94,7 @@ impl SetupAgent {
         var.and_then(std::env::var_os).filter(|d| !d.is_empty()).map_or_else(|| home.join(default), PathBuf::from)
     }
 
-    /// The file its user-wide MCP servers live in, read to tell ours from another `codync`.
+    /// The file its user-wide MCP servers live in, read to tell ours from another `maneki`.
     fn mcp_file(self, home: &Path) -> PathBuf {
         let dir = self.dir(home);
         match self {
@@ -193,7 +193,7 @@ fn linked(exe: PathBuf) -> PathBuf {
     link.filter(|l| l.exists()).unwrap_or(exe)
 }
 
-/// An agent's `codync` MCP server, as its config has it.
+/// An agent's `maneki` MCP server, as its config has it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Entry {
     Absent,
@@ -266,7 +266,7 @@ fn unreadable(file: &Path) -> Failed {
     Failed(SetupFailure::UnreadableConfig, format!("reading {}", file.display()))
 }
 
-/// The `codync` server under `section` in `file` (JSON, or TOML); none when there's no file. A file
+/// The `maneki` server under `section` in `file` (JSON, or TOML); none when there's no file. A file
 /// that doesn't parse is an error: nothing is written next to what can't be read.
 fn read_server(file: &Path, section: &str) -> Result<Option<Value>> {
     let Some(text) = read(file)? else { return Ok(None) };
@@ -406,7 +406,7 @@ fn remove_server(agent: SetupAgent, home: &Path) -> Result<()> {
     }
 }
 
-/// Sets (or, with `None`, deletes) `codync` under `section` in the JSON `file`, keeping the rest.
+/// Sets (or, with `None`, deletes) `maneki` under `section` in the JSON `file`, keeping the rest.
 fn set_key(file: &Path, section: &str, value: Option<Value>) -> Result<()> {
     let mut config = json_file(file)?;
     let shape =
@@ -421,7 +421,7 @@ fn set_key(file: &Path, section: &str, value: Option<Value>) -> Result<()> {
     write(file, &config)
 }
 
-/// The Claude Code projects (folders) whose own `codync` (local scope, which wins over the user's)
+/// The Claude Code projects (folders) whose own `maneki` (local scope, which wins over the user's)
 /// is an older one of ours, or with `all`, any of ours.
 fn claude_projects(config: &Value, want: &Want, all: bool) -> Vec<PathBuf> {
     config["projects"]
@@ -451,7 +451,7 @@ fn clean_claude_projects(home: &Path, want: &Want, all: bool) -> Result<bool> {
 }
 
 fn add_one(agent: SetupAgent, home: &Path, want: &Want, hooks: Option<&(HookAgent, PathBuf)>) -> Result<Done> {
-    // Someone else's user-wide `codync`: nothing of ours is touched, the projects' entries included.
+    // Someone else's user-wide `maneki`: nothing of ours is touched, the projects' entries included.
     if entry(read_server(&agent.mcp_file(home), agent.section())?.as_ref(), want) == Entry::Foreign {
         return Ok(Done::Foreign);
     }
@@ -530,9 +530,9 @@ pub async fn run(port: u16, agents: Vec<SetupAgent>, remove: bool) -> Result<()>
         );
     }
     // The agents start the server without this shell's environment: it finds the default data folder.
-    if !remove && std::env::var_os("CODYNC_HOME").is_some() {
+    if !remove && std::env::var_os("MANEKI_HOME").is_some() {
         println!(
-            "CODYNC_HOME is set here, but agents start the codync server without it: they reach the host in the default data folder."
+            "MANEKI_HOME is set here, but agents start the maneki server without it: they reach the host in the default data folder."
         );
     }
     if !remove && cfg!(windows) {

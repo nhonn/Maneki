@@ -35,9 +35,9 @@ struct Payload {
     exp: i64,
 }
 
-/// The cloud's public key: the built-in one, or `CODYNC_DEVICE_CERT_KEY` for a self-hosted cloud.
+/// The cloud's public key: the built-in one, or `MANEKI_DEVICE_CERT_KEY` for a self-hosted cloud.
 fn cloud_key() -> Option<[u8; 32]> {
-    let key = std::env::var("CODYNC_DEVICE_CERT_KEY").unwrap_or_else(|_| built_in_key());
+    let key = std::env::var("MANEKI_DEVICE_CERT_KEY").unwrap_or_else(|_| built_in_key());
     crypto::unb64_n::<32>(&key).ok()
 }
 

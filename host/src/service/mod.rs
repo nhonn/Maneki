@@ -124,7 +124,7 @@ pub(crate) fn home() -> PathBuf {
 }
 
 pub fn data_dir() -> PathBuf {
-    std::env::var_os("CODYNC_HOME")
+    std::env::var_os("MANEKI_HOME")
         .map_or_else(|| home().join(crate::environment::Environment::current().data_folder()), PathBuf::from)
 }
 

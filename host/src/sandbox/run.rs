@@ -15,10 +15,10 @@ pub(crate) const RUN_ARG: &str = "sandbox-run";
 pub(crate) const FROM_ENV: &str = "--env";
 /// Windows: the variable holding the policy's JSON.
 #[cfg(windows)]
-pub(crate) const POLICY_ENV: &str = "CODYNC_SANDBOX_POLICY";
+pub(crate) const POLICY_ENV: &str = "MANEKI_SANDBOX_POLICY";
 /// Windows: the variable holding the agent's command line (run by `cmd`, `maneki_agent::shell::line`).
 #[cfg(windows)]
-pub(crate) const COMMAND_ENV: &str = "CODYNC_SANDBOX_COMMAND";
+pub(crate) const COMMAND_ENV: &str = "MANEKI_SANDBOX_COMMAND";
 
 /// `<policy> -- <program> <args…>`, or on Windows `--env`.
 pub(crate) fn run_args(args: &[OsString]) -> ! {

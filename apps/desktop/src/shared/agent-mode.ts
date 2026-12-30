@@ -28,7 +28,7 @@ export interface ModeChoice {
   listed: boolean
 }
 
-const CODYNC_MODES = new Set([ASK_MODE, APPROVE_ALL_MODE])
+const MANEKI_MODES = new Set([ASK_MODE, APPROVE_ALL_MODE])
 const unlisted = (id: string, label: string, codync: boolean): ModeChoice => ({ id, label, note: null, codync, listed: false })
 const askMe = unlisted(ASK_MODE, 'Ask me', true)
 /** A mode the list lacks: Codync's own by its name, any other by its id. */
@@ -48,7 +48,7 @@ export function modeChoices(mode: string | null, catalog: ModeCatalog | null): {
     const current = mode === null ? askMe : mode === AUTO_MODE ? unlisted(AUTO_MODE, 'Auto', true) : unlistedOf(mode)
     return { choices: [current], selected: current }
   }
-  const choices = modes.map((m): ModeChoice => ({ id: m.id, label: m.name, note: m.description ?? null, codync: CODYNC_MODES.has(m.id), listed: true }))
+  const choices = modes.map((m): ModeChoice => ({ id: m.id, label: m.name, note: m.description ?? null, codync: MANEKI_MODES.has(m.id), listed: true }))
   const find = (id: string) => choices.find((c) => c.id === id)
   const asks = mode === null || (mode === AUTO_MODE && !find(AUTO_MODE))
   let selected = mode === null ? undefined : find(mode)

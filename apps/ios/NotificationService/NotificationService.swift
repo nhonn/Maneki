@@ -15,7 +15,7 @@ final class NotificationService: UNNotificationServiceExtension {
               // Only the selected account's alerts open: one signed out here keeps its push key.
               info["ctx"] as? String == store.id,
               let alert = DeviceIdentity.openPush(sealed: sealed, computerId: computerId, contextID: store.id) else {
-            Logger(subsystem: "com.pokai.Codync.ios", category: "NotificationService")
+            Logger(subsystem: "com.nhonn.Maneki.ios", category: "NotificationService")
                 .error("Showing notification fallback: sealed content, shared key or selected account unavailable")
             contentHandler(Self.generic(request.content))
             return

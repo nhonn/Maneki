@@ -585,11 +585,16 @@ pub(crate) struct Guarded {
     private: Vec<PathBuf>,
 }
 
-/// The data folders of every Codync under `home`: a development one can run beside the released one, and each holds its
-/// own host's token.
+/// The data folders of every host under `home`, upstream Codync's (`.codync*`) too: a development one can run beside the
+/// released one, and each holds its own host's token.
 fn data_folders(home: &Path) -> Vec<PathBuf> {
     let folders = std::fs::read_dir(home).into_iter().flatten().flatten().map(|entry| entry.path());
-    let codyncs = |path: &PathBuf| path.file_name().is_some_and(|name| name.to_string_lossy().starts_with(".codync"));
+    let codyncs = |path: &PathBuf| {
+        path.file_name().is_some_and(|name| {
+            let name = name.to_string_lossy();
+            name.starts_with(".maneki") || name.starts_with(".codync")
+        })
+    };
     folders.filter(|path| codyncs(path) && path.join("token").is_file()).collect()
 }
 

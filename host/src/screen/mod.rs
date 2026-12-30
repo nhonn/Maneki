@@ -2,7 +2,7 @@
 //! bots operate it through the built-in `computer` MCP server (`mcp.rs`, `computer.rs`).
 //!
 //! Capture, encoding and the phone's input live in a separate *screen helper*
-//! that connects to `~/.codync/screen.sock` — on macOS `CodyncScreen.app`
+//! that connects to `~/.maneki/screen.sock` — on macOS `CodyncScreen.app`
 //! (a signed bundle, so Screen Recording / Accessibility grants stick), on
 //! Linux `maneki-screen` (xdg portals + `GStreamer`). The host stays the only
 //! network-facing process: it relays WebRTC signaling, gates access (on by

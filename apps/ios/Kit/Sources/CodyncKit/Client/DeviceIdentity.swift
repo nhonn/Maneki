@@ -21,11 +21,11 @@ public struct DeviceIdentity: Sendable {
     }
 
     /// Ed25519 `rawRepresentation`.
-    static let deviceService = "com.pokai.Codync.device-key"
+    static let deviceService = "com.nhonn.Maneki.device-key"
     /// X-Wing `seedRepresentation` (32 bytes).
-    static let pushService = "com.pokai.Codync.push-kem"
+    static let pushService = "com.nhonn.Maneki.push-kem"
     /// The X25519 push keys from before X-Wing: deleted when the new key is made, never carried over.
-    static let classicalPushService = "com.pokai.Codync.push-key"
+    static let classicalPushService = "com.nhonn.Maneki.push-key"
 
     /// Loads this context's keys, creating whichever is missing.
     public static func load(context: SharedStore.Context) throws -> DeviceIdentity {
@@ -86,7 +86,7 @@ public struct DeviceIdentity: Sendable {
     /// For the Notification Service Extension: opens §6.7's `sealed` with the push key of
     /// `contextID`. Never creates keys; nil when anything doesn't check out.
     public static func openPush(sealed: String, computerId: ComputerID, contextID: String) -> PushAlert? {
-        let log = Logger(subsystem: "com.pokai.Codync.ios", category: "PushDecrypt")
+        let log = Logger(subsystem: "com.nhonn.Maneki.ios", category: "PushDecrypt")
         do {
             guard let raw = try Keychain.read(service: pushService, account: contextID) else {
                 log.error("Notification push key missing; re-register this device")

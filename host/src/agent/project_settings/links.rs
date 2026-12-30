@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use crate::update::release::sha256;
 
 /// The lines Codync keeps in the folder's `.git/info/exclude`, so its versions never save the links.
-const EXCLUDE_START: &str = "# codync: project agent settings (managed)";
-const EXCLUDE_END: &str = "# codync: end of project agent settings";
+const EXCLUDE_START: &str = "# maneki: project agent settings (managed)";
+const EXCLUDE_END: &str = "# maneki: end of project agent settings";
 
 /// What Codync made for a bot.
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq, Eq)]

@@ -109,7 +109,7 @@ export class Plugins extends Observable {
 
   /**
    * Signs in to a remote connector (host/src/market/oauth.rs). With an `app` callback the system
-   * browser returns `codync://oauth?…` and the code goes to the host; with `host` the browser
+   * browser returns `maneki://oauth?…` and the code goes to the host; with `host` the browser
    * returns to the host directly and we wait for the connector to flip to signed in.
    * A sign-in with a code (GitHub) shows the code first, then waits the same way.
    * False when the user cancels, so the caller stops there too.

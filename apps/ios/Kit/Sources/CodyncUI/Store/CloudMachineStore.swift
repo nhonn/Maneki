@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "CloudMachine")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "CloudMachine")
 
 /// The account's Codync Cloud computers, for Computers → Codync Cloud: the providers they can run on with the keys to
 /// the user's own accounts there, whether this account may create them, creating another on a provider with a working

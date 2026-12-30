@@ -76,7 +76,7 @@ final class ArtifactPage: WKWebView {
         tellBottom()
     }
 
-    private static let log = Logger(subsystem: "com.pokai.Codync", category: "ArtifactPage")
+    private static let log = Logger(subsystem: "com.nhonn.Maneki", category: "ArtifactPage")
 
     /// The page script; without it the page still shows, but its end can lie under the box.
     private static let script: String = {

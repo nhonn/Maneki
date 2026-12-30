@@ -1,4 +1,4 @@
-//! A dev server's output: `~/.codync/dev-servers/<id>.log`, the current run only, rotated once so it stays bounded.
+//! A dev server's output: `~/.maneki/dev-servers/<id>.log`, the current run only, rotated once so it stays bounded.
 
 use anyhow::{Context, Result};
 use std::io::{ErrorKind, Read as _, Seek as _, SeekFrom};

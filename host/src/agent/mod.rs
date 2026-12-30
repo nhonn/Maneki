@@ -25,7 +25,7 @@ pub mod workspace;
 
 /// How the host names itself to an agent where the agent crate asks: renamed MCP servers (`maneki-notion`), pi's
 /// launcher and its notice.
-pub const APP: &str = "codync";
+pub const APP: &str = "maneki";
 
 /// Who the host is to Codex's own API (`maneki_agent::codex_app`): the plan windows and where a bot's session is
 /// listed.

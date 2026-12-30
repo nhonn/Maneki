@@ -312,7 +312,7 @@ pub fn allowed_folder(folder: &str) -> Result<String> {
 
 /// What a coding agent runs to reach this computer as the app: its token in the environment, never in its arguments.
 pub fn command(token: &str) -> String {
-    format!("CODYNC_MCP_TOKEN={token} maneki-host mcp network")
+    format!("MANEKI_MCP_TOKEN={token} maneki-host mcp network")
 }
 
 /// `mcpClientCreate`: a new app, and its token, which is shown this once and never kept. What the grant leaves out

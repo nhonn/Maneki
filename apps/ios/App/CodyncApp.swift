@@ -93,24 +93,24 @@ struct CodyncApp: App {
                 }
                 #if DEBUG
                 .task {
-                    // Simulator/UI-test pairing: SIMCTL_CHILD_CODYNC_PAIR_URL=codync://pair?...
-                    if let s = ProcessInfo.processInfo.environment["CODYNC_PAIR_URL"], let p = Pairing(string: s) {
+                    // Simulator/UI-test pairing: SIMCTL_CHILD_MANEKI_PAIR_URL=maneki://pair?...
+                    if let s = ProcessInfo.processInfo.environment["MANEKI_PAIR_URL"], let p = Pairing(string: s) {
                         _ = try? await app.pair(p, via: .link)
                     }
-                    // Cloud computer tests: SIMCTL_CHILD_CODYNC_TEST_SIGN_IN=<name>+clerk_test@example.com
-                    if let email = ProcessInfo.processInfo.environment["CODYNC_TEST_SIGN_IN"] {
+                    // Cloud computer tests: SIMCTL_CHILD_MANEKI_TEST_SIGN_IN=<name>+clerk_test@example.com
+                    if let email = ProcessInfo.processInfo.environment["MANEKI_TEST_SIGN_IN"] {
                         await app.account.signInTestAccount(email)
                     }
-                    if ProcessInfo.processInfo.environment["CODYNC_OPEN_USAGE"] != nil { app.tab = .settings; app.showUsage = true }
-                    if ProcessInfo.processInfo.environment["CODYNC_STATE_SURFACE"] != nil { app.tab = .settings; app.showStatus = true }
-                    // Screenshots: CODYNC_OPEN_URL=codync://bot/<botId>?scope=local&computer=<id>, without the system prompt.
-                    if let s = ProcessInfo.processInfo.environment["CODYNC_OPEN_URL"], let url = URL(string: s) {
+                    if ProcessInfo.processInfo.environment["MANEKI_OPEN_USAGE"] != nil { app.tab = .settings; app.showUsage = true }
+                    if ProcessInfo.processInfo.environment["MANEKI_STATE_SURFACE"] != nil { app.tab = .settings; app.showStatus = true }
+                    // Screenshots: MANEKI_OPEN_URL=maneki://bot/<botId>?scope=local&computer=<id>, without the system prompt.
+                    if let s = ProcessInfo.processInfo.environment["MANEKI_OPEN_URL"], let url = URL(string: s) {
                         try? await Task.sleep(for: .seconds(1))
                         app.open(url)
                     }
                     await LiveActivities.shared.previewIfRequested()
                     await SpeechCheck.runIfRequested()
-                    if ProcessInfo.processInfo.environment["CODYNC_OPEN_SCREEN"] != nil {
+                    if ProcessInfo.processInfo.environment["MANEKI_OPEN_SCREEN"] != nil {
                         try? await Task.sleep(for: .seconds(2))
                         app.currentStore?.screenRequest = ScreenRequest()
                     }

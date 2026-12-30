@@ -343,7 +343,7 @@ enum McpServer {
         port: u16,
         /// An outside app's token from Codync's settings (MCP access): its level, bots and folders
         /// apply; without one, the computer's level for its own sessions does.
-        #[arg(long, env = "CODYNC_MCP_TOKEN", hide_env_values = true)]
+        #[arg(long, env = "MANEKI_MCP_TOKEN", hide_env_values = true)]
         token: Option<String>,
     },
     /// Tools of the apps connected through Composio.
@@ -391,7 +391,7 @@ enum McpServer {
 }
 
 /// The database id + local API token live in the database; the token is mirrored to
-/// `~/.codync/token` (0600) for local helpers like the statusline command.
+/// `~/.maneki/token` (0600) for local helpers like the statusline command.
 fn open_store() -> Result<(store::Store, String, String)> {
     let dir = service::data_dir();
     std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;

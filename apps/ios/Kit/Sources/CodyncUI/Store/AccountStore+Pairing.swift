@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Account")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Account")
 
 /// Pairing with a computer, and bringing one into this account (docs/plans/optional-sign-in.md).
 extension AccountStore {

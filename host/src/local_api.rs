@@ -1,4 +1,4 @@
-//! The running host's local API, as the `maneki-host` commands call it (`~/.codync/token` over loopback).
+//! The running host's local API, as the `maneki-host` commands call it (`~/.maneki/token` over loopback).
 use crate::{http, service};
 use anyhow::{Context, Result};
 use std::time::Duration;

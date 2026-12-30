@@ -219,12 +219,12 @@ mod daemon {
 
     impl Config {
         fn from_env() -> Result<Self> {
-            let port = match std::env::var("CODYNC_KEEPER_PORT") {
-                Ok(p) => p.parse().context("CODYNC_KEEPER_PORT must be a port number")?,
+            let port = match std::env::var("MANEKI_KEEPER_PORT") {
+                Ok(p) => p.parse().context("MANEKI_KEEPER_PORT must be a port number")?,
                 Err(_) => super::PORT,
             };
             Ok(Self {
-                dir: std::env::var_os("CODYNC_KEEPER_DIR").map_or_else(|| PathBuf::from(super::DIR), PathBuf::from),
+                dir: std::env::var_os("MANEKI_KEEPER_DIR").map_or_else(|| PathBuf::from(super::DIR), PathBuf::from),
                 socket: PathBuf::from(super::SOCKET),
                 port,
                 cloud: crate::remote::cloud::keeper_cloud_url(),

@@ -1,4 +1,4 @@
-//! The token a sandboxed session's Codync MCP servers call the host with, instead of `~/.codync/token` (hidden in
+//! The token a sandboxed session's Codync MCP servers call the host with, instead of `~/.maneki/token` (hidden in
 //! the sandbox): bound to one bot and only the calls those servers make. Derived from the host's own token, so it
 //! survives a host restart (an agent kept by its shim keeps working) and nothing is stored.
 //!
@@ -7,7 +7,7 @@
 use hmac::{KeyInit as _, Mac as _};
 
 /// The variable Codync's MCP servers read it from.
-pub(crate) const ENV: &str = "CODYNC_TOKEN";
+pub(crate) const ENV: &str = "MANEKI_TOKEN";
 
 const PREFIX: &str = "sbx1";
 

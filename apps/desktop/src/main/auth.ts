@@ -4,7 +4,7 @@ import { identity } from './environment'
 import { activate, present } from './headless'
 
 // Browser sign-ins that come back to this app on a custom scheme (ASWebAuthenticationSession's
-// job on the iPhone): connector OAuth (`codync://oauth`) and the account (`com.pokai.Codync://callback`).
+// job on the iPhone): connector OAuth (`maneki://oauth`) and the account (`com.nhonn.Maneki://callback`).
 
 export const SCHEMES = [identity.scheme, identity.appId]
 

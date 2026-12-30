@@ -1,6 +1,6 @@
 //! Node.js for the agents whose ACP adapter comes from npm (Claude, Codex, Gemini, …) and for
 //! installing npm CLIs: the computer's own when it has one, else a checksum-pinned official
-//! build that Codync adds into `~/.codync/node` when the user asks (an agent's setup, or
+//! build that Codync adds into `~/.maneki/node` when the user asks (an agent's setup, or
 //! installing an npm CLI).
 
 use crate::{backends, registry};
@@ -25,7 +25,7 @@ fn archive(os: &str, arch: &str) -> Option<(&'static str, &'static str)> {
     })
 }
 
-/// `~/.codync/node/<version>`: Codync's Node.
+/// `~/.maneki/node/<version>`: Codync's Node.
 fn root() -> PathBuf {
     super::setup::get().data_dir.join("node").join(VERSION)
 }

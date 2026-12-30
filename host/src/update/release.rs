@@ -20,18 +20,18 @@ pub struct Release {
     pub size: u64,
 }
 
-/// Where releases come from: the channel in `CODYNC_RELEASES_URL`. There is no built-in one, so without it this host
+/// Where releases come from: the channel in `MANEKI_RELEASES_URL`. There is no built-in one, so without it this host
 /// never looks for or installs an update. A channel has the layout of GitHub's releases:
 /// `<base>/latest/download/<asset>` and `<base>/download/v<version>/<asset>`.
 pub fn releases() -> Result<&'static str> {
-    static BASE: LazyLock<Option<String>> = LazyLock::new(|| channel(std::env::var("CODYNC_RELEASES_URL").ok()));
+    static BASE: LazyLock<Option<String>> = LazyLock::new(|| channel(std::env::var("MANEKI_RELEASES_URL").ok()));
     BASE.as_deref().context("this host has no release channel to update from; install a newer build yourself")
 }
 
 fn channel(url: Option<String>) -> Option<String> {
     let url = url.filter(|url| !url.is_empty())?;
     if !url.starts_with("https://") {
-        tracing::warn!(url, "CODYNC_RELEASES_URL must be https; updates are off");
+        tracing::warn!(url, "MANEKI_RELEASES_URL must be https; updates are off");
         return None;
     }
     Some(url.trim_end_matches('/').to_owned())

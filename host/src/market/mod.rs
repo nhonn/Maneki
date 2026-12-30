@@ -9,7 +9,7 @@
 //! - **Skills** are instruction folders (a `SKILL.md` plus any files it uses),
 //!   from <https://github.com/anthropics/skills> or written in Codync (by the
 //!   user, or by a bot with `chat::skills`), kept in
-//!   `~/.codync/skills/<id>`. A bot that has one turned on is told where it is
+//!   `~/.maneki/skills/<id>`. A bot that has one turned on is told where it is
 //!   and reads it when the task calls for it.
 //! - **Agents** come from the ACP registry; see `backends`.
 //!

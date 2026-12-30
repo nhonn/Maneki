@@ -425,11 +425,11 @@ impl Asked {
     }
 }
 
-/// `CODYNC_DEFAULT_LOGIN_USAGE=off`, the e2e sandbox (`npm run dev -- --cdp`): the host never reads the plan of the
+/// `MANEKI_DEFAULT_LOGIN_USAGE=off`, the e2e sandbox (`npm run dev -- --cdp`): the host never reads the plan of the
 /// computer's own default logins, so a test's made-up reading (Claude's status line) is the only one and the result
 /// doesn't depend on the machine's account. Login profiles are the host's own folders and are still read.
 fn default_logins_read() -> bool {
-    std::env::var("CODYNC_DEFAULT_LOGIN_USAGE").map_or(true, |value| value != "off")
+    std::env::var("MANEKI_DEFAULT_LOGIN_USAGE").map_or(true, |value| value != "off")
 }
 
 /// One profile's reading, or `None` to land nothing: a check that found nothing while the same profile's reading

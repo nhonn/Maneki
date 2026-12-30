@@ -87,7 +87,7 @@ pub(crate) fn acp(named: &Named, bot: &str, project: &Path, exe: &Path, port: u1
             argv.push("--".into());
             argv.push(command.clone());
             argv.extend(args.iter().cloned());
-            let mut vars = vec![json!({"name": "CODYNC_HOME", "value": crate::service::data_dir()})];
+            let mut vars = vec![json!({"name": "MANEKI_HOME", "value": crate::service::data_dir()})];
             if !env.is_empty() {
                 vars.push(
                     json!({"name": super::run::SERVER_ENV, "value": serde_json::to_string(env).unwrap_or_default()}),

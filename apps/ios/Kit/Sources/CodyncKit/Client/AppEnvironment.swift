@@ -16,9 +16,9 @@ public enum AppEnvironment: String, Sendable {
            group.hasPrefix("group."), !group.contains("$(") {
             return group
         }
-        return self == .dev ? "group.com.pokai.Codync.dev" : "group.com.pokai.Codync"
+        return self == .dev ? "group.com.nhonn.Maneki.dev" : "group.com.nhonn.Maneki"
     }
-    public var urlScheme: String { self == .dev ? "maneki-dev" : "codync" }
+    public var urlScheme: String { self == .dev ? "maneki-dev" : "maneki" }
 
     public func link(_ destination: String) -> URL {
         // All callers supply a fixed app route.

@@ -40,13 +40,13 @@ pub(crate) fn subcommand(name: &str) -> &str {
 
 /// ACP `McpServer` for `maneki-host mcp <args…> --port <port>`. Its env names the data directory, where the token
 /// is: some agents start MCP servers with a filtered environment (Hermes keeps only PATH, HOME and a few more), so a
-/// custom `CODYNC_HOME` wouldn't reach the server otherwise.
+/// custom `MANEKI_HOME` wouldn't reach the server otherwise.
 pub fn acp_server(name: &str, exe: &std::path::Path, args: &[&str], port: u16) -> Value {
     let port = port.to_string();
     let args: Vec<&str> = ["mcp"].into_iter().chain(args.iter().copied()).chain(["--port", &port]).collect();
     json!({
         "name": name, "command": exe, "args": args,
-        "env": [{"name": "CODYNC_HOME", "value": crate::service::data_dir()}],
+        "env": [{"name": "MANEKI_HOME", "value": crate::service::data_dir()}],
     })
 }
 
@@ -152,9 +152,9 @@ pub async fn serve(bot: String, port: u16, server: Server) -> Result<()> {
         Server::RemoteWork => {
             ("maneki-remote", crate::remote_work::tools::INSTRUCTIONS.to_owned(), crate::remote_work::tools::tools())
         }
-        // The one server agents that aren't bots add as `codync` (the cloud connector's name too); more tools join it.
+        // The one server agents that aren't bots add as `maneki` (the cloud connector's name too); more tools join it.
         Server::Network => {
-            ("codync", crate::chat::team::assistant::INSTRUCTIONS.to_owned(), crate::chat::team::assistant::tools())
+            ("maneki", crate::chat::team::assistant::INSTRUCTIONS.to_owned(), crate::chat::team::assistant::tools())
         }
     };
     // The client's name (`client_name`): which agent the network server serves.
@@ -422,7 +422,7 @@ fn refuse_bot(bot: Option<std::ffi::OsString>) -> Option<Value> {
 }
 
 /// Set in the environment of every agent the host runs for a bot (its id).
-pub const BOT_ENV: &str = "CODYNC_BOT";
+pub const BOT_ENV: &str = "MANEKI_BOT";
 
 /// One tool call through the host. Failures are tool errors the agent can read, not protocol errors.
 async fn call(port: u16, token: &str, bot: &str, params: &Value, server: Server) -> Value {

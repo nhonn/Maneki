@@ -32,9 +32,9 @@ pub(crate) const VERSION: u32 = 1;
 /// How long a shim with no app waits for one to attach again before it stops its agent.
 pub const UNATTENDED: Duration = Duration::from_mins(10);
 
-/// [`UNATTENDED`], or in a debug build the seconds `CODYNC_SHIM_UNATTENDED_SECS` says, for the end-to-end tests.
+/// [`UNATTENDED`], or in a debug build the seconds `MANEKI_SHIM_UNATTENDED_SECS` says, for the end-to-end tests.
 pub(crate) fn unattended() -> Duration {
-    let secs = std::env::var("CODYNC_SHIM_UNATTENDED_SECS").ok().and_then(|secs| secs.parse().ok());
+    let secs = std::env::var("MANEKI_SHIM_UNATTENDED_SECS").ok().and_then(|secs| secs.parse().ok());
     secs.filter(|_| cfg!(debug_assertions)).map_or(UNATTENDED, Duration::from_secs)
 }
 /// How long a shim waits for the app that started it to attach the first time.

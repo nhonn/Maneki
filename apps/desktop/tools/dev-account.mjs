@@ -1,6 +1,6 @@
 // A Clerk test account for `npm run dev` sandboxes: finds or creates `sandbox-<name>+clerk_test@example.com`
 // in the Clerk *development* instance and mints a one-time sign-in token the app trades for a session
-// (account.ts, `CODYNC_DEV_SIGN_IN_TICKET`). The secret key comes from CODYNC_CLERK_SECRET_KEY or the git-ignored
+// (account.ts, `MANEKI_DEV_SIGN_IN_TICKET`). The secret key comes from MANEKI_CLERK_SECRET_KEY or the git-ignored
 // `.env.development` in the main checkout's root (every worktree reads that one file); only `sk_test_` keys are used,
 // so production is never touched.
 import { spawnSync } from 'node:child_process'
@@ -18,7 +18,7 @@ function secretKey() {
   const here = dirname(fileURLToPath(import.meta.url))
   const git = spawnSync('git', ['rev-parse', '--git-common-dir'], { cwd: here, encoding: 'utf8' })
   const file = git.status === 0 ? resolve(here, git.stdout.trim(), '..', '.env.development') : null
-  return devClerkSecretKey(process.env.CODYNC_CLERK_SECRET_KEY, file && existsSync(file) ? readFileSync(file, 'utf8') : undefined)
+  return devClerkSecretKey(process.env.MANEKI_CLERK_SECRET_KEY, file && existsSync(file) ? readFileSync(file, 'utf8') : undefined)
 }
 
 async function clerk(key, method, path, body) {
@@ -78,7 +78,7 @@ export async function mintTicket(sandbox) {
 /** The key, or an error saying where it goes: without it no test account can be checked, so a cleanup can't finish. */
 export function requireKey() {
   const key = secretKey()
-  if (!key) throw new Error("no Clerk secret key (set CODYNC_CLERK_SECRET_KEY in the main checkout's .env.development)")
+  if (!key) throw new Error("no Clerk secret key (set MANEKI_CLERK_SECRET_KEY in the main checkout's .env.development)")
   return key
 }
 

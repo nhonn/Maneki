@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Account")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Account")
 
 /// Values shared between the app, its widgets and its notification extension through the App Group,
 /// one namespace per account context so a signed-out account's data never shows in another.
@@ -139,7 +139,7 @@ public enum SharedStore {
         }
 
         /// Deep links carry the context they were made in, so an old widget or activity
-        /// can't open another account's bot: `codync://bot/<botId>?scope=<id>&computer=<computerId>`.
+        /// can't open another account's bot: `maneki://bot/<botId>?scope=<id>&computer=<computerId>`.
         public func botURL(_ ref: BotReference) -> URL {
             var url = URLComponents()
             url.scheme = AppEnvironment.current.urlScheme
@@ -174,7 +174,7 @@ public enum SharedStore {
             for computerId in pushedWaiting.keys { setPushedWaiting(nil, for: computerId) }
             DeviceIdentity.delete(context: self)
             do { try ActivityIconCache.erase(context: id) }
-            catch { Logger(subsystem: "com.pokai.Codync", category: "CustomIcon").error("Cannot erase activity icons: \(error.localizedDescription)") }
+            catch { Logger(subsystem: "com.nhonn.Maneki", category: "CustomIcon").error("Cannot erase activity icons: \(error.localizedDescription)") }
             for file in Self.mirrorCaches(id: id) where !kept.contains(file) { try? FileManager.default.removeItem(at: file) }
             try? FileManager.default.removeItem(at: Self.draftFilesRoot.appending(path: id))
         }

@@ -67,7 +67,7 @@ export interface HostFacts {
   port: number
   token: string | null
   tokenPath: string
-  /** `null`: a manually started development host (`CODYNC_PORT`), whose build isn't checked. */
+  /** `null`: a manually started development host (`MANEKI_PORT`), whose build isn't checked. */
   own: OwnBuild | null
   /** Windows paths ignore case. */
   windows: boolean

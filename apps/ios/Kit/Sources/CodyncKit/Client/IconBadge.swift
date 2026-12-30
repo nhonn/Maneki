@@ -54,7 +54,7 @@ public enum IconBadge {
             do {
                 try await UNUserNotificationCenter.current().setBadgeCount(count)
             } catch {
-                Logger(subsystem: "com.pokai.Codync.ios", category: "IconBadge")
+                Logger(subsystem: "com.nhonn.Maneki.ios", category: "IconBadge")
                     .error("Couldn't set the app icon badge: \(error.localizedDescription)")
                 guard !failureReported else { return }
                 failureReported = true

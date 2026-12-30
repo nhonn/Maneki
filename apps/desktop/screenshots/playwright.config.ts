@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 /** Where the pictures go: tools/ui-screenshots passes one folder for the base and one for the change. */
-const out = process.env.CODYNC_SCREENSHOTS_DIR ?? join(__dirname, '../test-results/screenshots')
+const out = process.env.MANEKI_SCREENSHOTS_DIR ?? join(__dirname, '../test-results/screenshots')
 
 // The app's main screens as pictures (docs/guides/ui-screenshots.md), to compare a change with its base. Not a check of
 // its own: every run writes the pictures anew, and tools/ui-screenshots compares two runs. No Electron and no host: the website demo's build (vite.demo.config.ts, `--mode

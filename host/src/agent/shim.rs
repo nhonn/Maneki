@@ -22,7 +22,7 @@ static SHIM: OnceLock<maneki_agent::shim::Shim> = OnceLock::new();
 /// Bots' agents start under shims from now on: the running host only, so one-off commands keep theirs.
 pub async fn enable(hub: &Hub) {
     // A host told so keeps its agents as its children, so stopping it leaves none behind.
-    if !cfg!(unix) || std::env::var_os("CODYNC_AGENT_SHIMS").is_some_and(|v| v == "off") {
+    if !cfg!(unix) || std::env::var_os("MANEKI_AGENT_SHIMS").is_some_and(|v| v == "off") {
         return;
     }
     let folder = crate::service::data_dir().join("shim");

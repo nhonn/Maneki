@@ -282,7 +282,7 @@ struct RootView: View {
         var id: String { "\(computerId)/\(request.id)" }
     }
 
-    /// Any computer's "open the screen" request (chat toolbar, computers list, `codync://screen`).
+    /// Any computer's "open the screen" request (chat toolbar, computers list, `maneki://screen`).
     private var screenTarget: Binding<ScreenTarget?> {
         Binding(get: {
             accounts.computers.lazy.compactMap { c in
@@ -322,10 +322,10 @@ private struct StateTab: View {
 
     @Environment(AppStore.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    // Screenshots: CODYNC_STATE_SURFACE=widget|liveActivity|island opens the tab on that gallery.
+    // Screenshots: MANEKI_STATE_SURFACE=widget|liveActivity|island opens the tab on that gallery.
     @State private var surface: Surface = {
         #if DEBUG
-            switch ProcessInfo.processInfo.environment["CODYNC_STATE_SURFACE"] {
+            switch ProcessInfo.processInfo.environment["MANEKI_STATE_SURFACE"] {
             case "liveActivity": return .liveActivity
             case "island": return .island
             default: return .widget

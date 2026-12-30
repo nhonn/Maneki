@@ -27,7 +27,7 @@ type ApnsEnv = "sandbox" | "production";
 type Kind = "alert" | "liveactivity";
 interface TicketPayload { t: string; e: ApnsEnv; k: Kind; b?: string }
 
-const BUNDLE_ID = "com.pokai.Codync.ios";
+const BUNDLE_ID = "com.nhonn.Maneki.ios";
 
 // ---- tickets (AES-GCM, key from TICKET_KEY) ----
 

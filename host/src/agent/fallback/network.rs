@@ -1,7 +1,7 @@
 //! Whether this computer reaches the internet, asked when an agent fails: with the network down every agent fails the
 //! same way, so the chain doesn't move on and the turn waits for the network instead (`fallback::resend`). A TCP
 //! connection to any of a few well-known hosts, or to the proxy the agents go through (`maneki_agent::proxy`), counts
-//! as online. `CODYNC_NET_PROBE` (`host:port,…`) replaces them, for tests.
+//! as online. `MANEKI_NET_PROBE` (`host:port,…`) replaces them, for tests.
 
 use std::time::Duration;
 use tokio::net::TcpStream;
@@ -36,7 +36,7 @@ pub async fn back_online() {
 }
 
 async fn hosts() -> Vec<String> {
-    if let Ok(list) = std::env::var("CODYNC_NET_PROBE") {
+    if let Ok(list) = std::env::var("MANEKI_NET_PROBE") {
         return list.split(',').map(str::trim).filter(|h| !h.is_empty()).map(str::to_owned).collect();
     }
     // Behind a proxy only the proxy itself may be reachable, so it counts too.

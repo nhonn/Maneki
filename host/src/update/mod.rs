@@ -478,7 +478,7 @@ fn spawn_job(executable: &Path, args: &[String]) -> Result<()> {
     if !cfg!(target_os = "linux") {
         // submit jobs do not restart on exit. Remove only a completed old job;
         // an active worker holds update.lock, acquired by our caller above.
-        let _ = std::process::Command::new("launchctl").args(["remove", "com.pokai.codync.update"]).output();
+        let _ = std::process::Command::new("launchctl").args(["remove", "com.nhonn.maneki.update"]).output();
     }
     let output = job_command(executable, args, release::releases()?)
         .output()
@@ -490,7 +490,7 @@ fn spawn_job(executable: &Path, args: &[String]) -> Result<()> {
 /// The worker runs under the user manager or launchd, not the host's service, so it gets the service's data folder and
 /// release channel from here.
 fn job_command(executable: &Path, args: &[String], releases: &str) -> std::process::Command {
-    let env = [format!("CODYNC_HOME={}", service::data_dir().display()), format!("CODYNC_RELEASES_URL={releases}")];
+    let env = [format!("MANEKI_HOME={}", service::data_dir().display()), format!("MANEKI_RELEASES_URL={releases}")];
     let mut command;
     if cfg!(target_os = "linux") {
         command = std::process::Command::new("systemd-run");
@@ -503,7 +503,7 @@ fn job_command(executable: &Path, args: &[String], releases: &str) -> std::proce
     } else {
         command = std::process::Command::new("launchctl");
         command
-            .args(["submit", "-l", "com.pokai.codync.update", "-o"])
+            .args(["submit", "-l", "com.nhonn.maneki.update", "-o"])
             .arg(service::data_dir().join("update.log"))
             .arg("-e")
             .arg(service::data_dir().join("update.log"))

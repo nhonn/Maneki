@@ -1,4 +1,4 @@
-// `npm run dev`. The main checkout runs the default Codync Dev (its background host on 19223,
+// `npm run dev`. The main checkout runs the default Codync Dev (its background host on 19233,
 // ~/.maneki-dev). A linked worktree runs a sandbox beside it instead: host data in
 // ~/.maneki-dev-<name>, a port kept in that folder's sandbox.json, its own app data, and a host
 // this run builds, starts and stops. Flags (`npm run dev -- --list`): --shared takes the default
@@ -39,9 +39,9 @@ const { values: flags } = parseArgs({
 
 /** The environment for the host and the app: the Clerk secret key stays in this script, since the host hands its
  *  environment to every agent it runs. So does the login profile mark of an agent this was started from
- *  (`CODYNC_AGENT_ACCOUNT`): passed on, the sandbox's agents on their default login would take it for a profile's. */
+ *  (`MANEKI_AGENT_ACCOUNT`): passed on, the sandbox's agents on their default login would take it for a profile's. */
 function childEnv() {
-  const { CODYNC_CLERK_SECRET_KEY: _key, CODYNC_AGENT_ACCOUNT: _profile, ...env } = process.env
+  const { MANEKI_CLERK_SECRET_KEY: _key, MANEKI_AGENT_ACCOUNT: _profile, ...env } = process.env
   return env
 }
 
@@ -75,14 +75,14 @@ const isFree = async (port) => (await bindable(port)) && !(await answers(port))
 
 async function firstFreePort() {
   for (const port of sandboxPorts(sandboxes().map((s) => s.port))) if (await isFree(port)) return port
-  return fail('Every sandbox port (19300-19399) is taken. Delete old sandboxes: npm run dev -- --prune (it needs CODYNC_CLERK_SECRET_KEY; without it delete the ~/.maneki-dev-<name> folders and their phones by hand: docs/guides/dev-app.md#worktree-sandboxes)')
+  return fail('Every sandbox port (19300-19399) is taken. Delete old sandboxes: npm run dev -- --prune (it needs MANEKI_CLERK_SECRET_KEY; without it delete the ~/.maneki-dev-<name> folders and their phones by hand: docs/guides/dev-app.md#worktree-sandboxes)')
 }
 
-/** The host this worktree's code builds (or `CODYNC_HOST_BIN`), compiled for Codync Dev. */
+/** The host this worktree's code builds (or `MANEKI_HOST_BIN`), compiled for Codync Dev. */
 function buildHost() {
-  if (process.env.CODYNC_HOST_BIN) return process.env.CODYNC_HOST_BIN
+  if (process.env.MANEKI_HOST_BIN) return process.env.MANEKI_HOST_BIN
   if (process.platform === 'linux') {
-    run('cargo', ['build', '--manifest-path', join(root, 'host/Cargo.toml')], { ...process.env, CODYNC_ENV: 'dev' })
+    run('cargo', ['build', '--manifest-path', join(root, 'host/Cargo.toml')], { ...process.env, MANEKI_ENV: 'dev' })
     return join(process.env.CARGO_TARGET_DIR ?? join(root, 'host/target'), 'debug/maneki-host')
   }
   run(process.execPath, [join(desktop, 'tools/native-host.mjs'), 'dev'])
@@ -131,7 +131,7 @@ async function listAndPrune() {
  *  never touches the main checkout, its Codync Dev or an agent; it skips this when it runs --prune itself). False when
  *  it failed. */
 function leftovers() {
-  if (windows || process.env.CODYNC_CLEANUP_RUNNING) return true
+  if (windows || process.env.MANEKI_CLEANUP_RUNNING) return true
   const steps = 'worktrees,processes,simulators,devices'
   const args = [join(root, 'tools/cleanup-dev-leftovers.py'), '--only', steps, ...(flags.prune ? ['--apply'] : [])]
   return spawnSync('python3', ['-I', ...args], { stdio: 'inherit' }).status === 0
@@ -171,25 +171,25 @@ async function sandbox() {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => stop(130))
   const mode = sandboxCloudMode({ cloud: flags.cloud, localCloud: flags['local-cloud'], changesCloud: changesCloud(root), windows })
   cloud = await sandboxCloud({ mode, root, home, port }).catch((e) => fail(`Local cloud: ${e.message}`))
-  // CODYNC_VAULT: the credential key goes with the sandbox folder, so Keychain neither keeps it nor asks about it.
-  const hostEnv = { ...childEnv(), CODYNC_HOME: home, CODYNC_VAULT: 'folder', ...cloud.hostEnv }
+  // MANEKI_VAULT: the credential key goes with the sandbox folder, so Keychain neither keeps it nor asks about it.
+  const hostEnv = { ...childEnv(), MANEKI_HOME: home, MANEKI_VAULT: 'folder', ...cloud.hostEnv }
   // Codync Screen connects only to Codync Dev's own data folder: a sandbox's development host takes an unsigned helper
   // (host/src/screen/peer.rs). Production hosts ignore this.
-  hostEnv.CODYNC_SCREEN_HELPER_UNVERIFIED = '1'
+  hostEnv.MANEKI_SCREEN_HELPER_UNVERIFIED = '1'
   // --cdp: the host reads itself online by its own port, so an agent's failure never waits for this
   // machine's network (host/src/agent/fallback/network.rs).
-  if (flags.cdp) hostEnv.CODYNC_NET_PROBE = `127.0.0.1:${port}`
+  if (flags.cdp) hostEnv.MANEKI_NET_PROBE = `127.0.0.1:${port}`
   // --cdp: the host never reads the plan of this computer's own agent logins, so the usage posted
   // through Claude's status line is the only reading, whatever this machine's account has used (host/src/usage).
-  if (flags.cdp) hostEnv.CODYNC_DEFAULT_LOGIN_USAGE = 'off'
+  if (flags.cdp) hostEnv.MANEKI_DEFAULT_LOGIN_USAGE = 'off'
   // --cdp: the host downloads, installs and starts no real agent's registry build or install script, gives no message
-  // to an agent CLI installed on this computer (a bot's own command, or a program in a folder of CODYNC_PATH_FIRST, only),
+  // to an agent CLI installed on this computer (a bot's own command, or a program in a folder of MANEKI_PATH_FIRST, only),
   // and notes each refusal in this file (host/crates/agent/src/real_agents.rs). It starts empty, and only a --cdp
   // sandbox has it.
   const refusedFile = join(home, 'refused-real-agents.log')
   rmSync(refusedFile, { force: true })
   if (flags.cdp) {
-    hostEnv.CODYNC_REFUSE_REAL_AGENTS = refusedFile
+    hostEnv.MANEKI_REFUSE_REAL_AGENTS = refusedFile
     writeFileSync(refusedFile, '')
   }
   const out = openSync(log, 'a')
@@ -211,7 +211,7 @@ async function sandbox() {
   }
 
   const cdp = flags.cdp ? port + 10000 : null
-  const command = `CODYNC_HOME="${home}" "${host}"`
+  const command = `MANEKI_HOME="${home}" "${host}"`
   console.log(`\nCodync Dev (${name}): a sandbox on port ${port}, data in ${home}${cloud.note}`)
   console.log(`  pair a phone or simulator  ${command} pair --port ${port}`)
   for (const phone of phonesHere()) console.log(`${`  its ${phone.kind}`.padEnd(29)}${phoneHint(phone, name)}`)
@@ -219,17 +219,17 @@ async function sandbox() {
   for (const hint of cloud.hints) console.log(hint)
   console.log('')
   const appEnv = {
-    ...childEnv(), CODYNC_HOME: home, CODYNC_PORT: String(port), ...cloud.appEnv,
-    ...(cdp ? { CODYNC_REMOTE_DEBUG: String(cdp) } : {}),
+    ...childEnv(), MANEKI_HOME: home, MANEKI_PORT: String(port), ...cloud.appEnv,
+    ...(cdp ? { MANEKI_REMOTE_DEBUG: String(cdp) } : {}),
     // A driven sandbox keeps its windows off the screen unless asked to show them (src/main/headless.ts).
-    ...(headless ? { CODYNC_HEADLESS: '1' } : {}),
-    CODYNC_DEV_ONBOARDING: flags.onboarding ? 'reset' : 'skip',
+    ...(headless ? { MANEKI_HEADLESS: '1' } : {}),
+    MANEKI_DEV_ONBOARDING: flags.onboarding ? 'reset' : 'skip',
   }
   // The app trades the token only while it has no active session, so a signed-out or expired sandbox signs in again.
   const account = await mintTicket(name).catch((e) => console.error(`Test account skipped: ${e.message}`))
   if (stopping) return
   if (account) {
-    appEnv.CODYNC_DEV_SIGN_IN_TICKET = account.token
+    appEnv.MANEKI_DEV_SIGN_IN_TICKET = account.token
     console.log(`  test account               ${account.email}`)
     console.log(`  sign a phone into it       npm run phone-account -- --ios --name ${name}\n`)
   }

@@ -27,7 +27,7 @@ pub fn collect() -> Option<Vec<Window>> {
 }
 
 fn probe_dir() -> Option<std::path::PathBuf> {
-    let dir = dirs::home_dir()?.join(".codync/probe");
+    let dir = dirs::home_dir()?.join(".maneki/probe");
     std::fs::create_dir_all(&dir).ok()?;
     Some(dir)
 }

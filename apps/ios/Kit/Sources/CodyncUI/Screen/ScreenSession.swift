@@ -4,7 +4,7 @@ import Observation
 import os
 @preconcurrency import WebRTC
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Screen")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Screen")
 
 /// One live view of the computer's screen: a WebRTC peer that receives the
 /// display as H.264 and sends input over two data channels (`input` reliable,

@@ -187,7 +187,7 @@ public struct CloudClient: Sendable {
             await Task.detached {
                 do { try await self.cancelAccess(created.requestId) }
                 catch {
-                    Logger(subsystem: "com.pokai.Codync", category: "Cloud").warning(
+                    Logger(subsystem: "com.nhonn.Maneki", category: "Cloud").warning(
                         "Access request cleanup failed: \(error.localizedDescription, privacy: .public)")
                 }
             }.value

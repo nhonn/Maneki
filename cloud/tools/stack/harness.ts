@@ -40,7 +40,7 @@ export async function stop(child: ChildProcess) {
 // @clerk/backend strips PEM armor itself; a single line survives `--var`.
 const oneLine = (pem: string) => pem.replace(/-----[A-Z ]+-----|\s/g, "");
 // The cloud signs device certificates with the private half (DEVICE_CERT_KEY); hosts check them with the public
-// half (CODYNC_DEVICE_CERT_KEY), as a self-hosted cloud's hosts do.
+// half (MANEKI_DEVICE_CERT_KEY), as a self-hosted cloud's hosts do.
 type KeyPair = { publicKey: KeyObject; privateKey: KeyObject };
 const certKey: KeyPair = generateKeyPairSync("ed25519");
 
@@ -113,7 +113,7 @@ export class LocalCloud {
   readonly persist: string;
   readonly port: number;
   readonly url: string;
-  /** For hosts of this cloud: `CODYNC_DEVICE_CERT_KEY`. */
+  /** For hosts of this cloud: `MANEKI_DEVICE_CERT_KEY`. */
   readonly certPub: string;
   private readonly cert: KeyPair;
   private readonly children: ChildProcess[] = [];

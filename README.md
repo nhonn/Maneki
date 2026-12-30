@@ -104,10 +104,12 @@ UI patterns (roster, character avatars, approval cards, "needs you / done" notif
 > The downloads, `install.sh`, Homebrew and App Store links below are **upstream Codync**, which installs `codync-host`. This fork names everything `maneki-*`, its network protocol included, so upstream apps, hosts and the hosted relay can't connect to it. Build the host from this repository, and the apps and `cloud/` too if you use them:
 >
 > ```bash
-> cd host && cargo build --release
+> cd host && MANEKI_ENV=main cargo build --release
 > install -Dm755 target/release/maneki-host ~/.local/bin/maneki-host
 > maneki-host install
 > ```
+>
+> Without `MANEKI_ENV=main` it is a development build (port 19233, `~/.maneki-dev`). It runs beside an installed Codync: its own port (19232), data (`~/.maneki`), service, settings variables (`MANEKI_*`) and app identity. Nothing is shared or imported.
 
 **One line** (macOS or Linux):
 
@@ -159,8 +161,8 @@ Building the desktop app yourself: `cd apps/desktop && npm ci && npm run dev`.
 Quit Codync completely and reopen it first; a downloaded update may still be waiting
 for the old app to exit. If updating still fails, uninstall the app and reinstall
 the latest version from [Releases](https://github.com/leepokai/Codync/releases/latest).
-On macOS, stop/remove the old host service before replacing `Codync.app`.
-**Keep `~/.codync` and Codync's settings folders** to retain your bots, conversations
+On macOS, stop/remove the old host service before replacing `Maneki.app`.
+**Keep `~/.maneki` and Codync's settings folders** to retain your bots, conversations
 and computer identity; do not use **Reset all data**, a cleanup utility, or Homebrew
 `--zap` for this repair. Follow the [reinstallation steps](docs/guides/updates.md#recovering-from-a-failed-update).
 
@@ -174,7 +176,7 @@ and computer identity; do not use **Reset all data**, a cleanup utility, or Home
 | `maneki-host export <file>` | write this computer's bots and group chats to a .zip another computer imports |
 | `maneki-host pair [--json]` | pairing QR code / link |
 | `maneki-host status` | installed? running? |
-| `maneki-host serve [--port 19222]` | run in the foreground |
+| `maneki-host serve [--port 19232]` | run in the foreground |
 | `maneki-host statusline [-- <your command>]` | Claude Code status line command (wraps yours) |
 | `maneki-host reset-token` | rotate the local loopback bearer token |
 | `maneki-host cloud [--assistants on\|off] [--leave]` | cloud enablement, URL and status; whether ChatGPT, Claude and other connected assistants may message this computer's bots; `--leave` takes this computer out of its account |
@@ -192,7 +194,7 @@ maneki-host send --bot reviewer --wait --json "Review the current diff without m
 
 `--timeout <seconds>` defaults to 1800 active seconds. Pending approval pauses the clock and prints a summary to stderr; the command never approves a request or stops the bot on timeout. Notices also go to stderr. `--json` emits one JSON object with `botId`, `entryId`, `entrySeq`, `turn`, `status` (`completed`, `failed`, or `timeout`), optional `stopReason`, `reply` and `replyId`, `notices`, `elapsedSeconds` (wall time), and `waitedForApprovalSeconds`. Without `--wait`, `completed` means the send was accepted. Errors before acceptance only use stderr. Exit codes are **0** completed/accepted, **1** stopped/limited/declined/failed, **2** invalid arguments, missing/ambiguous bot or `--wait` on a group chat, **3** unavailable host or refused API request, and **4** timeout. See `maneki-host send --help` for all options.
 
-Data lives in `~/.codync`. The local bearer token authorizes loopback helpers and SSH-forwarded callers. Use `--port` and `CODYNC_HOME` when targeting a host with a different port or data directory; development builds default to port 19223 and `~/.maneki-dev`. Remote devices use individual keys and grants over the encrypted channel; revoke a lost device through device management rather than rotating the loopback token. Host methods and caller permissions live in `host/src/api/`.
+Data lives in `~/.maneki`. The local bearer token authorizes loopback helpers and SSH-forwarded callers. Use `--port` and `MANEKI_HOME` when targeting a host with a different port or data directory; development builds default to port 19233 and `~/.maneki-dev`. Remote devices use individual keys and grants over the encrypted channel; revoke a lost device through device management rather than rotating the loopback token. Host methods and caller permissions live in `host/src/api/`.
 
 ## FAQ
 

@@ -171,7 +171,7 @@ export function answer(computer: DemoComputer, method: string, body: Record<stri
     case 'linearChoices':
       return { teams: [{ key: 'PACE', name: 'Pace', statuses: ['Todo', 'In Progress', 'In Review', 'Done'] }], labels: ['Bug', 'Feature'] }
     case 'routineWebhook':
-      return { url: `https://codync.example.com/v1/hooks/macbook/${String(body.id)}`, needsAccount: false, localUrl: `http://127.0.0.1:19222/hooks/routines/${String(body.id)}`, key: 'made-up-key', connected: true }
+      return { url: `https://codync.example.com/v1/hooks/macbook/${String(body.id)}`, needsAccount: false, localUrl: `http://127.0.0.1:19232/hooks/routines/${String(body.id)}`, key: 'made-up-key', connected: true }
     case 'routines':
       return body.botId === 'scout' || !body.botId ? routines(now) : null
     case 'library':

@@ -5,7 +5,7 @@ import Observation
 import os
 @preconcurrency import WebRTC
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// OpenAI Realtime over WebRTC, phone ↔ OpenAI directly: the microphone is a WebRTC audio track,
 /// the model's voice plays from the remote track, and events (tools, replies) go over `oai-events`.

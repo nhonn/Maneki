@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 
 // Any of these would turn cloud-stack.ts into a provider stack (a machine lock, tunnels, test machines made and swept);
 // the Clerk secret key stays in dev.mjs.
-const NOT_FOR_THE_CLOUD = ['BOAT_API_KEY', 'BOAT_API_KEY_FILE', 'INSTABOX_API_KEY', 'INSTABOX_API_KEY_FILE', 'CODYNC_HOST_LINUX_BIN', 'CODYNC_CLERK_SECRET_KEY']
+const NOT_FOR_THE_CLOUD = ['BOAT_API_KEY', 'BOAT_API_KEY_FILE', 'INSTABOX_API_KEY', 'INSTABOX_API_KEY_FILE', 'MANEKI_HOST_LINUX_BIN', 'MANEKI_CLERK_SECRET_KEY']
 
 /** Whether this checkout changes cloud/ against origin/dev, committed or not. */
 export function changesCloud(root) {
@@ -37,7 +37,7 @@ async function startLocalCloud({ root, dir, port }) {
   rmSync(info, { force: true })
   const out = openSync(log, 'a')
   // E2E_VERBOSE: wrangler's output, the Worker's errors included, goes to the log too.
-  const env = { ...process.env, E2E_VERBOSE: '1', CODYNC_STACK_PORT: String(port), CODYNC_STACK_DIR: dir, CODYNC_STACK_INFO: info }
+  const env = { ...process.env, E2E_VERBOSE: '1', MANEKI_STACK_PORT: String(port), MANEKI_STACK_DIR: dir, MANEKI_STACK_INFO: info }
   for (const name of NOT_FOR_THE_CLOUD) delete env[name]
   // `npm run cloud:stack`, started without npm so a signal reaches it directly and it cleans up.
   const child = spawn(process.execPath, ['--experimental-strip-types', '--no-warnings', 'tools/stack/cloud-stack.ts'], { cwd: cloud, env, stdio: ['ignore', out, out] })
@@ -58,18 +58,18 @@ async function startLocalCloud({ root, dir, port }) {
  * about it, and how to stop it; `local` starts the sandbox's own cloud on its port + 20000. */
 export async function sandboxCloud({ mode, root, home, port }) {
   if (mode === 'dev') return { hostEnv: {}, appEnv: {}, note: '', hints: [], stop() {} }
-  if (mode === 'off') return { hostEnv: { CODYNC_CLOUD: 'off' }, appEnv: {}, note: ', dev cloud off', hints: [], stop() {} }
+  if (mode === 'off') return { hostEnv: { MANEKI_CLOUD: 'off' }, appEnv: {}, note: ', dev cloud off', hints: [], stop() {} }
   // Beside the CDP port (+10000), so a simulator launched with this URL keeps working across runs.
   const cloudPort = port + 20000
   if (!(await loopbackFree(cloudPort))) throw new Error(`port ${cloudPort} is in use. Stop what holds it, or run with --cloud.`)
   console.log("Starting the sandbox's own local cloud (the default on a branch that changes cloud/; --cloud uses the dev cloud instead)...")
   const { url, certPub, log, stop } = await startLocalCloud({ root, dir: join(home, 'cloud'), port: cloudPort })
   return {
-    hostEnv: { CODYNC_CLOUD_URL: url, CODYNC_DEVICE_CERT_KEY: certPub },
-    appEnv: { CODYNC_CLOUD_URL: url },
+    hostEnv: { MANEKI_CLOUD_URL: url, MANEKI_DEVICE_CERT_KEY: certPub },
+    appEnv: { MANEKI_CLOUD_URL: url },
     note: `, its own cloud at ${url} (log: ${log})`,
     hints: [
-      `  iPhone on its cloud        SIMCTL_CHILD_CODYNC_CLOUD_URL=${url} xcrun simctl launch <udid> com.pokai.Codync.ios.dev`,
+      `  iPhone on its cloud        SIMCTL_CHILD_MANEKI_CLOUD_URL=${url} xcrun simctl launch <udid> com.nhonn.Maneki.ios.dev`,
     ],
     stop,
   }

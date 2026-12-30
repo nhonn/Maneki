@@ -29,7 +29,7 @@ func argument(_ name: String) -> String? {
     return source
 }
 
-let microphone = ProcessInfo.processInfo.environment["CODYNC_SPEECH_AUDIO"].map { Microphone.playing(Recording(URL(filePath: $0))) } ?? .mac
+let microphone = ProcessInfo.processInfo.environment["MANEKI_SPEECH_AUDIO"].map { Microphone.playing(Recording(URL(filePath: $0))) } ?? .mac
 let hearing = Hearing(.installed, microphone, write: write) { exit(0) }
 let signals = [on(SIGTERM, hearing.finish), on(SIGINT, hearing.cancel)]
 

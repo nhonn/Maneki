@@ -26,9 +26,9 @@ const CANCEL_CROSSING: Duration = Duration::from_secs(1);
 
 /// How long after a turn's end Claude Code has to begin the turn of its own it owes for background work that ended
 /// unheard ([`Reader::take_unheard`]) before that turn counts as ended with nothing more to say: 30 s;
-/// `CODYNC_CLAUDE_OWN_TURN_START_SECS` sets it for the end-to-end test.
+/// `MANEKI_CLAUDE_OWN_TURN_START_SECS` sets it for the end-to-end test.
 fn own_turn_start() -> Duration {
-    let secs = std::env::var("CODYNC_CLAUDE_OWN_TURN_START_SECS").ok().and_then(|s| s.parse().ok());
+    let secs = std::env::var("MANEKI_CLAUDE_OWN_TURN_START_SECS").ok().and_then(|s| s.parse().ok());
     Duration::from_secs(secs.unwrap_or(30))
 }
 

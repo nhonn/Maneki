@@ -1,5 +1,5 @@
 // Builds the host the app bundles for the same environment as the app: node tools/native-host.mjs
-// dev|main compiles it in as CODYNC_ENV. Built on every package so a host made for another
+// dev|main compiles it in as MANEKI_ENV. Built on every package so a host made for another
 // environment is never shipped. macOS: build/native/maneki-host (universal; Codync Dev: this Mac's
 // architecture only, since it runs only on the Mac that built it and the Mac mini, both Apple
 // silicon). Windows: build/native/maneki-host.exe and maneki-hostw.exe (runs it at sign-in), plus the computer-use
@@ -21,10 +21,10 @@ const out = join(root, 'build/native')
 // comes first on PATH: only rustup's has the x86_64 target.
 const tool = (name) => execFileSync('rustup', ['which', name], { cwd: host, encoding: 'utf8' }).trim()
 const [cargo, rustc] = [tool('cargo'), tool('rustc')]
-const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit', env: { ...process.env, CODYNC_ENV: env, RUSTC: rustc } })
+const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit', env: { ...process.env, MANEKI_ENV: env, RUSTC: rustc } })
 // Codync Dev builds in the host's `dev-app` profile: seconds to rebuild instead of minutes. Windows CI
-// dry runs pick it too through CODYNC_HOST_PROFILE (release-desktop.yml), since nothing they build ships.
-const profile = process.env.CODYNC_HOST_PROFILE ?? (env === 'dev' ? 'dev-app' : 'release')
+// dry runs pick it too through MANEKI_HOST_PROFILE (release-desktop.yml), since nothing they build ships.
+const profile = process.env.MANEKI_HOST_PROFILE ?? (env === 'dev' ? 'dev-app' : 'release')
 if (!['dev-app', 'release'].includes(profile)) throw new Error(`unknown host profile ${profile}`)
 const build = (target) => run(cargo, ['build', '--profile', profile, '--manifest-path', join(host, 'Cargo.toml'), '--target', target])
 const built = (target, name) => join(host, 'target', target, profile, name)

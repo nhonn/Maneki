@@ -46,8 +46,8 @@ const snapshot: HostSnapshot = {
 }
 const account: AccountState = { ready: true, configured: start === 'welcome', busy: false, error: null, user: null, cloudURL: null }
 const sshState: SSHState = start === 'no-host' ? { profiles: [], status: {}, attachments: [], needsLinger: [] } : {
-  profiles: [{ id: 'mini', host: 'mac-mini', port: null, user: null, identityFile: null, remotePort: 19222, computerId: macMini.id, name: macMini.name }],
-  status: { mini: { kind: 'connected', localPort: 19223 } },
+  profiles: [{ id: 'mini', host: 'mac-mini', port: null, user: null, identityFile: null, remotePort: 19232, computerId: macMini.id, name: macMini.name }],
+  status: { mini: { kind: 'connected', localPort: 19233 } },
   attachments: [{ profileId: 'mini', computer: { id: macMini.id, name: macMini.name, signKey: '', boxKey: null }, baseURL: MINI_URL, token: 'demo' }],
   needsLinger: [],
 }
@@ -90,8 +90,8 @@ const told = <T>(name: string) => (cb: (detail: T) => void) => {
 const bridge: CodyncBridge = {
   platform: 'darwin',
   appName: 'Codync',
-  appScheme: 'codync',
-  hostPort: 19222,
+  appScheme: 'maneki',
+  hostPort: 19232,
   appVersion: version,
   computerName: macBook.name,
   openedAtLogin: false,

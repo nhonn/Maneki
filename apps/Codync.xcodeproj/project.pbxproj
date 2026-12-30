@@ -883,7 +883,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The scheme chooses an environment independently of Debug/Release optimization.\ncp \"$SRCROOT/shared/Config/$CODYNC_ENV.plist\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/AccountConfig.plist\"\n";
+			shellScript = "# The scheme chooses an environment independently of Debug/Release optimization.\ncp \"$SRCROOT/shared/Config/$MANEKI_ENV.plist\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/AccountConfig.plist\"\n";
 			showEnvVarsInLog = 0;
 		};
 		DBD41494796E00A8B1EEDBC2 /* Texts the system reads itself */ = {
@@ -1102,16 +1102,16 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CODYNC_APNS_ENVIRONMENT = sandbox;
-				CODYNC_APP_GROUP = group.com.pokai.Codync.dev;
-				CODYNC_APP_NAME = "Codync Dev";
-				CODYNC_DATA_FOLDER = ".maneki-dev";
-				CODYNC_ENV = dev;
-				CODYNC_IOS_BUNDLE_ID = com.pokai.Codync.ios.dev;
-				CODYNC_KEYCHAIN_GROUP = com.pokai.Codync.dev;
-				CODYNC_SCREEN_BUNDLE_ID = com.pokai.Codync.dev.screen;
-				CODYNC_SCREEN_NAME = CodyncDevScreen;
-				CODYNC_URL_SCHEME = "maneki-dev";
+				MANEKI_APNS_ENVIRONMENT = sandbox;
+				MANEKI_APP_GROUP = group.com.nhonn.Maneki.dev;
+				MANEKI_APP_NAME = "Maneki Dev";
+				MANEKI_DATA_FOLDER = ".maneki-dev";
+				MANEKI_ENV = dev;
+				MANEKI_IOS_BUNDLE_ID = com.nhonn.Maneki.ios.dev;
+				MANEKI_KEYCHAIN_GROUP = com.nhonn.Maneki.dev;
+				MANEKI_SCREEN_BUNDLE_ID = com.nhonn.Maneki.dev.screen;
+				MANEKI_SCREEN_NAME = CodyncDevScreen;
+				MANEKI_URL_SCHEME = "maneki-dev";
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1157,7 +1157,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "screen-macos/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME) Screen";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME) Screen";
 				INFOPLIST_KEY_CFBundleIconName = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1165,8 +1165,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_SCREEN_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_SCREEN_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_SCREEN_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_SCREEN_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
 			};
@@ -1206,16 +1206,16 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CODYNC_APNS_ENVIRONMENT = production;
-				CODYNC_APP_GROUP = group.com.pokai.Codync;
-				CODYNC_APP_NAME = Codync;
-				CODYNC_DATA_FOLDER = .codync;
-				CODYNC_ENV = main;
-				CODYNC_IOS_BUNDLE_ID = com.pokai.Codync.ios;
-				CODYNC_KEYCHAIN_GROUP = com.pokai.Codync;
-				CODYNC_SCREEN_BUNDLE_ID = com.pokai.Codync.screen;
-				CODYNC_SCREEN_NAME = CodyncScreen;
-				CODYNC_URL_SCHEME = codync;
+				MANEKI_APNS_ENVIRONMENT = production;
+				MANEKI_APP_GROUP = group.com.nhonn.Maneki;
+				MANEKI_APP_NAME = Maneki;
+				MANEKI_DATA_FOLDER = .maneki;
+				MANEKI_ENV = main;
+				MANEKI_IOS_BUNDLE_ID = com.nhonn.Maneki.ios;
+				MANEKI_KEYCHAIN_GROUP = com.nhonn.Maneki;
+				MANEKI_SCREEN_BUNDLE_ID = com.nhonn.Maneki.screen;
+				MANEKI_SCREEN_NAME = CodyncScreen;
+				MANEKI_URL_SCHEME = maneki;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1251,13 +1251,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Widgets/Resources/Widgets.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Widgets/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).LiveActivity";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).LiveActivity";
 				PRODUCT_NAME = CodyncWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1271,14 +1271,14 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Share/Share.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Share/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Codync connects to the computer running your bots on your local network.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Share";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Share";
 				PRODUCT_NAME = CodyncShare;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1292,13 +1292,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Widgets/Resources/Widgets.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Widgets/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).LiveActivity";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).LiveActivity";
 				PRODUCT_NAME = CodyncWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1312,14 +1312,14 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Share/Share.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Share/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Codync connects to the computer running your bots on your local network.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Share";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Share";
 				PRODUCT_NAME = CodyncShare;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1337,7 +1337,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Screenshots";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Screenshots";
 				PRODUCT_NAME = Screenshots;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1351,14 +1351,14 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Share/Share.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Share/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Codync connects to the computer running your bots on your local network.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Share";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Share";
 				PRODUCT_NAME = CodyncShare;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1372,14 +1372,14 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Share/Share.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Share/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Codync connects to the computer running your bots on your local network.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Share";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Share";
 				PRODUCT_NAME = CodyncShare;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1393,13 +1393,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/NotificationService/NotificationService.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/NotificationService/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).NotificationService";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).NotificationService";
 				PRODUCT_NAME = CodyncNotificationService;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1416,7 +1416,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "screen-macos/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME) Screen";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME) Screen";
 				INFOPLIST_KEY_CFBundleIconName = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1424,8 +1424,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_SCREEN_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_SCREEN_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_SCREEN_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_SCREEN_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
 			};
@@ -1437,13 +1437,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Widgets/Resources/Widgets.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Widgets/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).LiveActivity";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).LiveActivity";
 				PRODUCT_NAME = CodyncWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1457,13 +1457,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/NotificationService/NotificationService.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/NotificationService/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).NotificationService";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).NotificationService";
 				PRODUCT_NAME = CodyncNotificationService;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1480,7 +1480,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "screen-macos/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME) Screen";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME) Screen";
 				INFOPLIST_KEY_CFBundleIconName = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1488,8 +1488,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_SCREEN_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_SCREEN_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_SCREEN_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_SCREEN_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
 			};
@@ -1504,7 +1504,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing code shown on your computer, and take photos to send to your bots.";
@@ -1520,8 +1520,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_APP_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_APP_NAME)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1537,7 +1537,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Screenshots";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Screenshots";
 				PRODUCT_NAME = Screenshots;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1579,16 +1579,16 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CODYNC_APNS_ENVIRONMENT = sandbox;
-				CODYNC_APP_GROUP = group.com.pokai.Codync;
-				CODYNC_APP_NAME = Codync;
-				CODYNC_DATA_FOLDER = .codync;
-				CODYNC_ENV = main;
-				CODYNC_IOS_BUNDLE_ID = com.pokai.Codync.ios;
-				CODYNC_KEYCHAIN_GROUP = com.pokai.Codync;
-				CODYNC_SCREEN_BUNDLE_ID = com.pokai.Codync.screen;
-				CODYNC_SCREEN_NAME = CodyncScreen;
-				CODYNC_URL_SCHEME = codync;
+				MANEKI_APNS_ENVIRONMENT = sandbox;
+				MANEKI_APP_GROUP = group.com.nhonn.Maneki;
+				MANEKI_APP_NAME = Maneki;
+				MANEKI_DATA_FOLDER = .maneki;
+				MANEKI_ENV = main;
+				MANEKI_IOS_BUNDLE_ID = com.nhonn.Maneki.ios;
+				MANEKI_KEYCHAIN_GROUP = com.nhonn.Maneki;
+				MANEKI_SCREEN_BUNDLE_ID = com.nhonn.Maneki.screen;
+				MANEKI_SCREEN_NAME = CodyncScreen;
+				MANEKI_URL_SCHEME = maneki;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1634,7 +1634,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing code shown on your computer, and take photos to send to your bots.";
@@ -1650,8 +1650,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_APP_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_APP_NAME)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1667,7 +1667,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Screenshots";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Screenshots";
 				PRODUCT_NAME = Screenshots;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1681,13 +1681,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/NotificationService/NotificationService.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/NotificationService/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).NotificationService";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).NotificationService";
 				PRODUCT_NAME = CodyncNotificationService;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1704,7 +1704,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "screen-macos/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME) Screen";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME) Screen";
 				INFOPLIST_KEY_CFBundleIconName = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1712,8 +1712,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_SCREEN_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_SCREEN_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_SCREEN_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_SCREEN_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
 			};
@@ -1753,16 +1753,16 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CODYNC_APNS_ENVIRONMENT = production;
-				CODYNC_APP_GROUP = group.com.pokai.Codync.dev;
-				CODYNC_APP_NAME = "Codync Dev";
-				CODYNC_DATA_FOLDER = ".maneki-dev";
-				CODYNC_ENV = dev;
-				CODYNC_IOS_BUNDLE_ID = com.pokai.Codync.ios.dev;
-				CODYNC_KEYCHAIN_GROUP = com.pokai.Codync.dev;
-				CODYNC_SCREEN_BUNDLE_ID = com.pokai.Codync.dev.screen;
-				CODYNC_SCREEN_NAME = CodyncDevScreen;
-				CODYNC_URL_SCHEME = "maneki-dev";
+				MANEKI_APNS_ENVIRONMENT = production;
+				MANEKI_APP_GROUP = group.com.nhonn.Maneki.dev;
+				MANEKI_APP_NAME = "Maneki Dev";
+				MANEKI_DATA_FOLDER = ".maneki-dev";
+				MANEKI_ENV = dev;
+				MANEKI_IOS_BUNDLE_ID = com.nhonn.Maneki.ios.dev;
+				MANEKI_KEYCHAIN_GROUP = com.nhonn.Maneki.dev;
+				MANEKI_SCREEN_BUNDLE_ID = com.nhonn.Maneki.dev.screen;
+				MANEKI_SCREEN_NAME = CodyncDevScreen;
+				MANEKI_URL_SCHEME = "maneki-dev";
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1798,13 +1798,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/NotificationService/NotificationService.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/NotificationService/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).NotificationService";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).NotificationService";
 				PRODUCT_NAME = CodyncNotificationService;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1821,7 +1821,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing code shown on your computer, and take photos to send to your bots.";
@@ -1837,8 +1837,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_APP_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_APP_NAME)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1853,7 +1853,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing code shown on your computer, and take photos to send to your bots.";
@@ -1869,8 +1869,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID)";
-				PRODUCT_NAME = "$(CODYNC_APP_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID)";
+				PRODUCT_NAME = "$(MANEKI_APP_NAME)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1882,13 +1882,13 @@
 				CODE_SIGN_ENTITLEMENTS = ios/Widgets/Resources/Widgets.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ios/Widgets/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(CODYNC_APP_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(MANEKI_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).LiveActivity";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).LiveActivity";
 				PRODUCT_NAME = CodyncWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1906,7 +1906,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CODYNC_IOS_BUNDLE_ID).Screenshots";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MANEKI_IOS_BUNDLE_ID).Screenshots";
 				PRODUCT_NAME = Screenshots;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

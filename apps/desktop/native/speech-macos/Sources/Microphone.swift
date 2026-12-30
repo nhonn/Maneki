@@ -36,7 +36,7 @@ struct Microphone {
             })
     }
 
-    /// A recording instead (`CODYNC_SPEECH_AUDIO`), then silence: for checks of the packaged app on a Mac nobody speaks to.
+    /// A recording instead (`MANEKI_SPEECH_AUDIO`), then silence: for checks of the packaged app on a Mac nobody speaks to.
     static func playing(_ recording: Recording) -> Microphone {
         var player: Task<Void, any Error>?
         return Microphone(

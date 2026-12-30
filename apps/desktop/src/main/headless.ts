@@ -1,11 +1,11 @@
 import { app, type BrowserWindow } from 'electron'
 
 /**
- * `CODYNC_HEADLESS` (development builds only): a driven sandbox (`npm run dev -- --cdp`) keeps every window off the
+ * `MANEKI_HEADLESS` (development builds only): a driven sandbox (`npm run dev -- --cdp`) keeps every window off the
  * screen, so it never takes the screen, the Dock or the keyboard from whoever is using the computer. The pages still
  * render and are driven over the DevTools protocol.
  */
-export const headless = !app.isPackaged && Boolean(process.env.CODYNC_HEADLESS)
+export const headless = !app.isPackaged && Boolean(process.env.MANEKI_HEADLESS)
 
 /** Every window's `webPreferences`: a page whose window is never shown must keep drawing and running its timers. */
 export const webPreferences = (preload: string) => ({ preload, sandbox: true, contextIsolation: true, backgroundThrottling: !headless })

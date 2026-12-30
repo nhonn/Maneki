@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use tokio::io::AsyncWriteExt;
 
 /// The file each refusal is noted in; unset or empty, nothing is refused.
-pub const VAR: &str = "CODYNC_REFUSE_REAL_AGENTS";
+pub const VAR: &str = "MANEKI_REFUSE_REAL_AGENTS";
 
 fn note_file() -> Option<PathBuf> {
     note_file_from(std::env::var_os(VAR))

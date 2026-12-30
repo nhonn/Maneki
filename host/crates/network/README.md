@@ -208,7 +208,7 @@ is `accept`.
 
 `--connector public|private|https://your-relay` picks the connector (default `public`), `--dir` the state folder
 (default `~/.maneki-network`: the key in `secret.key`, the roster in `network.json`, the agents in `agents.json`,
-the rules in `rules.json`, the UDP port in `port`). A Codync host keeps a node per network in `~/.codync` (`network`, `network-…`); never
+the rules in `rules.json`, the UDP port in `port`). A Codync host keeps a node per network in `~/.maneki` (`network`, `network-…`); never
 point two nodes at one folder.
 
 ## Use

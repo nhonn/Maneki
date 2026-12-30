@@ -9,7 +9,7 @@ import WebKit
 /// home indicator), which comes and goes by itself, is in no picture, and a long page fits in one.
 @MainActor
 enum StoryCamera {
-    /// What the test asks for, as `com.pokai.Codync.story.<it>`.
+    /// What the test asks for, as `com.nhonn.Maneki.story.<it>`.
     private enum Request: String, CaseIterable {
         /// No picture yet: only that iOS answers the app, as `stillPicture` needs it to.
         case ready
@@ -32,14 +32,14 @@ enum StoryCamera {
         UIView.setAnimationsEnabled(false)
         for request in Request.allCases {
             var token: Int32 = 0
-            notify_register_dispatch("com.pokai.Codync.story.\(request.rawValue)", &token, .main) { _ in
+            notify_register_dispatch("com.nhonn.Maneki.story.\(request.rawValue)", &token, .main) { _ in
                 Task { @MainActor in
                     do {
                         try await answer(request, folder: folder, reopen: reopen)
                     } catch {
                         UIStory.report("No picture: \(error)") // interface-text-ok: the screenshot script reads it
                     }
-                    notify_post("com.pokai.Codync.story.done")
+                    notify_post("com.nhonn.Maneki.story.done")
                 }
             }
         }

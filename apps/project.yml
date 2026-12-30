@@ -1,7 +1,7 @@
 # Generate the Xcode project with: xcodegen generate --spec apps/project.yml
 name: Codync
 options:
-  bundleIdPrefix: com.pokai
+  bundleIdPrefix: com.nhonn
   deploymentTarget:
     iOS: "26.0"
     macOS: "14.0"
@@ -30,42 +30,42 @@ settings:
     DEVELOPMENT_TEAM: 7FUM8A8H72
     DEAD_CODE_STRIPPING: YES
     ENABLE_USER_SCRIPT_SANDBOXING: NO
-    CODYNC_ENV: main
-    CODYNC_APP_NAME: Codync
-    CODYNC_IOS_BUNDLE_ID: com.pokai.Codync.ios
-    CODYNC_APP_GROUP: group.com.pokai.Codync
-    CODYNC_KEYCHAIN_GROUP: com.pokai.Codync
-    CODYNC_URL_SCHEME: codync
-    CODYNC_SCREEN_NAME: CodyncScreen
-    CODYNC_SCREEN_BUNDLE_ID: com.pokai.Codync.screen
-    CODYNC_DATA_FOLDER: .codync
+    MANEKI_ENV: main
+    MANEKI_APP_NAME: Maneki
+    MANEKI_IOS_BUNDLE_ID: com.nhonn.Maneki.ios
+    MANEKI_APP_GROUP: group.com.nhonn.Maneki
+    MANEKI_KEYCHAIN_GROUP: com.nhonn.Maneki
+    MANEKI_URL_SCHEME: maneki
+    MANEKI_SCREEN_NAME: CodyncScreen
+    MANEKI_SCREEN_BUNDLE_ID: com.nhonn.Maneki.screen
+    MANEKI_DATA_FOLDER: .maneki
   configs:
     Debug:
-      CODYNC_APNS_ENVIRONMENT: sandbox
+      MANEKI_APNS_ENVIRONMENT: sandbox
     Release:
-      CODYNC_APNS_ENVIRONMENT: production
+      MANEKI_APNS_ENVIRONMENT: production
     DevDebug:
-      CODYNC_ENV: dev
-      CODYNC_APP_NAME: Codync Dev
-      CODYNC_IOS_BUNDLE_ID: com.pokai.Codync.ios.dev
-      CODYNC_APP_GROUP: group.com.pokai.Codync.dev
-      CODYNC_KEYCHAIN_GROUP: com.pokai.Codync.dev
-      CODYNC_URL_SCHEME: maneki-dev
-      CODYNC_SCREEN_NAME: CodyncDevScreen
-      CODYNC_SCREEN_BUNDLE_ID: com.pokai.Codync.dev.screen
-      CODYNC_DATA_FOLDER: .maneki-dev
-      CODYNC_APNS_ENVIRONMENT: sandbox
+      MANEKI_ENV: dev
+      MANEKI_APP_NAME: Maneki Dev
+      MANEKI_IOS_BUNDLE_ID: com.nhonn.Maneki.ios.dev
+      MANEKI_APP_GROUP: group.com.nhonn.Maneki.dev
+      MANEKI_KEYCHAIN_GROUP: com.nhonn.Maneki.dev
+      MANEKI_URL_SCHEME: maneki-dev
+      MANEKI_SCREEN_NAME: CodyncDevScreen
+      MANEKI_SCREEN_BUNDLE_ID: com.nhonn.Maneki.dev.screen
+      MANEKI_DATA_FOLDER: .maneki-dev
+      MANEKI_APNS_ENVIRONMENT: sandbox
     DevRelease:
-      CODYNC_ENV: dev
-      CODYNC_APP_NAME: Codync Dev
-      CODYNC_IOS_BUNDLE_ID: com.pokai.Codync.ios.dev
-      CODYNC_APP_GROUP: group.com.pokai.Codync.dev
-      CODYNC_KEYCHAIN_GROUP: com.pokai.Codync.dev
-      CODYNC_URL_SCHEME: maneki-dev
-      CODYNC_SCREEN_NAME: CodyncDevScreen
-      CODYNC_SCREEN_BUNDLE_ID: com.pokai.Codync.dev.screen
-      CODYNC_DATA_FOLDER: .maneki-dev
-      CODYNC_APNS_ENVIRONMENT: production
+      MANEKI_ENV: dev
+      MANEKI_APP_NAME: Maneki Dev
+      MANEKI_IOS_BUNDLE_ID: com.nhonn.Maneki.ios.dev
+      MANEKI_APP_GROUP: group.com.nhonn.Maneki.dev
+      MANEKI_KEYCHAIN_GROUP: com.nhonn.Maneki.dev
+      MANEKI_URL_SCHEME: maneki-dev
+      MANEKI_SCREEN_NAME: CodyncDevScreen
+      MANEKI_SCREEN_BUNDLE_ID: com.nhonn.Maneki.dev.screen
+      MANEKI_DATA_FOLDER: .maneki-dev
+      MANEKI_APNS_ENVIRONMENT: production
 schemes:
   iOS:
     build:
@@ -119,16 +119,16 @@ targets:
         showEnvVars: false
         script: |
           # The scheme chooses an environment independently of Debug/Release optimization.
-          cp "$SRCROOT/shared/Config/$CODYNC_ENV.plist" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/AccountConfig.plist"
+          cp "$SRCROOT/shared/Config/$MANEKI_ENV.plist" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/AccountConfig.plist"
     settings:
       base:
-        PRODUCT_NAME: $(CODYNC_APP_NAME)
-        PRODUCT_BUNDLE_IDENTIFIER: $(CODYNC_IOS_BUNDLE_ID)
+        PRODUCT_NAME: $(MANEKI_APP_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: $(MANEKI_IOS_BUNDLE_ID)
         INFOPLIST_FILE: ios/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: ios/Resources/iOS.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
-        INFOPLIST_KEY_CFBundleDisplayName: $(CODYNC_APP_NAME)
+        INFOPLIST_KEY_CFBundleDisplayName: $(MANEKI_APP_NAME)
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
@@ -157,11 +157,11 @@ targets:
     settings:
       base:
         PRODUCT_NAME: CodyncWidgets
-        PRODUCT_BUNDLE_IDENTIFIER: $(CODYNC_IOS_BUNDLE_ID).LiveActivity
+        PRODUCT_BUNDLE_IDENTIFIER: $(MANEKI_IOS_BUNDLE_ID).LiveActivity
         INFOPLIST_FILE: ios/Widgets/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: ios/Widgets/Resources/Widgets.entitlements
-        INFOPLIST_KEY_CFBundleDisplayName: $(CODYNC_APP_NAME)
+        INFOPLIST_KEY_CFBundleDisplayName: $(MANEKI_APP_NAME)
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
   # Codync in other apps' share sheets: sends what they share to a bot (docs/features/share-to-bot.md).
@@ -177,11 +177,11 @@ targets:
     settings:
       base:
         PRODUCT_NAME: CodyncShare
-        PRODUCT_BUNDLE_IDENTIFIER: $(CODYNC_IOS_BUNDLE_ID).Share
+        PRODUCT_BUNDLE_IDENTIFIER: $(MANEKI_IOS_BUNDLE_ID).Share
         INFOPLIST_FILE: ios/Share/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: ios/Share/Share.entitlements
-        INFOPLIST_KEY_CFBundleDisplayName: $(CODYNC_APP_NAME)
+        INFOPLIST_KEY_CFBundleDisplayName: $(MANEKI_APP_NAME)
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: Codync connects to the computer running your bots on your local network.
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
@@ -197,10 +197,10 @@ targets:
     settings:
       base:
         PRODUCT_NAME: CodyncNotificationService
-        PRODUCT_BUNDLE_IDENTIFIER: $(CODYNC_IOS_BUNDLE_ID).NotificationService
+        PRODUCT_BUNDLE_IDENTIFIER: $(MANEKI_IOS_BUNDLE_ID).NotificationService
         INFOPLIST_FILE: ios/NotificationService/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: ios/NotificationService/NotificationService.entitlements
-        INFOPLIST_KEY_CFBundleDisplayName: $(CODYNC_APP_NAME)
+        INFOPLIST_KEY_CFBundleDisplayName: $(MANEKI_APP_NAME)
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES

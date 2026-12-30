@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Channel")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Channel")
 
 // MARK: connection loop (§7.5, §7.6)
 
