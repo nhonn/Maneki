@@ -1,0 +1,30 @@
+/* A thread's Linear issue (IssueChip.tsx): its status's mark in the status's own color, as Linear has it; in the
+   window's bar a quiet button with its name, filled on hover, that opens it; in a Threads row a mark alone. */
+.issue-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-s);
+  transition: background-color var(--hover);
+}
+.issue-chip:hover,
+.issue-chip:focus-visible {
+  background: var(--field);
+}
+.issue-status {
+  flex: none;
+  color: var(--issue-status, var(--tertiary));
+}
+.issue-row-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+.issue-row-mark:hover {
+  background: var(--field);
+}

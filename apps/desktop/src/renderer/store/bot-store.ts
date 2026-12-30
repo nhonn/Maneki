@@ -20,6 +20,7 @@ import {
   type SharedFile,
   type Usage,
 } from '@shared/models'
+import { normalizeIssue, type LinearChoices, type LinearIssue, type LinearStatus } from '@shared/linear'
 import { normalizePullRequest, type PullRequest } from '@shared/pull-request'
 import type { CallLine } from '@shared/calls'
 import { localEntryId } from '@shared/threads'
@@ -325,6 +326,11 @@ export class BotStore extends BotSync {
     return this.hello?.threadFiles === true
   }
 
+  /** This computer can be connected to Linear (`linearStatus`). */
+  get hasLinear() {
+    return this.hello?.linear === true
+  }
+
   /** Bots have a list of projects and a worktree mode here; their `cwd` is always their own folder. */
   get hasProjects() {
     return this.hello?.projects === true
@@ -414,15 +420,40 @@ export class BotStore extends BotSync {
 
   /** A thread the user starts with `botId` themselves (null: without a bot, on the agent `setup` names), opened by
    *  `text`, its task on `setup` where that differs from the bot's: where its task is, the bot's (or the box's) id
-   *  and the task's. */
-  async startThread(botId: string | null, text: string, setup: ThreadSetup = {}, files: OutgoingFile[] = []): Promise<{ botId: string; taskId: string }> {
+   *  and the task's. `issue`: the Linear issue it starts from, by id, which needs no text. */
+  async startThread(botId: string | null, text: string, setup: ThreadSetup = {}, files: OutgoingFile[] = [], issue: string | null = null): Promise<{ botId: string; taskId: string }> {
     // Its files go to the bot first (without one, to the computer's box of threads without a bot).
     const started = await this.withLink(async (c) => {
       const attachments = files.length ? await uploadFiles(c, botId ?? '', files) : undefined
-      return c.call<{ botId: string; taskId: string }>('startThread', { ...(botId ? { botId } : {}), text: text.trim(), setup, ...(attachments ? { attachments } : {}) })
+      return c.call<{ botId: string; taskId: string }>('startThread', { ...(botId ? { botId } : {}), text: text.trim(), setup, ...(attachments ? { attachments } : {}), ...(issue ? { issue } : {}) })
     })
     noteActiveDay()
     return started
+  }
+
+  linearStatus(): Promise<LinearStatus> {
+    return this.ready().then((c) => c.call('linearStatus', {}))
+  }
+
+  /** Connects Linear with the user's API key, which this computer checks and keeps; an empty one disconnects it. */
+  setLinearKey(key: string): Promise<LinearStatus> {
+    return this.ready().then((c) => c.call('setLinearKey', { key }))
+  }
+
+  /** Whether threads move their issues along (In Progress, In Review, Done). */
+  setLinearSync(enabled: boolean): Promise<LinearStatus> {
+    return this.ready().then((c) => c.call('setLinearSync', { enabled }))
+  }
+
+  /** Issues to start a thread from: the user's own open ones, or what `search` finds. */
+  async linearIssues(search: string): Promise<LinearIssue[]> {
+    const { issues } = await (await this.ready()).call<{ issues: unknown[] }>('linearIssues', { search })
+    return issues.map(normalizeIssue).filter((issue) => issue !== null)
+  }
+
+  /** The teams, statuses and labels a routine's Linear trigger can be about. */
+  linearChoices(): Promise<LinearChoices> {
+    return this.ready().then((c) => c.call('linearChoices', {}))
   }
 
   /** Whether a bot with a new message moves to the top of this computer's roster; undefined before hello or on older hosts. */

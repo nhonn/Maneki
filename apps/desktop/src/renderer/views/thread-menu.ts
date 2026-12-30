@@ -26,13 +26,13 @@ export interface ThreadMenuActions {
   retry: () => void
   drop: () => void
   copy: (text: string) => void
-  /** Opens a link in the browser: its pull request. */
-  openLink: (url: string) => void
+  /** Opens a link in the browser: its Linear issue or its pull request. */
+  openLink: (url: string, link: 'linear_issue' | 'pull_request') => void
 }
 
 /**
  * A thread's menu on the Threads page, from its `…` button or a right-click (the phones' `ThreadMenu` /
- * `threadMenuItems`): where it goes (the thread, its pull request in the browser, its bot's chat, another thread with
+ * `threadMenuItems`): where it goes (the thread, its Linear issue and its pull request in the browser, its bot's chat, another thread with
  * the bot) and renaming it, what its bot's box does with it (the actions its bot's Details offers on the row: Stop
  * while it runs, and Switch back while it runs on a fallback; First, Cut in and Drop while it waits, and first Start anyway and the usage guard's setting for one it
  * holds; Try again and Drop once it ended), then what can be copied: its title, and where it works (its worktree's
@@ -48,7 +48,8 @@ export function threadMenuItems(bot: Bot, task: WorkTask, canStart: boolean, hom
   const go: MenuItem[] = [
     ...(task.thread ? [{ title: 'Open thread', icon: 'arrow.triangle.branch', action: act.open }] : []),
     ...(act.rename && canRename(task, routineRunsTalk) ? [{ title: 'Rename', icon: 'pencil', action: act.rename }] : []),
-    ...(task.pr ? [{ title: 'Open pull request', icon: 'arrow.triangle.pull', action: () => act.openLink(task.pr!.url) }] : []),
+    ...(task.issue ? [{ title: 'Open Linear issue', icon: 'arrow.up.right.square', action: () => act.openLink(task.issue!.url, 'linear_issue') }] : []),
+    ...(task.pr ? [{ title: 'Open pull request', icon: 'arrow.triangle.pull', action: () => act.openLink(task.pr!.url, 'pull_request') }] : []),
     // The box of threads without a bot has no chat of its own.
     ...(bot.plain ? [] : [{ title: asksInChat(task) ? 'Answer in chat' : 'Open chat', icon: 'bubble.left', action: act.openChat }]),
     ...(canStart ? [{ title: 'New thread', icon: 'square.and.pencil', action: act.startAnother }] : []),

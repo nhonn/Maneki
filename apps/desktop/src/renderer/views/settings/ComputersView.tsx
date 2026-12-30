@@ -20,6 +20,7 @@ import { StoreContext, useApp } from '../../store/context'
 import { ComputerBadge } from '../ComputerBadge'
 import { PairingCode } from '../PairingCode'
 import { AuthorizedDevicesSection } from './AuthorizedDevicesSection'
+import { LinearSection } from './LinearSection'
 import { McpAccessSection } from './McpAccessSection'
 import { ResetSection } from './ResetSection'
 import { ComputersUsedSection } from './ComputersUsedSection'
@@ -315,6 +316,8 @@ function ManagedComputerCard({ store, ssh: overSSH, nested = false }: { store: B
       {nested ? null : <AuthorizedDevicesSection store={store} />}
 
       {nested ? null : <McpAccessSection store={store} />}
+
+      {nested ? null : <LinearSection key={`linear-${store.computer.id}`} store={store} />}
 
       {store === app.local ? <ResetSection store={store} /> : null}
 

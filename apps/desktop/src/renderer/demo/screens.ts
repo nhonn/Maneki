@@ -4,6 +4,7 @@ import type { MemoryView } from '../store/memory-store'
 import { NOTE_CAP } from '../views/bots/memory-edits'
 import { emptyDraft, type RoutineListing, type RoutineSchedulePreview } from '../views/routines/routine'
 import type { RunDetail, RunSummary, WorkflowDetail, WorkflowStep, WorkflowSummary } from '../views/workflows/workflow'
+import { issues } from './issues'
 import { computers, files, report, REPORT_SHA } from './screens-chats'
 import type { DemoComputer } from './story'
 
@@ -33,7 +34,7 @@ const backends: Backend[] = [
 export const hello = {
   backends,
   workflows: true, startThread: true, threadsWithoutBot: true, workflowThreads: true, threadLogins: true, threadFiles: true, routineFolder: true, threadModel: true, threadAgent: true, threadFollow: true,
-  threadOptions: true, renameThreads: true, routineRunsTalk: true, chatModel: true, notificationLevels: true, credentialsReset: true, mcpAccess: true,
+  threadOptions: true, renameThreads: true, routineRunsTalk: true, chatModel: true, notificationLevels: true, credentialsReset: true, mcpAccess: true, linear: true,
 }
 
 const minutes = (now: number, ago: number) => now - ago * 60_000
@@ -161,6 +162,14 @@ export function answer(computer: DemoComputer, method: string, body: Record<stri
       return { entries: called(now) }
     case 'credentialStatus':
       return { provider: 'Keychain', onePasswordConnected: false }
+    case 'linearStatus':
+      return { connected: true, user: 'Sam Doe', workspace: 'Pace', sync: true, problem: null }
+    case 'linearIssues': {
+      const search = String(body.search ?? '').toLowerCase()
+      return { issues: issues.filter((issue) => `${issue.identifier} ${issue.title}`.toLowerCase().includes(search)) }
+    }
+    case 'linearChoices':
+      return { teams: [{ key: 'PACE', name: 'Pace', statuses: ['Todo', 'In Progress', 'In Review', 'Done'] }], labels: ['Bug', 'Feature'] }
     case 'routineWebhook':
       return { url: `https://codync.example.com/v1/hooks/macbook/${String(body.id)}`, needsAccount: false, localUrl: `http://127.0.0.1:19222/hooks/routines/${String(body.id)}`, key: 'made-up-key', connected: true }
     case 'routines':

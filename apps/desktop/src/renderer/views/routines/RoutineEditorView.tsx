@@ -7,11 +7,13 @@ import { HStack, Spacer, VStack } from '../../components/Stack'
 import { Text } from '../../components/Text'
 import { ScrollPage } from '../../components/PageFrame'
 import { useStore } from '../../store/context'
+import { useLinear } from '../../store/use-linear'
 import { durationText, emptyDraft, errorText, folderField, repeatChoice, sameDraft, scheduleLine, type Routine, type RoutineScheduleDraft, type RoutineSchedulePreview } from './routine'
 import { lastPathComponent } from '../bots/drafts'
 import { FolderPicker } from '../bots/FolderPicker'
 import { Field } from '../bots/parts'
 import { LabeledRow, RoutineScheduleFields } from './RoutineScheduleFields'
+import { RoutineLinearFields } from './RoutineLinearFields'
 import { RoutineWebhookPanel } from './RoutineWebhookPanel'
 import { currentZone } from './time-zones'
 import './routines.css'
@@ -38,6 +40,9 @@ export function RoutineEditorView({ botId, routine, saved }: {
   const [error, setError] = useState<string | null>(null)
   const [advanced, setAdvanced] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const linear = useLinear(store)
+  /** It opened on a Linear trigger the fields here can say. */
+  const [startsOnLinear, setStartsOnLinear] = useState(false)
   const [preview, setPreview] = useState<RoutineSchedulePreview | null>(null)
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [checkedSchedule, setCheckedSchedule] = useState<RoutineScheduleDraft | null>(null)
@@ -47,11 +52,12 @@ export function RoutineEditorView({ botId, routine, saved }: {
   latest.current = schedule
 
   // Anything the bot set up (a one-off time, an interval, events, several triggers) stays as it is until replaced.
-  const keepsOriginal = routine ? (routine.triggers.length === 1 ? !['cron', 'webhook'].includes(routine.triggers[0]!.type) : routine.triggers.length > 0) : false
+  const keepsOriginal = startsOnLinear ? false : routine ? (routine.triggers.length === 1 ? !['cron', 'webhook'].includes(routine.triggers[0]!.type) : routine.triggers.length > 0) : false
   const options = [
     ...(keepsOriginal ? [{ id: 'keep', label: 'Set by bot' }] : []),
     { id: 'cron', label: tr('Schedule') },
     { id: 'webhook', label: tr('Webhook') },
+    ...(linear || startsOnLinear ? [{ id: 'linear', label: 'Linear' }] : []),
   ]
   const canSave = !!name.trim() && !!instruction.trim() && !store.isOffline && !busy && loaded && sameDraft(checkedSchedule, schedule) && previewError === null
 
@@ -61,9 +67,11 @@ export function RoutineEditorView({ botId, routine, saved }: {
       const result = await client.call<RoutineSchedulePreview>('routineSchedule', {
         triggers: routine?.triggers ?? [],
         timeZone: currentZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
+        linear: true,
       })
       const draft = { ...result.draft, calendarStyle: repeatChoice(result.draft.calendarStyle) }
-      if (!['cron', 'webhook'].includes(draft.kind)) draft.kind = 'keep'
+      if (!['cron', 'webhook', 'linear'].includes(draft.kind)) draft.kind = 'keep'
+      setStartsOnLinear(draft.kind === 'linear')
       setSchedule(draft)
       setPreview(result)
       setCheckedSchedule(result.draft)
@@ -153,6 +161,8 @@ export function RoutineEditorView({ botId, routine, saved }: {
         ) : (
           <Note icon="link" title={tr('Runs each time something is posted to its URL.')} detail={tr('Save to get the URL and key.')} />
         )
+      case 'linear':
+        return <RoutineLinearFields schedule={schedule} update={update} />
       default:
         return <Note icon="sparkles" title={routine ? scheduleLine(routine, tr) : ''} detail={tr('Set up by the bot. Pick Schedule or Webhook to replace it.')} />
     }

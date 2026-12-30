@@ -143,6 +143,10 @@ export interface RoutineScheduleDraft {
   at: number
   expression: string
   zone: string
+  /** For `linear` (a host with it): the event, and the team, and the status or label, it must be about; empty for any. */
+  linearEvent: string
+  linearTeam: string
+  linearValue: string
   original: RoutineTrigger[]
 }
 
@@ -160,6 +164,9 @@ export const emptyDraft = (): RoutineScheduleDraft => ({
   at: 0,
   expression: '',
   zone: '',
+  linearEvent: '',
+  linearTeam: '',
+  linearValue: '',
   original: [],
 })
 
@@ -231,7 +238,14 @@ export function durationText(text: string, locale = 'en') {
   return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(amount)
 }
 
-/** When it runs: each schedule line through `tr`, joined. */
-export const scheduleLine = (routine: Routine, tr: (text: string) => string) => routine.triggerDescriptions.map((line) => tr(line)).join(' · ')
+/** When it runs: each schedule line through `tr`, joined. After what in Linear starts it come names (a team, a status). */
+export const scheduleLine = (routine: Routine, tr: (text: string) => string) =>
+  routine.triggerDescriptions
+    .map((line, at) => {
+      if (routine.triggers[at]?.source !== 'linear') return tr(line)
+      const [what = '', ...names] = line.split(' · ')
+      return [tr(what), ...names].join(' · ')
+    })
+    .join(' · ')
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
