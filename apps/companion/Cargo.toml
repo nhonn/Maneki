@@ -1,6 +1,6 @@
 [package]
 name = "codync-companion"
-version = "2.68.0"
+version = "2.69.0"
 edition = "2024"
 rust-version = "1.99"
 description = "Codync's computer side of the web app: the host here, computers over SSH, updates and approvals"
