@@ -27,12 +27,13 @@ export const OpenBot = createContext<((ref: BotRef) => void) | null>(null)
 /** Opens the Network page, from deep in a view (a bot's Other computers, while this computer is in no network). */
 export const OpenNetwork = createContext<(() => void) | null>(null)
 
-export type AppPage = 'bots' | 'organization' | 'threads' | 'workflows' | 'computers' | 'network' | 'extensions' | 'usage' | 'settings'
+export type AppPage = 'bots' | 'organization' | 'threads' | 'board' | 'workflows' | 'computers' | 'network' | 'extensions' | 'usage' | 'settings'
 
 const ENTRIES: { id: AppPage; title: string; icon: string }[] = [
   { id: 'bots', title: 'Bots', icon: 'bot' },
   { id: 'organization', title: 'Organization', icon: 'building.2' },
   { id: 'threads', title: 'Threads', icon: 'checklist' },
+  { id: 'board', title: 'Board', icon: 'rectangle.split.3x1' },
   { id: 'workflows', title: 'Workflows', icon: 'flowchart' },
   { id: 'computers', title: 'Computers', icon: 'desktopcomputer' },
   { id: 'network', title: 'Network', icon: 'codync.network' },
@@ -45,7 +46,7 @@ export const pageIcon = (page: AppPage) => ENTRIES.find((entry) => entry.id === 
 
 /**
  * The window's pages down its leading edge, icons only: Bots, Organization and Workflows (`offered`: while a computer
- * has them), Threads, Computers, Network, Extensions and Usage,
+ * has them), Threads, Board, Computers, Network, Extensions and Usage,
  * then an available update, the account notice, Settings and the account's avatar, which opens the account's menu. `dots`
  * marks an entry with the highest notification dot of what is in it (Bots, Threads, Extensions), no count;
  * `approvals` counts the devices waiting to be let in (on Computers).

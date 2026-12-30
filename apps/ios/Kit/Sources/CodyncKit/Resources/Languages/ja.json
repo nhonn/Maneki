@@ -4505,5 +4505,8 @@
   "Label added to a Linear issue": "Linear のイシューへのラベル追加",
   "New comment in Linear": "Linear の新しいコメント",
   "Anything in Linear": "Linear のすべてのできごと",
-  "Linear didn't say whose key this is.": "Linear からこのキーの所有者の情報が返りませんでした。"
+  "Linear didn't say whose key this is.": "Linear からこのキーの所有者の情報が返りませんでした。",
+  "Board": "ボード",
+  "Didn't finish": "未完了で終了",
+  "No tasks right now": "現在タスクはありません"
 }

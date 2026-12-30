@@ -121,6 +121,7 @@ const map: Record<string, IconNode> = {
   film: L.Film,
   flowchart: L.Workflow,
   'rectangle.split.1x2': L.Rows2,
+  'rectangle.split.3x1': L.Columns3,
   folder: L.Folder,
   'gauge.with.dots.needle.33percent': L.Gauge,
   gearshape: L.Settings,

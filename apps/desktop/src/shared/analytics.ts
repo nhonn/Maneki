@@ -32,6 +32,7 @@ export type Screen =
   | 'thread'
   | 'thread_usage'
   | 'all_work'
+  | 'board'
   | 'workflows'
   | 'workflow'
   | 'workflowRun'

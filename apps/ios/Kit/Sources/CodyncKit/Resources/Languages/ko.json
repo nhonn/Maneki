@@ -4505,5 +4505,8 @@
   "Label added to a Linear issue": "Linear 이슈에 라벨 추가",
   "New comment in Linear": "Linear의 새 댓글",
   "Anything in Linear": "Linear의 모든 일",
-  "Linear didn't say whose key this is.": "Linear에서 이 키의 소유자를 알려 주지 않았습니다."
+  "Linear didn't say whose key this is.": "Linear에서 이 키의 소유자를 알려 주지 않았습니다.",
+  "Board": "보드",
+  "Didn't finish": "완료하지 못함",
+  "No tasks right now": "현재 작업이 없습니다"
 }
