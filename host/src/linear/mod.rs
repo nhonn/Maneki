@@ -124,7 +124,7 @@ pub fn set_sync(hub: &Hub, on: bool) -> Result<Value> {
     if !on {
         hub.store.kv_delete(SYNC)?;
     } else if account(&hub.store).is_none() {
-        bail!("Connect Linear first.");
+        bail!("Connect Linear in Settings first.");
     } else if sync_since(&hub.store).is_none() {
         hub.store.kv_set_json(SYNC, &now_ms())?;
         hub.linear.poke();

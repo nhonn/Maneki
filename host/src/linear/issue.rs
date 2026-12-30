@@ -94,7 +94,7 @@ impl Issue {
     pub fn wire(&self) -> Value {
         json!({
             "id": self.id, "identifier": self.identifier, "title": self.title, "url": self.url,
-            "status": self.state.name, "statusType": self.state.kind, "statusColor": self.state.color,
+            "statusName": self.state.name, "statusType": self.state.kind, "statusColor": self.state.color,
             "project": self.project, "assignee": self.assignee, "mine": self.mine,
         })
     }

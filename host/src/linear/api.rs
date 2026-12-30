@@ -59,9 +59,8 @@ impl std::fmt::Display for Failed {
             Problem::RateLimited => "Linear is taking a break from requests. Try again in a few minutes.",
             Problem::Locked => "The credential store with the Linear key is locked.",
             Problem::Unreachable => "Linear can't be reached.",
-            Problem::Refused => "Linear refused the request.",
-        })?;
-        if self.said.is_empty() { Ok(()) } else { write!(f, " ({})", self.said) }
+            Problem::Refused => return write!(f, "Linear refused the request: {}", self.said),
+        })
     }
 }
 
@@ -101,7 +100,8 @@ fn note(hub: &Hub, failed: Option<&Failed>) {
     let problem = failed.map(|f| f.problem).filter(|p| *p != Problem::Refused);
     let had = std::mem::replace(&mut *hub.linear.problem.locked(), problem);
     if let Some(problem) = problem.filter(|p| had != Some(*p)) {
-        tracing::warn!(problem = problem.code(), "Linear can't be read");
+        let said = failed.map(|f| f.said.as_str());
+        tracing::warn!(problem = problem.code(), said, "Linear can't be read");
         let properties = json!({"reason": problem.code()});
         analytics::capture(hub, Event::LinearUnavailable, properties.as_object().cloned().unwrap_or_default());
     }

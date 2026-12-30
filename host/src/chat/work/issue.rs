@@ -101,7 +101,7 @@ impl Tied {
     pub fn wire(&self) -> Value {
         json!({
             "id": self.id, "identifier": self.identifier, "title": self.title, "url": self.url,
-            "status": self.status, "statusType": self.status_type, "statusColor": self.status_color,
+            "statusName": self.status, "statusType": self.status_type, "statusColor": self.status_color,
         })
     }
 
