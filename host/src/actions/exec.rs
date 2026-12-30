@@ -18,9 +18,11 @@ pub enum Kind {
     RunWorkflow,
     /// Another computer's bot asked for a grant here (`remote_work::requests`).
     RemoteGrant,
+    /// A department's lead asks to share something with it (`org::tools`).
+    ShareResource,
 }
 
-const ALL: [Kind; 7] = [
+const ALL: [Kind; 8] = [
     Kind::DevServer,
     Kind::CreateBot,
     Kind::UpdateBot,
@@ -28,6 +30,7 @@ const ALL: [Kind; 7] = [
     Kind::CreateWorkflow,
     Kind::RunWorkflow,
     Kind::RemoteGrant,
+    Kind::ShareResource,
 ];
 
 impl Kind {
@@ -40,6 +43,7 @@ impl Kind {
             Self::CreateWorkflow => "createWorkflow",
             Self::RunWorkflow => "runWorkflow",
             Self::RemoteGrant => "remoteGrant",
+            Self::ShareResource => "shareResource",
         }
     }
 
@@ -52,6 +56,7 @@ impl Kind {
     pub fn tool(self) -> (&'static str, &'static str, ToolIcon) {
         match self {
             Self::DevServer => ("chat", "start_dev_server", ToolIcon::DevServer),
+            Self::ShareResource => ("team", crate::org::tools::PROPOSE, ToolIcon::Extensions),
             Self::CreateBot => ("manage", "create_bot", ToolIcon::Bot),
             Self::UpdateBot => ("manage", "update_bot", ToolIcon::Bot),
             Self::SaveWorkflow | Self::CreateWorkflow => ("workflows", "save_workflow", ToolIcon::Workflow),
@@ -79,6 +84,7 @@ pub(super) async fn run(hub: &Arc<Hub>, kind: Kind, payload: &Value, carded: boo
             crate::workflows::execute_action(hub, kind, payload)
         }
         Kind::RemoteGrant => crate::remote_work::requests::execute(hub, payload),
+        Kind::ShareResource => share(hub, payload).await,
     }
 }
 
@@ -92,6 +98,13 @@ pub(super) async fn check(hub: &Arc<Hub>, kind: Kind, payload: &Value) -> Option
         Kind::RunWorkflow => Some(crate::workflows::execute_action(hub, kind, payload)),
         // Setting a grant again sets the same grant.
         Kind::RemoteGrant => Some(crate::remote_work::requests::execute(hub, payload)),
+        // Sharing what is shared changes nothing.
+        Kind::ShareResource => Some(share(hub, payload).await),
         Kind::UpdateBot | Kind::SaveWorkflow | Kind::CreateWorkflow => None,
     }
+}
+
+async fn share(hub: &Arc<Hub>, payload: &Value) -> Result<Value> {
+    let (hub, payload) = (hub.clone(), payload.clone());
+    tokio::task::spawn_blocking(move || crate::org::tools::execute(&hub, &payload)).await?
 }

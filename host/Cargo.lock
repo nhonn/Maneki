@@ -1067,7 +1067,7 @@ dependencies = [
 
 [[package]]
 name = "codync-host"
-version = "2.66.1"
+version = "2.67.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1147,7 +1147,7 @@ dependencies = [
 
 [[package]]
 name = "codync-mem"
-version = "0.10.1"
+version = "0.11.0"
 dependencies = [
  "regex",
  "rusqlite",
@@ -1159,7 +1159,7 @@ dependencies = [
 
 [[package]]
 name = "codync-network"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",

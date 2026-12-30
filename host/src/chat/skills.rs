@@ -4,7 +4,7 @@
 //! in the bot's chat shows each save.
 
 use crate::hub::Hub;
-use crate::market::{self, Installed};
+use crate::market;
 use crate::store::{EntryKind, Lane};
 use anyhow::{Result, bail};
 use serde_json::{Value, json};
@@ -55,7 +55,7 @@ pub async fn call(hub: &Arc<Hub>, bot: &str, args: &Value) -> Result<Value> {
             (skill, text)
         } else {
             let skill = market::add_custom_skill(&hub.store, &name, &description, &instructions, Some(&bot))?;
-            market::turn_on(&hub, Installed::Skills, std::slice::from_ref(&skill.id), Some(&bot))?;
+            market::turn_on_skills(&hub, std::slice::from_ref(&skill.id), &bot)?;
             let text = format!("Saved the skill {}", skill.name);
             (skill, text)
         };

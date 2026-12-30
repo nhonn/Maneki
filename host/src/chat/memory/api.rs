@@ -44,7 +44,7 @@ fn view(hub: &Hub, cfg: &BotConfig) -> Result<Value> {
     };
     Ok(json!({
         "shared": super::shared(cfg),
-        "yours": layer(None)?,
+        "yours": layer(super::organization_layer(cfg).key())?,
         "bot": layer(Some(bot))?,
         "files": super::file_api::listing(hub, cfg)?,
         "dreams": hub.store.memory_read(|c| codync_mem::dream::recent(c, bot, DREAMS_SHOWN))?,

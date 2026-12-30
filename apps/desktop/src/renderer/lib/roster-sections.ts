@@ -4,7 +4,7 @@ import { orderedSections } from './roster-section-order.ts'
 import { rosterBand } from './computer-roster.ts'
 import { BOT_STATUS_GROUPS, botStatusGroup, type BotStatusGroup } from '../../shared/work.ts'
 
-/** What placing a bot in the roster reads: its pin, the section the user put it in and its chat's notification dot. */
+/** What placing a bot in the roster reads: its pin, its section (its department) and its chat's notification dot. */
 interface Placed {
   pinned: boolean
   section?: string
@@ -70,14 +70,13 @@ export function sameRosterGroup<B extends Pick<Placed, 'pinned' | 'section'>>(a:
   return rosterBand(a) === rosterBand(b) && shownSection(a) === shownSection(b) && statusOf?.(a) === statusOf?.(b)
 }
 
-/** The status group (`botStatusGroup`) a bot shows under with Group by status on; null for a pinned bot or one in a
- * section, which stay where the user put them. */
+/** The status group (`botStatusGroup`) a bot shows under in its section with Group by status on; null for a pinned one,
+ * which stays where the user put it. */
 export function rosterStatus(bot: Parameters<typeof botStatusGroup>[0] & Pick<Placed, 'pinned' | 'section'>): BotStatusGroup | null {
-  return shownSection(bot) || bot.pinned ? null : botStatusGroup(bot)
+  return bot.pinned ? null : botStatusGroup(bot)
 }
 
-/** `items` with the bots in no section stood by status group (`BOT_STATUS_GROUPS`), each group in its own order;
- * the rest as they are. */
+/** `items` stood by status group (`BOT_STATUS_GROUPS`), each group in its own order, after the pinned ones. */
 export function byStatusGroup<T extends { bot: Parameters<typeof rosterStatus>[0] }>(items: T[]): T[] {
   const rank = (item: T) => {
     const group = rosterStatus(item.bot)
@@ -86,7 +85,7 @@ export function byStatusGroup<T extends { bot: Parameters<typeof rosterStatus>[0
   return [...items].sort((a, b) => rank(a) - rank(b))
 }
 
-/** The bots in no section under their status headings (`BOT_STATUS_GROUPS`'s order, each in `items`' order), the
+/** A section's bots under their status headings (`BOT_STATUS_GROUPS`'s order, each in `items`' order), the
  * groups with none left out. */
 export function statusRuns<T extends { bot: B }, B>(items: T[], statusOf: (bot: B) => BotStatusGroup | null): { group: BotStatusGroup; items: T[] }[] {
   return BOT_STATUS_GROUPS.map((group) => ({ group, items: items.filter((item) => statusOf(item.bot) === group) }))
@@ -112,72 +111,9 @@ export function sectionNames(bots: Iterable<{ section?: string }>): string[] {
   return [...names].sort((a, b) => a.localeCompare(b))
 }
 
-/** The section a typed name names: trimmed of whitespace and control characters, null when nothing is left (iOS `RosterSection.name(typed:)`). */
-export function sectionName(typed: string | null): string | null {
-  return typed?.replace(/^[\s\p{Cc}]+|[\s\p{Cc}]+$/gu, '') || null
-}
-
-/** `renameSection`'s payload: `to` as `sectionName` reads it, and null (sent, not left out) to remove the section. */
-export function sectionRename(from: string, to: string | null): { from: string; to: string | null } {
-  return { from, to: sectionName(to) }
-}
-
-/**
- * This device's folded sections after it renames section `from` to `to` (null: removes it): a folded
- * `from` stays folded under `to`, so a merge folds the section it joins; an unfolded one changes nothing.
- */
-export function foldsAfterRename(folded: readonly string[], from: string, to: string | null): string[] {
+/** This device's folded sections after section `from` is called `to`: a folded one stays folded. */
+export function foldsAfterRename(folded: readonly string[], from: string, to: string): string[] {
   if (!folded.includes(from)) return [...folded]
   const rest = folded.filter((name) => name !== from)
-  return to === null || rest.includes(to) ? rest : [...rest, to]
-}
-
-/** The ids of the bots in section `name`: what renaming or removing it moves, and a refusal moves back (never bots already in the target). */
-export function sectionMembers(bots: Iterable<{ id: string; section?: string }>, name: string): string[] {
-  return [...bots].filter((bot) => bot.section === name).map((bot) => bot.id)
-}
-
-/** The bots with these ids still there, each put in `section` (none: undefined) and otherwise as they are now: a section change shown before the host confirms it. */
-export function placedBots<T extends { section?: string }>(bots: ReadonlyMap<string, T>, ids: readonly string[], section: string | undefined): [string, T][] {
-  return ids.flatMap((id): [string, T][] => {
-    const bot = bots.get(id)
-    return bot ? [[id, { ...bot, section }]] : []
-  })
-}
-
-/** A section change shown before the host accepted it: bot `id` from section `from` to `to` (none: undefined). */
-export interface SectionMove {
-  id: string
-  from: string | undefined
-  to: string | undefined
-}
-
-/**
- * Taking back `moves` the host refused: each bot still in the section its move put it in goes back to
- * the one it left, otherwise as it is now. A bot moved again since (here or on another device) keeps
- * its newer section, and a deleted one stays deleted.
- */
-export function restoredBots<T extends { section?: string }>(bots: ReadonlyMap<string, T>, moves: readonly SectionMove[]): [string, T][] {
-  return moves.flatMap(({ id, from, to }): [string, T][] => {
-    const bot = bots.get(id)
-    return bot && bot.section === to ? [[id, { ...bot, section: from }]] : []
-  })
-}
-
-/**
- * The moves still waiting (`pending`, oldest first) that started where `refused` put its bot: later
- * moves of the same bot from its `to`. They start where `refused` began instead, so taking one of
- * them back too lands where the host still has the bot.
- */
-export function chainedMoves(pending: readonly SectionMove[], refused: SectionMove): SectionMove[] {
-  return pending.slice(pending.indexOf(refused) + 1).filter((move) => move.id === refused.id && move.from === refused.to)
-}
-
-/** The most characters a section name may have, counted as the host counts them (code points). */
-const SECTION_NAME_LIMIT = 40
-
-/** What a name field holds: at most `SECTION_NAME_LIMIT` characters, never cut inside an emoji. */
-export function limitSectionName(typed: string): string {
-  const chars = [...typed]
-  return chars.length > SECTION_NAME_LIMIT ? chars.slice(0, SECTION_NAME_LIMIT).join('') : typed
+  return rest.includes(to) ? rest : [...rest, to]
 }

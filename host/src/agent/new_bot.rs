@@ -2,6 +2,7 @@
 
 use crate::hub::Hub;
 use crate::market;
+use crate::org::share;
 use crate::store::BotConfig;
 use anyhow::{Context, Result};
 use serde_json::{Value, json};
@@ -19,18 +20,21 @@ pub async fn with_defaults(hub: &Arc<Hub>, mut b: Value) -> Result<BotConfig> {
         bot.remove("projectSettings");
         // Its Sandbox setting too (`setBotSandbox`); a sandboxed bot's `create_bot` gives its own (`chat::manage`).
         bot.remove("sandbox");
+        // What its department and organization share is the host's to work out (`org::share`).
+        bot.remove("shared");
     }
     // An older app names when threads get worktrees with a bool.
     if let Some(on) = b["threadWorktrees"].as_bool().filter(|_| b["worktreeMode"].is_null()) {
         b["worktreeMode"] = json!(crate::store::WorktreeMode::default().with_switch(on));
     }
-    // Connectors are on for a new bot unless the client picked them.
+    // A new bot has what is installed unless the client picked, or the user shares it by department (`org::share`).
     if b["connectors"].is_null() && b["kind"] != "group" {
         b["connectors"] = default_connectors(hub).await?;
     }
-    // Skills too: every installed one is on unless the client picked them, but a bot's skill stays with that bot.
+    // Skills too, but a skill a bot wrote stays with that bot.
     if b["skills"].is_null() && b["kind"] != "group" {
-        b["skills"] = json!(market::Installed::Skills.ids(&hub.store)?);
+        let skills = market::Installed::Skills.ids(&hub.store)?;
+        b["skills"] = json!(share::for_new_bot(&hub.store, share::Kind::Skill, skills)?);
     }
     // A bot works in its agent's Auto mode and asks about the rest, unless the client picked a mode.
     if b["mode"].is_null() && b["kind"] != "group" {
@@ -52,7 +56,10 @@ async fn default_connectors(hub: &Arc<Hub>) -> Result<Value> {
     }
     // Without a credential store (headless Linux) no connector can run, so the bot starts with none.
     Ok(match market::vault::unlock(hub.clone()).await {
-        Ok(()) => json!(market::connector_ids(&hub.store)?),
+        Ok(()) => {
+            let connectors = market::connector_ids(&hub.store)?;
+            json!(share::for_new_bot(&hub.store, share::Kind::Connector, connectors)?)
+        }
         Err(e) => {
             tracing::warn!(error = format!("{e:#}"), "credential store unavailable; new bot starts without connectors");
             json!([])

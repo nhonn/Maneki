@@ -4,6 +4,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::check::Refusal;
+use crate::layer::Shared;
 
 #[derive(Debug)]
 pub enum Error {
@@ -73,10 +74,10 @@ pub fn forgotten(conn: &Connection, bot: Option<&str>, line: &str) -> Result<boo
     marked(conn, bot, &fingerprint(line))
 }
 
-/// Whether memory learned from `message` was forgotten in a layer `bot` uses: the message is spent for both, so a
-/// fact forgotten in one layer doesn't come back in the other.
-pub fn spent(conn: &Connection, bot: &str, message: &str) -> Result<bool> {
-    Ok(marked(conn, None, &cited(message))? || marked(conn, Some(bot), &cited(message))?)
+/// Whether memory learned from `message` was forgotten in a layer `bot` uses, its own or `shared`: the message is spent
+/// for both, so a fact forgotten in one layer doesn't come back in the other.
+pub fn spent(conn: &Connection, bot: &str, shared: &Shared, message: &str) -> Result<bool> {
+    Ok(marked(conn, shared.key(), &cited(message))? || marked(conn, Some(bot), &cited(message))?)
 }
 
 /// Leaves marks in a layer: tombstones, or notes dreaming keeps for itself.

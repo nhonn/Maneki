@@ -6,12 +6,15 @@ use crate::types::{Address, Peer};
 use crate::wire::{Agent, CloudMember, Edition, Offer};
 use anyhow::{Result, anyhow, bail};
 use iroh::EndpointId;
+use serde_json::Value;
 
 /// What a computer offered when it last answered, and whether the last try got through.
 #[derive(Default)]
 pub(super) struct Seen {
     agents: Vec<Agent>,
-    /// Which of its offers `agents` is, when it said.
+    /// The app's chart, as that computer has it.
+    chart: Option<Value>,
+    /// Which of its offers these are, when it said.
     edition: Option<Edition>,
     /// It made an offer, if only of no agents.
     offered: bool,
@@ -54,6 +57,8 @@ fn bounded(agents: Vec<Agent>) -> Vec<Agent> {
         .map(|mut a| {
             cut(&mut a.name, MAX_AGENT_NAME);
             cut(&mut a.about, MAX_ABOUT);
+            a.uid = a.uid.filter(|id| id.len() <= crate::wire::MAX_ID);
+            a.department = a.department.filter(|id| id.len() <= crate::wire::MAX_ID);
             a
         })
         .collect()
@@ -71,8 +76,10 @@ impl Inner {
         let mut changed = learned || turned;
         if let Some(offer) = offer.filter(|o| !heard.newer_than(o)) {
             let agents = bounded(offer.agents);
-            changed |= heard.agents != agents;
+            let chart = offer.chart.filter(|chart| chart.to_string().len() <= crate::wire::MAX_CHART);
+            changed |= heard.agents != agents || heard.chart != chart;
             heard.agents = agents;
+            heard.chart = chart;
             heard.edition = offer.edition;
             heard.offered = true;
         }
@@ -128,6 +135,7 @@ impl Inner {
             online: true,
             agents: self.offered(),
             cloud: locked(&self.clouds).get(&me).cloned(),
+            chart: locked(&self.chart).clone(),
         };
         let clouds = locked(&self.clouds).clone();
         let seen = locked(&self.seen);
@@ -145,6 +153,7 @@ impl Inner {
                     online: heard.is_some_and(|s| s.answered),
                     agents: heard.map(|s| s.agents.clone()).unwrap_or_default(),
                     cloud: clouds.get(id).cloned(),
+                    chart: heard.and_then(|s| s.chart.clone()),
                 }
             })
             .collect();

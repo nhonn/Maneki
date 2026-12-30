@@ -39,6 +39,9 @@ pub struct Identity {
     /// Its chat uses its default project's own agent config (`agent::project_settings`).
     #[serde(default)]
     pub project_settings: bool,
+    /// Its place in the organization, and what it has there (`org::brief`). Empty in a snapshot from before departments.
+    #[serde(default)]
+    pub place: String,
 }
 
 impl Identity {
@@ -46,10 +49,11 @@ impl Identity {
         Self {
             name: cfg.name.trim().to_owned(),
             description: cfg.description.trim().to_owned(),
-            skills_brief: crate::market::skills_brief(store, &cfg.skills).unwrap_or_default(),
+            skills_brief: crate::market::skills_brief(store, &cfg.all_skills()).unwrap_or_default(),
             lead: Some(cfg.lead),
             projects: cfg.projects.clone(),
             project_settings: crate::agent::project_settings::linked(cfg).is_some(),
+            place: crate::org::brief::of(store, cfg),
         }
     }
 }
@@ -368,6 +372,12 @@ fn section(heading: &str, text: &str) -> String {
     format!("# {heading}\n\n{text}")
 }
 
+/// The bot's place in the organization (`org::brief`), under its heading.
+fn organization(store: &Store, cfg: &BotConfig) -> Option<String> {
+    let place = crate::org::brief::of(store, cfg);
+    (!place.is_empty()).then(|| section("Your organization", &place))
+}
+
 /// Where the agent runs: in Codync, not in its engine's own app.
 fn environment(cfg: &BotConfig, chat: bool) -> String {
     // Claude Code's own system prompt, which this is appended to, says the user is in its CLI.
@@ -411,7 +421,7 @@ fn assemble(
     let parts = [
         profile,
         Some(tagged(Tag::CodyncInstructions, sections.join("\n\n"))),
-        crate::market::skills_brief(store, &cfg.skills).map(|skills| tagged(Tag::BotSkills, skills)),
+        crate::market::skills_brief(store, &cfg.all_skills()).map(|skills| tagged(Tag::BotSkills, skills)),
         memory.filter(|m| !m.is_empty()).map(|m| tagged(Tag::BotMemory, m)),
     ];
     parts.into_iter().flatten().collect::<Vec<_>>().join("\n\n")
@@ -447,6 +457,7 @@ fn render_bot(store: &Store, cfg: &BotConfig, conversations: &str) -> String {
     if cfg.lead {
         sections.push(section("Lead", crate::chat::lead::BRIEF));
     }
+    sections.extend(organization(store, cfg));
     // General on purpose: how to talk and where to work. Each tool's own instructions (MCP
     // servers, tool descriptions) explain the tool, so they aren't repeated here.
     let heading = if conversations == OWN_CHAT { "Other conversations" } else { "This chat" };
@@ -481,6 +492,7 @@ fn render_thread(store: &Store, cfg: &BotConfig, source: &Source) -> String {
     if let Some(by) = crate::chat::work::external::of_thread(store, cfg) {
         sections.push(section("Started by an outside app", &crate::chat::work::external::instructions(&by)));
     }
+    sections.extend(organization(store, cfg));
     sections.extend([
         section("Environment", &environment(cfg, false)),
         section("The user's settings come first", PRECEDENCE),
@@ -591,6 +603,9 @@ pub fn profile_update(store: &Store, snapshot: &Snapshot, cfg: &BotConfig) -> Op
     // A thread has none: the bot's projects are the bot's to send work to.
     if !cfg.in_box() && (identity.projects != heard.projects || identity.project_settings != heard.project_settings) {
         parts.push(projects_line(&identity.projects, crate::agent::project_settings::instructions(cfg)));
+    }
+    if identity.place != heard.place && !identity.place.is_empty() {
+        parts.push(format!("Your organization: {}", identity.place));
     }
     // Its role, when it now leads, or no longer does after its instructions or an earlier update said it did.
     let role = if identity.lead == heard.lead {

@@ -4,6 +4,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 
 use crate::files::MAIN;
+use crate::layer::is_shared;
 use crate::store;
 
 /// One logged run.
@@ -78,11 +79,13 @@ pub fn get(conn: &Connection, id: i64) -> store::Result<Option<Dream>> {
         if kind == "added" { dream.added.push(change) } else { dream.archived.push(change) }
     }
     let mut stmt = conn.prepare(
-        "SELECT v.name, v.bot = '', v.id FROM memory_dream_files d JOIN memory_file_versions v ON v.id = d.version
+        "SELECT v.name, v.bot, v.id FROM memory_dream_files d JOIN memory_file_versions v ON v.id = d.version
          WHERE d.dream = ?1 AND v.name != ?2 ORDER BY v.id",
     )?;
     for row in stmt.query_map(params![id, MAIN], |row| {
-        Ok(FileChange { name: row.get(0)?, shared: row.get(1)?, version: row.get(2)? })
+        let layer: String = row.get(1)?;
+        let shared = is_shared(Some(layer.as_str()).filter(|key| !key.is_empty()));
+        Ok(FileChange { name: row.get(0)?, shared, version: row.get(2)? })
     })? {
         dream.files.push(row?);
     }

@@ -15,6 +15,7 @@ import {
   shownEntries,
 } from '@shared/models'
 import type { NetworkView, RecoveryCode } from '@shared/network'
+import type { Organization } from '@shared/organization'
 import { changedToNotice, type AgentSetup } from '@shared/agent-setups'
 import { HostError, type HostClient, type HostRoute, type HostTransport } from '../client/host-client'
 import type { CloudPlacement } from '../lib/cloud-computer'
@@ -110,6 +111,8 @@ export class BotMirror extends Observable {
   cloud: CloudStatus | null = null
   /** This computer's network; null until known, and on hosts without `networkView`. */
   network: NetworkView | null = null
+  /** This computer's organization chart; null until known, and on hosts before departments. */
+  organization: Organization | null = null
   /** The computer's installs, running on their own or just ended (`agentSetups`). */
   agentSetups: AgentSetup[] = []
   /** The host keeps an install running with no app watching (`agentSetups` in its stream's hello); an older one ends
@@ -360,11 +363,6 @@ export class BotMirror extends Observable {
    */
   get hostSupported() {
     return this.hostVersion !== null && this.mismatch === null
-  }
-
-  /** Roster sections: the menus offer them once the host answered. */
-  get hasRosterSections() {
-    return this.hostSupported
   }
 
   /** The user picks the lead (`setLead`) and may delete it, once the host answered. */

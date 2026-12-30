@@ -71,7 +71,7 @@ fn session_owner(store: &crate::store::Store, body: &Value, listed: &Listed) -> 
     let Some(session) = body["botId"].as_str() else { return Ok(None) };
     let owner = crate::chat::work::owner(store, session);
     let its_own = match listed {
-        Listed::Connector { id } => store.bot(&owner)?.is_some_and(|row| row.config.connectors.contains(id)),
+        Listed::Connector { id } => store.bot(&owner)?.is_some_and(|row| row.config.has_connector(id)),
         Listed::Project { bot, .. } => *bot == owner,
     };
     anyhow::ensure!(its_own, "this bot has no such server");

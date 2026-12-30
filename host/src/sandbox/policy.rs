@@ -188,7 +188,7 @@ pub(crate) fn build(
     policy.readable.push(data.join("bots").join(cfg.owner()));
     // The files sent to this thread, not another's.
     policy.readable.push(crate::chat::uploads::data_root(&cfg.id));
-    policy.readable.push(crate::chat::memory::files::folder(None));
+    policy.readable.push(crate::chat::memory::files::folder(crate::chat::memory::organization_layer(cfg).key()));
     let cwd = PathBuf::from(&cfg.cwd);
     policy.readable.extend(git_dir(&cwd));
     match profile {

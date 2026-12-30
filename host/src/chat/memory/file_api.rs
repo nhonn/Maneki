@@ -19,7 +19,7 @@ pub fn listing(hub: &Hub, cfg: &BotConfig) -> Result<Value> {
         Ok(json!({"files": notes, "folder": files::folder(bot).display().to_string()}))
     };
     Ok(json!({
-        "yours": layer(None)?,
+        "yours": layer(super::organization_layer(cfg).key())?,
         "bot": layer(Some(&cfg.id))?,
         "cap": mf::FILE_CAP,
         // Notes have no cap since 2.58.2; apps before it decode a cap and warn past it, so they get one never reached
@@ -31,7 +31,8 @@ pub fn listing(hub: &Hub, cfg: &BotConfig) -> Result<Value> {
 /// A file as it is on disk now, and its recent versions.
 pub fn detail(hub: &Hub, cfg: &BotConfig, b: &Value) -> Result<Value> {
     let name = b["file"].as_str().ok_or_else(|| anyhow!("file required"))?;
-    let layer = (b["shared"] != true).then_some(cfg.id.as_str());
+    let shared = super::organization_layer(cfg);
+    let layer = if b["shared"] == true { shared.key() } else { Some(cfg.id.as_str()) };
     files::scan(hub, cfg);
     let content = files::read(layer, name)?;
     let versions = hub.store.memory_read(|c| mf::versions(c, layer, name, VERSIONS_SHOWN))?;
@@ -41,7 +42,7 @@ pub fn detail(hub: &Hub, cfg: &BotConfig, b: &Value) -> Result<Value> {
         "description": description.flatten(),
         "body": body,
         "file": name,
-        "shared": layer.is_none(),
+        "shared": b["shared"] == true,
         "content": content,
         "hash": content.as_deref().map(mf::hash),
         "path": files::folder(layer).join(name).display().to_string(),

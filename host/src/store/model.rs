@@ -220,7 +220,10 @@ pub struct BotConfig {
         skip_serializing_if = "crate::sandbox::Sandbox::is_default"
     )]
     pub sandbox: crate::sandbox::Sandbox,
-    /// The roster section it shows in; none when unset. Trimmed and checked (`hub::sections`).
+    /// The department it is in (`org::placement`), on every bot and group of the roster.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub department: Option<String>,
+    /// Its department's name, for apps that show sections alone: one they set files it in the department of that name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub section: Option<String>,
     #[serde(default)]
@@ -234,6 +237,9 @@ pub struct BotConfig {
     /// Skill ids the bot is told about; see `market`.
     #[serde(default)]
     pub skills: Vec<String>,
+    /// What it has besides, through its department and organization. The host's, never a client's.
+    #[serde(default)]
+    pub shared: crate::org::share::Shared,
     /// The bot gets the built-in `computer` MCP server (see `screen`).
     #[serde(default)]
     pub computer: bool,

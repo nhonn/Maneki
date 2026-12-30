@@ -295,8 +295,9 @@ pub async fn finish(hub: &Arc<Hub>, args: &Value) -> Result<Value> {
     super::verify::verify(&hub.store, connector_id, hub.port).await?;
     let bot = text(request, "botId")?;
     let row = hub.store.bot(bot)?.ok_or_else(|| anyhow!("unknown bot"))?;
+    let has = row.config.has_connector(connector_id);
     let mut enabled = row.config.connectors;
-    if !enabled.iter().any(|s| s == connector_id) {
+    if !has {
         enabled.push(connector_id.to_owned());
     }
     hub.update_bot(&json!({"id":bot,"connectors":enabled}))?;

@@ -133,18 +133,17 @@ impl Actor {
         params
     }
 
-    /// The bot's projects but the session's own folder, for a session on `agent` in the bot's own folder (its chat, and
-    /// its chats in groups and conversations with other bots), without any it isn't given ([`withheld`]), counted once
-    /// for each reason. A task's thread already works in its project or a worktree of it and gets none, so an agent that
+    /// The folders its department and organization share (`org::share`), and for a session on `agent` in the bot's own
+    /// folder (its chat, and its chats in groups and conversations with other bots) the bot's projects, without the
+    /// session's own folder and any it isn't given ([`withheld`]), counted once for each reason. A task's thread already works in its project or a worktree of it and gets no other, so an agent that
     /// edits in these folders as in its own never has a worktree thread change the main checkout.
     fn project_folders(&self, agent: &Capabilities) -> Vec<PathBuf> {
         let (mut given, mut counted) = (Vec::new(), Vec::new());
-        if !in_own_folder(&self.cfg) {
-            return given;
-        }
         let (bot, _) = self.home();
         let on = project_settings::linked(&bot);
-        for project in bot.projects.iter().filter(|p| **p != self.cfg.cwd) {
+        let projects = if in_own_folder(&self.cfg) { bot.projects.as_slice() } else { &[] };
+        let shared = self.cfg.shared.folders.iter().filter(|folder| !projects.contains(folder));
+        for project in projects.iter().chain(shared).filter(|p| **p != self.cfg.cwd) {
             match withheld(Path::new(project), on == Some(project), agent) {
                 None => given.push(project.into()),
                 Some(why) if counted.contains(&why) => {}
@@ -193,14 +192,15 @@ impl Actor {
         // A plan thread and an outside app's thread list these too, as their chat does: in the sandbox they answer with
         // their listing alone (`sandbox::listed_only`), and the token there calls only what its grant allows
         // (`sandbox::Grant::allows`).
-        let all = if cfg.connectors.is_empty() { Vec::new() } else { crate::market::connectors(&self.hub.store)? };
+        let connectors = cfg.all_connectors();
+        let all = if connectors.is_empty() { Vec::new() } else { crate::market::connectors(&self.hub.store)? };
         let mut servers: Vec<Value> = all
             .iter()
-            .filter(|c| cfg.connectors.contains(&c.id))
+            .filter(|c| connectors.contains(&c.id))
             .filter(|c| !crate::market::unavailable::left_out(&self.hub, &cfg.id, c))
             .filter_map(|c| c.acp(&exe, port, &cfg.id))
             .collect();
-        let composio = crate::market::composio::enabled_for(&self.hub.store, &cfg.connectors)?;
+        let composio = crate::market::composio::enabled_for(&self.hub.store, &connectors)?;
         // A thread on the bot's own work or the user's gets `team`, to ask another bot (`work::asks`), but not
         // `routines`; a routine's run keeps both (it saves its progress and sets follow-ups). The bot's chat in a group
         // is its own chat's: both; a thread's side session the thread's.
@@ -229,7 +229,7 @@ impl Actor {
     /// answer with their listing alone (`sandbox::listed_only`).
     pub(super) fn connectors_enabled(&self) -> Vec<String> {
         let (cfg, _) = self.home();
-        if cfg.plain { Vec::new() } else { cfg.connectors }
+        if cfg.plain { Vec::new() } else { cfg.all_connectors() }
     }
 
     /// Makes `servers` ready for a session under `sandbox`: Codync's run inside the agent's sandbox, where the data
@@ -392,7 +392,7 @@ impl Actor {
     /// sets `turn_session`.
     async fn ensure_session(&mut self, slot: Option<&str>) -> Result<()> {
         let profile = self.cfg.login_profile.as_deref();
-        if !self.cfg.connectors.is_empty()
+        if !self.cfg.all_connectors().is_empty()
             || crate::agent::auth::launch_reads_vault(&self.hub.store, &self.cfg.backend, profile)?
         {
             crate::market::vault::unlock(self.hub.clone()).await?;

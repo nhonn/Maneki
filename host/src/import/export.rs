@@ -166,7 +166,7 @@ impl Writer<'_> {
     /// The folders of the skills the bot has on or wrote, each one whole or left out with a warning.
     fn skills(&mut self, skills: &[Skill], bot: &BotConfig, key: &str) -> Vec<String> {
         let mut folders = Vec::new();
-        for skill in skills.iter().filter(|s| bot.skills.contains(&s.id) || s.written_by.as_deref() == Some(&bot.id)) {
+        for skill in skills.iter().filter(|s| bot.has_skill(&s.id) || s.written_by.as_deref() == Some(&bot.id)) {
             let at = format!("agents/{key}/skills/{}", skill.id);
             match self.folder(&skill.dir(), &at) {
                 Ok(()) => folders.push(at),

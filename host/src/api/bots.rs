@@ -204,11 +204,14 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         }
         "teamCall" => {
             let (caller, name) = (str_arg(&b, "botId")?, str_arg(&b, "name")?);
-            if name != "list_bots" {
-                bail!("use chat.send_message with a recipient");
-            }
             let bot = work::acting_as(hub, caller, name)?;
-            crate::chat::team::list_bots(hub, &bot, caller, &b["arguments"]).await?
+            match name {
+                "list_bots" => crate::chat::team::list_bots(hub, &bot, caller, &b["arguments"]).await?,
+                crate::org::tools::WORK | crate::org::tools::PROPOSE => {
+                    crate::org::tools::call(hub, &bot, caller, name, &b["arguments"]).await?
+                }
+                _ => bail!("use chat.send_message with a recipient"),
+            }
         }
         "manageCall" => {
             let (bot, name) = (str_arg(&b, "botId")?, str_arg(&b, "name")?);
@@ -353,14 +356,15 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             tokio::task::spawn_blocking(move || hub.reorder_bots(&ids)).await??;
             json!({})
         }
-        // Every bot in section `from` moves to `to`; `null` or an empty name removes the section.
+        // Of an app that knows sections alone: the department called `from` is called `to`; `null` or an empty name
+        // deletes it.
         "renameSection" => {
             const TO: &str = "`to` must be a section name or null";
             let from = str_arg(&b, "from")?.to_owned();
             // A missing `to` is refused, not read as null: a client bug must not strip every section.
             let to: Option<String> = serde_json::from_value(b.get("to").cloned().context(TO)?).context(TO)?;
             let hub = hub.clone();
-            tokio::task::spawn_blocking(move || hub.rename_section(&from, to.as_deref())).await??;
+            tokio::task::spawn_blocking(move || crate::org::rename_named(&hub, &from, to.as_deref())).await??;
             json!({})
         }
         // A terminal where the bot's code work is (its default project, else its own folder): the user's own shell there (`termInput` / `termResize` / `termClose` and

@@ -1,5 +1,5 @@
 //! Team management, for a bot the user lets manage the team (its settings' "Manage the team"): the `manage` MCP
-//! server's `list_team` shows every bot's setup and routines, `create_bot` adds a bot that manages the team too, and
+//! server's `list_team` shows the setup and routines of every bot of its department (`org`), `create_bot` adds a bot that manages the team too, and
 //! `update_bot` changes a bot, the manager itself included. Each change waits on an approval card that shows all
 //! of it, unless the bot's mode asks nothing (`crate::actions::ask`), where it just happens. Either way a notice in
 //! the bot's chat records it. Deleting a bot stays the user's. A bot's threads manage the team as it does; the team
@@ -22,8 +22,8 @@ mod writes;
 pub use writes::Writes;
 
 // interface-text-ok: the agent reads it
-pub const INSTRUCTIONS: &str = "You manage the user's team of Codync bots. list_team shows every bot's setup and \
-routines, yours and hidden bots included. create_bot adds a bot, which can manage the team too; update_bot changes a \
+pub const INSTRUCTIONS: &str = "You manage the bots of your department. list_team shows each one's setup and \
+routines, yours and hidden bots included. create_bot adds a bot to it, which can manage the team too; update_bot changes a \
 bot's name, instructions, model and its settings (effort…), fallbacks, avatar, routines or visibility, yours included \
 (a new model of your own takes effect after this turn; a new model without modelOptions starts on its defaults). Each \
 bot runs only its own routines: to test another bot's, ask that bot with send_message to run it with its own \
@@ -89,13 +89,13 @@ pub fn tools() -> Value {
     json!([
         {
             "name": "list_team",
-            "description": "List the user's bots, you (marked you) and hidden ones included, with their full setup and routines.",
+            "description": "List the bots of your department, you (marked you) and hidden ones included, with their full setup and routines.",
             "inputSchema": {"type": "object", "properties": {}},
             "annotations": {"readOnlyHint": true},
         },
         {
             "name": "create_bot",
-            "description": "Add a bot to the user's team, optionally with routines. Like you, it can manage the team and approves tool requests the way you do. Returns its id and setup.",
+            "description": "Add a bot to your department, optionally with routines. Like you, it can manage the team and approves tool requests the way you do. Returns its id and setup.",
             "inputSchema": {"type": "object", "properties": create, "required": ["name"]},
             "annotations": {"readOnlyHint": false, "idempotentHint": false},
         },
@@ -133,6 +133,7 @@ pub async fn call(hub: &Arc<Hub>, caller: &str, name: &str, args: &Value) -> Res
                 .bots()?
                 .into_iter()
                 .filter(is_member)
+                .filter(|b| crate::org::tools::check_managed(hub, &manager.bot, &b.config).is_ok())
                 .map(|b| {
                     let mut setup = setup(hub, &b.config);
                     setup["you"] = (b.config.id == manager.bot.id).into();
@@ -330,6 +331,7 @@ async fn update(hub: &Arc<Hub>, manager: &Manager, args: &Value) -> Result<Value
     let deadline = Instant::now() + APPROVAL_TIMEOUT;
     let id = text(args, "botId")?.ok_or_else(|| Refused::error("input", "botId is required"))?;
     let target = agent_bot(hub, &id)?;
+    crate::org::tools::check_managed(hub, &manager.bot, &target)?;
     let mut fields = setup_patch(args, &target.fallbacks)?;
     if id == manager.bot.id && fields.contains_key("fallbacks") && !manager.bot.self_fallbacks {
         return Err(Refused::error("self_fallbacks", crate::chat::fallbacks::SELF_OFF));
@@ -378,7 +380,9 @@ pub(crate) async fn execute_update(hub: &Arc<Hub>, payload: &Value) -> Result<Va
         tokio::task::spawn_blocking(move || -> Result<_> {
             let mut writing = hub.team_writes.lock();
             let from = writing.check(&hub, &agent_bot(&hub, &id)?, &name, &seen, &bot)?;
-            check_boxed(&hub, &agent_bot(&hub, &bot)?, &agent_bot(&hub, &id)?, &fields)?;
+            let (maker, target) = (agent_bot(&hub, &bot)?, agent_bot(&hub, &id)?);
+            crate::org::tools::check_managed(&hub, &maker, &target)?;
+            check_boxed(&hub, &maker, &target, &fields)?;
             if !fields.is_empty() {
                 let mut patch = Value::Object(fields);
                 patch["id"] = id.clone().into();

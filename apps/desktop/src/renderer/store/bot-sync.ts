@@ -339,6 +339,7 @@ export class BotSync extends BotMirror {
         this.usage = event.usage
         this.screen = event.screen
         this.setNetwork(event.network)
+        this.organization = event.organization
         // A run that ended while this app was away is no news: only changes seen live are.
         this.resyncAgentSetups(event.agentSetups ?? [])
         this.runsSetups = event.agentSetups !== null
@@ -426,6 +427,9 @@ export class BotSync extends BotMirror {
         break
       case 'network':
         this.setNetwork(event.network)
+        break
+      case 'organization':
+        this.organization = event.organization
         break
       case 'botComputers':
         this.computerWatch.tell(event.botId)

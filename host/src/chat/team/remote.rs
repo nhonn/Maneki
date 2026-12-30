@@ -537,6 +537,7 @@ pub(super) async fn message(
     message: &str,
 ) -> Result<Value> {
     super::check_message(message)?;
+    crate::org::boundary::check_elsewhere(hub, source, &to.network, &to.address)?;
     let node = hub.network.slot(Some(&to.network))?.node;
     let from = hub.network.handle_of(&source.id).ok_or_else(|| anyhow!("this bot isn't on the network"))?;
     let rule = computer_rule(&to.network, &to.address, None);
@@ -802,6 +803,8 @@ fn requested(hub: &Arc<Hub>, network: &str, target: &BotConfig, m: &Message, bac
     if hub.store.question(&m.id)?.is_some_and(|asked| asked.back == back.kept()) {
         return Ok(());
     }
+    // The computer it is from may be one that doesn't check.
+    crate::org::boundary::check_elsewhere(hub, target, network, &m.from)?;
     // The user's brake on rounds, this bot's own: a chain from elsewhere reaching it stops here.
     if let Err(why) = super::limit::rounds(hub, target, m.hops) {
         failed_back(hub, back, format!("Couldn't take it: {why}"), m.hops, None);

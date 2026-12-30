@@ -201,10 +201,16 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
   'import-bots': create('Import bots…'),
   'edit-bot': botMenu('Quill', 'Edit Profile…'),
   'edit-group': botMenu('Ship room', 'Edit Profile…'),
-  'bot-section': async (page) => {
-    await botMenu('Relay', 'Move to section')(page)
-    await menuItem(page, 'New section…').click()
+  'bot-department': async (page) => {
+    await botMenu('Relay', 'Move to department')(page)
+    await menuItem(page, 'New department…').click()
   },
+  organization: rail('organization'),
+  'organization-department': tall(async (page) => {
+    await rail('organization')(page)
+    await page.locator('.org-unit-open', { hasText: 'Engineering' }).click()
+    await expect(page.locator('.organization-panel.shown')).toBeVisible()
+  }, 1400),
   'delete-bot': async (page) => {
     await botMenu('Relay', 'Delete')(page)
     await expect(page.getByText(/^Delete Relay/)).toBeVisible()

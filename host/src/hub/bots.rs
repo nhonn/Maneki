@@ -1,6 +1,6 @@
 //! Creating, changing and deleting bots.
 
-use super::{Hub, patch, projects, sections, validate};
+use super::{Hub, patch, projects, validate};
 use crate::LockExt;
 use crate::agent::bot::Cmd;
 use crate::store::BotConfig;
@@ -24,7 +24,7 @@ impl Hub {
         crate::agent::fallback::tidy(cfg);
         // A model picked for an agent the computer no longer has: nothing in the apps could clear it.
         cfg.dream_models.retain(|agent, _| codync_agent::backends::is_known(agent));
-        cfg.section = sections::normalize_section(cfg.section.as_deref())?;
+        crate::org::settle(&self.store, cfg, before)?;
         projects::settle(cfg, before)?;
         // ponytail: validated under the lock, so a workspace folder on a hung network share (its `is_dir`)
         // stalls every bot's events until it answers. Upgrade: build and validate outside the lock from a
@@ -97,6 +97,7 @@ impl Hub {
         }
         self.emit_bot(&cfg.id);
         crate::usage::bots_changed(self);
+        crate::org::changed(self);
         Ok(self.bot_value(&cfg.id).unwrap_or(Value::Null))
     }
 
@@ -177,6 +178,9 @@ impl Hub {
             crate::chat::group::chats::forget(self, &id, gone);
         }
         if !cfg.is_group() {
+            if crate::chat::memory::organization_layer(&cfg) != crate::chat::memory::organization_layer(&before) {
+                crate::chat::memory::organization_moved(self, &cfg);
+            }
             if crate::chat::memory::shared(&cfg) != crate::chat::memory::shared(&before) {
                 crate::chat::memory::shared_switched(self, &cfg);
             }
@@ -206,6 +210,8 @@ impl Hub {
                 || cfg.codync_memory != before.codync_memory
                 || cfg.remember_person != before.remember_person
                 || cfg.mode != before.mode
+                || cfg.department != before.department
+                || cfg.shared != before.shared
             {
                 crate::chat::work::bot_changed(self, &cfg);
             }
@@ -223,6 +229,9 @@ impl Hub {
         }
         self.emit_bot(&id);
         crate::usage::bots_changed(self);
+        if cfg.department != before.department || cfg.hidden != before.hidden {
+            crate::org::changed(self);
+        }
         Ok(self.bot_value(&id).unwrap_or(Value::Null))
     }
 
@@ -347,6 +356,9 @@ impl Hub {
         });
         crate::usage::bots_changed(self);
         let left = self.leave_groups(id);
+        if !crate::store::is_side_id(id) {
+            crate::org::moved(self);
+        }
         // Last: its pages closed there, each with what it still had for this one.
         crate::chat::team::conclusion::forget(self, id);
         left

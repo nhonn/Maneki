@@ -95,7 +95,7 @@ fn scoped(hub: &Hub, grant: &crate::sandbox::Grant, method: &str, mut body: Valu
     if crate::sandbox::Grant::names_connector(method) {
         let id = fields.get("id").and_then(Value::as_str).unwrap_or_default();
         let bot = hub.store.bot(&grant.bot).ok().flatten().filter(|row| !row.deleted);
-        if !bot.is_some_and(|row| row.config.connectors.iter().any(|own| own == id)) {
+        if !bot.is_some_and(|row| row.config.has_connector(id)) {
             return Err(ApiError(
                 StatusCode::FORBIDDEN,
                 "a sandboxed session can't use a connector its bot lacks".into(),

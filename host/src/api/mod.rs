@@ -129,6 +129,9 @@ async fn route(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -> Resul
         ControlFlow::Break(v) => return Ok(v),
         ControlFlow::Continue(b) => b,
     };
+    if let Some(answer) = organization(hub, method, &b).await? {
+        return Ok(answer);
+    }
     let b = match workflows::call(hub, method, b).await? {
         ControlFlow::Break(v) => return Ok(v),
         ControlFlow::Continue(b) => b,
@@ -141,4 +144,15 @@ async fn route(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -> Resul
         ControlFlow::Break(v) => Ok(v),
         ControlFlow::Continue(_) => Err(UnknownMethod.into()),
     }
+}
+
+/// The organization chart's methods (`crate::org`), off the async threads: a change files every bot again.
+async fn organization(hub: &Arc<Hub>, method: &str, b: &Value) -> Result<Option<Value>> {
+    const METHODS: [&str; 6] =
+        ["createOrganization", "createDepartment", "updateUnit", "deleteUnit", "setDepartmentLead", "setShare"];
+    if !METHODS.contains(&method) {
+        return Ok(None);
+    }
+    let (hub, method, b) = (hub.clone(), method.to_owned(), b.clone());
+    tokio::task::spawn_blocking(move || crate::org::call(&hub, &method, &b)).await?
 }

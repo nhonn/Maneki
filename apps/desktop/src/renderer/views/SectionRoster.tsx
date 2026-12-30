@@ -11,8 +11,8 @@ import type { BotStatusGroup } from '@shared/work'
 
 interface Drag { name: string; order: string[]; at: Point; grab: Point; width: number }
 
-/** Sections move as blocks within one computer, including the unsectioned Bots group; with Group by status on
- * (`statusOf`), that group's bots show under a heading per status group. */
+/** Sections (departments) move as blocks within one computer, including the Bots group of a host without departments;
+ * with Group by status on (`statusOf`), each one's bots show under a heading per status group. */
 export function SectionRoster({ computerId, items, folded, order, save, toggle, onContext, row, statusOf }: {
   computerId: string
   items: RosterItem[]
@@ -65,7 +65,7 @@ export function SectionRoster({ computerId, items, folded, order, save, toggle, 
       dot={group.dot}
       folded={drag !== null || folded.includes(name)} toggle={() => toggle(name)}
       onContext={(x, y) => onContext(name, x, y)} {...props}>
-      {preview ? null : group.items.map(row)}
+      {preview ? null : statusRows(group.items, row, statusOf)}
     </RosterSection>
   }
   return <div ref={container} data-section-computer={computerId}>
@@ -83,7 +83,7 @@ export function SectionRoster({ computerId, items, folded, order, save, toggle, 
   </div>
 }
 
-/** The rows of the bots in no section, with Group by status on under each status group's heading. */
+/** The rows of a section's bots, with Group by status on under each status group's heading. */
 function statusRows(items: RosterItem[], row: (item: RosterItem) => ReactNode, statusOf?: (bot: Bot) => BotStatusGroup | null): ReactNode[] {
   if (!statusOf) return items.map(row)
   return statusRuns(items, statusOf).flatMap((run) => [<StatusLabel key={`status:${run.group}`} group={run.group} count={run.items.length} />, ...run.items.map(row)])

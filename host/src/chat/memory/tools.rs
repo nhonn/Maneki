@@ -158,9 +158,9 @@ async fn search_memory(hub: &Arc<Hub>, cfg: &BotConfig, query: &str) -> Result<V
     let (hub, cfg, query) = (hub.clone(), cfg.clone(), query.to_owned());
     let results = tokio::task::spawn_blocking(move || -> Result<Vec<Value>> {
         super::files::scan(&hub, &cfg);
-        let shared = super::shared(&cfg);
+        let shared = super::shared_layer(&cfg);
         let (hits, mut sources) = hub.store.memory_read(|c| {
-            let hits = mf::search(c, &cfg.id, shared, &query, 20)?;
+            let hits = mf::search(c, &cfg.id, shared.as_ref(), &query, 20)?;
             // Where each MEMORY.md fact was learned, by layer and line.
             let mut sources = HashMap::new();
             for layer in super::files::layers(&cfg) {
@@ -174,7 +174,8 @@ async fn search_memory(hub: &Arc<Hub>, cfg: &BotConfig, query: &str) -> Result<V
         })?;
         // A shared fact may come from another bot's chat, which search_history can't open.
         sources.retain(|(layer, _), message| {
-            layer.is_some() || hub.store.entry(message).is_some_and(|e| e.bot_id == cfg.id)
+            !codync_mem::layer::is_shared(layer.as_deref())
+                || hub.store.entry(message).is_some_and(|e| e.bot_id == cfg.id)
         });
         Ok(hits
             .into_iter()
@@ -183,7 +184,7 @@ async fn search_memory(hub: &Arc<Hub>, cfg: &BotConfig, query: &str) -> Result<V
                     (hit.name == MAIN).then(|| sources.get(&(hit.bot.clone(), mf::fact_id(&hit.text)))).flatten();
                 json!({
                     "file": hit.name,
-                    "shared": hit.bot.is_none(),
+                    "shared": codync_mem::layer::is_shared(hit.bot.as_deref()),
                     "line": hit.line,
                     "text": acp::truncate(&hit.text, 300),
                     "source": source,

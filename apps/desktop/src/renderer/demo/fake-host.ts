@@ -8,6 +8,7 @@ import * as catalog from './catalog'
 import { DemoMcpClients } from './mcp-clients'
 import { demoModels } from './models'
 import { DemoNetwork } from './network'
+import { DemoOrganization } from './organization'
 import { demoOnly, demoRefusal } from './notice'
 import { changedSandbox, demoSandbox } from './sandbox'
 
@@ -43,6 +44,7 @@ export class FakeHost {
   private botThreadStatus = false
   private autoResend = true
   private readonly network: DemoNetwork
+  private readonly organization: DemoOrganization
   private readonly mcpClients = new DemoMcpClients()
 
   constructor(
@@ -54,10 +56,11 @@ export class FakeHost {
   ) {
     // A change goes out as the host's `network` event, like a member's presence would.
     this.network = new DemoNetwork(computer, (network) => this.emit({ type: 'network', network }))
+    this.organization = new DemoOrganization(computer, () => this.organizationChanged())
     for (const b of computer.bots) {
       // Each bot lives in its own folder and works on the demo's project (a git repository), as a host with projects has it.
       const place = b.kind === 'group' ? { cwd: '', limits: defaultLimits() } : { limits: defaultLimits(), ...home(b.id), projects: [story.cwd], projectGitRepos: [true], worktreeMode: 'sideBySide' as const, maxThreads: null, slowNearLimit: false, slowNearLimitPercent: 75, pauseNearLimit: false, pauseNearLimitPercent: 90, agentMessaging: false }
-      const bot = normalizeBot({ ...b, ...place, createdAt: now - 86_400_000, mode: b.mode ?? AUTO_MODE })
+      const bot = normalizeBot({ ...b, ...place, ...this.organization.place(b), createdAt: now - 86_400_000, mode: b.mode ?? AUTO_MODE })
       this.bots.set(b.id, b.kind === 'group' ? bot : { ...bot, sandbox: demoSandbox(bot) })
     }
     for (const s of computer.entries) this.add({ botId: s.botId, kind: s.kind, data: s.data }, s.id, now - s.at * 60_000, false)
@@ -108,7 +111,7 @@ export class FakeHost {
       ...[...this.bots.values()].filter((b) => b.rev > since).map((b) => ({ rev: b.rev, line: { type: 'bot', rev: b.rev, bot: this.botJSON(b) } })),
       ...this.entries.filter((e) => e.rev > since).map((e) => ({ rev: e.rev, line: { type: 'entry', rev: e.rev, entry: e } })),
     ].sort((a, b) => a.rev - b.rev)
-    const hello = { type: 'hello', hostId: this.hostId, computerId: this.computer.id, rev: this.rev, usage: story.usage(Date.now()), screen: null, network: this.network.current, ...this.more?.hello }
+    const hello = { type: 'hello', hostId: this.hostId, computerId: this.computer.id, rev: this.rev, usage: story.usage(Date.now()), screen: null, network: this.network.current, organization: this.organization.current, ...this.more?.hello }
     let open = true
     const listener = (line: string) => open && onData(line)
     setTimeout(() => {
@@ -239,7 +242,7 @@ export class FakeHost {
 
   async call(method: string, b: Record<string, unknown>): Promise<unknown> {
     const str = (k: string) => (typeof b[k] === 'string' ? (b[k] as string) : '')
-    const answered = this.more?.answer(this.computer, method, b) ?? this.network.call(method, b) ?? this.mcpClients.call(method, b) ?? catalog.call(method, b)
+    const answered = this.more?.answer(this.computer, method, b) ?? this.network.call(method, b) ?? this.organization.call(method, b) ?? this.mcpClients.call(method, b) ?? catalog.call(method, b)
     if (answered) return answered
     switch (method) {
       case 'hello':
@@ -353,11 +356,6 @@ export class FakeHost {
           const bot = this.bots.get(id)
           if (bot) this.emitBot(Object.assign(bot, { position }))
         })
-        return {}
-      }
-      case 'renameSection': {
-        const to = typeof b.to === 'string' ? b.to.trim() || undefined : undefined
-        for (const bot of this.bots.values()) if (bot.section === str('from')) this.emitBot(Object.assign(bot, { section: to }))
         return {}
       }
       case 'setLead': {
@@ -520,6 +518,15 @@ export class FakeHost {
     return {}
   }
 
+  /** The chart changed: its bots go by it, and the app hears of both. */
+  private organizationChanged() {
+    for (const bot of this.bots.values()) {
+      const place = this.organization.place(bot)
+      if (bot.department !== place.department || bot.section !== place.section || JSON.stringify(bot.shared) !== JSON.stringify(place.shared)) this.emitBot(Object.assign(bot, place))
+    }
+    this.emit({ type: 'organization', organization: this.organization.current })
+  }
+
   private saveBot(draft: BotDraft | GroupDraft) {
     const existing = draft.id ? this.bots.get(draft.id) : undefined
     const id = existing?.id ?? crypto.randomUUID()
@@ -538,7 +545,9 @@ export class FakeHost {
     }
     // The host merges the limits a draft sends into the saved ones.
     const limits = { ...(existing?.limits ?? defaultLimits()), ...draft.limits }
-    const bot = normalizeBot({ ...base, ...(draft as Partial<Bot>), cwd: base.cwd, id, maxThreads, ...brakes, limits })
+    const department = 'members' in draft ? undefined : draft.department
+    const place = this.organization.place({ department: department ?? existing?.department })
+    const bot = normalizeBot({ ...base, ...(draft as Partial<Bot>), cwd: base.cwd, id, maxThreads, ...brakes, limits, ...place })
     if (existing) Object.assign(existing, bot)
     const saved = existing ?? bot
     if (!existing && !('members' in draft)) saved.sandbox = demoSandbox(saved)

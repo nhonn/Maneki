@@ -7,7 +7,8 @@ use rusqlite::Connection;
 
 use super::{DEPTH_MAX, FILE_CAP, File, MAIN, layer};
 use crate::check;
-use crate::store::Result;
+use crate::layer::Shared;
+use crate::store::{Error, Result};
 use crate::tokens;
 
 /// The most the index of notes takes of an opening, in estimated tokens. Past it, the index lists each folder's count
@@ -31,16 +32,17 @@ health/allergies.md)";
 pub struct Index {
     /// The bot the opening is for.
     pub owner: String,
-    /// `None` when the bot doesn't use the shared layer.
-    pub yours: Option<Vec<File>>,
+    /// The layer it shares with others, and its notes; `None` when the bot doesn't use it.
+    pub yours: Option<(Shared, Vec<File>)>,
     pub bot: Vec<File>,
 }
 
-pub fn index(conn: &Connection, bot: &str, shared: bool) -> Result<Index> {
+pub fn index(conn: &Connection, bot: &str, shared: Option<&Shared>) -> Result<Index> {
     let notes = |bot: Option<&str>| -> Result<Vec<File>> {
         Ok(layer(conn, bot)?.into_iter().filter(|f| !f.deleted && f.name != MAIN).collect())
     };
-    Ok(Index { owner: bot.to_owned(), yours: if shared { Some(notes(None)?) } else { None }, bot: notes(Some(bot))? })
+    let yours = shared.map(|shared| Ok::<_, Error>((shared.clone(), notes(shared.key())?))).transpose()?;
+    Ok(Index { owner: bot.to_owned(), yours, bot: notes(Some(bot))? })
 }
 
 impl Index {
@@ -55,8 +57,8 @@ impl Index {
              read it; names are lowercase-with-dashes."
         )];
         let budget = INDEX_BUDGET / if self.yours.is_some() { 2 } else { 1 };
-        if let Some(yours) = &self.yours {
-            lines.push(format!("\n## Shared with the user's other bots, in {}\n", folder(None)));
+        if let Some((shared, yours)) = &self.yours {
+            lines.push(format!("\n## Shared with the other bots of your organization, in {}\n", folder(shared.key())));
             lines.extend(listing(yours, budget, focus));
         }
         lines.push(format!("\n## This bot's own, in {}\n", folder(Some(&self.owner))));

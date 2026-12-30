@@ -141,14 +141,16 @@ pub(super) fn audit(
             // A note from before the bot's own memory kept only the work moves over with its description.
             append.description = own;
         }
-        append.shared = snapshot.shared && (append.shared || about_you);
+        append.shared = snapshot.shares() && (append.shared || about_you);
     }
     // A plan may describe a new note once: every line it sends there shares that description.
     let mut described: BTreeMap<(bool, String), String> = BTreeMap::new();
     let named = appends.iter().map(|a| (a.shared, &a.file, &a.description));
     for (shared, file, description) in named.chain(moves.iter().map(|m| (m.shared, &m.file, &m.description))) {
         if !description.trim().is_empty() {
-            described.entry((shared && snapshot.shared, file.clone())).or_insert_with(|| description.trim().to_owned());
+            described
+                .entry((shared && snapshot.shares(), file.clone()))
+                .or_insert_with(|| description.trim().to_owned());
         }
     }
     let describe = |shared: bool, file: &str, description: &mut String| {
@@ -171,7 +173,7 @@ pub(super) fn audit(
         }
     }
     for mut moved in moves {
-        moved.shared &= snapshot.shared;
+        moved.shared &= snapshot.shares();
         describe(moved.shared, &moved.file, &mut moved.description);
         let verdict = (|| {
             let fact = snapshot.fact(moved.shared, &moved.line).ok_or("no such line in MEMORY.md")?;

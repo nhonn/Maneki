@@ -7,12 +7,13 @@ use crate::store::BotConfig;
 use anyhow::{Result, anyhow, bail};
 use codync_mem::check::Warning;
 use codync_mem::files::{self as mf, Author, Cause, MAIN};
+use codync_mem::layer::is_shared;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
 pub fn definitions() -> [Value; 2] {
     let file = json!({"type": "string", "description": "MEMORY.md, or a note's name like my-app/decisions.md."});
-    let shared = json!({"type": "boolean", "description": "True for the memory all the user's bots share."});
+    let shared = json!({"type": "boolean", "description": "True for the memory the bots of your organization share."});
     [
         json!({
             "name": "read_memory",
@@ -55,10 +56,8 @@ fn layer(cfg: &BotConfig, args: &Value) -> Result<Option<String>> {
     if args["shared"] != true {
         return Ok(Some(cfg.id.clone()));
     }
-    if !super::shared(cfg) {
-        bail!("This bot doesn't use the shared memory.");
-    }
-    Ok(None)
+    let Some(shared) = super::shared_layer(cfg) else { bail!("This bot doesn't use the shared memory.") };
+    Ok(shared.key().map(str::to_owned))
 }
 
 fn read(hub: &Hub, cfg: &BotConfig, args: &Value) -> Result<Value> {
@@ -68,7 +67,7 @@ fn read(hub: &Hub, cfg: &BotConfig, args: &Value) -> Result<Value> {
         for layer in files::layers(cfg) {
             let live = hub.store.memory_read(|c| mf::layer(c, layer.as_deref()))?.into_iter().filter(|f| !f.deleted);
             files.extend(live.map(|f| {
-                json!({"file": f.name, "shared": f.bot.is_none(), "description": f.description, "tokens": f.tokens})
+                json!({"file": f.name, "shared": is_shared(f.bot.as_deref()), "description": f.description, "tokens": f.tokens})
             }));
         }
         return Ok(json!({"files": files}));

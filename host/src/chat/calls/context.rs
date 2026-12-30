@@ -128,10 +128,10 @@ fn now(language: Option<&str>) -> String {
 }
 
 /// A layer's `MEMORY.md` and its notes' names and descriptions (a description the checks refuse stays out).
-fn layer(hub: &Hub, bot: Option<&str>, owner: &str, shared: bool) -> String {
-    let main = hub.store.memory_read(|c| mf::current(c, bot, MAIN)).ok().flatten().unwrap_or_default();
-    let index = hub.store.memory_read(|c| mf::index(c, owner, shared)).ok();
-    let notes = index.map(|i| if bot.is_some() { i.bot } else { i.yours.unwrap_or_default() }).unwrap_or_default();
+fn layer(hub: &Hub, layer: Option<&str>) -> String {
+    let main = hub.store.memory_read(|c| mf::current(c, layer, MAIN)).ok().flatten().unwrap_or_default();
+    let mut notes = hub.store.memory_read(|c| mf::layer(c, layer)).unwrap_or_default();
+    notes.retain(|f| !f.deleted && f.name != MAIN);
     let mut out = main.trim().to_owned();
     let listed: Vec<String> = notes
         .iter()
@@ -150,14 +150,14 @@ fn user(hub: &Hub, cfg: &BotConfig) -> String {
     if cfg.is_group() || !crate::chat::memory::on(cfg) || !crate::chat::memory::shared(cfg) {
         return String::new();
     }
-    layer(hub, None, &cfg.id, true)
+    layer(hub, crate::chat::memory::organization_layer(cfg).key())
 }
 
 fn remembers(hub: &Hub, cfg: &BotConfig) -> String {
     if cfg.is_group() || !crate::chat::memory::on(cfg) {
         return String::new();
     }
-    layer(hub, Some(&cfg.id), &cfg.id, false)
+    layer(hub, Some(&cfg.id))
 }
 
 fn bot(hub: &Hub, cfg: &BotConfig) -> String {
@@ -195,11 +195,10 @@ fn bot(hub: &Hub, cfg: &BotConfig) -> String {
         "what it still asks about, and Codync's own actions (dev servers, team changes), come to the user as approval cards"
     };
     lines.push(format!("Permissions: {mode}; {rest}"));
-    if !cfg.connectors.is_empty() {
-        lines.push(format!("Connectors: {}", cfg.connectors.join(", ")));
-    }
-    if !cfg.skills.is_empty() {
-        lines.push(format!("Skills: {}", cfg.skills.join(", ")));
+    for (what, all) in [("Connectors", cfg.all_connectors()), ("Skills", cfg.all_skills())] {
+        if !all.is_empty() {
+            lines.push(format!("{what}: {}", all.join(", ")));
+        }
     }
     lines.push(format!("Computer use: {}", if cfg.computer { "on" } else { "off" }));
     let routines = hub.routines.list(&cfg.id);
@@ -285,6 +284,7 @@ fn others(hub: &Hub, cfg: &BotConfig) -> String {
     let rows = hub.store.bots().unwrap_or_default();
     rows.iter()
         .filter(|r| !r.deleted && r.config.id != cfg.id && r.config.conversation.is_none())
+        .filter(|r| crate::org::boundary::together(&hub.store, cfg, &r.config).unwrap_or(false))
         .map(|r| {
             let about = r.config.description.trim();
             if about.is_empty() { format!("- {}", r.config.name) } else { format!("- {}: {about}", r.config.name) }

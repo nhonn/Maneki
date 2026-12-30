@@ -18,6 +18,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use iroh::endpoint::Connection;
 use iroh::protocol::Router;
 use iroh::{Endpoint, EndpointId};
+use serde_json::Value;
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -59,6 +60,8 @@ struct Inner {
     dir: PathBuf,
     roster: Mutex<Option<Roster>>,
     agents: Mutex<Vec<(Agent, Reach)>>,
+    /// What the app keeps the same on every computer ([`Node::set_chart`]).
+    chart: Mutex<Option<Value>>,
     /// This start of the node, and how many offers it has made since ([`wire::Edition`]).
     run: String,
     offers: AtomicU64,
@@ -128,6 +131,7 @@ impl Node {
             dir: dir.to_path_buf(),
             roster: Mutex::new(Roster::load(dir)?),
             agents: Mutex::default(),
+            chart: Mutex::default(),
             run: wire::random_hex(8),
             offers: AtomicU64::new(0),
             senders: Mutex::default(),
@@ -310,6 +314,26 @@ impl Node {
         if !self.inner.ready.swap(true, Ordering::AcqRel) {
             self.inner.clone().hello_all();
         }
+    }
+
+    /// What the app keeps the same on all of the user's computers, at most [`wire::MAX_CHART`] bytes of JSON. The others
+    /// get it with this computer's hellos, a change at once, and read it off their directory ([`Peer::chart`]); how two
+    /// computers' charts come together is the app's.
+    pub fn set_chart(&self, chart: Option<Value>) -> Result<()> {
+        if chart.as_ref().is_some_and(|chart| chart.to_string().len() > wire::MAX_CHART) {
+            bail!("a chart is at most {} bytes", wire::MAX_CHART);
+        }
+        let changed = {
+            let mut kept = locked(&self.inner.chart);
+            let changed = *kept != chart;
+            *kept = chart;
+            changed
+        };
+        // Before the first offer of agents nothing was said yet: that offer's hellos carry it.
+        if changed && self.inner.ready.load(Ordering::Acquire) {
+            self.inner.clone().hello_all();
+        }
+        Ok(())
     }
 
     /// Names the app sends letters as without offering them to the network: a hosted assistant that
@@ -542,7 +566,8 @@ impl Inner {
         let count = self.offers.fetch_add(1, Ordering::Relaxed);
         let edition = Some(wire::Edition { run: self.run.clone(), count });
         let clouds = locked(&self.clouds).values().cloned().collect();
-        wire::Offer { agents: agents.iter().map(|(agent, _)| agent.clone()).collect(), edition, clouds }
+        let chart = locked(&self.chart).clone();
+        wire::Offer { agents: agents.iter().map(|(agent, _)| agent.clone()).collect(), edition, clouds, chart }
     }
 
     fn member(&self, computer: &str) -> Result<EndpointId> {

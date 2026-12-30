@@ -73,8 +73,12 @@ export interface Bot {
   lead: boolean
   /** Where the user dragged it, lowest first within its band (`rosterBand`); ties sort by recent activity. */
   position: number
-  /** The roster section the user put it in (`Work`, `Personal`); none when absent. */
+  /** The department it is in; absent from a host before departments. */
+  department?: string
+  /** What the roster lists it under: its department's name, with its organization's where two have one of that name. */
   section?: string
+  /** What it has through its department and organization, beside its own. */
+  shared: { connectors: string[]; skills: string[]; folders: string[] }
   hidden: boolean
   /** The computer's box for threads without a bot: an agent on its own. Never a bot to the user. */
   plain: boolean
@@ -257,8 +261,9 @@ export function normalizeBot(raw: Partial<Bot> & { id: string }): Bot {
     pinned: raw.pinned ?? false,
     lead: raw.lead ?? false,
     position: raw.position ?? 0,
-    // A cleared section (null, or an empty name) reads as none.
+    department: raw.department || undefined,
     section: raw.section || undefined,
+    shared: { connectors: raw.shared?.connectors ?? [], skills: raw.shared?.skills ?? [], folders: raw.shared?.folders ?? [] },
     hidden: raw.hidden ?? false,
     plain: raw.plain === true,
     notify: raw.notify ?? null,
@@ -1441,8 +1446,8 @@ export interface BotDraft {
   threadFastMode?: boolean | null
   threadCompaction?: CompactionThreshold | null
   pinned?: boolean
-  /** A name puts the bot in that roster section, null takes it out; left out, the host keeps it. */
-  section?: string | null
+  /** Left out, the host keeps it; a new bot's is the first department. */
+  department?: string
   hidden?: boolean
   notify?: boolean | null
   notificationLevel?: NotificationLevel | null
@@ -1514,6 +1519,7 @@ export function draftOf(bot: Bot): BotDraft {
     ...(bot.threadFastMode === null ? {} : { threadFastMode: bot.threadFastMode }),
     ...(bot.threadCompaction === null ? {} : { threadCompaction: bot.threadCompaction }),
     pinned: bot.pinned,
+    department: bot.department,
     hidden: bot.hidden,
     notify: bot.notify ?? null,
     notificationLevel: bot.notificationLevel ?? null,

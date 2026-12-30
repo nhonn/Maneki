@@ -20,21 +20,21 @@ pub(super) const SETTLE_MS: i64 = 2_000;
 /// How long a file's earlier versions are kept, and with them what a bot forgot.
 const KEEP_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 
-/// A layer's folder: the shared one (`None`), or a bot's own.
-pub fn folder(bot: Option<&str>) -> PathBuf {
+/// A layer's folder: one that bots share, or a bot's own.
+pub fn folder(layer: Option<&str>) -> PathBuf {
     let data = crate::service::data_dir();
-    match bot {
-        Some(id) => data.join("bots").join(id).join("bot-memory"),
-        None => data.join("shared-memory"),
+    match (layer, layer.and_then(codync_mem::layer::group_of)) {
+        (None, _) => data.join("shared-memory"),
+        // An organization's id is letters, digits and dashes (`org::chart`), also one from another computer.
+        (Some(_), Some(organization)) => data.join("organizations").join(organization).join("shared-memory"),
+        (Some(bot), None) => data.join("bots").join(bot).join("bot-memory"),
     }
 }
 
 /// The layers a bot sees: its own, and the shared one when it uses it.
 pub fn layers(cfg: &BotConfig) -> Vec<Option<String>> {
     let mut layers = vec![Some(cfg.id.clone())];
-    if super::shared(cfg) {
-        layers.push(None);
-    }
+    layers.extend(super::shared_layer(cfg).map(|shared| shared.key().map(str::to_owned)));
     layers
 }
 
@@ -58,7 +58,7 @@ pub fn index(store: &Store, cfg: &BotConfig, cwd: Option<&str>) -> String {
     let projects = store.bot(cfg.owner()).ok().flatten().map(|b| b.config.projects).unwrap_or_default();
     let slugs = projects::slugs(&projects);
     let focus = cwd.or(projects.first().map(String::as_str)).and_then(|cwd| projects::of(&slugs, cwd));
-    let index = match store.memory_read(|c| mf::index(c, &cfg.id, super::shared(cfg))) {
+    let index = match store.memory_read(|c| mf::index(c, &cfg.id, super::shared_layer(cfg).as_ref())) {
         Ok(index) => index.render(|bot| folder(bot).display().to_string(), focus),
         Err(error) => {
             tracing::warn!(bot = %cfg.id, error = format!("{error:#}"), "couldn't read the memory files");

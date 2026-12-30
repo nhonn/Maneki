@@ -10,7 +10,7 @@ import { lastPathComponent } from './drafts'
 import './folder-picker.css'
 
 /** The computer is fixed by the bot being edited; never select a path on another host. */
-export function FolderPicker({ start, onPick }: { start: string | null; onPick: (path: string) => void }) {
+export function FolderPicker({ start, onPick, title = 'Choose workspace', detail = 'Your bot will work in this folder.' }: { start: string | null; onPick: (path: string) => void; title?: string; detail?: string }) {
   const tr = useTr()
   const dismiss = useDismiss()
   const { store, mode, showRecent, listing, selected, setSelected, filter, setFilter,
@@ -21,9 +21,9 @@ export function FolderPicker({ start, onPick }: { start: string | null; onPick: 
   const noRecent = mode === 'recent' && !busy && !listing?.recent?.length
   const browse = <Action className="workspace-row workspace-browse" disabled={saving} onClick={() => open(start)}><Icon name="folder" size={16} /><Text grow>{tr('Browse other folders')}</Text><Icon name="chevron.right" size={10} /></Action>
   return <SheetPage>
-    <ModalHeader title={tr('Choose workspace')} />
+    <ModalHeader title={tr(title)} />
     <div className="workspace-picker">
-      <Text tone="secondary">{tr('Your bot will work in this folder.')}</Text>
+      <Text tone="secondary">{tr(detail)}</Text>
       {/* Which computer the folders are on: a quiet line, the place the list below belongs to. */}
       <div className="workspace-computer"><Icon name="desktopcomputer" size={13} color="var(--secondary)" /><Text truncate weight="medium">{store.hello?.name ?? tr('Computer')}</Text><Text size="caption" tone="tertiary">{tr(online ? 'Connected' : 'Not connected')}</Text></div>
       {noRecent && browse}

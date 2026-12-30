@@ -22,7 +22,7 @@ Specially designed for bot-based memory: the memory system the coding-agent bots
   (`feedback/`: the rule, why, how to apply), decisions and where the work stands (`decisions.md`), where things
   are (`reference/`), and who the user is, sorted into a folder per topic of work (`codync/feedback/testing.md`). What the code or `AGENTS.md` / `CLAUDE.md` already say stays out; the full
   conversation stays in your transcript.
-- **Memory is Markdown files the bot keeps.** Each layer ("yours", shared by every bot, and each bot's own) is a
+- **Memory is Markdown files the bot keeps.** Each layer ("yours", shared by every bot or by the bots of one group, and each bot's own) is a
   folder: `MEMORY.md`, one short fact per line, which a session opens with in full within a token cap, and notes
   on one topic each in folders by kind (`feedback/testing.md`, `health/allergies.md`), read when it comes up, the way a project keeps its
   `CLAUDE.md` short and its `docs/` detailed. The bot edits them like any file; dreaming keeps `MEMORY.md` in order

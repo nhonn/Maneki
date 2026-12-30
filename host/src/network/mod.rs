@@ -340,6 +340,11 @@ pub fn prepare(hub: &Hub) {
     }
 }
 
+/// Whether this computer is in a network, also one still starting.
+pub fn joined(store: &crate::store::Store) -> bool {
+    !saved::load(store).is_empty()
+}
+
 /// Starts the node of every network this computer is in.
 pub async fn start(hub: &Arc<Hub>) {
     api::follow_live(hub);
@@ -436,6 +441,7 @@ async fn watch(hub: Arc<Hub>, network: String, mut changes: tokio::sync::watch::
             cloud::keep(&hub, &slot);
         }
         emit(&hub);
+        crate::org::hear(&hub);
     }
 }
 
@@ -453,6 +459,9 @@ pub fn publish(hub: &Hub) {
     }
     let bots = offered_bots(hub);
     hub.network.share_senders();
+    let chart = crate::org::Chart::load(&hub.store)
+        .map(|chart| json!(chart.units()))
+        .inspect_err(|e| tracing::warn!(error = format!("{e:#}"), "couldn't read the organization chart to share it"));
     let sessions: Vec<_> = hub.network.sessions.all(&hub.store).into_iter().filter(|s| !s.temporary).collect();
     for slot in slots {
         // A rule names an agent by the address it goes by now, which the bots just got: the rules change together with
@@ -462,11 +471,17 @@ pub fn publish(hub: &Hub) {
             tracing::warn!(network = slot.name, error = format!("{error:#}"), "couldn't apply a network's rules");
             continue;
         }
+        if let Ok(chart) = &chart
+            && let Err(error) = slot.node.set_chart(Some(chart.clone()))
+        {
+            tracing::warn!(network = slot.name, error = format!("{error:#}"), "couldn't share the organization chart");
+        }
         let Some(bots) = &bots else { continue };
         // A session is offered only where a rule opens it by name ([`codync_network::rules::opens`]).
         let opened = sessions.iter().filter(|s| codync_network::rules::opens(&rules, &s.address)).map(|s| {
             let name = s.title.clone().unwrap_or_else(|| s.address.clone());
-            let agent = Agent { id: s.address.clone(), name, about: String::new(), kind: s.kind };
+            let (id, about) = (s.address.clone(), String::new());
+            let agent = Agent { id, name, about, kind: s.kind, uid: None, department: None };
             (agent, Reach::Mailbox { session: s.key.clone() })
         });
         slot.node.set_agents(bots.iter().cloned().chain(opened).collect::<Vec<_>>());
@@ -491,7 +506,9 @@ fn offered_bots(hub: &Hub) -> Option<Vec<(Agent, Reach)>> {
     *hub.network.unoffered.locked() = kept_off.iter().filter_map(|b| handles.handle(&b.id)).collect();
     let agent = |b: &crate::store::BotConfig| {
         let id = handles.handle(&b.id)?;
-        Some((Agent { id, name: b.name.clone(), about: b.description.clone(), kind: AgentKind::Codync }, Reach::App))
+        let (name, about) = (b.name.clone(), b.description.clone());
+        let (uid, department) = (Some(b.id.clone()), b.department.clone());
+        Some((Agent { id, name, about, kind: AgentKind::Codync, uid, department }, Reach::App))
     };
     Some(offered.into_iter().filter_map(agent).collect())
 }

@@ -5,7 +5,7 @@ use super::{conversation, visible_bots};
 use crate::hub::Hub;
 use crate::network::sessions::Session;
 use crate::store::{BotConfig, BotRow};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use codync_network::{AgentKind, Peer};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -17,7 +17,7 @@ const HERE: &str = "this";
 
 struct Row {
     value: Value,
-    /// Lowercase name and description, for `query`.
+    /// Lowercase name, description and department, for `query`.
     words: String,
     /// The other computer it is on; `None` for this one.
     computer: Option<String>,
@@ -67,12 +67,24 @@ fn rows(
     sessions: &[Session],
     keep: impl Fn(&BotConfig) -> bool,
 ) -> Result<Vec<Row>> {
-    let mut rows: Vec<Row> = visible_bots(&hub.store)?
+    let chart = crate::org::Chart::load(&hub.store)?;
+    let home = hub.store.bot(from)?.map(|row| row.config).context("unknown bot")?;
+    let department = |of: Option<&str>| chart.department(chart.place(of));
+    let (name, own) = (|of: Option<&str>| department(of).map(|d| d.name.clone()), home.department.as_deref());
+    let mut here = Vec::new();
+    for bot in visible_bots(&hub.store)?.into_iter().filter(|c| c.id != from && keep(c)) {
+        if crate::org::boundary::together(&hub.store, &home, &bot)? {
+            here.push(bot);
+        }
+    }
+    here.sort_by_key(|c| chart.place(c.department.as_deref()) != chart.place(own));
+    let mut rows: Vec<Row> = here
         .into_iter()
-        .filter(|c| c.id != from && keep(c))
         .map(|c| Row {
-            words: format!("{} {}", c.name, c.description).to_lowercase(),
+            words: words(&c.name, &c.description, name(c.department.as_deref()).as_deref()),
             value: json!({
+                "department": name(c.department.as_deref()),
+                "leads": department(c.department.as_deref()).is_some_and(|d| d.lead.as_ref() == Some(&c.id)),
                 "id": c.id, "name": c.name, "description": c.description, "kind": AgentKind::Codync,
                 // Where its code work is: its default project, else its own folder.
                 "backend": c.backend, "cwd": crate::agent::workspace::work_folder(&c), "projects": c.projects,
@@ -87,21 +99,35 @@ fn rows(
     let mut others: Vec<Row> = remote
         .iter()
         .flat_map(|p| {
-            p.agents.iter().map(|a| Row {
-                words: format!("{} {}", a.name, a.about).to_lowercase(),
-                value: json!({
+            p.agents.iter().map(|a| {
+                let mut value = json!({
                     "id": format!("{}@{}", a.id, p.name), "name": a.name, "description": a.about, "kind": a.kind,
                     "computer": p.name, "status": if p.online { "online" } else { "away" },
-                }),
-                computer: Some(p.name.clone()),
-                online: p.online,
-                kind: a.kind,
+                });
+                // A coding agent's session is in none.
+                let at = if a.kind == AgentKind::Codync { department(a.department.as_deref()) } else { None };
+                if let Some(at) = at {
+                    value["department"] = at.name.clone().into();
+                    value["leads"] = (at.lead.is_some() && at.lead == a.uid).into();
+                }
+                Row {
+                    words: words(&a.name, &a.about, at.map(|d| d.name.as_str())),
+                    value,
+                    computer: Some(p.name.clone()),
+                    online: p.online,
+                    kind: a.kind,
+                }
             })
         })
         .collect();
     others.sort_by(|a, b| (!a.online, &a.computer).cmp(&(!b.online, &b.computer)));
     rows.extend(others);
     Ok(rows)
+}
+
+/// What `query` looks through.
+fn words(name: &str, about: &str, department: Option<&str>) -> String {
+    format!("{name} {about} {}", department.unwrap_or_default()).to_lowercase()
 }
 
 /// A coding agent's session here: its address, and its own title when it says one. A temporary

@@ -403,7 +403,8 @@ pub fn tools() -> Value {
 /// Toolkits bot `bot` may use: its `composio-*` connectors that are connected.
 fn allowed(store: &Store, bot: &str) -> Result<Vec<Connection>> {
     let row = store.bot(bot)?.ok_or_else(|| anyhow!("unknown bot"))?;
-    let on: Vec<&str> = row.config.connectors.iter().filter_map(|id| id.strip_prefix(PREFIX)).collect();
+    let on = row.config.all_connectors();
+    let on: Vec<&str> = on.iter().filter_map(|id| id.strip_prefix(PREFIX)).collect();
     Ok(connections(store)?.into_iter().filter(|c| c.active() && on.contains(&c.toolkit.as_str())).collect())
 }
 
