@@ -24,6 +24,10 @@ pub struct Track {
 pub enum App {
     #[default]
     Desktop,
+    /// The web app (`apps/web`), through a computer it is connected to.
+    Web,
+    /// The companion app (`apps/companion`): the web app's side on a computer.
+    Companion,
     /// A `codync-host` command at a terminal (`network setup`).
     Cli,
     /// One of Codync's MCP servers an agent runs (`codync-host mcp`).
@@ -464,6 +468,19 @@ pub enum Reported {
     /// The desktop's channel to a Codync Cloud computer gave up on its relay socket (#1459).
     RelaySocketDropped {
         cause: RelaySocketDrop,
+    },
+    /// The web app asked an account computer for access, and how that ended.
+    WebAccessAnswered {
+        outcome: WebAccess,
+    },
+    /// The web app paired from a computer's link or short code, and how that ended.
+    WebPairingEnded {
+        outcome: WebPairing,
+    },
+    /// Something the user did in the companion app, and whether it worked.
+    CompanionAction {
+        action: CompanionAction,
+        outcome: CompanionOutcome,
     },
     /// A change waited over 5 s for the desktop window to take it in (once per run): the window can't keep up, or hung.
     /// Bots writing faster than it drew left it answering nothing until 2.64.0. A connection's catch-up and a sleep
@@ -1517,6 +1534,53 @@ pub enum NeedsYouTarget {
 pub enum VersionNeeds {
     Host,
     App,
+    #[serde(other)]
+    Other,
+}
+
+/// How the web app's access request ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CompanionAction {
+    Install,
+    Start,
+    OpenBrowser,
+    Approve,
+    Deny,
+    CheckUpdate,
+    SetAutomaticUpdates,
+    Update,
+    #[serde(other)]
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CompanionOutcome {
+    Done,
+    Failed,
+    #[serde(other)]
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WebAccess {
+    Approved,
+    Denied,
+    Expired,
+    Failed,
+    #[serde(other)]
+    Other,
+}
+
+/// How the web app's pairing ended: `refused` by the computer, or `failed` before it answered.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WebPairing {
+    Paired,
+    Refused,
+    Failed,
     #[serde(other)]
     Other,
 }

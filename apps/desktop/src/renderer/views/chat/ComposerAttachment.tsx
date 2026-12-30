@@ -4,7 +4,7 @@ import { isImageName } from '@shared/models'
 import { Icon } from '../../components/Icon'
 import { Text } from '../../components/Text'
 import type { OutgoingFile } from '../../store/outgoing-files'
-import { attachmentSymbol } from './Attachments'
+import { attachmentSymbol } from './attachment-symbol'
 import { useTr } from '../../lib/use-language'
 import { fill } from '@shared/fill'
 

@@ -8,7 +8,7 @@ import { ApiError } from "./routes/common";
 import type { Env } from "./index";
 
 export interface AppVersion {
-  platform: "ios" | "desktop";
+  platform: "ios" | "desktop" | "web";
   version: string;
   minHost: string | null;
 }
@@ -34,7 +34,7 @@ const lowest = (vs: (string | null | undefined)[]) =>
 
 /** The `Codync-App` header; `null` when absent or malformed (an app from before this, or a bug: never blocks). */
 export function parseApp(header: string | null): AppVersion | null {
-  const m = /^(ios|desktop)\/([0-9.]+)(?:;\s*minHost=([0-9.]+))?$/.exec(header?.trim() ?? "");
+  const m = /^(ios|desktop|web)\/([0-9.]+)(?:;\s*minHost=([0-9.]+))?$/.exec(header?.trim() ?? "");
   if (!m || !VERSION.test(m[2]!) || (m[3] && !VERSION.test(m[3]))) return null;
   return { platform: m[1] as AppVersion["platform"], version: m[2]!, minHost: m[3] ?? null };
 }
@@ -42,7 +42,7 @@ export function parseApp(header: string | null): AppVersion | null {
 /** Throws `426 appUpdateRequired` when an emergency floor (`APP_FLOOR_<PLATFORM>`) is above this app. */
 export function checkAppFloor(env: Env, app: AppVersion | null): void {
   if (!app) return;
-  const floor = { ios: env.APP_FLOOR_IOS, desktop: env.APP_FLOOR_DESKTOP }[app.platform];
+  const floor = { ios: env.APP_FLOOR_IOS, desktop: env.APP_FLOOR_DESKTOP, web: env.APP_FLOOR_WEB }[app.platform];
   if (floor && VERSION.test(floor) && compareVersions(app.version, floor) < 0) {
     throw new ApiError("appUpdateRequired", env.APP_FLOOR_REASON || "Update Codync to keep using it: this version has a security problem.", 426);
   }

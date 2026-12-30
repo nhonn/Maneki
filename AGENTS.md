@@ -17,7 +17,7 @@ Bot-based remote for coding agents: persistent named bots on your computer, mess
 
 ## Project structure
 
-- `host/`: **codync-host**, the Rust daemon that owns the logic. `apps/ios`, `apps/desktop` (Electron: macOS, Linux, Windows): clients. `cloud/`: accounts, relay, D1 on Cloudflare; `relay/`: push worker; `private-relay/`: self-run relay; `web/`: website; `packaging/`; `docs/` ([index](docs/README.md)).
+- `host/`: **codync-host**, the Rust daemon that owns the logic. `apps/ios`, `apps/desktop` (Electron: macOS, Linux, Windows), `apps/web` (SolidJS, any browser): clients; `apps/companion` (Rust): what the web app needs on a computer. `cloud/`: accounts, relay, D1 on Cloudflare; `relay/`: push worker; `private-relay/`: self-run relay; `web/`: website; `packaging/`; `docs/` ([index](docs/README.md)).
 - Folders, file naming, shared terms: [file structure](docs/architecture/file-structure.md); follow it when adding or moving files. How each part works: [subsystems at a glance](docs/architecture/overview.md#subsystems-at-a-glance).
 
 ## Clean code

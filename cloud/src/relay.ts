@@ -8,6 +8,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { fromB64url, NONCE_TTL_MS, randomId, utf8, verifyEd25519 } from "./auth";
+import { SOCKET_PROTOCOL } from "./browser";
 import { booted, wake, type Wake, type WakeCause } from "./cloud-machines";
 import { HostCalls } from "./host-calls";
 import type { Env } from "./index";
@@ -108,7 +109,7 @@ export class ComputerRelay extends DurableObject<Env> {
     }
     this.sql.exec("INSERT INTO nonces(kid, nonce, exp) VALUES (?, ?, ?)", key, nonce, now + NONCE_TTL_MS);
     if (role === "host") return this.acceptHost(key, h("X-Codync-Computer"), now);
-    if (role === "device") return this.acceptDevice(key, h("X-Codync-Pair"), now);
+    if (role === "device") return this.acceptDevice(key, h("X-Codync-Pair"), h("Sec-WebSocket-Protocol"), now);
     return errorResponse(400, "badRequest");
   }
 
@@ -132,7 +133,7 @@ export class ComputerRelay extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  private async acceptDevice(dk: string, offer: string, now: number): Promise<Response> {
+  private async acceptDevice(dk: string, offer: string, protocol: string, now: number): Promise<Response> {
     const acl = this.acl();
     if (!acl) return errorResponse(404, "unknownComputer");
     // A pairing needs the host's one-time code, so the host decides; a block only stops ACL access.
@@ -158,7 +159,9 @@ export class ComputerRelay extends DurableObject<Env> {
     if (host) send(host, JSON.stringify({ t: "open", link: a.link, dk, pair: a.pair }));
     else this.ctx.waitUntil(this.wakeHost(now, "device"));
     await this.ensureAlarm(deadline);
-    return new Response(null, { status: 101, webSocket: client });
+    // A browser drops a socket whose subprotocol isn't answered; `readBrowser` leaves only ours.
+    const headers = protocol === SOCKET_PROTOCOL ? { "Sec-WebSocket-Protocol": SOCKET_PROTOCOL } : undefined;
+    return new Response(null, { status: 101, webSocket: client, headers });
   }
 
   /** `POST /internal/block {"devices":[{dk, grantId}]}` (§3.4). */

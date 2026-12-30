@@ -555,6 +555,13 @@ pub enum Event {
     /// The desktop's channel to a Codync Cloud computer gave up on its relay socket (`cause`: `silent`, nothing heard
     /// past its heartbeat's limit; `wake`, dropped when the computer woke from sleep, #1459). Desktop through `track`.
     RelaySocketDropped,
+    /// The web app asked a computer for access and got its answer (`outcome`: `approved`, `denied`, `expired`, `failed`).
+    WebAccessAnswered,
+    /// The web app paired with a computer from a link or a code (`outcome`: `paired`, `refused`, `failed`).
+    WebPairingEnded,
+    /// Something the user did in the companion app (`action`: `install`, `start`, `open_browser`, `approve`, `deny`,
+    /// `check_update`, `set_automatic_updates`, `update`; `outcome`: `done`, `failed`).
+    CompanionAction,
     /// The desktop window took in a change over 5 s after it came (`seconds`).
     WindowFellBehind,
     /// A thread's pull request was looked up and came out otherwise than its last look (`outcome`: `found`, `none`,
@@ -1153,6 +1160,9 @@ impl Event {
             Self::ChannelVersionRefused => "channel_version_refused",
             Self::CloudUpdateStalled => "cloud_update_stalled",
             Self::RelaySocketDropped => "relay_socket_dropped",
+            Self::WebAccessAnswered => "web_access_answered",
+            Self::WebPairingEnded => "web_pairing_ended",
+            Self::CompanionAction => "companion_action",
             Self::WindowFellBehind => "window_fell_behind",
             Self::ThreadPrChecked => "thread_pr_checked",
             Self::ThreadBackground => "thread_background",

@@ -5,6 +5,7 @@
 import * as api from "./api";
 import { ApiError, type Ctx } from "./api";
 import { checkAppFloor, parseApp } from "./app-versions";
+import { preflight, readBrowser, withCors } from "./browser";
 import { idleAccountsCron } from "./idle-accounts";
 import type { ComputerRelay } from "./relay";
 import { nudgeReleaseGate } from "./release-gate";
@@ -35,6 +36,8 @@ export interface Env {
   /** dev / e2e only: networkless verification with this public key. */
   CLERK_JWT_KEY?: string;
   CLERK_AUTHORIZED_PARTIES?: string;
+  /** Origins the web app is served from, comma-separated: the only ones a browser may call `/v1` and the relay from. */
+  WEB_ORIGINS?: string;
   CLERK_WEBHOOK_SECRET?: string;
   /** Ed25519 private key (JWK JSON) that signs device certificates; hosts compile in its public half. */
   DEVICE_CERT_KEY?: string;
@@ -69,6 +72,7 @@ export interface Env {
   HOST_FLOOR_REASON?: string;
   APP_FLOOR_IOS?: string;
   APP_FLOOR_DESKTOP?: string;
+  APP_FLOOR_WEB?: string;
   APP_FLOOR_REASON?: string;
   /** PostHog's ingestion host for Codync Cloud's own events (`analytics.ts`); unset = nothing is sent. `ANALYTICS_ENV`
    * "dev" marks them `env: dev` (main otherwise). */
@@ -157,26 +161,7 @@ const routes: [string, RegExp, Handler][] = [
 
 export default {
   async fetch(req: Request, env: Env, exec: ExecutionContext): Promise<Response> {
-    const requestId = req.headers.get("cf-ray") ?? crypto.randomUUID();
-    try {
-      const url = new URL(req.url);
-      // An app below an emergency floor is told to update before anything else.
-      checkAppFloor(env, parseApp(req.headers.get("Codync-App")));
-      for (const [method, pattern, handler] of routes) {
-        const m = pattern.exec(url.pathname);
-        if (!m || req.method !== method) continue;
-        // Every route takes small bodies; refuse a big one before reading it.
-        const raw = await readBody(req, handler === icon ? MAX_ICON_BYTES : MAX_REQUEST);
-        const out = await handler({ req, env, exec, url, raw, now: Date.now() }, m.slice(1));
-        return out instanceof Response ? out : Response.json(out);
-      }
-      // Its own message tells "no route" from a handler's 404 (tools/release-deploy.py checks new routes by it).
-      throw new ApiError("notFound", "no such route");
-    } catch (e) {
-      const err = e instanceof ApiError ? e : new ApiError("internal");
-      if (!(e instanceof ApiError)) console.error("unhandled", { requestId, error: e instanceof Error ? e.stack : String(e) });
-      return Response.json({ error: { code: err.code, message: err.message }, requestId }, { status: err.status });
-    }
+    return withCors(req, env, await answer(req, env, exec));
   },
 
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
@@ -186,3 +171,29 @@ export default {
     else throw new Error(`unknown cron ${controller.cron}`);
   },
 } satisfies ExportedHandler<Env>;
+
+async function answer(received: Request, env: Env, exec: ExecutionContext): Promise<Response> {
+  const requestId = received.headers.get("cf-ray") ?? crypto.randomUUID();
+  try {
+    const url = new URL(received.url);
+    const allowed = preflight(received, env, url.pathname);
+    if (allowed) return allowed;
+    const req = readBrowser(received, env);
+    // An app below an emergency floor is told to update before anything else.
+    checkAppFloor(env, parseApp(req.headers.get("Codync-App")));
+    for (const [method, pattern, handler] of routes) {
+      const m = pattern.exec(url.pathname);
+      if (!m || req.method !== method) continue;
+      // Every route takes small bodies; refuse a big one before reading it.
+      const raw = await readBody(req, handler === icon ? MAX_ICON_BYTES : MAX_REQUEST);
+      const out = await handler({ req, env, exec, url, raw, now: Date.now() }, m.slice(1));
+      return out instanceof Response ? out : Response.json(out);
+    }
+    // Its own message tells "no route" from a handler's 404 (tools/release-deploy.py checks new routes by it).
+    throw new ApiError("notFound", "no such route");
+  } catch (e) {
+    const err = e instanceof ApiError ? e : new ApiError("internal");
+    if (!(e instanceof ApiError)) console.error("unhandled", { requestId, error: e instanceof Error ? e.stack : String(e) });
+    return Response.json({ error: { code: err.code, message: err.message }, requestId }, { status: err.status });
+  }
+}

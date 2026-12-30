@@ -1,7 +1,8 @@
-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, sign, type KeyObject } from 'node:crypto'
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
+import { cloudCall, type CloudResult, type Signer } from '../shared/channel/cloud-call'
 import { appHeader } from '../shared/compat'
 import type { AccountService } from './account'
 import { readSealed, writeSealed } from './sealed-file'
@@ -13,17 +14,15 @@ import { readSealed, writeSealed } from './sealed-file'
 
 const b64url = (b: Buffer) => b.toString('base64url')
 
-export interface Identity {
-  key: KeyObject
-  publicKey: string
-}
+/** `Codync-App` for this build. */
+export const appVersionHeader = () => appHeader(app.getVersion())
 
-const identities = new Map<string, Identity>()
+const identities = new Map<string, Signer>()
 
 const keyPath = (userId: string) => join(app.getPath('userData'), `device-key-${createHash('sha256').update(userId).digest('hex').slice(0, 16)}.bin`)
 
 /** This install's device key for `userId`'s account, made on first use. */
-export async function identity(userId: string): Promise<Identity> {
+export async function identity(userId: string): Promise<Signer> {
   const cached = identities.get(userId)
   if (cached) return cached
   const path = keyPath(userId)
@@ -38,7 +37,7 @@ export async function identity(userId: string): Promise<Identity> {
     await writeSealed(path, d, 'device_key')
   }
   const publicKey = (key.export({ format: 'jwk' }) as { x: string }).x
-  const made = { key, publicKey }
+  const made: Signer = { publicKey, sign: (message) => sign(null, message, key) }
   identities.set(userId, made)
   return made
 }
@@ -51,55 +50,18 @@ function publicFromSeed(seed: Buffer) {
   return (pub.export({ format: 'jwk' }) as { x: string }).x
 }
 
-/** `Codync-Sig: v=1,kid,ts,nonce,sig` over method, authority, path and the body's hash. */
-export function signatureHeader(id: Identity, method: string, url: URL, body: Buffer) {
-  const ts = Date.now()
-  const nonce = b64url(randomBytes(16))
-  const input = ['codync-sig-v1', method.toUpperCase(), url.host.toLowerCase(), `${url.pathname || '/'}${url.search}`, String(ts), nonce, b64url(createHash('sha256').update(body).digest())].join('\n')
-  const sig = sign(null, Buffer.from(input), id.key)
-  return `v=1,kid=${id.publicKey},ts=${ts},nonce=${nonce},sig=${b64url(sig)}`
-}
-
-export interface CloudFailure {
-  status: number
-  code: string
-  message: string | null
-}
-
-export type CloudResult = { ok: true; value: Record<string, unknown> } | { ok: false; error: CloudFailure }
-
-/** One `/v1` call with `token` (a session JWT), signed with `signer`'s device key when given. */
-async function cloudCall(base: string, token: string, method: string, path: string, body: unknown, signer: string | null, timeoutMs = 20_000): Promise<CloudResult> {
-  const url = new URL(path.replace(/^\//, ''), `${base}/`)
-  const payload = body === undefined ? Buffer.alloc(0) : Buffer.from(JSON.stringify(body))
-  const headers: Record<string, string> = { Authorization: `Bearer ${token}`, 'Codync-App': appHeader(app.getVersion()) }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
-  if (signer) headers['Codync-Sig'] = signatureHeader(await identity(signer), method, url, payload)
-  try {
-    const res = await fetch(url, { method, headers, body: body === undefined ? undefined : payload, signal: AbortSignal.timeout(timeoutMs) })
-    const text = await res.text()
-    const json = text ? (JSON.parse(text) as Record<string, unknown>) : {}
-    if (!res.ok) {
-      const e = (json.error ?? {}) as { code?: string; message?: string }
-      return { ok: false, error: { status: res.status, code: e.code ?? `http${res.status}`, message: e.message ?? null } }
-    }
-    return { ok: true, value: json }
-  } catch {
-    return { ok: false, error: { status: 0, code: 'unreachable', message: "Can't reach the Codync cloud. Check your connection." } }
-  }
-}
-
 /**
  * Signing out: the account drops this install's device, with its grants and requests (iOS and Android
  * `revokeThisDevice`). `token` was taken before Clerk signed out: it stays valid until it expires. Best effort, a short wait.
  */
 export async function revokeThisDevice(base: string, token: string, userId: string) {
   if (!identities.has(userId) && !(await fs.stat(keyPath(userId)).catch(() => null))) return
+  const app = appVersionHeader()
   const publicKey = (await identity(userId)).publicKey
-  const list = await cloudCall(base, token, 'GET', 'v1/devices', undefined, null, 5_000)
+  const list = await cloudCall({ base, token, app, method: 'GET', path: 'v1/devices', signer: null, timeoutMs: 5_000 })
   const devices = list.ok ? ((list.value.devices ?? []) as { deviceId: string; deviceKey: string }[]) : []
   const device = devices.find((d) => d.deviceKey === publicKey)
-  if (device) await cloudCall(base, token, 'DELETE', `v1/devices/${device.deviceId}`, undefined, null, 5_000)
+  if (device) await cloudCall({ base, token, app, method: 'DELETE', path: `v1/devices/${device.deviceId}`, signer: null, timeoutMs: 5_000 })
 }
 
 /** Leaving an account here (signing out, deleting it): its device key goes, since the cloud never takes a revoked key back. */
@@ -119,7 +81,7 @@ export async function cloudRequest(account: AccountService, method: string, path
   } catch (error) {
     return { ok: false, error: { status: 401, code: 'signedOut', message: error instanceof Error ? error.message : 'Sign in again to reach your account.' } }
   }
-  return cloudCall(base, token, method, path, body, signed ? user.userId : null)
+  return cloudCall({ base, token, app: appVersionHeader(), method, path, body, signer: signed ? await identity(user.userId) : null })
 }
 
 export function registerCloud(account: AccountService) {

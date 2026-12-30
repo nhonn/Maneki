@@ -1,6 +1,6 @@
 import { Action } from '../../components/Primitives'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { isAudioName, isImageName, type Attachment, type SharedFile } from '@shared/models'
+import { isImageName, type Attachment, type SharedFile } from '@shared/models'
 import { Icon } from '../../components/Icon'
 import { AnchoredMenu, useContextMenu } from '../../components/Menu'
 import { IconButtonBase, ModalHeader, Sheet, SheetPage } from '../../components/Overlay'
@@ -10,24 +10,14 @@ import { imageActionEvent } from '../../lib/image-analytics.ts'
 import { copyText } from '../../lib/image-clipboard'
 import { analytics } from '../../store/analytics'
 import { useStoreRef } from '../../store/context'
-import { byteCount } from './file-card'
+import { byteCount } from '../../lib/byte-count'
+import { attachmentSymbol } from './attachment-symbol.ts'
 import { ImageContextMenu } from './ImageContextMenu'
 import { thumbnailPlace } from './image-place.ts'
 import { leavingViewer } from './message-copy'
 import { imageBytes, useImageCopy, type MessageMenu } from './use-image-actions'
 import { ZoomableImage } from './ZoomableImage'
 import './attachments.css'
-
-/** The symbol for a file by its extension. */
-export function attachmentSymbol(name: string) {
-  const ext = name.split('.').pop()?.toLowerCase() ?? ''
-  if (isImageName(name)) return 'photo'
-  if (ext === 'pdf') return 'doc.richtext'
-  if (['zip', 'gz', 'tar', '7z'].includes(ext)) return 'doc.zipper'
-  if (['mov', 'mp4', 'm4v'].includes(ext)) return 'film'
-  if (isAudioName(name)) return 'waveform'
-  return 'doc'
-}
 
 /** Files sent with a message: images as pictures (click for full size), other files as cards; right-click either for
  * the message's menu (`menu`), with the file's own copy items in place of Copy. */

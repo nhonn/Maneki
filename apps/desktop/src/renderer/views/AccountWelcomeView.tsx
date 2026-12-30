@@ -1,6 +1,7 @@
 import { Action } from '../components/Primitives'
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { CharacterAvatar, type Mood } from '../components/Avatar'
+import { CharacterAvatar } from '../components/Avatar'
+import type { Mood } from '../lib/character'
 import { Button, Spinner } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { HStack, Spacer, VStack } from '../components/Stack'

@@ -35,9 +35,9 @@ const LOCAL_ONLY: &[&str] = &[
     "setHostAutomaticUpdates",
     "setScreenEnabled",
     "requestScreenPermission",
-    // Analytics is the computer owner's choice; phones decide only for themselves.
+    // Analytics is the computer owner's choice; other devices decide only for themselves. The web app reports through
+    // `track`, which takes only the catalog's events and sends nothing while the owner has analytics off.
     "setAnalytics",
-    "track",
     "reportError",
     // Voice keys, and the server a key is sent to, are entered on the computer itself; phones only use them.
     "setVoiceKey",

@@ -1,6 +1,7 @@
-import type { RelaySocketDrop } from '../../shared/analytics'
-import type { CallError, RelayAbsence, RelayPresence, VersionRefusal } from '../../shared/ipc'
-import { deviceHello, FrameCodec, unb64url, type DeviceKey } from './crypto.ts'
+import type { RelaySocketDrop } from '../analytics'
+import type { CallError, RelayAbsence, RelayPresence, VersionRefusal } from '../ipc'
+import { unb64url } from '../bytes.ts'
+import { deviceHello, FrameCodec, type DeviceKey } from './crypto.ts'
 
 // One end-to-end encrypted channel to an account computer over the Codync relay (docs/reference/remote-relay.md
 // §6–§7), as the iPhone's `ChannelTransport` does it, relay only: the computers the desktop app reaches this way
@@ -26,7 +27,7 @@ export interface ChannelSetup {
   signKey: string
   device: DeviceKey
   /** Opens `GET {cloud}/v1/relay/device/{computerId}?v=1`, signed with the device key. */
-  dial: () => Socket
+  dial: () => Promise<Socket>
   /** Called once it turned this device away for good, so the next use starts over. */
   onRefused: () => void
   /** Each presence the relay sends: whether the computer is connected, or on its way. */
@@ -91,8 +92,12 @@ export class RelayChannel {
   /** `offline`, `waking`: the relay says the computer isn't connected (`RelayPresence`). */
   state: 'idle' | 'connecting' | 'offline' | 'waking' | 'ready' | 'refused' = 'idle'
   private socket: Socket | null = null
+  /** The dial under way (signing it takes a moment); one given up on closes its socket instead. */
+  private dialing: object | null = null
   private codec: FrameCodec | null = null
-  private hello: ReturnType<typeof deviceHello> | null = null
+  private hello: Awaited<ReturnType<typeof deviceHello>> | null = null
+  /** The handshake under way: signing its hello takes a moment, in which the socket or the computer may go. */
+  private handshake = 0
   private nextId = 0
   private calls = new Set<Call>()
   private subs = new Set<Sub>()
@@ -166,6 +171,7 @@ export class RelayChannel {
       return
     }
     this.cancelRetry()
+    this.dialing = null
     this.socket?.close(1000)
   }
 
@@ -178,7 +184,7 @@ export class RelayChannel {
     this.abandon('wake')
     this.cancelRetry()
     this.backoff = 0
-    if (this.attended && !this.socket && this.waiting) this.open()
+    if (this.idling && this.waiting) this.open()
   }
 
   /** Ends everything (signed out). */
@@ -193,6 +199,11 @@ export class RelayChannel {
     return this.calls.size > 0 || this.subs.size > 0
   }
 
+  /** Someone looks at the window, and no socket is open or on its way. */
+  private get idling() {
+    return this.attended && !this.socket && !this.dialing
+  }
+
   private cancelRetry() {
     if (this.retry) clearTimeout(this.retry)
     this.retry = null
@@ -201,7 +212,7 @@ export class RelayChannel {
   private use() {
     if (this.idle) clearTimeout(this.idle)
     this.idle = null
-    if (this.attended && !this.socket && !this.retry) this.open()
+    if (this.idling && !this.retry) this.open()
   }
 
   /** Nothing left to wait for: the socket goes after `IDLE`. */
@@ -217,14 +228,23 @@ export class RelayChannel {
   // MARK: socket
 
   private open() {
-    let socket: Socket
-    try {
-      socket = this.setup.dial()
-    } catch {
-      return this.again()
-    }
-    this.socket = socket
+    const dialing = {}
+    this.dialing = dialing
     this.state = 'connecting'
+    this.setup.dial().then((socket) => {
+      if (this.dialing !== dialing) return socket.close(1000)
+      this.dialing = null
+      this.listen(socket)
+    }, (error: unknown) => {
+      console.warn('relay channel:', error)
+      if (this.dialing !== dialing) return
+      this.dialing = null
+      this.again()
+    })
+  }
+
+  private listen(socket: Socket) {
+    this.socket = socket
     this.heard = Date.now()
     socket.addEventListener('message', (e) => {
       if (this.socket !== socket) return
@@ -243,6 +263,8 @@ export class RelayChannel {
       // A socket still opening (a slow network) has nothing to ping yet; silence closes it if it never opens.
       else if (socket.readyState === WebSocket.OPEN) socket.send(PING)
     }, HEARTBEAT)
+    // What asked for it may have given up meanwhile.
+    this.settle()
   }
 
   private receive(text: string) {
@@ -273,12 +295,19 @@ export class RelayChannel {
   }
 
   private startHandshake() {
-    this.hello = deviceHello(this.setup.device, unb64url(this.setup.signKey))
-    this.state = 'connecting'
-    this.socket?.send(JSON.stringify(this.hello.hello))
     const socket = this.socket
+    const handshake = ++this.handshake
+    this.state = 'connecting'
     if (this.handshakeTimer) clearTimeout(this.handshakeTimer)
-    this.handshakeTimer = setTimeout(() => this.hello && this.socket === socket && socket?.close(1000), HANDSHAKE)
+    this.handshakeTimer = setTimeout(() => !this.codec && this.handshake === handshake && this.socket === socket && socket?.close(1000), HANDSHAKE)
+    deviceHello(this.setup.device, unb64url(this.setup.signKey)).then((hello) => {
+      if (this.handshake !== handshake || this.socket !== socket) return
+      this.hello = hello
+      socket?.send(JSON.stringify(hello.hello))
+    }).catch((error: unknown) => {
+      console.warn('relay channel:', error)
+      socket?.close(BROKEN)
+    })
   }
 
   private welcome(wire: { ct: string; sig: string }) {
@@ -361,6 +390,7 @@ export class RelayChannel {
     if (this.idle) clearTimeout(this.idle)
     this.heartbeat = this.handshakeTimer = this.idle = null
     this.hello = null
+    this.handshake += 1
   }
 
   /** Reconnects after a delay: 1 s doubling to 30 s, full jitter (§7.6). */
@@ -368,7 +398,7 @@ export class RelayChannel {
     const delay = Math.random() * Math.min(30_000, 1000 * 2 ** this.backoff++)
     this.retry = setTimeout(() => {
       this.retry = null
-      if (this.attended && !this.socket && this.waiting) this.open()
+      if (this.idling && this.waiting) this.open()
     }, delay)
   }
 
@@ -380,6 +410,8 @@ export class RelayChannel {
   /** The channel is gone: what was sent on it can't be answered any more. What still waits to be sent waits on. */
   private drop(error: ChannelError) {
     this.codec = null
+    this.hello = null
+    this.handshake += 1
     for (const call of this.calls) {
       if (call.id === null) continue
       this.calls.delete(call)
@@ -397,6 +429,7 @@ export class RelayChannel {
     this.refusal = error
     this.state = 'refused'
     this.cancelRetry()
+    this.dialing = null
     const socket = this.socket
     this.socket = null
     this.stopTimers()
@@ -433,4 +466,12 @@ export class RelayChannel {
     if (!this.codec || !this.socket) return
     for (const frame of this.codec.seal(message)) this.socket.send(JSON.stringify(frame))
   }
+}
+
+/** `/events?since&client` and `/term/{id}`, the loopback stream paths, as channel subscriptions (§6.5). */
+export function subscription(path: string): { sub: Sub['sub']; body: unknown } | null {
+  const url = new URL(path, 'http://host')
+  if (url.pathname === '/events') return { sub: 'events', body: { since: Number(url.searchParams.get('since') ?? 0), client: url.searchParams.get('client') ?? 'desktop' } }
+  const term = /^\/term\/([^/]+)$/.exec(url.pathname)
+  return term ? { sub: 'term', body: { term: decodeURIComponent(term[1]!) } } : null
 }

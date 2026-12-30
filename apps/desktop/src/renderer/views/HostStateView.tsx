@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { fill } from '@shared/fill'
-import { CharacterAvatar, type Mood } from '../components/Avatar'
+import { CharacterAvatar } from '../components/Avatar'
+import type { Mood } from '../lib/character'
 import { Button } from '../components/Controls'
 import { Icon } from '../components/Icon'
 import { Text } from '../components/Text'
