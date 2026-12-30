@@ -298,7 +298,8 @@ public enum AnalyticsEvent: Equatable, Sendable {
     public enum ListOption: String, Sendable { case folder, bot, computer, status, activity }
     public enum Link: String, Sendable {
         case github, issues, appStore = "app_store", demo, tailscale, privacy, installCommand = "install_command", installLink = "install_link",
-             whatsNewFilm = "whats_new_film", docs, pullRequest = "pull_request", markdown,
+             whatsNewFilm = "whats_new_film", docs, pullRequest = "pull_request", linearIssue = "linear_issue",
+             linearKey = "linear_key", markdown,
              bareUrl = "bare_url"
     }
     public enum ImageAction: String, Sendable { case zoom, copyImage = "copy_image", copyName = "copy_name", download }

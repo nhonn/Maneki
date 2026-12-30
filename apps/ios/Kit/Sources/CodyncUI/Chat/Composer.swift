@@ -68,7 +68,7 @@ struct Composer: View {
     /// The words still being said or transcribed go too, whatever the box holds already.
     private var canSend: Bool {
         let wordsToCome = dictation.phase == .listening || dictation.phase == .transcribing
-        return takesMessages && (!isEmpty || wordsToCome)
+        return takesMessages && (!isEmpty || wordsToCome || start?.sendsEmpty == true)
     }
 
     /// The computer, or what holds messages for it, takes one now.
@@ -101,7 +101,7 @@ struct Composer: View {
 
     private var placeholder: String {
         let name = bot?.name ?? ""
-        if start != nil { return L10n.tr("What should it work on?") }
+        if let start { return L10n.tr(start.sendsEmpty ? "Anything to add to the issue?" : "What should it work on?") }
         if thread != nil { return L10n.tr("Message this thread") }
         if let artifact { return Self.placeholder(about: artifact) }
         if replyingTo != nil { return L10n.tr("Reply…") }
@@ -622,10 +622,11 @@ struct Composer: View {
 }
 
 /// A new thread's box (the desktop's composer with `thread.send`): its draft, whether it can go, what the thread runs
-/// on in the box's row, and the send, true once the computer took it.
+/// on in the box's row, whether it needs no words (it starts from an issue), and the send, true once the computer took it.
 struct ComposerStart {
     var draftKey: String
     var ready: Bool
+    var sendsEmpty = false
     var controls: AnyView
     var send: (String) async -> Bool
 }

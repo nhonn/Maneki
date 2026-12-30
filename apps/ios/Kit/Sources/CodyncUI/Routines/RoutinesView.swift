@@ -216,6 +216,13 @@ struct EditorTarget: Identifiable {
 }
 
 extension Routine {
-    /// When it runs: each schedule line translated, joined.
-    var scheduleLine: String { triggerDescriptions.map { L10n.tr($0) }.joined(separator: " · ") }
+    /// When it runs: each schedule line translated, joined. After what in Linear starts it come names (a team, a status),
+    /// shown as they are.
+    var scheduleLine: String {
+        triggerDescriptions.enumerated().map { at, line in
+            guard triggers.indices.contains(at), triggers[at].source == "linear" else { return L10n.tr(line) }
+            let parts = line.components(separatedBy: " · ")
+            return ([L10n.tr(parts[0])] + parts.dropFirst()).joined(separator: " · ")
+        }.joined(separator: " · ")
+    }
 }

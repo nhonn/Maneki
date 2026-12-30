@@ -1067,7 +1067,7 @@ dependencies = [
 
 [[package]]
 name = "codync-host"
-version = "2.68.0"
+version = "2.69.0"
 dependencies = [
  "anyhow",
  "axum",

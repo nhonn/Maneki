@@ -13,6 +13,7 @@ import SwiftUI
 /// settings on its threads' agent); the bot's own setup stays. Without
 /// a bot it runs on the agent and model the panel picks, at first the last such thread's on that computer in its
 /// mode, else in the agent's Auto mode.
+/// Where the computer is connected to Linear, an issue chip picks the issue it starts from, which needs no words.
 /// Text only: `startThread` takes no files. Sent, the page becomes the new thread's chat once it
 /// has its thread, so Back goes to the list; with none within 10 seconds, the list, then the bot's details
 /// (`openDetails`; a thread without a bot: nothing).
@@ -24,6 +25,7 @@ public struct NewThreadView: View {
     let item: (_ computer: ComputerID, _ botId: String) -> RosterItem?
     let openDetails: (RosterItem) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The bot it's with; nil for no bot.
     @State private var with: BotReference?
     @State private var login: AgentLogin
@@ -43,6 +45,11 @@ public struct NewThreadView: View {
     /// With a bot, the model picked for it; nil while none is, so it follows the model the bot's threads start on, even
     /// when that changes on another device.
     @State private var botPick: ThreadSetup.Model?
+    /// The computer it starts on is connected to Linear.
+    @State private var offersIssues = false
+    /// The Linear issue it starts from, one of that computer's.
+    @State private var issue: LinearIssue?
+    @State private var pickingIssue = false
     @State private var error: String?
     /// The thread it started, shown in this page's place.
     @State private var started: ThreadTarget?
@@ -109,6 +116,11 @@ public struct NewThreadView: View {
                 options = last.model.options
                 approval = setup.approval
             }
+            // Another computer has issues of its own.
+            .task(id: target?.computer.id) {
+                issue = nil
+                offersIssues = await target?.linearConnected() == true
+            }
             // Another bot (or none) starts from its own folder and its threads' model.
             .onChange(of: with, initial: true) {
                 folder = nil
@@ -133,6 +145,13 @@ public struct NewThreadView: View {
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
             }
+            if let issue {
+                Text(verbatim: "\(issue.identifier) · \(issue.title)")
+                    .font(.callout)
+                    .foregroundStyle(Palette.secondary)
+                    .multilineTextAlignment(.center)
+                    .transition(.opacity)
+            }
         }
     }
 
@@ -141,7 +160,7 @@ public struct NewThreadView: View {
         if let box = target ?? plain ?? bots.lazy.compactMap({ store($0.ref.computerId) }).first {
             VStack(alignment: .leading, spacing: 0) {
                 Composer(botId: bot?.bot.id ?? "", replyingTo: .constant(nil),
-                         start: ComposerStart(draftKey: Self.draftKey, ready: ready, controls: AnyView(controls), send: send))
+                         start: ComposerStart(draftKey: Self.draftKey, ready: ready, sendsEmpty: issue != nil, controls: AnyView(controls), send: send))
                     .environment(box)
                     // One draft per computer: another computer's box loads its own.
                     .id(box.computer.id)
@@ -157,7 +176,7 @@ public struct NewThreadView: View {
         }
     }
 
-    /// What it runs on, in the box's row: who it's with, the folder, then the model; scrolled sideways where the row
+    /// What it runs on, in the box's row: who it's with, the folder, the issue, then the model; scrolled sideways where the row
     /// is too narrow for them, opening at who it's with (as Android's and the desktop's).
     private var controls: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -165,6 +184,7 @@ public struct NewThreadView: View {
                 withMenu
                 if let box = target {
                     folderMenu(box)
+                    if offersIssues { issueChip(box) }
                     if with == nil, let plain { modelChip(plain) } else if let bot { botModelChip(bot.bot, on: box) }
                 }
             }
@@ -275,6 +295,31 @@ public struct NewThreadView: View {
         }
     }
 
+    /// The Linear issue it starts from; it opens the picker.
+    private func issueChip(_ box: BotStore) -> some View {
+        Button { pickingIssue = true } label: {
+            ChipLabel {
+                if let issue {
+                    IssueGlyph(issue: issue, size: 14)
+                    Text(verbatim: issue.identifier)
+                } else {
+                    Image(systemName: "plus").font(.system(size: 12))
+                    Text(L10n.tr("Issue"))
+                }
+            }
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(issue?.label { L10n.tr($0) } ?? L10n.tr("Start from a Linear issue"))
+        .accessibilityIdentifier("thread-issue")
+        .codyncSheet(isPresented: $pickingIssue) {
+            IssuePicker(picked: issue) { picked in
+                withAnimation(Motion.reduced(Motion.layout, reduceMotion)) { issue = picked }
+                pickingIssue = false
+            }
+            .environment(box)
+        }
+    }
+
     /// Who it's with: the bots (each with its computer once they're on several), then No bot where it can be.
     private var withMenu: some View {
         let many = Set(bots.map(\.ref.computerId)).count > 1
@@ -337,7 +382,7 @@ public struct NewThreadView: View {
         error = nil
         let botId: String, taskId: String
         do {
-            (botId, taskId) = try await start.store.startThread(botId: start.botId, text: text, setup: start.setup)
+            (botId, taskId) = try await start.store.startThread(botId: start.botId, text: text, setup: start.setup, issue: issue?.id)
         } catch {
             self.error = error.localizedDescription
             return false

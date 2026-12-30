@@ -1,5 +1,6 @@
 import type { EntryData } from '@shared/models'
 import type { WorkTask } from '@shared/work'
+import { issues } from './issues'
 import { cwd, macBook, macMini, type DemoComputer, type SeedBot, type SeedEntry, type SeedThread } from './story'
 
 // Three more bots on the MacBook Pro for the UI screenshots, whose chats hold what the website's story has no use for:
@@ -114,7 +115,7 @@ const pilot: SeedEntry[] = [
 
 const work = (id: string, title: string, at: number, more: Partial<WorkTask>): SeedThread => ({ id, botId: 'pilot', title, status: 'working', at, ran: 0, origin: 'user', said: [{ kind: 'user', text: title }], row: more })
 const threads: SeedThread[] = [
-  work('thread-flaky', 'Fix the flaky sync test', 12, { activity: 'Editing sync/queue.js', phase: 'turn', worktree: { branch: 'fix/flaky-sync', path: '/Users/demo/code/pace-flaky-sync' }, folder: '/Users/demo/code/pace-flaky-sync', runsOn: 'codex', pr: { number: 128, url: 'https://example.com/pace/pull/128', state: 'open', checks: 'pending', review: 'reviewRequired' }, context: { used: 84_000, size: 200_000 } }),
+  work('thread-flaky', 'Fix the flaky sync test', 12, { activity: 'Editing sync/queue.js', phase: 'turn', issue: issues[0], worktree: { branch: 'fix/flaky-sync', path: '/Users/demo/code/pace-flaky-sync' }, folder: '/Users/demo/code/pace-flaky-sync', runsOn: 'codex', pr: { number: 128, url: 'https://example.com/pace/pull/128', state: 'open', checks: 'pending', review: 'reviewRequired' }, context: { used: 84_000, size: 200_000 } }),
   work('thread-deploy', 'Deploy the staging build', 9, { status: 'needsYou', activity: 'Needs approval: npm run deploy', phase: 'awaiting', awaiting: 'user', dot: 'needsYou', runsOn: 'claude' }),
   work('thread-watch', 'Watch the error rate', 30, { activity: 'Waiting for the deploy', phase: 'background', runsOn: 'codex', background: [{ id: 'bg-1', name: 'Error rate monitor', activity: 'Every 5 minutes', startedAt: 0 }] }),
 ]

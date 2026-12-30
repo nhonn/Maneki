@@ -24,6 +24,7 @@ import { NameDialog, type Naming } from './NameDialog'
 import { threadMenuItems } from './thread-menu'
 import { FoldChevron, Folding, ListSectionHeading } from './ListSectionHeading'
 import { ThreadChat } from './chat/ThreadChat'
+import { IssueRowMark } from './chat/IssueChip'
 import { PullRowMark } from './chat/PullChip'
 import { ThreadStart, type ThreadWith } from './chat/ThreadStart'
 import './computer-roster.css'
@@ -101,7 +102,7 @@ export function ThreadList({ roster, picked, pick, start, openChat, editBot }: {
           retry: () => of.store.retryWork(of.bot.id, task.id),
           drop: () => of.store.dropWork(of.bot.id, task.id),
           copy: (text) => window.codync.app.copy(text),
-          openLink: (url) => openLink(url, 'pull_request'),
+          openLink,
         })}
       />
     </StoreContext.Provider>
@@ -235,6 +236,7 @@ function ThreadRow({ flip, task, mark, agent, label, plan, selected, open, items
         {task.fallback ? <span className="thread-fallback fade-in"><Icon name="arrow.turn.down.right" size={9} color="var(--secondary)" title={tr('On a fallback')} /></span> : null}
         {plan ? <Icon name="list.bullet.clipboard" size={11} color="var(--secondary)" title={tr('Plan')} /> : null}
         <Text tone="text" truncate grow>{label}</Text>
+        {task.issue ? <IssueRowMark issue={task.issue} /> : null}
         {task.pr ? <PullRowMark pr={task.pr} /> : null}
         <span className="thread-mark"><ThreadStatusMark mark={mark} /></span>
       </Open>

@@ -345,7 +345,8 @@ pub(super) fn picked_up(task: &Task, writer: Writer) -> String {
         && !written.is_empty()
         && written.iter().all(|words| opening(task, words))
     {
-        return opened(by);
+        let issue = task.issue.as_ref().and_then(super::issue::Tied::element);
+        return std::iter::once(opened(by)).chain(issue).collect::<Vec<_>>().join("\n\n");
     }
     // The words being passed on follow as the message itself, not as what was said before.
     let (now, told) = match writer {
@@ -358,6 +359,7 @@ pub(super) fn picked_up(task: &Task, writer: Writer) -> String {
         task.title
     ));
     let mut parts = done_before(brief, task, later::before(task, told));
+    parts.extend(task.issue.as_ref().and_then(super::issue::Tied::element));
     parts.push(note(NoteKind::PickedUp, &format!("{now}. See what is already done before doing anything again.")));
     parts.join("\n\n")
 }

@@ -96,6 +96,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
                 hub.routines.set_enabled(&hub.store, bot, id, b["enabled"].as_bool().context("enabled is required")?)?
             };
             work::routines_changed(hub, bot);
+            hub.linear.poke();
             answer
         }
         "runRoutine" => hub.routines.enqueue(
@@ -233,9 +234,14 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             };
             // Its files, uploaded to that bot (or the box) first.
             let uploads: Vec<String> = attachment_ids(&b).into_iter().map(str::to_owned).collect();
+            // `issue`: the Linear issue it starts from (its id), read now.
+            let issue = match b["issue"].as_str() {
+                Some(issue) => Some(crate::linear::for_thread(hub, issue).await?),
+                None => None,
+            };
             let (hub, owner) = (hub.clone(), bot.clone());
-            let id =
-                tokio::task::spawn_blocking(move || work::add_thread(&hub, &owner, &text, &uploads, setup)).await??;
+            let id = tokio::task::spawn_blocking(move || work::add_thread(&hub, &owner, &text, &uploads, setup, issue))
+                .await??;
             // The box a thread without a bot went to is named, so the app can show it.
             json!({"botId": bot, "taskId": id})
         }

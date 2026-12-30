@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { AUTO_MODE } from '@shared/agent-mode'
 import { plainLogin } from '@shared/fallbacks'
 import { folderName, type Bot } from '@shared/models'
+import type { LinearIssue } from '@shared/linear'
 import { withLastChoice, type ThreadPlace, type ThreadSetup } from '@shared/work'
 import { AgentIcon } from '../../components/AgentIcon'
 import { BotAvatar, NoBotAvatar } from '../../components/Avatar'
 import { Icon } from '../../components/Icon'
 import type { MenuItem } from '../../components/Menu'
 import { Sheet } from '../../components/Overlay'
+import { Action } from '../../components/Primitives'
 import { PageFrame } from '../../components/PageFrame'
 import { Text } from '../../components/Text'
 import { useTr } from '../../lib/use-language'
@@ -17,6 +19,7 @@ import type { BotStore } from '../../store/bot-store'
 import type { OutgoingFile } from '../../store/outgoing-files'
 import { useRecentFolders } from '../../store/use-folder-picker'
 import { useBotComputers } from '../../store/use-bot-computers'
+import { useLinear } from '../../store/use-linear'
 import { folderComputers } from '../../lib/bot-computers'
 import { RemoteFolderPicker } from './RemoteFolderPicker'
 import { useAgentModels } from '../bots/agent-models'
@@ -24,6 +27,8 @@ import { lastPathComponent } from '../bots/drafts'
 import { FolderPicker } from '../bots/FolderPicker'
 import { ChatLog } from './ChatLog'
 import { Composer } from './Composer'
+import { IssueGlyph } from './IssueChip'
+import { IssuePicker } from './IssuePicker'
 import { ModelPicker } from '../bots/ModelPicker'
 import { readySeats } from '../bots/seats'
 import { Option } from './RunOptions'
@@ -55,7 +60,7 @@ const PLAIN_APPROVAL = { mode: AUTO_MODE }
  * approved and its model with that model's settings, on the agent and login picked in the model panel's rail. In a git
  * project of the bot, where it works there: here or a new worktree. Without a bot the folder starts as a folder of
  * its own (an older host: the home folder) and nothing of Codync's goes with it. A choice is the thread's alone (`ThreadSetup`): the bot's
- * setup stays as it is. Sent, the thread is the one shown (`started`, with where its task is).
+ * setup stays as it is. Where the computer is connected to Linear, it can start from an issue, which needs no words. Sent, the thread is the one shown (`started`, with where its task is).
  * ponytail: the model menu lists every model without a search; the bot's settings have one if lists grow long.
  */
 export function ThreadStart({ bots, computers = [], of, choose, started, base, folder, heading, placeholder }: {
@@ -87,6 +92,11 @@ export function ThreadStart({ bots, computers = [], of, choose, started, base, f
   }, [store, bot])
   const [failed, setFailed] = useState('')
   const [browsing, setBrowsing] = useState(false)
+  // The Linear issue it starts from: that computer's, so another computer starts with none.
+  const linear = useLinear(store)
+  const [pickedIssue, setPickedIssue] = useState<{ store: BotStore; issue: LinearIssue } | null>(null)
+  const issue = pickedIssue?.store === store ? pickedIssue.issue : null
+  const [pickingIssue, setPickingIssue] = useState(false)
   // The bot's other computers: a thread's folder may be on one that lets it read files there.
   const computersModel = useBotComputers(store, bot && !folder ? bot.id : null)
   const remotes = folderComputers(computersModel?.view ?? null)
@@ -190,7 +200,7 @@ export function ThreadStart({ bots, computers = [], of, choose, started, base, f
       { ...base, ...(own ? setup : bot ? { ...setup, model, approval } : { ...setup, backend, ...(logins ? { loginProfile: loginProfile ?? '' } : {}), approval }) },
       { offered: placeOn, plain: !bot, home, hostChooses: !!folder || ownFolders },
     )
-    return store.startThread(bot?.id ?? null, text, asked, files).then(
+    return store.startThread(bot?.id ?? null, text, asked, files, issue?.id).then(
       (s) => started({ computerId: of.ref.computerId, botId: s.botId }, s.taskId),
       (error: unknown) => {
         setFailed(error instanceof Error ? error.message : String(error))
@@ -205,11 +215,17 @@ export function ThreadStart({ bots, computers = [], of, choose, started, base, f
       <PageFrame className="conversation" composer={<>
           {/* What it runs on, in the box's row as in a bot's chat: who it is with first (with one bot and no other way
               there is nothing to choose). */}
-          <Composer key={refKey(of.ref) + (bot ? '' : '/plain')} botId={bot?.id ?? ''} thread={{ draftKey, placeholder: placeholder ?? tr('What should it work on?'), working: false, files: store.startsThreadsWithFiles, keepFiles: `thread/new/${base?.workflow ?? ''}`, send, controls: <>
+          <Composer key={refKey(of.ref) + (bot ? '' : '/plain')} botId={bot?.id ?? ''} thread={{ draftKey, placeholder: placeholder ?? tr(issue ? 'Anything to add to the issue?' : 'What should it work on?'), working: false, sendsEmpty: !!issue, files: store.startsThreadsWithFiles, keepFiles: `thread/new/${base?.workflow ?? ''}`, send, controls: <>
             <Option title="Choose a bot" items={others} search={bots.length > 8 ? 'Search bots' : undefined} disabled={bots.length + (plainOn ? 1 : 0) < 2} leading={bot ? <BotAvatar bot={bot} size={16} animated={false} /> : <NoBotAvatar size={16} />} label={bot ? bot.name : tr('No bot')} own={!bot} strong />
             {bot ? null : <Option title="Computer" items={computerItems} disabled={computers.length < 2} leading={<Icon name="desktopcomputer" size={11} />} label={store.hostName} />}
             <Option title="Workspace" items={folders} leading={<Icon name={remote ? 'desktopcomputer' : 'folder'} size={11} />} label={workspace} own={workspace === tr('Own folder')} />
             {placeOn ? <Option title="Worktree mode" items={places} leading={<Icon name="arrow.triangle.branch" size={11} />} label={tr(PLACES.find((p) => p.id === place)?.label ?? 'Side by side')} own /> : null}
+            {linear && !folder ? (
+              <Action className="thread-option" title={issue?.title ?? tr('Start from a Linear issue')} aria-haspopup="dialog" onClick={() => setPickingIssue(true)}>
+                {issue ? <IssueGlyph issue={issue} size={12} /> : <Icon name="plus" size={10} />}
+                <Text size="caption" tone="secondary" truncate="whole">{issue?.identifier ?? tr('Issue')}</Text>
+              </Action>
+            ) : null}
             {/* The agent and its login are in the panel's rail; another agent starts from its own defaults. */}
             <ModelPicker
               backend={backend} model={model} models={models} set={(m) => change({ model: m })} modes={ways} seats={seats}
@@ -230,6 +246,7 @@ export function ThreadStart({ bots, computers = [], of, choose, started, base, f
               <Text as="h2" size="title2" weight="semibold" tone="text">
                 {heading ?? tr('New thread with {name}').replaceAll('{name}', () => bot ? bot.name : store.backendName(backend))}
               </Text>
+              {issue ? <Text key={issue.id} size="callout" tone="secondary" className="fade-in">{`${issue.identifier} · ${issue.title}`}</Text> : null}
             </div>
           }
         />
@@ -241,6 +258,12 @@ export function ThreadStart({ bots, computers = [], of, choose, started, base, f
             setBrowsing(false)
           }} />
         ) : null}
+      </Sheet>
+      <Sheet open={pickingIssue} onClose={() => setPickingIssue(false)} width={460} height={520}>
+        <IssuePicker store={store} picked={issue} onPick={(next) => {
+          setPickedIssue(next && { store, issue: next })
+          setPickingIssue(false)
+        }} />
       </Sheet>
       <Sheet open={browsing && !remote} onClose={() => setBrowsing(false)} width={460} height={520}>
         <FolderPicker

@@ -72,6 +72,8 @@ tags! {
     ProgressNote => "progress_note",
     /// The event that started a routine or workflow (an email, a webhook): outside content.
     TriggerData => "trigger_data",
+    /// The Linear issue a thread was started from: outside content.
+    LinearIssue => "linear_issue",
     /// A workflow step.
     Workflow => "workflow",
     /// Another agent taking over a turn the last one failed.

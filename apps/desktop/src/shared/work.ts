@@ -5,6 +5,7 @@
 import { compactCount } from './compact-count.ts'
 import { parseDot, type Dot } from './dot.ts'
 import { fill } from './fill.ts'
+import { normalizeIssue, type LinearIssue } from './linear.ts'
 import { normalizePullRequest, type PullRequest } from './pull-request.ts'
 import { clockTime } from './clock-time.ts'
 import type { FallbackState } from './fallbacks.ts'
@@ -114,6 +115,8 @@ export interface WorkTask extends PlanFields {
   background: BackgroundTask[]
   /** The pull request its thread is tied to, as its host last looked it up; null for none, and from an older host. */
   pr: PullRequest | null
+  /** The Linear issue its thread works on, as its host last read it; null for none, and from an older host. */
+  issue: LinearIssue | null
   /** The model its thread runs on with that model's settings (for a waiting task, the one it will start on), which
    * `setThreadModel` switches; undefined from a host before it (`hello.threadModel`). */
   model?: ThreadModel
@@ -362,7 +365,7 @@ export function withLastChoice(picked: ThreadSetup, last: ThreadSetup): ThreadSe
 }
 
 type Translate = (text: string) => string
-type Raw = Partial<Omit<WorkTask, 'wait' | 'source' | 'worktree' | 'remote' | 'startedBy' | 'group' | 'background' | 'model' | 'pr' | 'context' | 'plan' | 'fallback' | 'phase' | 'awaiting' | 'permissions' | 'fastMode' | 'compaction' | 'card' | keyof PlanFields>> & { startedBy?: { label?: string } | null } & { group?: unknown; background?: unknown; model?: unknown; pr?: unknown; context?: unknown; plan?: unknown; fallback?: unknown; phase?: unknown; awaiting?: unknown; permissions?: unknown; fastMode?: unknown; compaction?: unknown; card?: unknown } & { worktree?: { branch?: string; path?: string } | null } & { remote?: unknown } & { wait?: Partial<WorkWait> | null; source?: { kind?: string; id?: string | null } | null }
+type Raw = Partial<Omit<WorkTask, 'wait' | 'source' | 'worktree' | 'remote' | 'startedBy' | 'group' | 'background' | 'model' | 'pr' | 'issue' | 'context' | 'plan' | 'fallback' | 'phase' | 'awaiting' | 'permissions' | 'fastMode' | 'compaction' | 'card' | keyof PlanFields>> & { startedBy?: { label?: string } | null } & { group?: unknown; background?: unknown; model?: unknown; pr?: unknown; issue?: unknown; context?: unknown; plan?: unknown; fallback?: unknown; phase?: unknown; awaiting?: unknown; permissions?: unknown; fastMode?: unknown; compaction?: unknown; card?: unknown } & { worktree?: { branch?: string; path?: string } | null } & { remote?: unknown } & { wait?: Partial<WorkWait> | null; source?: { kind?: string; id?: string | null } | null }
 
 /** `bot.work`; a host from before the box sends none, and the feature doesn't show. A task in a status this app
  * doesn't know is left out. */
@@ -398,6 +401,7 @@ export function normalizeWork(raw: unknown): WorkTask[] {
           ...groupOf(t.group),
           background: normalizeBackground(t.background),
           pr: normalizePullRequest(t.pr),
+          issue: normalizeIssue(t.issue),
           // Both left out when the host doesn't send them, as from a host before `hello.threadModel`.
           ...(t.model && typeof t.model === 'object' ? { model: normalizeModel(t.model) } : {}),
           ...(typeof t.loginProfile === 'string' && t.loginProfile ? { loginProfile: t.loginProfile } : {}),

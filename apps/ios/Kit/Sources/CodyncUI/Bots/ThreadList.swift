@@ -242,6 +242,7 @@ public struct ThreadList: View {
                     .accessibilityLabel(L10n.tr("On a fallback"))
             }
             Spacer(minLength: Space.s8)
+            if let issue = item.task.issue { IssueRowMark(issue: issue) }
             if let pr = item.task.pr { PullRowMark(pr: pr) }
             if let mark = item.mark { ThreadMarkView(mark: mark) }
         }
@@ -279,6 +280,7 @@ public struct ThreadList: View {
             openThread: task.thread == nil ? nil : { thread = ThreadTarget(of: item.of, task: task) },
             openChat: { openChat(item.of, task) },
             rename: store.renamesThreads ? { renaming = ThreadRename(store: store, botId: bot.id, task: task) } : nil,
+            openIssue: { openURL.open($0.url, as: .linearIssue) },
             openPull: { openURL.open($0.url, as: .pullRequest) },
             act: { action in
                 store.run(action, on: task, of: bot, ask: { question = $0 }, settings: { openDetails(item.of, .settings) })

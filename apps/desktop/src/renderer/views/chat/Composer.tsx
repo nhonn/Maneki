@@ -45,6 +45,8 @@ export interface ThreadBox {
   /** A promise makes the box wait, and keep the words when it fails. */
   send: (text: string, files: OutgoingFile[]) => void | Promise<unknown>
   stop?: () => void
+  /** It can be sent with nothing written (it starts from an issue, which is the work). */
+  sendsEmpty?: boolean
   /** What the thread runs on, as chips in the box's row (the bot's chat shows its own). */
   controls?: ReactNode
   /** ↑ in the empty box: the thread's last queued message comes back to it; false when none waits. */
@@ -126,7 +128,7 @@ function DestinationComposer({ botId, reply, about, thread, cancelReply, recallL
   /** Its controls came back after a dictation: they fade in. */
   const hasDictated = useRef(false)
   if (isDictating) hasDictated.current = true
-  const canSend = (!empty || dictation.hasWordsToCome) && !starting && (store.connection.kind === 'online' || (!thread && store.canQueue && !files.length))
+  const canSend = (!empty || !!thread?.sendsEmpty || dictation.hasWordsToCome) && !starting && (store.connection.kind === 'online' || (!thread && store.canQueue && !files.length))
 
   const members = bot && isGroup(bot) ? store.members(bot) : []
 

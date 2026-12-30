@@ -128,8 +128,29 @@ impl Trigger {
                 format!("{phrase} · {time_zone}")
             }
             Self::Webhook => "When a webhook fires".into(),
+            Self::Event { source, event, filters } if source == "linear" => {
+                let what = match event.as_str() {
+                    "issue.created" => "New Linear issue",
+                    "issue.assigned" if filters.get("assignedToMe").is_some_and(|me| me == "true") => {
+                        "Linear issue assigned to me"
+                    }
+                    "issue.assigned" => "Linear issue assigned",
+                    "issue.status" => "Linear issue changes status",
+                    "issue.labeled" => "Label added to a Linear issue",
+                    "comment.created" => "New comment in Linear",
+                    "*" => "Anything in Linear",
+                    other => return format!("Linear · {other}"),
+                };
+                let about = filters.iter().filter(|(key, _)| *key != "assignedToMe").map(|(_, value)| value.as_str());
+                std::iter::once(what).chain(about).collect::<Vec<_>>().join(" · ")
+            }
             Self::Event { source, event, .. } => format!("{source} · {event}"),
         }
+    }
+
+    /// Whether it waits for events of `source`.
+    pub fn is_of(&self, source: &str) -> bool {
+        matches!(self, Self::Event { source: of, .. } if of == source)
     }
 
     pub fn matches(&self, payload: &serde_json::Value) -> bool {

@@ -47,6 +47,7 @@ import { Timer } from './WorkingIndicator'
 import { WorkingTransition } from './WorkingTransition'
 import { WhereCopy } from './WorkWhere'
 import { UsageRing } from './UsageRing'
+import { IssueChip } from './IssueChip'
 import { PullChip } from './PullChip'
 import { useThreadPr } from './use-thread-pr'
 import { Folded, Mine, ThreadReadFailed, Told, ToldQuote, useThreadEntries } from './WorkThreadTranscript'
@@ -185,7 +186,7 @@ export function ThreadChat({ bot, task, openChat, keepsPanel = false }: { bot: B
   const agent = agentOf(task, bot) ?? bot.backend
   // Who started it: an outside app, or the group or conversation a bot was answering in.
   const origin = [startedByLine(task, tr), groupLine(task, tr, !!(task.group && store.bots.get(task.group.id)?.conversation))].filter((line) => line !== null)
-  // What the thread is (its state, since when, who started it) leads; what a click reaches (its pull request, the plan
+  // What the thread is (its state, since when, who started it) leads; what a click reaches (its Linear issue, its pull request, the plan
   // usage ring, the plan) ends the row, as at the phones' top right.
   const lead = <>
     <WorkDot mark={WORK_MARK[task.status]} />
@@ -194,6 +195,7 @@ export function ThreadChat({ bot, task, openChat, keepsPanel = false }: { bot: B
     {origin.map((line) => <Text key={line} size="caption" tone="tertiary" truncate="first">{line}</Text>)}
   </>
   const trail = <>
+    {task.issue ? <IssueChip issue={task.issue} /> : null}
     {pr ? <PullChip pr={pr} /> : null}
     {task.plan ? <UsageRing bot={bot} task={task} plan={task.plan} /> : null}
     {plan && task.planDoc ? (

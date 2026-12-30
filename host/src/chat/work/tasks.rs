@@ -529,6 +529,9 @@ pub(super) struct Task {
     /// The pull request its thread is tied to, as last looked up (`pull`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pull: Option<super::pull::Pull>,
+    /// The Linear issue its thread works on, as last read (`issue`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub issue: Option<super::issue::Tied>,
     /// When the user last looked at its thread (`markRead`), for a thread they started: how it ended is news only
     /// until then ([`super::seen`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -691,6 +694,7 @@ impl Task {
             files: Vec::new(),
             started_by: None,
             pull: None,
+            issue: None,
             read_at: None,
             from_plan: None,
             started: Vec::new(),
@@ -1330,6 +1334,9 @@ pub(super) fn row(
     }
     if let Some(pull) = &task.pull {
         row["pr"] = json!(pull);
+    }
+    if let Some(issue) = &task.issue {
+        row["issue"] = issue.wire();
     }
     // It runs on an agent, login or model the user picked for it, which heads its chain: "Follow the bot" clears it.
     if task.setup.pinned() {

@@ -11,7 +11,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 
 /// Methods that stand for one event with one fixed property.
-const FIXED: [(&str, Event, &str, &str); 16] = [
+const FIXED: [(&str, Event, &str, &str); 17] = [
     ("editHandoff", Event::HandoffAnswered, "action", "edit"),
     ("keepConversation", Event::HandoffAnswered, "action", "keep"),
     ("credentialSaveLogin", Event::CredentialSaved, "kind", "login"),
@@ -19,6 +19,7 @@ const FIXED: [(&str, Event, &str, &str); 16] = [
     ("credentialUpdateConnector", Event::CredentialSaved, "kind", "connector"),
     ("setComposioKey", Event::CredentialSaved, "kind", "composio"),
     ("setVoiceKey", Event::CredentialSaved, "kind", "voice"),
+    ("setLinearKey", Event::CredentialSaved, "kind", "linear"),
     ("setAgentEnv", Event::CredentialSaved, "kind", "agent_env"),
     ("resetCredentials", Event::CredentialsReset, "outcome", "done"),
     // Never the computer's name, the invite or the recovery code.
@@ -32,7 +33,7 @@ const FIXED: [(&str, Event, &str, &str); 16] = [
 ];
 
 /// Switches the host owns (`setting_changed`): the method and the setting it names.
-const SETTINGS: [(&str, &str); 9] = [
+const SETTINGS: [(&str, &str); 10] = [
     ("setSessionWakes", "session_wakes"),
     ("setCloud", "remote_access"),
     ("setApproval", "approval"),
@@ -42,6 +43,7 @@ const SETTINGS: [(&str, &str); 9] = [
     ("setAutoOrder", "auto_order"),
     ("setBotThreadStatus", "bot_thread_status"),
     ("setAutoResend", "auto_resend"),
+    ("setLinearSync", "linear_sync"),
 ];
 
 /// `setVoiceServer`'s setting, the one switch whose failure is reported (`failed`).
@@ -52,7 +54,7 @@ pub fn observe(caller: &Caller, method: &str, b: &Value) -> Option<(Event, Map<S
     let mut p = Map::new();
     let event = if let Some(&(_, event, key, value)) = FIXED.iter().find(|f| f.0 == method) {
         // An empty key or token removes the saved one.
-        let cleared = matches!(method, "setComposioKey" | "setVoiceKey" | "credentialSetOnePassword")
+        let cleared = matches!(method, "setComposioKey" | "setVoiceKey" | "setLinearKey" | "credentialSetOnePassword")
             && ["key", "token"].iter().all(|k| b[*k].as_str().is_none_or(|v| v.trim().is_empty()));
         if cleared {
             return None;

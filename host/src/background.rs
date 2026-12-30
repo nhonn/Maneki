@@ -44,6 +44,7 @@ pub fn start(hub: &Arc<Hub>, bind: std::net::IpAddr) -> JoinSet<()> {
     tokio::spawn(market::refresh_first_page());
     tokio::spawn(market::automatic_loop(hub.clone()));
     tokio::spawn(voice::refresh_loop(hub.clone()));
+    tokio::spawn(crate::linear::run(hub.clone()));
     tokio::spawn(crate::chat::calls::sweep_loop(hub.clone()));
     tokio::spawn(crate::chat::team::expire_loop(hub.clone()));
     tokio::spawn(crate::agent::bot::recall_sweep_loop(hub.clone()));

@@ -15,6 +15,11 @@ public struct RoutineScheduleDraft: Codable, Hashable, Sendable {
     public var at: Int64 = 0
     public var expression = ""
     public var zone = ""
+    /// For `linear` (a host with it; nil from an older one): the event (`LinearEvent`), and the team, and the status or
+    /// label, it must be about; empty for any.
+    public var linearEvent: String?
+    public var linearTeam: String?
+    public var linearValue: String?
     public var original: [RoutineTrigger] = []
 
     public init() {}
@@ -46,7 +51,7 @@ public struct RoutineScheduleDraft: Codable, Hashable, Sendable {
     public func forMobileEditor() -> Self {
         var draft = self
         if !Self.repeatChoices.contains(where: { $0.id == calendarStyle }) { draft.calendarStyle = "custom" }
-        if !["cron", "webhook"].contains(kind) { draft.kind = "keep" }
+        if !["cron", "webhook", "linear"].contains(kind) { draft.kind = "keep" }
         return draft
     }
 
@@ -75,9 +80,10 @@ public struct RoutineSchedulePreview: Codable, Sendable {
 }
 
 extension HostClient {
-    public func routineSchedule(triggers: [RoutineTrigger], timeZone: String) async throws -> RoutineSchedulePreview {
-        struct Body: Encodable { let triggers: [RoutineTrigger]; let timeZone: String }
-        return try await call("routineSchedule", Body(triggers: triggers, timeZone: timeZone))
+    /// `linear`: the caller has fields for a Linear trigger, which otherwise comes back as one to keep.
+    public func routineSchedule(triggers: [RoutineTrigger], timeZone: String, linear: Bool = false) async throws -> RoutineSchedulePreview {
+        struct Body: Encodable { let triggers: [RoutineTrigger]; let timeZone: String; let linear: Bool }
+        return try await call("routineSchedule", Body(triggers: triggers, timeZone: timeZone, linear: linear))
     }
 
     public func routineSchedule(draft: RoutineScheduleDraft) async throws -> RoutineSchedulePreview {

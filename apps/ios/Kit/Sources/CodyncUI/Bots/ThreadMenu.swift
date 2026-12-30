@@ -2,7 +2,7 @@ import CodyncKit
 import SwiftUI
 
 /// What can be done to a thread, in its row's long press and its page's ⋯ (the desktop's `threadMenuItems`, Android's
-/// `threadMenuItems`): where it goes (its thread, its pull request, its bot's chat and details) and renaming it, what
+/// `threadMenuItems`): where it goes (its thread, its Linear issue, its pull request, its bot's chat and details) and renaming it, what
 /// its bot's box does with it (Switch back first, while its thread runs on a fallback), what can be copied, and Drop
 /// last. A place leaves out what it shows already.
 @MainActor struct ThreadMenu {
@@ -19,6 +19,7 @@ import SwiftUI
     var details: (() -> Void)?
     /// Nil where the computer can't rename threads (an older host).
     var rename: (() -> Void)?
+    let openIssue: (LinearIssue) -> Void
     let openPull: (PullRequest) -> Void
     let act: (WorkAction) -> Void
     /// "Switch back to Claude Code" while its thread runs on a fallback (`BotStore.switchBack(of:)`).
@@ -37,6 +38,7 @@ import SwiftUI
         if let rename, task.canRename(routineRunsTalk: routineRunsTalk) {
             go.append(MenuItem("Rename", icon: "pencil", enabled: enabled, action: rename))
         }
+        if let issue = task.issue { go.append(MenuItem("Open Linear issue", icon: "arrow.up.right.square") { openIssue(issue) }) }
         if let pr = task.pr { go.append(MenuItem("Open pull request", icon: "arrow.triangle.pull") { openPull(pr) }) }
         // The box of threads without a bot has no chat of its own.
         if !bot.plain, let openChat {

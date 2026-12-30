@@ -39,8 +39,9 @@ public struct Routine: Codable, Identifiable, Hashable, Sendable {
     /// phones' editor keeps as they are until replaced.
     public var keepsOriginal: Bool { triggers.count != 1 || !["cron", "webhook"].contains(triggers[0].type) }
 
-    /// It runs when something is posted to its URL, so it has a webhook address and key.
-    public var hasWebhook: Bool { triggers.contains { $0.type == "webhook" || $0.type == "event" } }
+    /// It runs when something is posted to its URL, so it has a webhook address and key. What happens in Linear the
+    /// computer reads itself.
+    public var hasWebhook: Bool { triggers.contains { $0.type == "webhook" || ($0.type == "event" && $0.source != "linear") } }
 
     /// A timeout as typed, in words: whole hours, else whole minutes, else seconds; anything else as typed.
     public static func timeoutText(_ text: String, locale: Locale = AppFormat.locale) -> String {

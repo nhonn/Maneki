@@ -449,6 +449,8 @@ public struct Hello: Codable, Sendable {
     public var notificationLevels: Bool?
     /// The apps given MCP access can be listed and revoked here (`mcpClients`, `mcpClientRevoke`). Missing on older hosts.
     public var mcpAccess: Bool?
+    /// The computer can be connected to Linear (`linearStatus`). Missing on older hosts.
+    public var linear: Bool?
     /// A bot chat's message box picks its agent, login and model with `setChatModel`. Missing on older hosts: it saves
     /// the bot (`updateBot`).
     public var chatModel: Bool?

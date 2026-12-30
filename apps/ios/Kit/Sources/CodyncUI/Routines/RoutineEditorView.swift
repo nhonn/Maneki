@@ -25,14 +25,18 @@ struct RoutineEditorView: View {
     /// Where its runs work; nil = the bot's folder.
     @State private var folder: String?
     @State private var pickingFolder = false
+    /// The computer is connected to Linear, or it opened on a Linear trigger the fields here can say.
+    @State private var offersLinear = false
+    @State private var startsOnLinear = false
     /// Any text field is being edited; cleared on save so nothing sits under the keyboard.
     @FocusState private var typing: Bool
 
-    /// Schedule or webhook, as in Claude Code routines. Anything else the bot set up
+    /// Schedule or webhook, as in Claude Code routines, or Linear where it's connected. Anything else the bot set up
     /// (a one-off time, an interval, events, several triggers) stays as it is until replaced.
     private var options: [(String, String)] {
         var values = [("cron", "Schedule"), ("webhook", "Webhook")]
-        if let routine, routine.keepsOriginal, !routine.triggers.isEmpty {
+        if offersLinear || startsOnLinear { values.append(("linear", "Linear")) }
+        if let routine, routine.keepsOriginal, !startsOnLinear, !routine.triggers.isEmpty {
             values.insert(("keep", routine.scheduleLine), at: 0)
         }
         return values
@@ -90,6 +94,7 @@ struct RoutineEditorView: View {
             }
             await loadSchedule()
         }
+        .task { offersLinear = await model.linearConnected() }
         .task(id: schedule) {
             guard loaded else { return }
             do { try await Task.sleep(for: .milliseconds(300)) }
@@ -178,8 +183,9 @@ struct RoutineEditorView: View {
     private func loadSchedule() async {
         guard let client = model.client else { error = "Connect to this computer to load the schedule."; return }
         do {
-            let result = try await client.routineSchedule(triggers: routine?.triggers ?? [], timeZone: TimeZone.current.identifier)
+            let result = try await client.routineSchedule(triggers: routine?.triggers ?? [], timeZone: TimeZone.current.identifier, linear: true)
             schedule = result.draft.forMobileEditor()
+            startsOnLinear = schedule.kind == "linear"
             preview = result
             checkedSchedule = result.draft
             loaded = true
@@ -211,6 +217,8 @@ struct RoutineEditorView: View {
             if let routine, routine.hasWebhook {
                 RoutineWebhookPanel(botId: botId, routineId: routine.id)
             }
+        case "linear":
+            RoutineLinearFields(schedule: $schedule)
         default:
             EmptyView()
         }
@@ -225,6 +233,8 @@ struct RoutineEditorView: View {
             if routine?.hasWebhook != true {
                 note("Runs each time something is posted to its URL. Save to get the URL and key.")
             }
+        case "linear":
+            note("Starts within about a minute. This computer has to be on; what happened while it was off, up to three days, starts it later.")
         default:
             note("Set up by the bot. Pick Schedule or Webhook to replace it.")
         }
