@@ -20,6 +20,7 @@ mod icons;
 mod import;
 mod import_cli;
 mod keeper;
+mod linear;
 mod local_api;
 mod logging;
 mod market;

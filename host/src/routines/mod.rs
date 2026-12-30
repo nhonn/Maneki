@@ -393,6 +393,8 @@ impl Routines {
             Ok(r)
         })?;
         hub.add_entry(&Lane::main(bot), EntryKind::Notice, 0, &json!({"text":format!("{} routine: {name}", if updated {"Updated"} else {"Created"}), "routineId": id, "style":"info"}));
+        // One that waits for Linear hears of what happens from now on.
+        hub.linear.poke();
         Ok(json!({"routine":public(&routine)}))
     }
 
@@ -537,6 +539,46 @@ impl Routines {
             );
             refused
         })
+    }
+}
+
+impl Routines {
+    /// Whether an enabled routine waits for events of `source`, which the host reads itself (Linear).
+    pub fn wait_for(&self, source: &str) -> bool {
+        let state = self.state.locked();
+        state.routines.iter().any(|r| r.enabled && !r.deleted && r.triggers.iter().any(|t| t.is_of(source)))
+    }
+
+    /// `event`, which the host read itself, starts every routine it matches, once per `id`. False when the queue of one
+    /// is full: the event is to come again.
+    pub fn happened(&self, hub: &Hub, event: &Value, id: &str) -> bool {
+        let matching: Vec<(String, String)> = {
+            let state = self.state.locked();
+            let matching = state.routines.iter().filter(|r| r.enabled && !r.deleted);
+            matching
+                .filter(|r| r.triggers.iter().any(|t| t.matches(event)))
+                .map(|r| (r.bot_id.clone(), r.id.clone()))
+                .collect()
+        };
+        let mut taken = true;
+        for (bot, routine) in matching {
+            let outcome = match self.enqueue(&hub.store, &bot, &routine, event.clone(), Some(id.to_owned()), false) {
+                Ok(_) => "delivered",
+                Err(error) if error.downcast_ref::<Refused>().is_some_and(Refused::retry) => {
+                    taken = false;
+                    "busy"
+                }
+                // Paused or deleted meanwhile.
+                Err(error) => {
+                    tracing::warn!(routine, error = format!("{error:#}"), "an event didn't start a routine");
+                    continue;
+                }
+            };
+            let properties = json!({"event": event["event"], "outcome": outcome});
+            let properties = properties.as_object().cloned().unwrap_or_default();
+            crate::analytics::capture(hub, crate::analytics::Event::LinearEventRead, properties);
+        }
+        taken
     }
 }
 

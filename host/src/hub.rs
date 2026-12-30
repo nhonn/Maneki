@@ -171,6 +171,8 @@ impl std::error::Error for ActorGone {}
 pub struct Hub {
     pub analytics: crate::analytics::Analytics,
     pub routines: crate::routines::Routines,
+    /// Linear, when the user connected it.
+    pub linear: crate::linear::Linear,
     pub workflows: crate::workflows::Workflows,
     pub team: crate::chat::team::Requests,
     pub ceilings: crate::chat::team::Ceilings,
@@ -276,6 +278,7 @@ impl Hub {
             project_settings: crate::agent::project_settings::Cache::default(),
             analytics: crate::analytics::Analytics::load(&store),
             routines: crate::routines::Routines::default(),
+            linear: crate::linear::Linear::default(),
             workflows: crate::workflows::Workflows::default(),
             team: crate::chat::team::Requests::default(),
             ceilings: crate::chat::team::Ceilings::default(),

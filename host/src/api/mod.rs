@@ -9,6 +9,7 @@ mod files;
 mod folders;
 mod host;
 mod http;
+mod linear;
 mod marketplace;
 mod mcp;
 mod network;
@@ -100,6 +101,8 @@ async fn route(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -> Resul
     if method.contains("onnector")
         || method.starts_with("composio")
         || method == "setComposioKey"
+        || matches!(method, "setLinearKey" | "linearIssues" | "linearChoices")
+        || (method == "startThread" && b["issue"].is_string())
         || method.starts_with("credential")
         // Only signing in reads the vault; other computer tools work without a keyring.
         || (method == "computerCall" && b["name"] == "type_login")
@@ -118,6 +121,10 @@ async fn route(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -> Resul
         ControlFlow::Continue(b) => b,
     };
     let b = match marketplace::call(hub, caller, method, b).await? {
+        ControlFlow::Break(v) => return Ok(v),
+        ControlFlow::Continue(b) => b,
+    };
+    let b = match linear::call(hub, method, b).await? {
         ControlFlow::Break(v) => return Ok(v),
         ControlFlow::Continue(b) => b,
     };

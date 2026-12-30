@@ -2,6 +2,7 @@
 //! starts. They wait and start like any task, so the chat stays free and they count under `maxThreads`. A run's result
 //! takes no turn of the bot's: its last message is the routine's message in the chat, as a run in the chat posted it.
 
+use super::issue::Tied;
 use super::tasks::{self, FolderKind, Setup, Source, Status, Task};
 use super::{Failure, MAX_BRIEF, MAX_TITLE, NOT_STARTED, dispatch, end, ended, prompts};
 use crate::analytics::errors::host_error;
@@ -72,20 +73,46 @@ pub fn add_routine(hub: &Arc<Hub>, bot: &str, routine: &str, run: &str, name: &s
 
 /// A thread the user starts with `bot` themselves (`startThread`): `text`, their first message, waits in its box as
 /// a task of its own, named by its first line, and starts when a place is free. `setup`: what its thread runs with
-/// in place of the bot's own, checked as a bot's setup is. Answers the task's id.
-pub fn add_thread(hub: &Arc<Hub>, bot: &str, text: &str, uploads: &[String], setup: Setup) -> Result<String> {
-    add_thread_by(hub, bot, text, uploads, setup, None)
+/// in place of the bot's own, checked as a bot's setup is. `issue`: the Linear issue it starts from, which names it,
+/// and is the work when there is no `text`. Answers the task's id.
+pub fn add_thread(
+    hub: &Arc<Hub>,
+    bot: &str,
+    text: &str,
+    uploads: &[String],
+    setup: Setup,
+    issue: Option<Tied>,
+) -> Result<String> {
+    let Some(issue) = issue else { return add_thread_by(hub, bot, text, uploads, setup, From::Words) };
+    let text = if text.trim().is_empty() { format!("Work on {}.", issue.identifier) } else { text.to_owned() };
+    let id = add_thread_by(hub, bot, &text, uploads, setup, From::Issue(issue))?;
+    hub.linear.poke();
+    Ok(id)
 }
 
-/// [`add_thread`], for the outside app `by` when one starts it (`external`).
+/// What a thread of the user's starts from besides their words.
+pub(super) enum From<'a> {
+    Words,
+    Issue(Tied),
+    /// An outside app starts it.
+    App(&'a super::external::StartedBy),
+}
+
+/// [`add_thread`], for the outside app when one starts it (`external`).
 pub(super) fn add_thread_by(
     hub: &Arc<Hub>,
     bot: &str,
     text: &str,
     uploads: &[String],
     mut setup: Setup,
-    by: Option<&super::external::StartedBy>,
+    from: From<'_>,
 ) -> Result<String> {
+    let (by, issue) = match from {
+        From::Words => (None, None),
+        From::Issue(issue) => (None, Some(issue)),
+        From::App(by) => (Some(by), None),
+    };
+    let from_issue = issue.is_some();
     let changes =
         (setup.model.is_some(), setup.approval.is_some(), setup.workflow.is_some(), setup.login_profile.is_some());
     let place = setup.place;
@@ -99,7 +126,7 @@ pub(super) fn add_thread_by(
         let properties = json!({
             "outcome": outcome, "after": false, "source": Source::User.kind(),
             "folder": folder, "model": changes.0, "approval": changes.1, "workflow": changes.2, "login": changes.3, "bot": !plain,
-            "files": !uploads.is_empty(), "place": place, "mcp": by.is_some(), "lastChoice": last_choice,
+            "files": !uploads.is_empty(), "place": place, "mcp": by.is_some(), "issue": from_issue, "lastChoice": last_choice,
         });
         analytics::capture(hub, Event::WorkAdded, properties.as_object().cloned().unwrap_or_default());
     };
@@ -148,13 +175,20 @@ pub(super) fn add_thread_by(
         }
     };
     // Files alone are named by the first of them.
-    let named =
-        title(if text.is_empty() { files.first().and_then(|f| f["name"].as_str()).unwrap_or_default() } else { text });
+    let named = issue.as_ref().map(|issue| format!("{} {}", issue.identifier, issue.title));
+    let named = title(if let Some(named) = &named {
+        named
+    } else if text.is_empty() {
+        files.first().and_then(|f| f["name"].as_str()).unwrap_or_default()
+    } else {
+        text
+    });
     let mut task = Task {
         source: Source::User,
         setup,
         files,
         started_by: by.cloned(),
+        issue,
         ..Task::waiting(&named, text, None, None, 0)
     };
     let id = task.id.clone();

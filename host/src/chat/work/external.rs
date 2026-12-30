@@ -148,7 +148,7 @@ pub fn live(store: &Store, client: &str) -> usize {
 
 /// Starts a thread of `bot`'s for app `by` (with no bot, the computer's box of them: `plain::owner`).
 pub fn launch(hub: &Arc<Hub>, bot: &str, text: &str, setup: Setup, by: &StartedBy) -> Result<String> {
-    super::sources::add_thread_by(hub, bot, text, &[], setup, Some(by))
+    super::sources::add_thread_by(hub, bot, text, &[], setup, super::sources::From::App(by))
 }
 
 /// The bot `id`'s box rows an app may be shown: the bot's `work` rows (live, and ended in the last day).

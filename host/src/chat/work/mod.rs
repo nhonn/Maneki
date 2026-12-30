@@ -26,6 +26,7 @@ mod details;
 mod dispatch;
 pub mod external;
 mod fill;
+pub mod issue;
 mod later;
 mod leftovers;
 pub mod level;
@@ -844,6 +845,7 @@ pub fn finished(hub: &Arc<Hub>, cfg: &BotConfig, outcome: Outcome) -> bool {
     }
     // Its turn may have opened or changed a pull request.
     pull::refresh(hub, bot, &cfg.id, pull::TURN_EVERY);
+    hub.linear.poke();
     match ended {
         Ok(Some(over)) => close(hub, bot, over, next),
         Ok(None) => {

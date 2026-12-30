@@ -567,6 +567,17 @@ pub enum Event {
     /// A thread's pull request was looked up and came out otherwise than its last look (`outcome`: `found`, `none`,
     /// `no_gh`, `signed_out`, `not_github`, `failed`; `source`: `reported`, `known`, `branch`; `state`).
     ThreadPrChecked,
+    /// A thread was tied to a Linear issue (`basis`: `branch`, `title`, `reported`; one started from an issue is
+    /// `work_added` with `issue`).
+    LinearIssueTied,
+    /// The host wrote to a thread's Linear issue (`what`: `status`, `comment`; `outcome`: `done`, `refused`).
+    LinearIssueWritten,
+    /// Something that happened in Linear started a routine (`event`; `outcome`: `delivered`, `busy`), or more happened
+    /// than one look reads (`skipped`).
+    LinearEventRead,
+    /// Linear can't be read any more (`reason`: `signed_out`, `rate_limited`, `locked`, `unreachable`, `refused`), once
+    /// as it begins.
+    LinearUnavailable,
     /// Work a thread's agent reported running in the background, or its turn left running detached (`other`), began or
     /// ended (`agent`, `kind`: `shell`, `workflow`, `monitor`, `other`; `outcome`: `started`, `completed`, `failed`,
     /// `stopped`).
@@ -1165,6 +1176,10 @@ impl Event {
             Self::CompanionAction => "companion_action",
             Self::WindowFellBehind => "window_fell_behind",
             Self::ThreadPrChecked => "thread_pr_checked",
+            Self::LinearIssueTied => "linear_issue_tied",
+            Self::LinearIssueWritten => "linear_issue_written",
+            Self::LinearEventRead => "linear_event_read",
+            Self::LinearUnavailable => "linear_unavailable",
             Self::ThreadBackground => "thread_background",
             Self::ToolCardRepeated => "tool_card_repeated",
             Self::SubagentStepsClosed => "subagent_steps_closed",
