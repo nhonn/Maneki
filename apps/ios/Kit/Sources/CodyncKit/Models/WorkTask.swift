@@ -280,6 +280,8 @@ public struct WorkTask: Codable, Identifiable, Hashable, Sendable {
     public var background: [BackgroundTask]
     /// The pull request its thread is tied to, as its host last looked it up; nil for none, and from an older host.
     public var pr: PullRequest?
+    /// The Linear issue its thread works on, as its host last read it; nil for none, and from an older host.
+    public var issue: LinearIssue?
     /// How full its thread's conversation is; nil until its agent says (and for an agent that never does), and from an
     /// older host.
     public var context: Context?
@@ -406,7 +408,7 @@ public struct WorkTask: Codable, Identifiable, Hashable, Sendable {
     public init(id: String, title: String, status: Status, activity: String = "", thread: String? = nil, wait: Wait? = nil,
                 cutIn: Bool = false, createdAt: Int64 = 0, startedAt: Int64? = nil, activeSince: Int64? = nil, endedAt: Int64? = nil, result: String = "",
                 source: Source? = nil, worktree: Worktree? = nil, talk: Bool = false, talkFiles: Bool = false, folder: String? = nil, ownFolder: Bool = false, later: Int = 0, seat: Bool? = nil, agent: String? = nil, runsOn: String? = nil,
-                startedBy: StartedBy? = nil, group: FromGroup? = nil, model: ThreadSetup.Model? = nil, loginProfile: String? = nil, background: [BackgroundTask] = [], pr: PullRequest? = nil,
+                startedBy: StartedBy? = nil, group: FromGroup? = nil, model: ThreadSetup.Model? = nil, loginProfile: String? = nil, background: [BackgroundTask] = [], pr: PullRequest? = nil, issue: LinearIssue? = nil,
                 context: Context? = nil, origin: ThreadOrigin? = nil, dot: NotificationDot? = nil, pinned: Bool = false,
                 permissions: Permissions? = nil, fastMode: Bool = false, compaction: CompactionThreshold? = nil, fallback: Fallback? = nil, phase: Phase? = nil, awaiting: Awaiting? = nil, kind: Kind = .work,
                 planDoc: PlanVersion? = nil, started: [String] = [], fromPlan: FromPlan? = nil,
@@ -440,6 +442,7 @@ public struct WorkTask: Codable, Identifiable, Hashable, Sendable {
         self.loginProfile = loginProfile
         self.background = background
         self.pr = pr
+        self.issue = issue
         self.context = context
         self.origin = origin
         self.dot = origin == .user ? dot : nil
@@ -495,6 +498,7 @@ public struct WorkTask: Codable, Identifiable, Hashable, Sendable {
         loginProfile = (try? c.decodeIfPresent(String.self, forKey: .loginProfile)).flatMap { $0.isEmpty ? nil : $0 }
         background = (try? c.decodeIfPresent([Lenient<BackgroundTask>].self, forKey: .background))?.compactMap(\.value) ?? []
         pr = try? c.decodeIfPresent(PullRequest.self, forKey: .pr)
+        issue = (try? c.decodeIfPresent(LinearIssue.self, forKey: .issue)) ?? nil
         context = (try? c.decodeIfPresent(Context.self, forKey: .context)).flatMap { $0 }.flatMap { $0.size > 0 ? $0 : nil }
         // One this app can't read (a level a newer host adds) shows no ring rather than failing the row.
         plan = (try? c.decodeIfPresent(PlanRing.self, forKey: .plan)).flatMap { $0 }

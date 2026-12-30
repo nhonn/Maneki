@@ -119,7 +119,7 @@ struct ComputersView: View {
 }
 
 /// A computer this iPhone can use, as the rows of its card: its connection and whether it's in the account,
-/// then Extensions, Voice chat (its keys live on the computer), Computer use and Remote screen (what it can do, and why not), Network, MCP access (list and revoke),
+/// then Extensions, Voice chat (its keys live on the computer), Computer use and Remote screen (what it can do, and why not), Network, MCP access (list and revoke), Linear (connect, and whether threads move their issues),
 /// how long it keeps threads, whether a message out of usage resends when a limit resets, whether it sends push alerts here,
 /// how it's reached, the Codync it runs (and its update) and, for a stale pairing, Remove.
 private struct ComputerRows: View {
@@ -139,6 +139,7 @@ private struct ComputerRows: View {
     @State private var voiceSettings = false
     @State private var networkSheet = false
     @State private var mcpSheet = false
+    @State private var linearSheet = false
 
     var body: some View {
         summary
@@ -167,6 +168,11 @@ private struct ComputerRows: View {
                 Button { mcpSheet = true } label: { RowLabel("MCP access", systemImage: "key", chevron: true) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("computer.mcpAccess")
+            }
+            if store.hasLinear {
+                Button { linearSheet = true } label: { RowLabel("Linear", systemImage: "checklist", chevron: true) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("computer.linear")
             }
             if store.hello?.threadKeepDays != nil { ThreadKeepRow(store: store) }
             if let on = store.autoResend { AutoResendRow(store: store, on: on) }
@@ -244,6 +250,7 @@ private struct ComputerRows: View {
         .codyncSheet(isPresented: $voiceSettings) { VoiceChatSettingsView().environment(store) }
         .codyncSheet(isPresented: $networkSheet) { NetworkSheet().environment(store) }
         .codyncSheet(isPresented: $mcpSheet) { McpAccessSheet().environment(store) }
+        .codyncSheet(isPresented: $linearSheet) { LinearSheet().environment(store) }
         .codyncOverlay(isPresented: $coloring) { close in
             ZStack {
                 Palette.scrim.ignoresSafeArea().onTapGesture(perform: close)

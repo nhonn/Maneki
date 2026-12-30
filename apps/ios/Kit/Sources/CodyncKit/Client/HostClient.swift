@@ -345,11 +345,11 @@ public extension HostClient {
 
     /// A thread the user starts, opened by `text`: with `botId` on the bot's own settings (in its default project, else
     /// its own folder), or with none on what `setup` names. The bot it went to (a thread without one: the computer's box
-    /// of them) and its task's id.
-    func startThread(botId: String?, text: String, setup: ThreadSetup?) async throws -> (botId: String, taskId: String) {
-        struct Req: Encodable { var botId: String?; var text: String; var setup: ThreadSetup? }
+    /// of them) and its task's id. `issue`: the Linear issue it starts from, by id, which needs no text.
+    func startThread(botId: String?, text: String, setup: ThreadSetup?, issue: String?) async throws -> (botId: String, taskId: String) {
+        struct Req: Encodable { var botId: String?; var text: String; var setup: ThreadSetup?; var issue: String? }
         struct Res: Decodable { var botId: String; var taskId: String }
-        let res: Res = try await call("startThread", Req(botId: botId, text: text, setup: setup))
+        let res: Res = try await call("startThread", Req(botId: botId, text: text, setup: setup, issue: issue))
         return (res.botId, res.taskId)
     }
 

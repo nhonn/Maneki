@@ -26,10 +26,10 @@ struct PushedThread: Hashable {
 
 extension View {
     /// A pushed thread page's bar, the chat's: the system navigation bar's glass, its own back (and the swipe back),
-    /// `title` in the middle, and on the right the thread's pull request (`pr`), then `trailing` sharing one capsule
+    /// `title` in the middle, and on the right the thread's Linear issue (`issue`) and pull request (`pr`), then `trailing` sharing one capsule
     /// (Claude's header: the usage ring and ⋯); the content scrolls under it, softly.
-    func threadBar(pr: PullRequest? = nil, @ViewBuilder title: () -> some View, @ViewBuilder trailing: () -> some View) -> some View {
-        modifier(ThreadBar(title: title(), trailing: trailing(), pr: pr))
+    func threadBar(issue: LinearIssue? = nil, pr: PullRequest? = nil, @ViewBuilder title: () -> some View, @ViewBuilder trailing: () -> some View) -> some View {
+        modifier(ThreadBar(title: title(), trailing: trailing(), issue: issue, pr: pr))
             .scrollEdgeEffectStyle(.soft, for: .top)
     }
 
@@ -42,6 +42,7 @@ extension View {
 private struct ThreadBar<Title: View, Trailing: View>: ViewModifier {
     let title: Title
     let trailing: Trailing
+    let issue: LinearIssue?
     let pr: PullRequest?
 
     func body(content: Content) -> some View {
@@ -50,8 +51,13 @@ private struct ThreadBar<Title: View, Trailing: View>: ViewModifier {
             .toolbar(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) { title }
+                if let issue {
+                    ToolbarItem(placement: .topBarTrailing) { IssueChip(issue: issue) }
+                }
                 if let pr {
                     ToolbarItem(placement: .topBarTrailing) { PullChip(pr: pr) }
+                }
+                if issue != nil || pr != nil {
                     ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) { trailing }
@@ -149,7 +155,7 @@ struct ThreadChatView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { footer(task, queued: transcript.queue(working: live)) }
             .environment(\.workThread, task.workThread(of: botId))
             .safeAreaInset(edge: .top, spacing: 0) { planLinks(task) }
-            .threadBar(pr: pull(of: task)) { header(task) } trailing: { barActions(task) }
+            .threadBar(issue: task.issue, pr: pull(of: task)) { header(task) } trailing: { barActions(task) }
             .takesGrabberTaps()
             .task(id: Load(attempt: attempt, thread: task.thread, live: live, online: model.connection == .online)) { await load(task.thread) }
             // Its pull request is looked up again as it shows, and every two minutes while it does.
@@ -246,6 +252,7 @@ struct ThreadChatView: View {
             routineRunsTalk: model.routineRunsTalk,
             details: showsDetails ? { details = DetailsRequest() } : nil,
             rename: model.renamesThreads ? { renaming = ThreadRename(store: model, botId: botId, task: task) } : nil,
+            openIssue: { openURL.open($0.url, as: .linearIssue) },
             openPull: { openURL.open($0.url, as: .pullRequest) },
             act: { act($0, on: task) },
             switchBack: model.switchBack(of: task, botId: botId)

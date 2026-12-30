@@ -41,7 +41,7 @@ let package = Package(
                 .product(name: "SwiftTerm", package: "SwiftTerm"),
                 .product(name: "CodyncSpeech", package: "speech-apple"),
             ],
-            resources: [.process("Resources/AgentIcons.xcassets"), .process("Resources/PullIcons.xcassets"), .copy("Resources/Announcements"), .copy("Resources/ArtifactPage")]
+            resources: [.process("Resources/AgentIcons.xcassets"), .process("Resources/PullIcons.xcassets"), .process("Resources/IssueIcons.xcassets"), .copy("Resources/Announcements"), .copy("Resources/ArtifactPage")]
         ),
     ]
 )
