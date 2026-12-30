@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@shared/*": ["../desktop/src/shared/*"],
+      "@desktop/*": ["../desktop/src/renderer/*"],
+      "react": ["./src/platform/react-shim.ts"],
+      "@noble/*": ["./node_modules/@noble/*"],
+      "linkify-it": ["./node_modules/linkify-it"],
+      "lucide": ["./node_modules/lucide"]
+    }
+  },
+  "include": ["src"]
+}
