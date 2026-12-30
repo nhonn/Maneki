@@ -15,9 +15,6 @@ packages:
     exactVersion: 1.8.1
   CodyncKit:
     path: ios/Kit
-  WebRTC:
-    url: https://github.com/stasel/WebRTC
-    exactVersion: 159.0.0
 configs:
   Debug: debug
   Release: release
@@ -86,72 +83,7 @@ schemes:
       config: DevDebug
     archive:
       config: DevRelease
-  Screenshots:
-    build:
-      targets:
-        iOS: [test]
-        Screenshots: [test]
-    test:
-      config: DevDebug
-      # The app takes the pictures itself: no film of the screen beside them.
-      captureScreenshotsAutomatically: false
-      targets:
-        - Screenshots
-  Screen:
-    build:
-      targets:
-        Screen: all
-    run:
-      config: Debug
-    archive:
-      config: Release
-  Screen Dev:
-    build:
-      targets:
-        Screen: all
-    run:
-      config: DevDebug
-    archive:
-      config: DevRelease
 targets:
-  # Screen capture, input and WebRTC for Remote screen. A separate signed bundle so
-  # macOS's Screen Recording / Accessibility grants belong to it (see host/src/screen/).
-  Screen:
-    type: application
-    platform: macOS
-    sources:
-      - screen-macos
-      - path: desktop/resources/AppIcon.icon
-        buildPhase: resources
-    dependencies:
-      - package: WebRTC
-    settings:
-      base:
-        INFOPLIST_FILE: screen-macos/Info.plist
-        PRODUCT_NAME: $(CODYNC_SCREEN_NAME)
-        PRODUCT_BUNDLE_IDENTIFIER: $(CODYNC_SCREEN_BUNDLE_ID)
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_LSUIElement: YES
-        INFOPLIST_KEY_CFBundleDisplayName: $(CODYNC_APP_NAME) Screen
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        INFOPLIST_KEY_CFBundleIconName: AppIcon
-        INFOPLIST_KEY_NSHumanReadableCopyright: ""
-        ENABLE_HARDENED_RUNTIME: YES
-        ENABLE_APP_SANDBOX: NO
-        SKIP_INSTALL: YES
-    postBuildScripts:
-      # The computer-use driver bots act through (host/src/screen/cua.rs), pinned and checked
-      # by packaging/cua-driver. Its own Developer ID signature stays: it is never re-signed.
-      - name: Embed cua-driver
-        basedOnDependencyAnalysis: false
-        script: |
-          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-          node "$SRCROOT/../packaging/cua-driver/fetch.mjs" darwin "$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
-      - &packageTexts
-        name: Texts the system reads itself
-        basedOnDependencyAnalysis: false
-        showEnvVars: false
-        script: python3 "$SRCROOT/../tools/apple-package-texts.py"
   iOS:
     type: application
     platform: iOS
@@ -188,7 +120,6 @@ targets:
         script: |
           # The scheme chooses an environment independently of Debug/Release optimization.
           cp "$SRCROOT/shared/Config/$CODYNC_ENV.plist" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/AccountConfig.plist"
-      - *packageTexts
     settings:
       base:
         PRODUCT_NAME: $(CODYNC_APP_NAME)
@@ -223,7 +154,6 @@ targets:
         product: CodyncKit
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
-    postBuildScripts: [*packageTexts]
     settings:
       base:
         PRODUCT_NAME: CodyncWidgets
@@ -244,7 +174,6 @@ targets:
     dependencies:
       - package: CodyncKit
         product: CodyncKit
-    postBuildScripts: [*packageTexts]
     settings:
       base:
         PRODUCT_NAME: CodyncShare
@@ -275,17 +204,3 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: $(CODYNC_APP_NAME)
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
-  # Draws the iPhone app's main screens from a made-up story and takes their pictures (docs/guides/ui-screenshots.md):
-  # a UI test, run by tools/ui-screenshots/ios.mjs.
-  Screenshots:
-    type: bundle.ui-testing
-    platform: iOS
-    sources:
-      - ios-screenshots
-    dependencies:
-      - target: iOS
-    settings:
-      base:
-        PRODUCT_NAME: Screenshots
-        PRODUCT_BUNDLE_IDENTIFIER: $(CODYNC_IOS_BUNDLE_ID).Screenshots
-        GENERATE_INFOPLIST_FILE: YES
