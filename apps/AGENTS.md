@@ -6,6 +6,8 @@ Rules for the iPhone and desktop apps and the site's pictures of them in `web/`,
 
 - `ios/`: iPhone app (SwiftUI); widgets in `ios/Widgets/`. Its Swift package `ios/Kit/` (iOS only): `CodyncKit` (models, client, theme, avatars, design primitives; also used by the widgets and the notification extension) + `CodyncUI` (`BotStore` + screens).
 - `desktop/`: desktop app for macOS, Linux and Windows (Electron, React, TypeScript: menu bar/tray + chat window): [desktop app](../docs/architecture/desktop-app.md), styled per [desktop styles](../docs/guides/desktop-styles.md). `screen-macos` and `screen-linux`: remote screen helpers.
+- `web/`: the browser app (SolidJS, Vite), meant to replace `desktop/`, which stays until every screen is ported. It reaches computers only through the end-to-end encrypted relay, as a device of its own.
+- `companion/`: a small Rust app (egui, macOS and Linux) for what a browser can't do: install, start and update the host here and over SSH, and approve new browsers.
 - `speech-apple/`: Apple's speech recognition, a Swift package the iPhone app and the Mac's speech helper share: [on-device speech](../docs/features/on-device-speech.md).
 - Clients render host state and send intents through the host API; they keep only UI state and device-only work (mic/speech, Keychain, push decryption; desktop main process: host service, SSH, updates).
 
@@ -41,6 +43,21 @@ Rules for the iPhone and desktop apps and the site's pictures of them in `web/`,
 - Shared components: `desktop/src/renderer/components/` (`Sheet`, `Dialog`, `AnchoredMenu`, `ModalHeader`, `Controls.tsx`, `Icon` for SF Symbols). The menu bar/tray menu is the system menu.
 - `cd apps/desktop && npm ci && npm run dev` to develop and walk a change (renderer reloads on save, restart it after `src/main` or preload changes; nothing packaged or signed). In a linked worktree it runs a [sandbox](../docs/guides/dev-app.md#worktree-sandboxes) beside the main checkout's Codync Dev (own host build, port and data); `--sandbox` does the same from the main checkout when another session's Codync Dev is running. In the main checkout, after a host change run `node tools/native-host.mjs dev` there first: `npm run dev` prefers that build over `host/target/debug`.
 - Package `npm run dist:mac:dev` (about 45 s) only for what an unpackaged run lacks (the bundled host install, Codync Screen / computer use, system permissions); `dist:*:main` (universal, timestamped, minutes) only to check the production app. CI: `npm run typecheck && npm run lint` and the builds.
+
+## Web
+
+- Solid 2, not React: signals, `<For>`/`<Show>` accessors, no destructured props. Read `node_modules/solid-js/CHEATSHEET.md` before writing a view.
+- One set of logic: stores, models, words, crypto and CSS are the desktop app's, imported as `@desktop/*` and `@shared/*`. A module a view of both needs holds no React component: move the plain part into a file of its own. `src/platform/bridge.ts` is the browser's `window.codync`.
+- The device key is a non-extractable WebCrypto key in IndexedDB. Nothing in a chat becomes HTML; links are http(s) or mailto. What the page may load or call is the policy in `vite.config.ts` (`_headers`): a new origin goes there and nowhere else.
+- The origins it is served from are `WEB_ORIGINS` in `cloud/wrangler.toml`; every other origin is refused by `/v1` and the relay.
+- `cd apps/web && npm ci && npm run dev`; checks: `npm run typecheck && npm run build`. CI deploys `dist/` (`wrangler.toml`), never a computer.
+
+## Companion
+
+- It manages; it never serves a page, opens a port of its own but a tunnel's, or gives a host's token to a browser: a browser pairs over the relay and is approved by its code.
+- ssh is the system's, started with an argument list. The host key is confirmed by the user, the computer's identity is remembered, and the token goes into a tunnel only once our own ssh is shown to hold its port (`src/ssh/attach.rs`).
+- One thread per computer (`src/computers.rs`); the window draws a copy of the cards and nothing in it waits.
+- `cd apps/companion && cargo clippy && cargo run`; `CODYNC_ENV=main` builds the production one. `CODYNC_HOST_BIN`, `CODYNC_PORT` and `CODYNC_WEB_URL` point it at a development host and web app.
 
 ## Builds and environments
 
