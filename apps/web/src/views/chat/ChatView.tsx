@@ -9,6 +9,7 @@ import { folderName, isGroup, isWorkingIn, shownEntries, type Bot, type Entry, t
 import { isOpen, taskLine, threadEntries, type WorkTask } from '@shared/work'
 import { Avatar } from '../../components/Avatar'
 import { Confirm } from '../../components/Confirm'
+import { IssueChip, IssueMark } from '../../components/IssueChip'
 import { BlobOrb } from '../../components/Orb'
 import { HStack, Icon, IconButton, MenuButton, Spinner, Text, VStack, type MenuItem } from '../../components/ui'
 import { followPref } from '../../lib/follow'
@@ -101,6 +102,7 @@ function Tasks(props: { store: BotStore; bot: Bot }) {
                   <BlobOrb size={14} />
                 </Show>
                 <Text size="subheadline" tone="text" truncate grow>{task().title}</Text>
+                <IssueMark issue={task().issue} />
                 <Text size="caption" tone={task().status === 'needsYou' ? 'attention' : 'tertiary'} truncate>{taskLine(task(), tr)}</Text>
               </HStack>
             </button>
@@ -259,6 +261,7 @@ export function ThreadView(props: { store: BotStore; bot: Bot; task: WorkTask })
               <Avatar bot={props.bot} size={24} still />
               <Text weight="semibold" tone="text" truncate>{props.task.title}</Text>
             </span>
+            <Show when={props.task.issue}>{(issue) => <IssueChip issue={issue()} />}</Show>
           </HStack>
           <Show when={menu().length}><MenuButton title={tr('More')} icon="ellipsis" items={menu()} /></Show>
         </>
