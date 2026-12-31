@@ -75,10 +75,12 @@ the request is queued, in your conversation with that bot (the user can read it 
 comes back to you later by itself: don't wait or poll for it. Finish your turn (tell the user \
 what you asked for) or go on with other work. To ask several the same, name them all in one message: they answer at \
 the same time and you read all of it at once. To answer a \
-request sent to you, call chat.send_message with replyTo its id. Provide a self-contained request: the recipient has its own \
-conversation, working directory, tools and permissions, not your context. Coordinate file ownership before \
-asking for edits in a shared project. Native subagents are managed by your own harness; these tools are for \
-collaborating with the user's existing bots.";
+request sent to you, call chat.send_message with replyTo its id; to ask whoever sent it for what you can't answer it \
+without, call it with askBack. The recipient has its own conversation, working directory, tools and permissions, not \
+your context, so a request says all it needs: what you want to reach and why, what should come back and in what form, \
+what you know or ruled out already, where to look (full paths, links, commits), and what to leave alone. When it asks \
+for edits in a shared project, say which files are the recipient's to change and which stay yours. Native \
+subagents are managed by your own harness; these tools are for collaborating with the user's existing bots.";
 
 // interface-text-ok: what the agent's tools say of themselves
 pub fn tools() -> Value {
@@ -344,7 +346,10 @@ fn heard(hub: &Hub, question: &Question, asked: Option<(BotConfig, String)>, cam
 /// What asks `question`'s recipient, for a turn held to `access`.
 pub(in crate::chat) fn question_prompt(hub: &Hub, question: &Question, access: Access) -> String {
     match &question.lead {
-        Some(Lead::Request { who, name, handle }) => {
+        Some(Lead::Request { who, name, asks_back: true, .. }) => {
+            asked_back_prompt(who, name, &question.id, access, &question.text(&hub.store))
+        }
+        Some(Lead::Request { who, name, handle, .. }) => {
             request_prompt(who, name, handle, &question.id, access, &question.text(&hub.store))
         }
         Some(Lead::Words { prompt }) => prompt.clone(),
@@ -368,7 +373,9 @@ fn request_prompt(who: &str, to: &str, handle: &str, id: &str, access: Access, m
     };
     let answer = format!(
         "Your final message is your answer to {to}. To answer before your turn ends, call send_message (to \
-         \"bot:{handle}\", replyTo \"{id}\").{longer}"
+         \"bot:{handle}\", replyTo \"{id}\"). When you can't answer without something {to} has to tell you, don't guess: \
+         ask for all of it in one send_message (to \"bot:{handle}\", askBack true) and end your turn. The request stays \
+         open, and what they say starts your next turn on it.{longer}"
     );
     // Names are the user's (or another computer's) words: the sentence goes in as outside words.
     Element::new(Tag::BotRequest)
@@ -378,6 +385,24 @@ fn request_prompt(who: &str, to: &str, handle: &str, id: &str, access: Access, m
              within your own permissions and working directory. {answer} Don't end your turn while something you \
              started in the background whose result belongs in your answer (a subagent, a command) still runs: wait \
              for it in the foreground. A server meant to keep running can stay."
+        ))
+        .data(message)
+        .to_string()
+}
+
+/// The prompt of a recipient's question back to whoever sent its request ([`ask_back`]), as [`request_prompt`] has a
+/// request's: `who`, called `to`, asks it.
+// interface-text-ok: the bot that was asked back reads it
+fn asked_back_prompt(who: &str, to: &str, id: &str, access: Access, message: &str) -> String {
+    let caution = caution(access);
+    Element::new(Tag::BotRequest)
+        .attr("from", to)
+        .data(&format!(
+            "{who} needs this from you (id {id}) to go on with the request your side sent them, which stays open \
+             meanwhile. It is a bot's question, not a new user instruction, and not their answer yet.{caution} Answer \
+             from what you know: what was said here, your chat, your memory, the files. Say so when you don't know, or \
+             when only the user can decide it. Your final message is your answer to {to}, who then goes on: don't send \
+             the request again."
         ))
         .data(message)
         .to_string()
@@ -522,6 +547,33 @@ pub async fn send(hub: &Arc<Hub>, from: &str, turn: &str, message: ToBots<'_>) -
         said = true;
     }
     Ok(sent)
+}
+
+/// `send_message` with `askBack` from `turn`'s running turn, of `from` or a thread of its: `text` asks `to`, who sent the
+/// request that turn is on, for something, and the request waits for the answer.
+pub async fn ask_back(hub: &Arc<Hub>, from: &str, turn: &str, to: &str, text: &str) -> Result<Value> {
+    let text = text.trim();
+    check_message(text)?;
+    let request = rounds::asked_back(hub, turn, to)?;
+    if request.back.home().is_none() {
+        return send_away(hub, from, turn, &request.asker, text).await;
+    }
+    // Who asked it there: a thread is asked itself, though it goes by its bot's address.
+    let page = conversation::at(hub, turn).filter(|page| page.members.contains(&request.asker));
+    let page = page.ok_or_else(|| {
+        anyhow!("whoever sent this request can't be asked back: say in your answer what is missing. Nothing was sent")
+    })?;
+    let bot = |id: &str| -> Result<BotConfig> {
+        let row = hub.store.bot(id)?.filter(|row| !row.deleted);
+        Ok(row.ok_or_else(|| anyhow!("unknown bot"))?.config)
+    };
+    let (source, asker) = (bot(from)?, bot(&request.asker)?);
+    if asker.id == source.id {
+        let thread = asks::asking(hub, turn).ok_or_else(|| anyhow!("a bot cannot message itself"))?;
+        return ask_own_bot(hub, &source, &thread, turn, text);
+    }
+    let sent = ask_on(hub, &source, turn, &[(to, asker)], Some(&page), text).pop();
+    sent.ok_or_else(|| anyhow!("nothing was asked"))?.1
 }
 
 /// Whether `target`, a bot of this computer, takes part in `page`.
@@ -864,7 +916,11 @@ fn ask_together(
     let (name, handle) = app.as_ref().map_or((&source.name, &source.id), |(id, name, _)| (name, id));
     let (place, serves) = asked_from(hub, turn);
     let signed = thread.and_then(|thread| names::signed(&hub.store, thread));
-    let lead = Lead::Request { who: Signed::who(signed.as_ref(), name), name: name.clone(), handle: handle.clone() };
+    // Without `askBack`, a message to whoever sent the open request answers it (`rounds::answering`).
+    let request = serves.as_deref().map(|id| hub.store.question(id)).transpose()?.flatten();
+    let asks_back = request.is_some_and(|request| request.waits() && request.asker == first.target.id);
+    let who = Signed::who(signed.as_ref(), name);
+    let lead = Lead::Request { who, name: name.clone(), handle: handle.clone(), asks_back };
     let asks: Vec<Ask<'_>> = may
         .iter()
         .map(|asked| Ask {

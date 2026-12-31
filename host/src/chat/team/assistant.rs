@@ -602,7 +602,8 @@ async fn message(hub: &Arc<Hub>, asker: &Asker, message: Message<'_>) -> Result<
     let (source, name) = (asker.id.as_str(), asker.name.as_str());
     let rule = crate::store::PeerRule::Sender { from: asker.sender.word() };
     let from = hub.network.handle_of(&target.id).unwrap_or_else(|| target.id.clone());
-    let lead = Lead::Request { who: asker.who.clone(), name: name.to_owned(), handle: source.to_owned() };
+    let lead =
+        Lead::Request { who: asker.who.clone(), name: name.to_owned(), handle: source.to_owned(), asks_back: false };
     let words = Words {
         to: &target,
         name: &target.name,

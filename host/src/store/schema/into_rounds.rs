@@ -682,7 +682,7 @@ fn question(c: &Connection, page: &Page, n: i64, entry: &Entry, request: &Reques
     } else {
         let peer = page.peer.as_ref().filter(|peer| peer.id == request.from).map(|peer| peer.name.clone());
         let name = peer.unwrap_or_else(|| name(from.as_ref(), &request.from));
-        Lead::Request { who: Signed::who(asker.as_ref(), &name), name, handle: request.from.clone() }
+        Lead::Request { who: Signed::who(asker.as_ref(), &name), name, handle: request.from.clone(), asks_back: false }
     };
     let (state, reason) = match request.status {
         RequestStatus::Queued | RequestStatus::Sent => (State::Waiting, None),
