@@ -43,7 +43,7 @@ impl Daemon {
     /// closes then (`CUA_DRIVER_PARENT_LIVENESS_STDIN`), crash or not.
     async fn start(&self) -> Result<(Child, String)> {
         let exe =
-            executable().context("The computer-use driver isn't installed next to codync-host. Reinstall Codync.")?;
+            executable().context("The computer-use driver isn't installed next to maneki-host. Reinstall Codync.")?;
         #[cfg(windows)]
         let endpoint = self.endpoint_name();
         #[cfg(target_os = "linux")]

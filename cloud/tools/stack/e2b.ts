@@ -15,7 +15,7 @@ export function e2bKey(): string | null {
   return key || null;
 }
 
-/** Deletes test sandboxes (Codync's name `codync-e2e-…` in their metadata) older than `olderThanMs`, running or paused;
+/** Deletes test sandboxes (Codync's name `maneki-e2e-…` in their metadata) older than `olderThanMs`, running or paused;
  * the account's other sandboxes are never touched. */
 export async function sweepE2b(key: string, olderThanMs: number): Promise<string[]> {
   const headers = { "X-API-Key": key };

@@ -77,7 +77,7 @@ pub use turns::{
 };
 
 const KV_ENABLED: &str = "analytics_enabled";
-/// Set to `dev` on test machines (`CODYNC_ANALYTICS_ENV=dev`): their events say `env: dev`, outside every chart.
+/// Set to `dev` on test machines (`MANEKI_ANALYTICS_ENV=dev`): their events say `env: dev`, outside every chart.
 const KV_ENV: &str = "analytics_env";
 /// The account the install id was merged into. An id merges into one account and a second is
 /// refused, so a later account on this computer starts its own profile.
@@ -461,13 +461,13 @@ pub fn assistant_tool(hub: &Hub, caller: ToolCaller, tool: &str, outcome: ToolOu
     capture(hub, Event::AssistantTool, p);
 }
 
-pub fn network_session(hub: &Hub, action: SessionAction, kind: codync_network::AgentKind) {
+pub fn network_session(hub: &Hub, action: SessionAction, kind: maneki_network::AgentKind) {
     capture(hub, Event::NetworkSession, session_properties(action, kind));
 }
 
 /// `network_session` `registered`: a session's first call. `named`: whether its MCP client named itself, where its MCP
 /// server says; one that didn't is `other` whatever agent it is, and is never woken (#1395).
-pub fn network_session_registered(hub: &Hub, kind: codync_network::AgentKind, named: Option<bool>) {
+pub fn network_session_registered(hub: &Hub, kind: maneki_network::AgentKind, named: Option<bool>) {
     let mut p = session_properties(SessionAction::Registered, kind);
     if let Some(named) = named {
         p.insert("named".into(), named.into());
@@ -475,7 +475,7 @@ pub fn network_session_registered(hub: &Hub, kind: codync_network::AgentKind, na
     capture(hub, Event::NetworkSession, p);
 }
 
-fn session_properties(action: SessionAction, kind: codync_network::AgentKind) -> Map<String, Value> {
+fn session_properties(action: SessionAction, kind: maneki_network::AgentKind) -> Map<String, Value> {
     let action = match action {
         SessionAction::Registered => "registered",
         SessionAction::Renamed => "renamed",
@@ -522,12 +522,12 @@ impl Analytics {
     pub fn load(store: &Store) -> Self {
         // Test machines (Dev and end-to-end cloud computers) mark their events instead of guessing them from
         // location or version. Stored, so a release the machine updates to keeps the mark.
-        if std::env::var("CODYNC_ANALYTICS_ENV").as_deref() == Ok("dev")
+        if std::env::var("MANEKI_ANALYTICS_ENV").as_deref() == Ok("dev")
             && let Err(e) = store.kv_set(KV_ENV, "dev")
         {
             tracing::warn!(error = format!("{e:#}"), "couldn't mark this machine's analytics as dev");
         }
-        let built = if option_env!("CODYNC_ENV") == Some("main") { "main" } else { "dev" };
+        let built = if option_env!("MANEKI_ENV") == Some("main") { "main" } else { "dev" };
         let env = if store.kv_get(KV_ENV).as_deref() == Some("dev") { "dev" } else { built };
         let enabled = store.kv_get(KV_ENABLED).as_deref() != Some("0");
         let (tx, rx) = mpsc::unbounded_channel();
@@ -621,7 +621,7 @@ fn queue(hub: &Hub, event: &str, distinct_id: &str, properties: Map<String, Valu
 
 fn event_json(hub: &Hub, event: &str, distinct_id: &str, mut properties: Map<String, Value>) -> Value {
     properties.extend([
-        ("$lib".into(), "codync-host".into()),
+        ("$lib".into(), "maneki-host".into()),
         ("app_version".into(), env!("CARGO_PKG_VERSION").into()),
         ("env".into(), hub.analytics.env.into()),
         ("$os".into(), std::env::consts::OS.into()),
@@ -645,7 +645,7 @@ fn event_json(hub: &Hub, event: &str, distinct_id: &str, mut properties: Map<Str
 pub fn computer_tag(computer_id: &str) -> String {
     use sha2::{Digest as _, Sha256};
     use std::fmt::Write as _;
-    let hash = Sha256::digest(format!("codync-analytics:{computer_id}"));
+    let hash = Sha256::digest(format!("maneki-analytics:{computer_id}"));
     hash[..8].iter().fold(String::new(), |mut s, b| {
         let _ = write!(s, "{b:02x}");
         s
@@ -699,7 +699,7 @@ pub async fn flush_now(hub: &Hub) {
 
 async fn send(batch: &[Value]) -> bool {
     // Debug builds (`cargo run`) are throwaway hosts: each fresh home would count as a new user, and one built
-    // with `CODYNC_ENV=main` lands in production.
+    // with `MANEKI_ENV=main` lands in production.
     if cfg!(debug_assertions) {
         return true;
     }

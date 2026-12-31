@@ -8,7 +8,7 @@
 //! 1600 px 24 fps, 1280 px 30 fps), hence the narrow step. `balanced` (fps fell to 3, size never changed)
 //! and `maintainFramerate` (down to 400 px) did worse than keeping resolution, so the encoder always does.
 
-use codync_screen_protocol::{Encoding, Sample};
+use maneki_screen_protocol::{Encoding, Sample};
 use serde_json::Value;
 use std::net::IpAddr;
 

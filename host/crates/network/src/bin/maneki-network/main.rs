@@ -4,13 +4,13 @@
 mod control;
 
 use anyhow::{Context, Result, anyhow, bail};
-use codync_network::{Access, Address, Agent, AgentKind, Connector, Letter, Node, Reach, Rule, Sent};
+use maneki_network::{Access, Address, Agent, AgentKind, Connector, Letter, Node, Reach, Rule, Sent};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use tokio::io::{AsyncBufReadExt, BufReader};
 
-const USAGE: &str = "usage: codync-network [--dir DIR] [--connector public|private|RELAY_URL] <command>
+const USAGE: &str = "usage: maneki-network [--dir DIR] [--connector public|private|RELAY_URL] <command>
 start this computer's node (keep it running, e.g. as a service):
   init <name>             start a network with this computer as its owner
   join <invite> <name>    join with an invite from another computer
@@ -51,7 +51,7 @@ struct Daemon {
 #[tokio::main]
 async fn main() {
     if let Err(e) = run().await {
-        eprintln!("codync-network: {e:#}");
+        eprintln!("maneki-network: {e:#}");
         std::process::exit(1);
     }
 }
@@ -139,7 +139,7 @@ impl Daemon {
         self.agents.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// Runs one command, typed here or sent by `codync-network <command>`.
+    /// Runs one command, typed here or sent by `maneki-network <command>`.
     async fn command(&self, words: &[String]) -> Result<String> {
         let mut args = words.to_vec();
         let from = take_flag(&mut args, "--from")?.unwrap_or_else(|| TERMINAL.into());
@@ -223,7 +223,7 @@ impl Daemon {
     }
 
     fn set_rules(&self, rules: Vec<Rule>) -> Result<String> {
-        codync_network::rules::check_all(&rules)?;
+        maneki_network::rules::check_all(&rules)?;
         save(&self.dir, RULES_FILE, &rules)?;
         self.node.set_rules(rules)?;
         Ok(self.rules_listing())
@@ -257,7 +257,7 @@ impl Daemon {
     fn add(&self, local: LocalAgent) -> Result<String> {
         if local.agent.id == TERMINAL
             || local.agent.id.contains(['/', ' '])
-            || local.agent.id.len() > codync_network::MAX_ADDRESS
+            || local.agent.id.len() > maneki_network::MAX_ADDRESS
         {
             bail!("pick another agent name (not {TERMINAL}, shorter, no spaces or /)");
         }
@@ -315,10 +315,10 @@ impl Daemon {
     }
 }
 
-/// Its own folder: a Codync host on the same computer keeps its node in `~/.codync/network`, and
+/// Its own folder: a Codync host on the same computer keeps its node in `~/.maneki/network`, and
 /// two nodes with one key would each take the other's letters.
 fn default_dir() -> Option<PathBuf> {
-    std::env::home_dir().map(|h| h.join(".codync-network"))
+    std::env::home_dir().map(|h| h.join(".maneki-network"))
 }
 
 /// A list kept in the node's folder (`agents.json`, `rules.json`); none yet is empty.

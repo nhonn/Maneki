@@ -20,7 +20,7 @@ use crate::store::rounds::{
 };
 use crate::store::{BotConfig, INTERRUPTED, Lane};
 use anyhow::{Result, anyhow};
-use codync_network::Access;
+use maneki_network::Access;
 use std::sync::Arc;
 use tokio::sync::oneshot;
 

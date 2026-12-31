@@ -1,11 +1,11 @@
-//! The running host's local API, as the `codync-host` commands call it (`~/.codync/token` over loopback).
+//! The running host's local API, as the `maneki-host` commands call it (`~/.maneki/token` over loopback).
 use crate::{http, service};
 use anyhow::{Context, Result};
 use std::time::Duration;
 
 /// What a local command says when it can't reach the running host.
 pub(crate) const NOT_RUNNING: &str =
-    "codync-host isn't running here. Start it with `codync-host install` (or `serve`).";
+    "maneki-host isn't running here. Start it with `maneki-host install` (or `serve`).";
 
 /// `local_call` found no host to ask: no token yet, or nothing answering on the port.
 #[derive(Debug)]

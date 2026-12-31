@@ -8,16 +8,16 @@ use std::path::Path;
 /// Whether the host starts agents on its own clock, with nobody asking: the lead's check-in, dreaming on a bot gone
 /// quiet or once a day, compacting an idle chat. A test's host doesn't. What someone asked for runs there too: a routine
 /// they made, a test run of a routine, a new session's dream. A test of the clock itself turns it on
-/// (`CODYNC_BUILT_IN_SCHEDULES=on`), its bots on a scripted agent first.
+/// (`MANEKI_BUILT_IN_SCHEDULES=on`), its bots on a scripted agent first.
 pub fn built_in_schedules() -> bool {
-    has("CODYNC_BUILT_IN_SCHEDULES")
+    has("MANEKI_BUILT_IN_SCHEDULES")
 }
 
 /// Whether agents get their harness's own MCP servers beside Codync's: what the user set up there, and their account's
 /// connectors, which act on the user's real accounts. On a test's host they don't (`agent::own_servers`), unless the
-/// test is about those servers (`CODYNC_USER_MCP_SERVERS=on`).
+/// test is about those servers (`MANEKI_USER_MCP_SERVERS=on`).
 pub fn users_mcp_servers() -> bool {
-    has("CODYNC_USER_MCP_SERVERS")
+    has("MANEKI_USER_MCP_SERVERS")
 }
 
 /// Whether this host has what a test's host goes without: any other host does, a test's when `variable` is `on`.

@@ -1,4 +1,4 @@
-//! A dev server's output: `~/.codync/dev-servers/<id>.log`, the current run only, rotated once so it stays bounded.
+//! A dev server's output: `~/.maneki/dev-servers/<id>.log`, the current run only, rotated once so it stays bounded.
 
 use anyhow::{Context, Result};
 use std::io::{ErrorKind, Read as _, Seek as _, SeekFrom};
@@ -109,7 +109,7 @@ pub async fn tail(id: &str, lines: usize) -> Result<String> {
         anyhow::Ok(text)
     })
     .await??;
-    Ok(last_lines(&codync_agent::shell::strip_ansi(&text), lines))
+    Ok(last_lines(&maneki_agent::shell::strip_ansi(&text), lines))
 }
 
 /// The end of a log. A server that wrote nothing yet has no file, which isn't a failure; anything else is.

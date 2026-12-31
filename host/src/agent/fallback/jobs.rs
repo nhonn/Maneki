@@ -330,8 +330,8 @@ impl Step {
 
     /// The bot on the model this step's job really runs: the agent's cheapest where it has one.
     fn runs(&self) -> BotConfig {
-        let agent = codync_agent::backends::agent_id(&self.cfg.backend);
-        match codync_agent::models_chain::cheapest_model(agent).filter(|_| self.model == JobModel::Cheapest) {
+        let agent = maneki_agent::backends::agent_id(&self.cfg.backend);
+        match maneki_agent::models_chain::cheapest_model(agent).filter(|_| self.model == JobModel::Cheapest) {
             Some(model) => BotConfig { model: Some(model.into()), ..self.cfg.clone() },
             None => self.cfg.clone(),
         }
@@ -340,7 +340,7 @@ impl Step {
 
 /// Dreaming on `cfg`, a step of the bot's chain: on the model `dream_model_rule` picks for that agent.
 fn dreams(cfg: BotConfig, gateways: &Gateways) -> Step {
-    let picked = cfg.dream_models.get(codync_agent::backends::agent_id(&cfg.backend)).cloned();
+    let picked = cfg.dream_models.get(maneki_agent::backends::agent_id(&cfg.backend)).cloned();
     match (cfg.dream_model_rule, picked) {
         (DreamModelRule::Same, _) => Step { cfg, model: JobModel::AsSet },
         (DreamModelRule::PerAgent, picked @ Some(_)) => Step::on_model(cfg, picked),

@@ -11,7 +11,7 @@ use crate::api::devices::Caller;
 use anyhow::{Result, anyhow, bail};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
-use codync_agent::backends;
+use maneki_agent::backends;
 use portable_pty::{Child, CommandBuilder, MasterPty, PtyPair, PtySize, native_pty_system};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -244,10 +244,10 @@ impl Terms {
         let name = h.map_or(backend, |h| h.name);
         let command = match step {
             Step::Node => {
-                format!("{} node", codync_agent::shell::quote(&crate::service::current_exe()?.to_string_lossy()))
+                format!("{} node", maneki_agent::shell::quote(&crate::service::current_exe()?.to_string_lossy()))
             }
-            Step::Install if codync_agent::real_agents::refused() => {
-                return Err(codync_agent::real_agents::refuse(backend, "install").await);
+            Step::Install if maneki_agent::real_agents::refused() => {
+                return Err(maneki_agent::real_agents::refuse(backend, "install").await);
             }
             Step::Install => {
                 let h = h.ok_or_else(|| anyhow!("Codync downloads {name} by itself"))?;
@@ -368,7 +368,7 @@ fn without_cursor_query(chunk: &[u8]) -> Option<Vec<u8>> {
 
 /// `command` as the platform's shell runs one line.
 fn command_line(command: &str) -> CommandBuilder {
-    let shell = codync_agent::shell::line(command);
+    let shell = maneki_agent::shell::line(command);
     let mut builder = CommandBuilder::new(shell.program);
     builder.args(&shell.args);
     for (k, v) in &shell.env {

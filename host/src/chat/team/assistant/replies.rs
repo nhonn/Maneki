@@ -12,7 +12,7 @@ use crate::network::sessions::inbox::Only;
 use crate::store::now_ms;
 use crate::store::rounds::{Back, Question};
 use anyhow::Result;
-use codync_network::AgentKind;
+use maneki_network::AgentKind;
 use serde_json::{Value, json};
 use std::sync::Mutex;
 
@@ -94,7 +94,7 @@ impl Reply {
             request: request.into(),
             bot: bot.into(),
             from: from.into(),
-            quote: codync_agent::acp::truncate(message, REQUEST_QUOTE_BYTES),
+            quote: maneki_agent::acp::truncate(message, REQUEST_QUOTE_BYTES),
             status: RequestStatus::Queued,
             at: now_ms(),
             limited: true,
@@ -245,7 +245,7 @@ fn post_reply(hub: &Hub, request: &str, status: RequestStatus, text: &str, mailb
         crate::analytics::network_session(hub, SessionAction::ReplyLost, AgentKind::Other);
         return;
     };
-    let body = codync_agent::acp::truncate(if text.trim().is_empty() { "(no reply)" } else { text }, MAX_MESSAGE_BYTES);
+    let body = maneki_agent::acp::truncate(if text.trim().is_empty() { "(no reply)" } else { text }, MAX_MESSAGE_BYTES);
     let mail = Mail { status: Some(status), ..Mail::new(None, from, &body, Some(request)) };
     if let Err(error) = mailbox::post(hub, &to, mail) {
         tracing::warn!(error = format!("{error:#}"), "couldn't leave a reply in its mailbox");

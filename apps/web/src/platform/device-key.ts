@@ -17,7 +17,7 @@ let database: Promise<IDBDatabase> | null = null
 
 function open(): Promise<IDBDatabase> {
   if (database) return database
-  const request = indexedDB.open('codync-device', 1)
+  const request = indexedDB.open('maneki-device', 1)
   request.onupgradeneeded = () => request.result.createObjectStore(STORE)
   database = answered(request)
   database.catch(() => (database = null))

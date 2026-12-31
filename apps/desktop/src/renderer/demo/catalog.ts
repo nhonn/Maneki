@@ -22,8 +22,8 @@ const marketConnectors: MarketConnector[] = [
 ]
 
 const installedSkills: InstalledSkill[] = [
-  { id: 'release', name: 'release', description: 'Cut a release: bump, changelog, tag', source: 'own', path: '/Users/demo/.codync/skills/release' },
-  { id: 'webapp-testing', name: 'webapp-testing', description: 'Test a web app in a real browser with Playwright', source: 'webapp-testing', path: '/Users/demo/.codync/skills/webapp-testing' },
+  { id: 'release', name: 'release', description: 'Cut a release: bump, changelog, tag', source: 'own', path: '/Users/demo/.maneki/skills/release' },
+  { id: 'webapp-testing', name: 'webapp-testing', description: 'Test a web app in a real browser with Playwright', source: 'webapp-testing', path: '/Users/demo/.maneki/skills/webapp-testing' },
 ]
 
 const marketSkills: MarketSkill[] = [

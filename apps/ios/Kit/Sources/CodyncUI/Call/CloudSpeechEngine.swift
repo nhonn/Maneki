@@ -5,7 +5,7 @@ import Foundation
 import Observation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// The provider's speech models without a live conversation: each utterance is cut at a pause,
 /// transcribed with the provider's speech-to-text, and sent as an ordinary message; the bot's
@@ -248,7 +248,7 @@ final class CloudSpeechEngine: VoiceEngine {
 
     private func play(_ clip: (Data, String)) {
         // Audio from a file with the right extension: AVAudioPlayer reads the container from it.
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("codync-speech-\(UUID().uuidString).\(clip.1)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("maneki-speech-\(UUID().uuidString).\(clip.1)")
         do {
             try clip.0.write(to: url)
             let player = try AVAudioPlayer(contentsOf: url)

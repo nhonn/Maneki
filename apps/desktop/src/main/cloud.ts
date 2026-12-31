@@ -9,12 +9,12 @@ import { readSealed, writeSealed } from './sealed-file'
 
 /**
  * The Codync cloud's user-facing `/v1` API (§8.4) with this install's device key (§3.2): an
- * Ed25519 key per account, kept only sealed with the OS's encryption (`sealed-file`), that signs `Codync-Sig` (§5).
+ * Ed25519 key per account, kept only sealed with the OS's encryption (`sealed-file`), that signs `Maneki-Sig` (§5).
  */
 
 const b64url = (b: Buffer) => b.toString('base64url')
 
-/** `Codync-App` for this build. */
+/** `Maneki-App` for this build. */
 export const appVersionHeader = () => appHeader(app.getVersion())
 
 const identities = new Map<string, Signer>()
@@ -70,7 +70,7 @@ export async function dropDeviceKey(userId: string) {
   await fs.rm(keyPath(userId), { force: true }).catch((error: unknown) => console.error('cloud: could not delete the device key', error))
 }
 
-/** One `/v1` request as the signed-in user; `signed` adds this device's `Codync-Sig`. */
+/** One `/v1` request as the signed-in user; `signed` adds this device's `Maneki-Sig`. */
 export async function cloudRequest(account: AccountService, method: string, path: string, body: unknown, signed: boolean): Promise<CloudResult> {
   const base = account.state.cloudURL
   const user = account.state.user

@@ -28,9 +28,9 @@ pub enum App {
     Web,
     /// The companion app (`apps/companion`): the web app's side on a computer.
     Companion,
-    /// A `codync-host` command at a terminal (`network setup`).
+    /// A `maneki-host` command at a terminal (`network setup`).
     Cli,
-    /// One of Codync's MCP servers an agent runs (`codync-host mcp`).
+    /// One of Codync's MCP servers an agent runs (`maneki-host mcp`).
     Mcp,
     #[serde(other)]
     Other,
@@ -53,7 +53,7 @@ pub enum Reported {
     AppQuit {
         outcome: QuitOutcome,
     },
-    /// `codync-host login` failed: the host's start at login couldn't follow the app's Open at login.
+    /// `maneki-host login` failed: the host's start at login couldn't follow the app's Open at login.
     HostLoginStartFailed {
         /// What it was being set to.
         on: bool,
@@ -396,9 +396,9 @@ pub enum Reported {
         /// It held an unsent message then, never which.
         draft: bool,
     },
-    /// `codync-host network setup` for one agent: what it did to that agent's config.
+    /// `maneki-host network setup` for one agent: what it did to that agent's config.
     NetworkSetup {
-        agent: codync_network::AgentKind,
+        agent: maneki_network::AgentKind,
         outcome: SetupOutcome,
         /// What refused, when it failed.
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -1683,7 +1683,7 @@ pub enum ClaimFailure {
 }
 
 impl Track {
-    /// The body to send for `event`, as `app` (what a `codync-host` command posts).
+    /// The body to send for `event`, as `app` (what a `maneki-host` command posts).
     pub fn body(app: App, event: Reported) -> Value {
         serde_json::to_value(Self { app, event }).expect("plain enums and booleans always serialize")
     }

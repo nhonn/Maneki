@@ -9,7 +9,7 @@ public final class ReviewInvitation {
     static let storageKey = "reviewInvitation.v1"
     /// E2E flows launch with this argument on: the system's window would cover what they tap.
     static let offKey = "reviewInvitationOff"
-    private static let log = Logger(subsystem: "com.pokai.Codync", category: "ReviewInvitation")
+    private static let log = Logger(subsystem: "com.nhonn.Maneki", category: "ReviewInvitation")
     private let defaults: UserDefaults
     private let capture: @MainActor (AnalyticsEvent) -> Void
     private var history: ReviewHistory

@@ -13,7 +13,7 @@ use std::time::Duration;
 
 /// Where the folders go when the app names a place of its own (its sandbox hides the data folder from the agent and
 /// opens this one).
-pub const DIR_ENV: &str = "CODYNC_LAUNCH_DIR";
+pub const DIR_ENV: &str = "MANEKI_LAUNCH_DIR";
 
 const LOCK: &str = "lock";
 

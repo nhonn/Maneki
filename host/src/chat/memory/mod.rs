@@ -1,5 +1,5 @@
 //! Bot memory ([design](../../../../docs/design/bot-memory.md)): it records what makes the bot better next time (how
-//! the user wants work done, decisions, fixes, the person), in Markdown files the bot keeps itself. The rules (checks, who wrote what, the opening, dreaming) live in the `codync_mem`
+//! the user wants work done, decisions, fixes, the person), in Markdown files the bot keeps itself. The rules (checks, who wrote what, the opening, dreaming) live in the `maneki_mem`
 //! crate; this module runs them in the host: the files on disk, the session opening, the bot's memory tools, the
 //! apps' view and the user's own edits there, dreaming, and the one-time moves from the memory Codync kept before.
 
@@ -28,8 +28,8 @@ use rusqlite::OptionalExtension;
 use crate::hub::Hub;
 use crate::prompt::PatchKind;
 use crate::store::{BotConfig, Store};
-use codync_mem::check::Warning;
-use codync_mem::layer::{Shared, is_shared};
+use maneki_mem::check::Warning;
+use maneki_mem::layer::{Shared, is_shared};
 
 /// Whether a bot uses the memory its organization's bots share: unless the user turned it off, it does.
 pub fn shared(cfg: &BotConfig) -> bool {
@@ -81,7 +81,7 @@ pub fn work_only(cfg: &BotConfig) -> Option<&'static str> {
 
 /// The memory section of a bot's instructions: each `MEMORY.md` it sees, then the index of its notes.
 pub fn opening(store: &Store, cfg: &BotConfig) -> String {
-    let memory = match store.memory_read(|c| codync_mem::opening::load(c, &cfg.id, shared_layer(cfg).as_ref())) {
+    let memory = match store.memory_read(|c| maneki_mem::opening::load(c, &cfg.id, shared_layer(cfg).as_ref())) {
         Ok(opening) => opening.render(|bot| files::folder(bot).display().to_string()),
         Err(error) => {
             tracing::warn!(bot = %cfg.id, error = format!("{error:#}"), "couldn't read memory");
@@ -166,7 +166,7 @@ pub fn person_switched(hub: &Hub, cfg: &BotConfig) {
 /// The user turned Codync's memory on or off for `cfg`, beside its harness's own: each of its sessions hears so on
 /// its next message, and the agent starts again without or with the memory tools (`agent::bot::queue`).
 pub fn codync_switched(hub: &Hub, cfg: &BotConfig) {
-    let note = if on(cfg) { CODYNC_ON } else { CODYNC_OFF };
+    let note = if on(cfg) { MANEKI_ON } else { MANEKI_OFF };
     tell_sessions(hub, cfg, note);
     changed(hub, Some(&cfg.id));
 }
@@ -186,7 +186,7 @@ fn tell_sessions(hub: &Hub, cfg: &BotConfig, note: &str) {
 
 /// The states of each switch a session is told of.
 const SWITCHES: [&[&str]; 3] =
-    [&[SHARED_ON, SHARED_OFF, SHARED_MOVED], &[PERSON_ON, WORK_ONLY], &[CODYNC_ON, CODYNC_OFF]];
+    [&[SHARED_ON, SHARED_OFF, SHARED_MOVED], &[PERSON_ON, WORK_ONLY], &[MANEKI_ON, MANEKI_OFF]];
 
 /// Whether notes `a` and `b` are states of the same switch.
 fn same_switch(a: &str, b: &str) -> bool {
@@ -199,9 +199,9 @@ fn is_switch(note: &str) -> bool {
 
 const PERSON_ON: &str = "Remembering things about the user is on again for you: what they tell you about themselves \
 goes in memory too (in Codync's, only the memory all their bots share), beside the work.";
-const CODYNC_ON: &str = "Codync's memory is on again for you: its MEMORY.md, notes and memory tools are yours to use. \
+const MANEKI_ON: &str = "Codync's memory is on again for you: its MEMORY.md, notes and memory tools are yours to use. \
 Read MEMORY.md if it matters now.";
-const CODYNC_OFF: &str = "Codync's memory is now off for you: your engine's own memory is your memory. The Codync \
+const MANEKI_OFF: &str = "Codync's memory is now off for you: your engine's own memory is your memory. The Codync \
 memory in your instructions no longer applies; don't use or change it.";
 
 const SHARED_ON: &str = "Shared memory is now on for you: the shared MEMORY.md and notes, what all bots who share it \
@@ -373,11 +373,11 @@ fn changed_since(store: &Store, cfg: &BotConfig, heard: &str) -> Vec<String> {
         rev_number(heard)
     };
     // With nothing to go by, a file gone before it was ever told of is no news.
-    let news = |f: &codync_mem::files::File| f.rev > after && !(after == 0 && f.deleted);
+    let news = |f: &maneki_mem::files::File| f.rev > after && !(after == 0 && f.deleted);
     let mut names = Vec::new();
     for layer in files::layers(cfg) {
         let whose = if is_shared(layer.as_deref()) { "shared" } else { "your" };
-        match store.memory_read(|c| codync_mem::files::layer(c, layer.as_deref())) {
+        match store.memory_read(|c| maneki_mem::files::layer(c, layer.as_deref())) {
             Ok(files) => names.extend(files.iter().filter(|f| news(f)).map(|f| {
                 let gone = if f.deleted { " (deleted)" } else { "" };
                 format!("{whose} {}{gone}", f.name)

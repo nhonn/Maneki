@@ -61,14 +61,14 @@ const LOCAL_ONLY: &[&str] = &[
     "routineCall",
     "workflowCall",
     "awaitAction",
-    // A project MCP server Codync runs for a bot (`codync-host mcp project`) telling it didn't start.
+    // A project MCP server Codync runs for a bot (`maneki-host mcp project`) telling it didn't start.
     "projectMcpFailed",
     "composioCall",
     "connectorTarget",
-    // `codync-host mcp remote` telling how its server answered.
+    // `maneki-host mcp remote` telling how its server answered.
     "connectorHealth",
     "connectorRuntime",
-    // `codync-host mcp local` telling it couldn't start a connector, or that one answered.
+    // `maneki-host mcp local` telling it couldn't start a connector, or that one answered.
     "connectorFailed",
     "connectorRan",
     // A relay recording what a server lists, and a sandboxed session reading it (`mcp::listed`).

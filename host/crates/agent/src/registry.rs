@@ -45,12 +45,12 @@ static FIRST_DOWNLOAD: LazyLock<watch::Sender<bool>> = LazyLock::new(|| watch::S
 /// How this machine would launch a registry agent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Launch {
-    /// A per-platform archive, downloaded once into `~/.codync/agents`.
+    /// A per-platform archive, downloaded once into `~/.maneki/agents`.
     Download,
-    /// An npm package (the registry's `npx` distribution), installed once with npm into `~/.codync/agents`.
+    /// An npm package (the registry's `npx` distribution), installed once with npm into `~/.maneki/agents`.
     Npx,
     /// A Python package (the registry's `uvx` distribution), installed once with `uv tool install` into
-    /// `~/.codync/agents`.
+    /// `~/.maneki/agents`.
     Uvx,
 }
 
@@ -417,7 +417,7 @@ pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
     })
 }
 
-/// `~/.codync/agents/<id>/<version>`, where an archive is unpacked or an npm package installed.
+/// `~/.maneki/agents/<id>/<version>`, where an archive is unpacked or an npm package installed.
 fn build_dir(agent: &Value) -> Result<PathBuf> {
     let id = agent["id"].as_str().and_then(safe_component).ok_or_else(|| anyhow!("registry entry has a bad id"))?;
     let version = agent["version"].as_str().and_then(safe_component).unwrap_or("latest");

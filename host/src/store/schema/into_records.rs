@@ -20,7 +20,7 @@ use super::into_rounds::pairs;
 use crate::access::{Level, stricter};
 use crate::chat::group::chats;
 use anyhow::Result;
-use codync_network::Access;
+use maneki_network::Access;
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

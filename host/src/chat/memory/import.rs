@@ -7,7 +7,7 @@
 use super::files::{self, Writer};
 use crate::hub::Hub;
 use anyhow::Result;
-use codync_mem::files::{self as mf, Author, Cause, Fact, MAIN};
+use maneki_mem::files::{self as mf, Author, Cause, Fact, MAIN};
 use std::collections::BTreeMap;
 
 /// The note the facts that don't fit `MEMORY.md` go to.
@@ -56,7 +56,7 @@ fn forget_old_keeper(hub: &Hub) {
 
 /// The memory entries of 2.18 to 2.20, layer by layer, into the files; then their tables go.
 fn move_entries(hub: &Hub) -> Result<()> {
-    let Some(entries) = hub.store.memory_read(codync_mem::legacy::entries)? else { return Ok(()) };
+    let Some(entries) = hub.store.memory_read(maneki_mem::legacy::entries)? else { return Ok(()) };
     let mut layers: BTreeMap<Option<String>, (Vec<Fact>, Vec<Fact>)> = BTreeMap::new();
     for entry in entries {
         let (active, archived) = layers.entry(entry.bot).or_default();
@@ -65,7 +65,7 @@ fn move_entries(hub: &Hub) -> Result<()> {
     for (layer, (active, archived)) in layers {
         move_in(hub, layer.as_deref(), active, archived, EARLIER_OLD)?;
     }
-    hub.store.memory_write(|c, _, _| codync_mem::legacy::finish(c))?;
+    hub.store.memory_write(|c, _, _| maneki_mem::legacy::finish(c))?;
     tracing::info!("moved the memory entries into files");
     Ok(())
 }
@@ -91,8 +91,8 @@ fn move_in(hub: &Hub, layer: Option<&str>, facts: Vec<Fact>, rest: Vec<Fact>, ab
         if held.contains(&fact.text.to_lowercase()) {
             continue;
         }
-        let fits = codync_mem::tokens::estimate(&fact.text) <= codync_mem::tokens::LINE_CAP
-            && codync_mem::tokens::estimate(&lines) + codync_mem::tokens::estimate(&line) <= mf::cap(layer);
+        let fits = maneki_mem::tokens::estimate(&fact.text) <= maneki_mem::tokens::LINE_CAP
+            && maneki_mem::tokens::estimate(&lines) + maneki_mem::tokens::estimate(&line) <= mf::cap(layer);
         if fits {
             lines.push_str(&line);
             kept.push(fact);
@@ -139,6 +139,6 @@ fn admitted(facts: Vec<Fact>) -> Vec<Fact> {
     facts
         .into_iter()
         .map(|fact| Fact { text: fact.text.split_whitespace().collect::<Vec<_>>().join(" "), ..fact })
-        .filter(|fact| codync_mem::check::content(&fact.text).is_ok())
+        .filter(|fact| maneki_mem::check::content(&fact.text).is_ok())
         .collect()
 }

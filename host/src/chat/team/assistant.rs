@@ -6,7 +6,7 @@
 //! mailbox (`remote::assistants::mailbox`) until it reads them (`check_inbox`).
 //!
 //! Coding agents' sessions on this computer that aren't Codync bots (Claude Code, Codex, Cursor, …)
-//! get the same tools from `codync-host mcp network` (`agentCall`, loopback only), each under its
+//! get the same tools from `maneki-host mcp network` (`agentCall`, loopback only), each under its
 //! own Network address, plus a mailbox of their own (`mailbox`).
 
 mod renamed;
@@ -28,7 +28,7 @@ use crate::remote::cloud::{self, CloudStatus};
 use crate::store::BotConfig;
 use crate::store::rounds::{Back, Lead, Levels, Via};
 use anyhow::{Result, anyhow, bail};
-use codync_network::{Access, AgentKind};
+use maneki_network::{Access, AgentKind};
 pub(crate) use renamed::{OR_ASK, is_old_name};
 pub use replies::Replies;
 use replies::read_replies;
@@ -76,7 +76,7 @@ pub(super) const FULL: &str =
     "too many of your requests are still running: wait for their replies (check_inbox), then try again";
 // interface-text-ok: the assistant or agent session that called reads it
 const OFF: &str = "Cloud assistants are off on this computer. To let ChatGPT or Claude message its bots, \
-turn on Cloud assistants in Codync's settings on it (or run `codync-host cloud --assistants on`); \
+turn on Cloud assistants in Codync's settings on it (or run `maneki-host cloud --assistants on`); \
 it has to be in your Codync account.";
 const NOT_IN_ACCOUNT: &str = "This computer isn't in your Codync account.";
 
@@ -175,7 +175,7 @@ pub(super) struct App<'a> {
 
 impl App<'_> {
     fn label(&self) -> Option<String> {
-        self.label.map(str::trim).filter(|l| !l.is_empty()).map(|l| codync_agent::acp::truncate(l, LABEL_BYTES))
+        self.label.map(str::trim).filter(|l| !l.is_empty()).map(|l| maneki_agent::acp::truncate(l, LABEL_BYTES))
     }
 }
 
@@ -272,7 +272,7 @@ fn noticed(hub: &Hub, key: &str, tool: &str, result: Value) -> Value {
 }
 
 /// `agentCall`: a coding agent's session on this computer that isn't a Codync bot, through
-/// `codync-host mcp network`, at the level its `session:` rows give it (Auto unless the user set less). Loopback only.
+/// `maneki-host mcp network`, at the level its `session:` rows give it (Auto unless the user set less). Loopback only.
 /// `token`: an outside app's (`control::clients`): every tool then runs as that app, at its level and on its bots;
 /// without one they run at the computer's level for its own sessions.
 pub async fn local_call(
@@ -520,7 +520,7 @@ pub(super) async fn sessions_here(hub: &Hub, except: Option<&str>, args: &Value)
     // ponytail: reads each session's agent files on every listing; cache briefly if listings get slow.
     let others = tokio::task::spawn_blocking(move || {
         for s in &mut others {
-            s.busy = s.id().and_then(|id| codync_network::sessions::busy(s.kind, id));
+            s.busy = s.id().and_then(|id| maneki_network::sessions::busy(s.kind, id));
         }
         others
     });
@@ -579,7 +579,7 @@ async fn message(hub: &Arc<Hub>, asker: &Asker, message: Message<'_>) -> Result<
                 // Its own task: a slow connection keeps trying past this call, into the outbox.
                 let sending = tokio::spawn(sending);
                 let status = match tokio::time::timeout(std::time::Duration::from_secs(10), sending).await {
-                    Ok(Ok(Ok(codync_network::Sent::Delivered))) => "delivered",
+                    Ok(Ok(Ok(maneki_network::Sent::Delivered))) => "delivered",
                     Ok(Ok(Err(error))) => return Err(error),
                     Ok(Err(error)) => return Err(error.into()),
                     Ok(Ok(Ok(_))) | Err(_) => "queued",
@@ -750,7 +750,7 @@ fn message_elsewhere(hub: &Arc<Hub>, asker: &Asker, to: &crate::network::Target,
     // A cloud assistant's letter still says cloud-assistant, for older computers, and which one it is for newer ones.
     let meta = match &asker.sender {
         Sender::Cloud(client) => Some(
-            json!({"cloud": {"client": codync_agent::acp::truncate(client, rules::MAX_PART), "address": asker.mailbox.address}}),
+            json!({"cloud": {"client": maneki_agent::acp::truncate(client, rules::MAX_PART), "address": asker.mailbox.address}}),
         ),
         _ => None,
     };
@@ -763,7 +763,7 @@ fn message_elsewhere(hub: &Arc<Hub>, asker: &Asker, to: &crate::network::Target,
     }))
 }
 
-/// The tools a coding agent's session on this computer gets from `codync-host mcp network`: the
+/// The tools a coding agent's session on this computer gets from `maneki-host mcp network`: the
 /// cloud assistant's (which the Worker describes for hosted assistants, `cloud/src/routes/assistant.ts`)
 /// and its mailbox's.
 // interface-text-ok: what the assistant's tools say of themselves

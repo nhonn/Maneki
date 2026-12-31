@@ -173,8 +173,8 @@ impl Report {
     }
 
     /// The ceiling the bot's chat turn for this report runs under (`Allow` when none).
-    pub fn access(&self) -> codync_network::Access {
-        self.level.map_or(codync_network::Access::Allow, crate::access::Level::ceiling)
+    pub fn access(&self) -> maneki_network::Access {
+        self.level.map_or(maneki_network::Access::Allow, crate::access::Level::ceiling)
     }
 
     /// The question it is for.
@@ -514,7 +514,7 @@ fn align_threads(hub: &Hub) {
             lost_steps.extend(lost(&hub.store, &was, &aligned));
             let stale = was.mode != aligned.mode;
             if stale {
-                let asks_nothing = |c: &BotConfig| codync_agent::modes::asks_nothing(c.mode.as_deref());
+                let asks_nothing = |c: &BotConfig| maneki_agent::modes::asks_nothing(c.mode.as_deref());
                 let freer = asks_nothing(&was) && !asks_nothing(&aligned);
                 analytics::approvals_sync_failed(hub, analytics::ApprovalsStage::Stale { freer });
             }
@@ -1247,7 +1247,7 @@ fn with_progress(task: &Task, text: String, progress: Option<&str>) -> (String, 
                 && !text.contains(said) =>
         {
             let most = if task.source.own() { MAX_REPORT } else { usize::MAX };
-            (codync_agent::acp::truncate(&format!("{said}\n\n{text}"), most), true)
+            (maneki_agent::acp::truncate(&format!("{said}\n\n{text}"), most), true)
         }
         _ => (text, false),
     }
@@ -1257,7 +1257,7 @@ fn with_progress(task: &Task, text: String, progress: Option<&str>) -> (String, 
 /// run's or a request's result is posted whole, as its message.
 fn report_text(task: &Task, text: Option<String>) -> Option<String> {
     let most = if task.source.own() { MAX_REPORT } else { usize::MAX };
-    text.map(|t| codync_agent::acp::truncate(t.trim(), most)).filter(|t| !t.is_empty())
+    text.map(|t| maneki_agent::acp::truncate(t.trim(), most)).filter(|t| !t.is_empty())
 }
 
 /// `work_finished` for `task`, which just ended. `agent`: the one its thread was given, where a thread took it (a turn

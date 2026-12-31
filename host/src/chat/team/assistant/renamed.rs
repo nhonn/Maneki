@@ -1,6 +1,6 @@
 //! The names `send_message` replaced for agents that aren't Codync bots, before 2.65.0: `message_bot` (`botId`,
 //! `message`) and `thread_send` (`botId`, `taskId`, `message`, `mode`). They are listed nowhere, but callers that read
-//! their tools before this host was updated still use them: a coding agent's open session, whose `codync-host mcp
+//! their tools before this host was updated still use them: a coding agent's open session, whose `maneki-host mcp
 //! network` lists them once as it starts, a hosted assistant's saved tool list, and a Codync cloud not deployed yet.
 //! `assistant_tool` counts them under the old name; this file goes once nobody calls them.
 

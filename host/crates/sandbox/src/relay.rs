@@ -18,7 +18,7 @@ use std::process::Command;
 use crate::Error;
 
 /// The first argument an app's program is run with inside the sandbox; it hands the ones after it to [`enter`].
-pub const ARG: &str = "codync-sandbox-relay";
+pub const ARG: &str = "maneki-sandbox-relay";
 
 /// Ports one tree may reach at most: they go out in one message.
 pub(crate) const MAX_PORTS: usize = 64;

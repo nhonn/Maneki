@@ -17,10 +17,10 @@ const MOST_BYTES: u64 = 500 * 1024 * 1024;
 /// Folders a copy outside git leaves out: what is rebuilt, not read.
 const SKIPPED: [&str; 4] = ["node_modules", "target", ".build", "build"];
 
-/// Where plan copies are: `CODYNC_PLAN_COPIES` (a test host's own folder), else the user's cache folder.
+/// Where plan copies are: `MANEKI_PLAN_COPIES` (a test host's own folder), else the user's cache folder.
 fn root() -> PathBuf {
-    std::env::var_os("CODYNC_PLAN_COPIES")
-        .map_or_else(|| dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("codync-plan-copies"), PathBuf::from)
+    std::env::var_os("MANEKI_PLAN_COPIES")
+        .map_or_else(|| dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("maneki-plan-copies"), PathBuf::from)
 }
 
 /// Whether `cwd` is in a plan copy.

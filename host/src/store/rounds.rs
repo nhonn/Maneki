@@ -12,7 +12,7 @@ use crate::access::stricter;
 use crate::chat::team::RequestStatus;
 use crate::chat::work::Report;
 use anyhow::Result;
-use codync_network::{Access, AgentKind};
+use maneki_network::{Access, AgentKind};
 use rusqlite::types::Type;
 use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde::de::DeserializeOwned;

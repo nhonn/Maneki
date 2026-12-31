@@ -1,5 +1,5 @@
 //! What a session in Codync's sandbox (a plan thread, an outside app's thread) gets for a server that isn't Codync's
-//! own (a connector, a project's `.mcp.json` server): `codync-host mcp listed`, which answers with the listing the
+//! own (a connector, a project's `.mcp.json` server): `maneki-host mcp listed`, which answers with the listing the
 //! bot's own chat got from that server, so the session's tools are its chat's to the byte (a fork lists its source's:
 //! docs/architecture/prompt-format.md#append-only), and refuses every call. The server never runs in the sandbox, so
 //! its keys never reach it. The chat's relays (`mcp local`, `mcp remote`, `mcp project`) record that listing as they

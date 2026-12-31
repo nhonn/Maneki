@@ -242,7 +242,7 @@ impl Computers {
     /// Starts this computer's installed host.
     pub fn start_here(&self) {
         self.run(HERE, |computers, id, cancel| {
-            computers.update_if_current(id, cancel, |c| c.status = Status::Working("Starting codync-host…".into()));
+            computers.update_if_current(id, cancel, |c| c.status = Status::Working("Starting maneki-host…".into()));
             let started = local::start(cancel);
             computers.report(Event::action(Action::Start, started.is_ok()));
             computers.update_if_current(id, cancel, |card| card.error = started.err());
@@ -287,7 +287,7 @@ impl Computers {
                         self.serve(HERE, &Host::new(port, info.token), cancel, || true);
                         continue;
                     }
-                    Status::Retrying("Another program answers on codync-host's port.".into())
+                    Status::Retrying("Another program answers on maneki-host's port.".into())
                 }
                 local::Here::Stopped => Status::Stopped,
                 local::Here::NotInstalled => Status::NotInstalled { windows: false },

@@ -1,5 +1,5 @@
 [package]
-name = "codync-handoff-derive"
+name = "maneki-handoff-derive"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.91"

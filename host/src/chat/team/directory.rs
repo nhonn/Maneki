@@ -6,7 +6,7 @@ use crate::hub::Hub;
 use crate::network::sessions::Session;
 use crate::store::{BotConfig, BotRow};
 use anyhow::{Context, Result};
-use codync_network::{AgentKind, Peer};
+use maneki_network::{AgentKind, Peer};
 use serde::Deserialize;
 use serde_json::{Value, json};
 

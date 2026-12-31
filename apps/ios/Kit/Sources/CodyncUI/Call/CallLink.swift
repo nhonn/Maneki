@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// How long a tool call waits for the user's words that are still being written down.
 private let hearingPatience: Duration = .seconds(2)

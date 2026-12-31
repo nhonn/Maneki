@@ -269,7 +269,7 @@ struct MemoryText: View {
     var openNote: (String) -> Void = { _ in }
     var edit: (() -> Void)?
 
-    private static let scheme = "codync-note:"
+    private static let scheme = "maneki-note:"
 
     private var text: AttributedString {
         let lines = content.trimmingCharacters(in: .newlines).split(separator: "\n", omittingEmptySubsequences: false)

@@ -6,7 +6,7 @@ use super::{Kind, LOCAL_DEFAULT, Level, Row, assistants_on, check, counts, fille
 use crate::hub::Hub;
 use crate::network::addresses::session_now;
 use anyhow::{Context, Result};
-use codync_network::rules::ANY;
+use maneki_network::rules::ANY;
 use serde::Deserialize;
 use serde_json::{Value, json};
 

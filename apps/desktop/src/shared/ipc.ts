@@ -29,7 +29,7 @@ export interface LocalHost {
 export interface HostSnapshot {
   state: HostState
   local: LocalHost | null
-  /** Started against a manually run host (`CODYNC_PORT`). */
+  /** Started against a manually run host (`MANEKI_PORT`). */
   dev: boolean
   logPath: string
 }
@@ -125,9 +125,9 @@ export interface TraySummary {
     subtitle: string
     error: string | null
   } | null
-  /** This computer's networks (codync-network), lines already translated; null on hosts without them. */
+  /** This computer's networks (maneki-network), lines already translated; null on hosts without them. */
   networks: { title: string; computers: { label: string; dot: TrayImage | null }[] }[] | null
-  /** The Network row's codync-network mark (SF Symbols has none), drawn on every platform; a template image on macOS. */
+  /** The Network row's maneki-network mark (SF Symbols has none), drawn on every platform; a template image on macOS. */
   networkIcon: TrayImage | null
   /** Windows and Linux: the actions' symbols drawn by the renderer (macOS menus draw SF Symbols); null on macOS. */
   symbols: Partial<Record<TraySymbol, TrayImage>> | null
@@ -228,7 +228,7 @@ export interface CodyncBridge {
   computerName: string
   /** This launch was started by the login item (Open at login). */
   openedAtLogin: boolean
-  /** Screenshot/UI checks: CODYNC_DEBUG_OPEN=newBot | newGroup | plugins | computers | <bot name>. */
+  /** Screenshot/UI checks: MANEKI_DEBUG_OPEN=newBot | newGroup | plugins | computers | <bot name>. */
   debugOpen: string | null
   host: {
     snapshot(): Promise<HostSnapshot>
@@ -336,7 +336,7 @@ export interface CodyncBridge {
   }
   /** Artifacts shown in a frame of their own (`main/artifacts.ts`). */
   artifacts: {
-    /** Makes `codync-artifact://<id>` serve this HTML. */
+    /** Makes `maneki-artifact://<id>` serve this HTML. */
     show(id: string, html: Uint8Array): Promise<void>
     openInBrowser(id: string, html: Uint8Array): Promise<void>
   }
@@ -391,7 +391,7 @@ export interface CodyncBridge {
     openSettings(url: string): void
     /**
      * Opens `url` in the system browser and resolves with the URL it returns to on `scheme`
-     * (`codync://…`), like ASWebAuthenticationSession. Rejects when cancelled or timed out.
+     * (`maneki://…`), like ASWebAuthenticationSession. Rejects when cancelled or timed out.
      */
     authenticate(url: string, scheme: string): Promise<string>
     /** macOS: registers or removes the Codync Screen agent (SMAppService). */

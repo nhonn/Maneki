@@ -12,7 +12,7 @@ const MAX_LOG: u64 = 10 * 1024 * 1024;
 const LOOK: Duration = Duration::from_mins(10);
 
 /// The crates whose lines go to `host.log`.
-const CRATES: [&str; 3] = ["codync_host", "codync_agent", "codync_network"];
+const CRATES: [&str; 3] = ["maneki_host", "maneki_agent", "maneki_network"];
 
 /// Decisions, lifecycle and errors (`info` and up) in every build; dev builds add the high-frequency `debug`
 /// lines. `RUST_LOG` overrides both.
@@ -24,7 +24,7 @@ fn default_filter(env: Environment) -> String {
     CRATES.map(|c| format!("{c}={level}")).join(",")
 }
 
-/// Starts logging to stdout, which the service sends to `host.log` (launchd, `codync-hostw`, the dev app)
+/// Starts logging to stdout, which the service sends to `host.log` (launchd, `maneki-hostw`, the dev app)
 /// or the journal (systemd).
 pub fn init() {
     tracing_subscriber::fmt()

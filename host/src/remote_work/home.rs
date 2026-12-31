@@ -7,7 +7,7 @@ use super::{copy, paths, tools};
 use crate::hub::Hub;
 use crate::network::calls::{self, Ask, Op};
 use base64::Engine;
-use codync_network::CallError;
+use maneki_network::CallError;
 use serde_json::{Value, json};
 use std::fmt::Write as _;
 use std::time::Duration;

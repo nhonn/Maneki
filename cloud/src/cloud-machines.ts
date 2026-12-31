@@ -227,7 +227,7 @@ export async function saveBackups(env: Env, now: number): Promise<void> {
       .bind(d.id, now - d.backup.beforeDays * DAY_MS)
       .all<CloudMachineRow>();
     for (const m of results) {
-      const name = m.backup ?? `codync-${crypto.randomUUID()}`;
+      const name = m.backup ?? `maneki-${crypto.randomUUID()}`;
       const saved = d.done(await providerSend(env, m.user_id, m.provider, d.backup.save(m.provider_id, name), now));
       if (!saved.ok) {
         console.error(JSON.stringify({ msg: "cloud computer backup failed", machine: m.id, code: saved.detail }));

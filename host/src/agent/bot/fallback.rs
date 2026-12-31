@@ -26,8 +26,8 @@ use crate::agent::login_profiles::Login;
 use crate::analytics::{Carried, Retired};
 use crate::prompt::{self, NoteKind};
 use crate::store::{BotConfig, Entry, EntryKind, Lane, Store, now_ms};
-use codync_agent::acp;
-use codync_agent::models_chain::Family;
+use maneki_agent::acp;
+use maneki_agent::models_chain::Family;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
@@ -767,7 +767,7 @@ impl Actor {
     /// agent answers them, unless none can: `fall_back`). Signing in there brings the bot back (`fallback::signed_in`).
     /// Once per turn.
     fn left_signed_out(&mut self, login: &Login) {
-        if codync_agent::backends::harness(&login.backend).is_some() && !self.relay.signed_out.contains(login) {
+        if maneki_agent::backends::harness(&login.backend).is_some() && !self.relay.signed_out.contains(login) {
             self.relay.signed_out.push(login.clone());
             self.sign_in_card(login, &[]);
         }
@@ -826,7 +826,7 @@ impl Actor {
         }
         // A thread's offer to add a fallback is the user's to take, in its bot's chat; its own transcript keeps the
         // failure.
-        // There it ends no turn of the bot's own: no `stopReason` (`codync-host send --wait` reads one as its end).
+        // There it ends no turn of the bot's own: no `stopReason` (`maneki-host send --wait` reads one as its end).
         if self.cfg.in_box()
             && let Some(offer) = data.as_object_mut().and_then(|d| d.remove("addFallback"))
         {

@@ -3,7 +3,7 @@ import CodyncUI
 import SwiftUI
 import VisionKit
 
-/// Pair with a computer running codync-host, one thing per page: install it, then scan its code.
+/// Pair with a computer running maneki-host, one thing per page: install it, then scan its code.
 struct PairingView<Leading: View>: View {
     /// Adding another computer from the computers sheet: has a close button; closes once paired.
     var inModal = false
@@ -163,13 +163,13 @@ private struct InstallPage: View {
                             CommandBlock("https://github.com/leepokai/Codync/releases/latest/download/codync-macos.dmg", records: .installCommand)
                         } else {
                             Hint("Run the installer")
-                            CommandBlock("curl -fsSL https://raw.githubusercontent.com/leepokai/Codync/main/packaging/install.sh | sh\ncodync-host install", records: .installCommand)
+                            CommandBlock("curl -fsSL https://raw.githubusercontent.com/leepokai/Codync/main/packaging/install.sh | sh\nmaneki-host install", records: .installCommand)
                             Hint("or install with Homebrew")
                             CommandBlock("brew install leepokai/codync/codync-host\ncodync-host install", records: .installCommand)
                         }
                         Text(L10n.tr(os == .mac
                              ? "Open Codync and it sets up the host on its own."
-                             : "codync-host install keeps it running in the background."))
+                             : "maneki-host install keeps it running in the background."))
                             .font(.subheadline)
                             .foregroundStyle(Palette.secondary)
                             .contentTransition(.opacity)
@@ -275,7 +275,7 @@ private struct ScanPage: View {
                          : L10n.tr("On your computer, run this in a terminal:"))
                         .font(.body)
                         .foregroundStyle(Palette.secondary)
-                    if os == .linux { CommandBlock("codync-host pair") }
+                    if os == .linux { CommandBlock("maneki-host pair") }
                 }
 
                 viewfinder

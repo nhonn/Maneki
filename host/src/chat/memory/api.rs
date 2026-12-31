@@ -4,7 +4,7 @@
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::{Result, anyhow, bail};
-use codync_mem::files::{self as mf, MAIN};
+use maneki_mem::files::{self as mf, MAIN};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -40,14 +40,14 @@ fn view(hub: &Hub, cfg: &BotConfig) -> Result<Value> {
     let bot = cfg.id.as_str();
     let layer = |layer: Option<&str>| -> Result<Value> {
         let content = hub.store.memory_read(|c| mf::current(c, layer, MAIN))?.unwrap_or_default();
-        Ok(json!({"used": codync_mem::tokens::estimate(&content), "cap": mf::cap(layer)}))
+        Ok(json!({"used": maneki_mem::tokens::estimate(&content), "cap": mf::cap(layer)}))
     };
     Ok(json!({
         "shared": super::shared(cfg),
         "yours": layer(super::organization_layer(cfg).key())?,
         "bot": layer(Some(bot))?,
         "files": super::file_api::listing(hub, cfg)?,
-        "dreams": hub.store.memory_read(|c| codync_mem::dream::recent(c, bot, DREAMS_SHOWN))?,
+        "dreams": hub.store.memory_read(|c| maneki_mem::dream::recent(c, bot, DREAMS_SHOWN))?,
         "dreamFailure": super::dream::failure(&hub.store, bot),
         "projectMemory": project_memory(cfg),
         "memoryRev": hub.store.memory_rev(),

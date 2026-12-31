@@ -11,7 +11,7 @@ use crate::hub::Hub;
 use crate::store::rounds::Cause;
 use crate::store::{Durable, Reason, Store};
 use anyhow::Result;
-use codync_agent::shim::Left;
+use maneki_agent::shim::Left;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
@@ -63,7 +63,7 @@ pub(crate) struct Kept {
     pub agent_text: String,
     /// An Antigravity `"\n⚠ <limit>\n"` chunk held until the turn ends (`Actor::pending_limit_notice`), preserved
     /// across a host handover so a trailing `end_turn` still triggers fallback (or more content flushes it).
-    pub pending_limit_notice: Option<codync_agent::acp::refusal::LimitNotice>,
+    pub pending_limit_notice: Option<maneki_agent::acp::refusal::LimitNotice>,
     /// Whether the latest content chunk was an unrecognized Antigravity `"\n⚠ <quota/limit>\n"` notice
     /// (`Actor::last_chunk_unrecognized_limit`), preserved across a host handover for `turn_finished` analytics.
     pub last_chunk_unrecognized_limit: bool,
@@ -75,13 +75,13 @@ pub(crate) struct Kept {
     pub turn_entries: Vec<String>,
     pub turn_all_entries: Vec<String>,
     pub turn_call: Option<String>,
-    /// Codync's MCP servers the session knows by another name (`codync_agent::mcp_names`).
-    pub renamed: Option<codync_agent::mcp_names::Renamed>,
+    /// Codync's MCP servers the session knows by another name (`maneki_agent::mcp_names`).
+    pub renamed: Option<maneki_agent::mcp_names::Renamed>,
     /// What the agent reported running in the background (a command, a monitor), which it still runs.
     pub background: Vec<crate::hub::BackgroundTask>,
     /// The session's modes as the agent listed them, whether the bot's mode was set on it, and its Fast mode option:
     /// the agent lists them only as a session opens, so the next host holds them as this one did.
-    pub modes: Option<codync_agent::modes::Modes>,
+    pub modes: Option<maneki_agent::modes::Modes>,
     pub mode_set: bool,
     /// The bot's mode `mode_set` was true of: a bot the next host starts in another mode (a change that didn't reach
     /// this actor, `chat::work::align_threads`) gets that one set on the session before its next turn.
@@ -360,7 +360,7 @@ impl Adoptions {
             }
         }
         let named: HashSet<PathBuf> = kept.values().map(|k| k.socket.clone()).collect();
-        let sockets = codync_agent::shim::sockets(&dir());
+        let sockets = maneki_agent::shim::sockets(&dir());
         let orphans: Vec<PathBuf> = sockets.into_iter().filter(|socket| !named.contains(socket)).collect();
         clear(hub.clone(), orphans);
         self.sides.send_replace(kept.iter().filter(|(_, k)| k.side.is_some()).map(|(bot, _)| bot.clone()).collect());
@@ -452,7 +452,7 @@ pub(crate) async fn cleared() {
 
 /// Stops the agent behind `socket`, and reports one that had outlived its shim.
 async fn end(hub: &Hub, socket: &Path) {
-    report_left(hub, codync_agent::shim::kill(socket).await);
+    report_left(hub, maneki_agent::shim::kill(socket).await);
 }
 
 fn report_left(hub: &Hub, left: Left) {

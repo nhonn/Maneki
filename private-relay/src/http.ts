@@ -134,7 +134,7 @@ async function limitedBody(request: Request): Promise<WebCryptoBytes> {
   return Buffer.concat(chunks)
 }
 
-/** A valid `Codync-Sig` and the computer its key derives. */
+/** A valid `Maneki-Sig` and the computer its key derives. */
 interface Signed {
   kid: string
   nonce: string
@@ -155,7 +155,7 @@ export async function startRelay(options: {
   port?: number
   now?: () => number
   /**
-   * The host (and non-default port) computers put in their Relay address, which `Codync-Sig`
+   * The host (and non-default port) computers put in their Relay address, which `Maneki-Sig`
    * signs. Defaults to the listening address. Never taken from the request's `Host` header, so a
    * signature made for another relay does not verify here.
    */
@@ -197,12 +197,12 @@ export async function startRelay(options: {
   const bounce = (scheme: string) => (c: { req: { url: string } }) =>
     new Response(null, { status: 302, headers: { Location: `${scheme}://oauth${new URL(c.req.url).search}`, 'Cache-Control': 'no-store' } })
   app.get('/v1/oauth/callback', bounce('codync'))
-  app.get('/v1/oauth/callback/dev', bounce('codync-dev'))
+  app.get('/v1/oauth/callback/dev', bounce('maneki-dev'))
 
   app.post('/v1/host/register', async (c) => {
     const raw = await limitedBody(c.req.raw)
     const body = objectBody(raw)
-    const signed = await verify(c.req.header('codync-sig'), 'POST', new URL(c.req.url), raw)
+    const signed = await verify(c.req.header('maneki-sig'), 'POST', new URL(c.req.url), raw)
     if (!signed) return jsonError(401, 'badSignature')
     const fields = parseRegister(body)
     const existing = store.computer(signed.computerId)
@@ -212,7 +212,7 @@ export async function startRelay(options: {
     if (!existing) {
       const at = now()
       // A wrong token must not use up the allowance a real computer needs to enroll.
-      if (!token || !sameToken(c.req.header('codync-relay-token') ?? '', token)) {
+      if (!token || !sameToken(c.req.header('maneki-relay-token') ?? '', token)) {
         if (!rejections.take(at)) return jsonError(429, 'rateLimited')
         return jsonError(403, 'forbidden', 'This relay needs its relay token to add a new computer.')
       }
@@ -225,7 +225,7 @@ export async function startRelay(options: {
   })
 
   app.get('/v1/host/state', async (c) => {
-    const signed = await verify(c.req.header('codync-sig'), 'GET', new URL(c.req.url), new Uint8Array())
+    const signed = await verify(c.req.header('maneki-sig'), 'GET', new URL(c.req.url), new Uint8Array())
     if (!signed) return jsonError(401, 'badSignature')
     const computer = store.computer(signed.computerId)
     if (!computer || computer.status !== 'active') return jsonError(404, 'unknownComputer')
@@ -249,7 +249,7 @@ export async function startRelay(options: {
     const url = new URL(req.url ?? '/', 'http://relay.local')
     if (url.searchParams.get('v') !== '1') return reject(socket, 426, 'upgradeRequired')
     if (req.method !== 'GET') return reject(socket, 400, 'badRequest')
-    const header = req.headers['codync-sig']
+    const header = req.headers['maneki-sig']
     const signed = Array.isArray(header) ? null : await verify(header, 'GET', url, new Uint8Array())
     if (!signed) return reject(socket, 401, 'badSignature')
 

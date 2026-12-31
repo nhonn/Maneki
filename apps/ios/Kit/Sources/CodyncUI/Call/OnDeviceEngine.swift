@@ -5,7 +5,7 @@ import NaturalLanguage
 import Observation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// A hands-free voice loop with one bot, all on the phone: speech is transcribed on device,
 /// sent as an ordinary message, and the bot's final replies are read aloud. The host sees text only.

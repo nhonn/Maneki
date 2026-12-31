@@ -6,7 +6,7 @@
 
 use crate::prompt::{Element, Tag};
 use crate::store::Entry;
-use codync_agent::acp::truncate;
+use maneki_agent::acp::truncate;
 
 /// Files, commands and dev servers a ledger lists at most; the rest is counted.
 pub(super) const FILES: usize = 10;

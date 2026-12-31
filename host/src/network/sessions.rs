@@ -1,5 +1,5 @@
 //! Coding agents' sessions on this computer that aren't Codync bots (Claude Code, Codex, Cursor, …),
-//! through `codync-host mcp network`: each gets a Network address of its own, keyed by its session
+//! through `maneki-host mcp network`: each gets a Network address of its own, keyed by its session
 //! id, and a mailbox it reads itself (`check_inbox`, the pull tier).
 //!
 //! The address is chosen once, when the session first calls (`<repo>-<agent>`, `-2` on a clash),
@@ -14,8 +14,8 @@ use crate::LockExt;
 use crate::access::Sender;
 use crate::store::{Limit, Scale, Store, now_ms};
 use anyhow::{Context, Result, bail};
-use codync_network::AgentKind;
-use codync_network::sessions::{Info, info};
+use maneki_network::AgentKind;
+use maneki_network::sessions::{Info, info};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -38,7 +38,7 @@ const TEMPORARY_FOR_MS: i64 = DAY_MS;
 const KEPT_FOR_MS: i64 = 30 * DAY_MS;
 /// The levels a rule to a session can take: it reads its own mail, so no one is there to hold it
 /// to Auto or Ask (its letters would all be refused). The apps' rule pickers show these.
-pub const LEVELS: [codync_network::Access; 2] = [codync_network::Access::Allow, codync_network::Access::Deny];
+pub const LEVELS: [maneki_network::Access; 2] = [maneki_network::Access::Allow, maneki_network::Access::Deny];
 /// How long after its last call a session still shows in the apps.
 const LISTED_FOR_MS: i64 = 7 * DAY_MS;
 
@@ -203,7 +203,7 @@ impl Live {
     /// known). A process that called since for another of `all` (Claude Code after `/clear`) no
     /// longer runs `s`. Blocking: reads files and runs `ps`.
     pub fn read(s: &Session, all: &[Session]) -> Option<Self> {
-        if let Some(live) = Self::of_busy(s.id().and_then(|id| codync_network::sessions::busy(s.kind, id))) {
+        if let Some(live) = Self::of_busy(s.id().and_then(|id| maneki_network::sessions::busy(s.kind, id))) {
             return Some(live);
         }
         let (pid, started) = s.running.as_ref()?;

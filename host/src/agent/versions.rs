@@ -51,7 +51,7 @@ const IGNORED: &str = "# Codync keeps versions of this folder. What is listed he
 .DS_Store\nThumbs.db\nnode_modules/\n.venv/\nvenv/\n__pycache__/\n.cache/\ntarget/\ndist/\nbuild/\n.next/\n\
 .gradle/\n.turbo/\n";
 /// What Codync leaves in a repository it made, in `.git`: it saves versions in no other.
-const MARK: &str = "codync-versions";
+const MARK: &str = "maneki-versions";
 /// The files sent to the bot (`chat::uploads`): Codync removes some of them on purpose, which a version would keep.
 const UPLOADS: &str = ":(exclude,literal)uploads";
 /// Git stopped halfway through a merge in the folder: no version this time, whatever else holds.

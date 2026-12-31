@@ -67,7 +67,7 @@ export interface HostFacts {
   port: number
   token: string | null
   tokenPath: string
-  /** `null`: a manually started development host (`CODYNC_PORT`), whose build isn't checked. */
+  /** `null`: a manually started development host (`MANEKI_PORT`), whose build isn't checked. */
   own: OwnBuild | null
   /** Windows paths ignore case. */
   windows: boolean
@@ -111,7 +111,7 @@ function buildMismatch(health: Health, own: { hash: string; path: string }, wind
 export const buildKey = (health: Health) => `${health.binaryHash ?? ''}\n${health.binaryPath ?? ''}`
 
 /**
- * How long a `codync-host install` that succeeded took, in seconds, when that was long enough to count as slow (a
+ * How long a `maneki-host install` that succeeded took, in seconds, when that was long enough to count as slow (a
  * minute), else `null`: `host_install_slow`. It returns at once once the service starts; until #1275 the Windows
  * service kept the app waiting out the call's 2-minute limit.
  */

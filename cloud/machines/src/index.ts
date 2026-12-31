@@ -1,4 +1,4 @@
-// codync-cloud: long-lived, sleepable personal machines on interchangeable providers.
+// maneki-cloud: long-lived, sleepable personal machines on interchangeable providers.
 // The library decides and describes; the caller sends the requests and keeps the state.
 
 import { boat } from "./boat";

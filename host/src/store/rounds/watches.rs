@@ -2,7 +2,7 @@
 //! of its round until that is over, so whatever becomes of the turn that has it, somebody is told or it was fine.
 
 use super::{Said, SideState};
-use codync_network::Access;
+use maneki_network::Access;
 use serde::{Deserialize, Serialize};
 
 /// A turn that looks stuck.

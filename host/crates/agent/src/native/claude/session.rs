@@ -26,9 +26,9 @@ const CANCEL_CROSSING: Duration = Duration::from_secs(1);
 
 /// How long after a turn's end Claude Code has to begin the turn of its own it owes for background work that ended
 /// unheard ([`Reader::take_unheard`]) before that turn counts as ended with nothing more to say: 30 s;
-/// `CODYNC_CLAUDE_OWN_TURN_START_SECS` sets it for the end-to-end test.
+/// `MANEKI_CLAUDE_OWN_TURN_START_SECS` sets it for the end-to-end test.
 fn own_turn_start() -> Duration {
-    let secs = std::env::var("CODYNC_CLAUDE_OWN_TURN_START_SECS").ok().and_then(|s| s.parse().ok());
+    let secs = std::env::var("MANEKI_CLAUDE_OWN_TURN_START_SECS").ok().and_then(|s| s.parse().ok());
     Duration::from_secs(secs.unwrap_or(30))
 }
 
@@ -683,7 +683,7 @@ fn usage(usage: &Value) -> Option<Value> {
     );
     let mut acp = json!({"inputTokens": input, "cachedReadTokens": read, "cachedWriteTokens": write,
         "outputTokens": output, "totalTokens": input + read + write + output});
-    // What it wrote, by TTL: the host's exact cache life (`codync_mem::cache_ttl`). ACP's `Usage` has no field for it.
+    // What it wrote, by TTL: the host's exact cache life (`maneki_mem::cache_ttl`). ACP's `Usage` has no field for it.
     let by_ttl = &usage["cache_creation"];
     if by_ttl.is_object() {
         let bucket = |key: &str| by_ttl[key].as_u64().unwrap_or(0);

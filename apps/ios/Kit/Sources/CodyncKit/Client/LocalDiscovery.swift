@@ -8,7 +8,7 @@ public actor LocalDiscovery {
     public static let shared = LocalDiscovery()
 
     /// Also in `NSBonjourServices`, and in the host's `remote/discovery.rs`.
-    static let service = "_codync._tcp"
+    static let service = "_maneki._tcp"
 
     private var browser: NWBrowser?
     private var found: [ComputerID: [String]] = [:]

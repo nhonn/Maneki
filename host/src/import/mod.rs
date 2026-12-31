@@ -54,7 +54,7 @@ pub async fn apply(hub: &Arc<Hub>, b: &Value) -> Result<Value> {
         if plan.bots.is_empty() {
             bail!("Choose at least one agent to import.");
         }
-        let agents = codync_agent::backends::list()
+        let agents = maneki_agent::backends::list()
             .into_iter()
             .filter(|a| a["available"] == true)
             .filter_map(|a| a["id"].as_str().map(str::to_owned))

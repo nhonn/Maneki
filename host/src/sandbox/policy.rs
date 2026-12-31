@@ -1,15 +1,15 @@
 //! The policy a sandboxed agent runs under: for a plan thread or a side question nothing of the user's writable, for
-//! an outside app's thread its own folder; the agent's own footprint (`codync_agent::footprint`), and Codync's lock and
+//! an outside app's thread its own folder; the agent's own footprint (`maneki_agent::footprint`), and Codync's lock and
 //! hide lists.
 
 use super::Profile;
 use crate::store::BotConfig;
-use codync_agent::footprint;
-use codync_sandbox::{EnvFilter, Network, Policy};
+use maneki_agent::footprint;
+use maneki_sandbox::{EnvFilter, Network, Policy};
 use std::path::{Path, PathBuf};
 
 /// Container daemons' sockets: reaching one runs anything as the daemon (root), outside the sandbox. Hiding them
-/// keeps them out of reach on macOS and with bubblewrap; Landlock can't (`codync_sandbox` says so). Unix only: Docker on
+/// keeps them out of reach on macOS and with bubblewrap; Landlock can't (`maneki_sandbox` says so). Unix only: Docker on
 /// Windows listens on a named pipe, which MXC doesn't limit by path.
 #[cfg(unix)]
 const DAEMON_SOCKETS: &[&str] =
@@ -59,7 +59,7 @@ const CREDENTIALS: &[&str] = &[
 
 /// Shell startup files, under the home: hidden, not only locked. They often hold API keys in plain text (a security
 /// audit found one in `~/.zshrc`), and the agent never needs them to start: the host reads the login shell's `PATH`
-/// outside the sandbox (`codync_agent::backends::hydrate_path`) and every agent inherits it, and an agent's sign-in is
+/// outside the sandbox (`maneki_agent::backends::hydrate_path`) and every agent inherits it, and an agent's sign-in is
 /// in its launch environment. A shell that can't read one starts without it: zsh silently, bash with one line
 /// ("Operation not permitted" under Seatbelt, "Permission denied" under Landlock), PowerShell without its profile;
 /// bubblewrap shows it empty. Measured with `zsh -lic` and `bash -lic`: the user's tools resolve the same. A hidden
@@ -291,7 +291,7 @@ pub(crate) fn lock_git(policy: &mut Policy, cwd: &Path) -> Result<(), super::Git
     }
     locks.extend(named.files);
     for path in locks {
-        // Where it is, and where it is named (a symlink there, which `codync_sandbox` locks as well).
+        // Where it is, and where it is named (a symlink there, which `maneki_sandbox` locks as well).
         let named_at = path.parent().map(|above| real(above).join(path.file_name().unwrap_or_default()));
         if writable(&real(&path)) || named_at.is_some_and(|at| writable(&at)) {
             policy.locked.push(path);
@@ -338,7 +338,7 @@ pub(crate) fn writable_roots(backend: &str, env: &[(String, String)]) -> Vec<Pat
 /// inside (a registry agent's npm build is installed outside, and only read inside): never the user's `~/.npm`, where a
 /// package planted from inside would run outside later.
 pub(crate) fn npm_cache() -> PathBuf {
-    dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("codync-sandbox-npm")
+    dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("maneki-sandbox-npm")
 }
 
 /// The git folder of the repository `dir` is in, where its commits, index and hooks go: the `.git` folder in `dir` or

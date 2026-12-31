@@ -3,7 +3,7 @@
 // `artifact-viewer-inset.ts` on the desktop, `ArtifactViewerInset.kt` on Android, `ArtifactPage.swift` on the iPhone.
 //
 // `top` and `bottom` are what is covered there, in CSS pixels: the header, and the message box or the button it folds
-// into. The bottom is live, by the message `codync-bottom:<pixels>`.
+// into. The bottom is live, by the message `maneki-bottom:<pixels>`.
 //
 // - The root holds both as padding, so the page's first and last lines scroll clear of them and its background still
 //   fills the window. What overflows a root of a fixed height gets the same room from `end`, a box after the content,
@@ -28,15 +28,15 @@
   const whole = CSS.supports('height', '1lvh') ? '100lvh' : '100vh'
   sheet.replaceSync(`
     html {
-      --codync-top: ${top}px;
-      --codync-bottom: ${bottom}px;
-      --codync-vh: calc((${whole} - var(--codync-top) - var(--codync-bottom)) / 100);
+      --maneki-top: ${top}px;
+      --maneki-bottom: ${bottom}px;
+      --maneki-vh: calc((${whole} - var(--maneki-top) - var(--maneki-bottom)) / 100);
       box-sizing: border-box !important;
-      padding-top: var(--codync-top) !important;
-      padding-bottom: var(--codync-bottom) !important;
+      padding-top: var(--maneki-top) !important;
+      padding-bottom: var(--maneki-bottom) !important;
     }
     :where(html) {
-      scroll-padding: var(--codync-top) 0 var(--codync-bottom);
+      scroll-padding: var(--maneki-top) 0 var(--maneki-bottom);
     }`)
   const insets = sheet.cssRules[0].style
   const queued = new Set()
@@ -76,13 +76,13 @@
     return false
   }
 
-  const shown = (value) => String(value).replace(/([0-9.]+)%/g, 'calc($1 * var(--codync-vh))')
+  const shown = (value) => String(value).replace(/([0-9.]+)%/g, 'calc($1 * var(--maneki-vh))')
   const units = (style) => {
     if (!/[0-9][dls]?vh/.test(style.cssText)) return
     for (const prop of [...style]) {
       const value = style.getPropertyValue(prop)
       if (/["']|url\(/.test(value)) continue
-      const fitted = value.replace(/(?<![a-zA-Z0-9_-])(-?[0-9.]+)[dls]?vh(?![a-z])/g, 'calc($1 * var(--codync-vh))')
+      const fitted = value.replace(/(?<![a-zA-Z0-9_-])(-?[0-9.]+)[dls]?vh(?![a-z])/g, 'calc($1 * var(--maneki-vh))')
       if (fitted !== value) style.setProperty(prop, fitted, style.getPropertyPriority(prop))
     }
   }
@@ -116,8 +116,8 @@
     if (position === 'sticky' ? ownScroller(el) : held(el, position === 'absolute')) return moves
     const values = el.computedStyleMap()
     const [top, bottom] = [values.get('top'), values.get('bottom')]
-    if (position === 'absolute' ? top.unit === 'px' && top.value >= 0 : top.value === 0) moves.top = `calc(${top} + var(--codync-top))`
-    if (bottom.value >= 0) moves.bottom = `calc(${shown(bottom)} + var(--codync-bottom))`
+    if (position === 'absolute' ? top.unit === 'px' && top.value >= 0 : top.value === 0) moves.top = `calc(${top} + var(--maneki-top))`
+    if (bottom.value >= 0) moves.bottom = `calc(${shown(bottom)} + var(--maneki-bottom))`
     if (position === 'sticky') return moves
     for (const prop of ['height', 'min-height', 'max-height']) {
       const value = String(values.get(prop))
@@ -135,7 +135,7 @@
       root.append(end)
       end.style.top = `${end.at = at}px`
     }
-    end.style.height = 'var(--codync-bottom)'
+    end.style.height = 'var(--maneki-bottom)'
   }
 
   const check = () => {
@@ -183,11 +183,11 @@
   })
   observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'open'] })
   addEventListener('message', (event) => {
-    const height = /^codync-bottom:([0-9]+)$/.exec(event.data)?.[1]
+    const height = /^maneki-bottom:([0-9]+)$/.exec(event.data)?.[1]
     if (!height) return
     event.stopImmediatePropagation()
     end.style.height = '100vh'
-    insets.setProperty('--codync-bottom', `${height}px`)
+    insets.setProperty('--maneki-bottom', `${height}px`)
     later()
   })
   addEventListener('scroll', later, { passive: true })

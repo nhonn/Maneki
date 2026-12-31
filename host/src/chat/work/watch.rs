@@ -31,7 +31,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-/// How often the watchdog looks; `CODYNC_WORK_WATCH_SECS` sets it for a walk.
+/// How often the watchdog looks; `MANEKI_WORK_WATCH_SECS` sets it for a walk.
 const EVERY: Duration = Duration::from_mins(5);
 /// The same tool call this many times in a row in a turn is a loop.
 const LOOP: usize = 6;
@@ -194,7 +194,7 @@ pub fn tried(hub: &Hub, thread: &str) {
 pub(super) fn start(hub: &Arc<Hub>) {
     let Ok(runtime) = tokio::runtime::Handle::try_current() else { return };
     let every =
-        std::env::var("CODYNC_WORK_WATCH_SECS").ok().and_then(|s| s.parse().ok()).map_or(EVERY, Duration::from_secs);
+        std::env::var("MANEKI_WORK_WATCH_SECS").ok().and_then(|s| s.parse().ok()).map_or(EVERY, Duration::from_secs);
     let hub = Arc::downgrade(hub);
     runtime.spawn(async move {
         let mut awake = now_ms();
@@ -359,10 +359,10 @@ fn hold_to_phase(
     }
 }
 
-/// How long a turn that should give its report may show nothing new: [`QUIET`], or `CODYNC_WORK_HUNG_SECS` for a
+/// How long a turn that should give its report may show nothing new: [`QUIET`], or `MANEKI_WORK_HUNG_SECS` for a
 /// walk.
 fn report_limit() -> i64 {
-    std::env::var("CODYNC_WORK_HUNG_SECS").ok().and_then(|s| s.parse::<i64>().ok()).map_or(QUIET, |secs| secs * 1000)
+    std::env::var("MANEKI_WORK_HUNG_SECS").ok().and_then(|s| s.parse::<i64>().ok()).map_or(QUIET, |secs| secs * 1000)
 }
 
 /// When `thread`'s transcript last changed. None: it couldn't be read, and nothing is known to hang.
@@ -398,7 +398,7 @@ fn signal(entries: &[Entry], turn: Option<i64>, awake: i64, now: i64) -> Option<
     let steps: Vec<&Entry> = entries.iter().filter(|e| e.created_at >= start).collect();
     let calls: Vec<&Entry> = steps.iter().copied().filter(|e| e.kind == EntryKind::Tool.as_str()).collect();
     let last = |n: usize| calls.get(calls.len().saturating_sub(n)..).filter(|last| last.len() == n);
-    let title = |e: &Entry| codync_agent::acp::truncate(e.data["title"].as_str().unwrap_or_default(), TITLE);
+    let title = |e: &Entry| maneki_agent::acp::truncate(e.data["title"].as_str().unwrap_or_default(), TITLE);
     // One call with one result: a title can leave the call's arguments out (an MCP tool's is its name alone), and a
     // call with no title of its own (`agent::bot::updates` names it "Tool") is no call in particular.
     // ponytail: a call run again whose output changes each time (a timing, a temporary path) isn't seen looping; a hash
@@ -441,7 +441,7 @@ fn asks(card: &Entry) -> (String, bool) {
     } else {
         (data["title"].as_str().unwrap_or(question), data[NETWORK].is_object())
     };
-    (codync_agent::acp::truncate(text, TITLE), ours)
+    (maneki_agent::acp::truncate(text, TITLE), ours)
 }
 
 /// Reminds the user, once, of `card`, from the bot's chat, where it is: a thread alerts no one itself.

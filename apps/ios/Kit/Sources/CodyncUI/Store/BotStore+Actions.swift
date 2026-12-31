@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "BotStore")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "BotStore")
 
 extension BotStore {
     /// The client while the link is really up: not during a reconnect the grace period keeps

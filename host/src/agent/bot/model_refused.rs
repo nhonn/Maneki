@@ -8,7 +8,7 @@ use super::Actor;
 use super::launch::select_model;
 use crate::store::BotConfig;
 use anyhow::Result;
-use codync_agent::acp::{self, Acp, Failure, FailureKind};
+use maneki_agent::acp::{self, Acp, Failure, FailureKind};
 use serde_json::{Value, json};
 
 /// The model a session was put on.

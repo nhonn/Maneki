@@ -2,7 +2,7 @@
 
 use crate::remote::{claim, managed, relay};
 use crate::{hub::Hub, market, screen, update, usage, voice};
-use codync_agent::{native::claude::launch_files, registry};
+use maneki_agent::{native::claude::launch_files, registry};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::task::JoinSet;
@@ -20,12 +20,12 @@ pub fn start(hub: &Arc<Hub>, bind: std::net::IpAddr) -> JoinSet<()> {
     });
     if !hub.built_in_schedules() {
         tracing::info!(
-            "a test's host: no check-in, dreaming or idle compaction on its own clock (CODYNC_BUILT_IN_SCHEDULES=on runs them)"
+            "a test's host: no check-in, dreaming or idle compaction on its own clock (MANEKI_BUILT_IN_SCHEDULES=on runs them)"
         );
     }
     if !crate::test_host::users_mcp_servers() {
         tracing::info!(
-            "a test's host: agents get Codync's MCP servers alone (CODYNC_USER_MCP_SERVERS=on adds the user's own)"
+            "a test's host: agents get Codync's MCP servers alone (MANEKI_USER_MCP_SERVERS=on adds the user's own)"
         );
     }
     tokio::spawn({
@@ -81,7 +81,7 @@ pub fn start(hub: &Arc<Hub>, bind: std::net::IpAddr) -> JoinSet<()> {
 pub async fn stop_agent_checks(mut tasks: JoinSet<()>) {
     // A slow shutdown must not hold up the exit.
     let _ = tokio::time::timeout(Duration::from_secs(1), tasks.shutdown()).await;
-    codync_agent::backends::end_checks(Duration::from_secs(1)).await;
+    maneki_agent::backends::end_checks(Duration::from_secs(1)).await;
 }
 
 /// Marks the agent skills in saved command lists again, and tells the apps about the chats whose list changed.

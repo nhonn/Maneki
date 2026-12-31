@@ -3,13 +3,13 @@ import CodyncKit
 import Foundation
 
 /// The made-up computers the app's pictures are taken of (docs/guides/ui-screenshots.md): what each one's host says
-/// and answers, read from the file `CODYNC_UI_STORY` names (docs/reference/fixtures/ui-story.json). Everything after
+/// and answers, read from the file `MANEKI_UI_STORY` names (docs/reference/fixtures/ui-story.json). Everything after
 /// that is the app itself: its decoders, stores and screens. Only in debug builds.
 public struct UIStory: Decodable, Sendable {
     /// This run's story; nil in every other run.
-    public static let current = ProcessInfo.processInfo.environment["CODYNC_UI_STORY"].map(UIStory.init(path:))
+    public static let current = ProcessInfo.processInfo.environment["MANEKI_UI_STORY"].map(UIStory.init(path:))
     /// Where the pictures and what went wrong with them go, for the UI test that asked for them.
-    private static let folder = ProcessInfo.processInfo.environment["CODYNC_UI_STORY_PICTURES"].map { URL(filePath: $0) }
+    private static let folder = ProcessInfo.processInfo.environment["MANEKI_UI_STORY_PICTURES"].map { URL(filePath: $0) }
 
     /// Whose phone the app opens on.
     enum Phone {
@@ -45,7 +45,7 @@ public struct UIStory: Decodable, Sendable {
         let settings = UserDefaults.standard
         if let app = Bundle.main.bundleIdentifier { settings.removePersistentDomain(forName: app) }
         for done in ["onboardingCompleted", "withoutAccount"] { settings.set(Self.phone == .paired, forKey: done) }
-        let storage = SharedStore.Context(accountID: nil, suite: "com.pokai.Codync.ui-story")
+        let storage = SharedStore.Context(accountID: nil, suite: "com.nhonn.Maneki.ui-story")
         storage.erase()
         let paired = Self.phone == .paired ? computers.enumerated().map { $1.paired(number: $0 + 1) } : []
         let hosts = Dictionary(uniqueKeysWithValues: zip(paired, computers))

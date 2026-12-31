@@ -353,7 +353,7 @@ fn sealed_key(
 
 // MARK: network invites
 
-/// Seals a codync-network invite to the box key of the computer `cid_raw` (a cloud computer the user adds to a
+/// Seals a maneki-network invite to the box key of the computer `cid_raw` (a cloud computer the user adds to a
 /// network): the cloud carries it and can't read it. Returns `kemCt ‖ ct`, base64url.
 pub fn seal_invite(cid_raw: &[u8; 16], box_pub: &[u8], plaintext: &[u8]) -> Result<String> {
     seal_to(INVITE_LABELS, cid_raw, box_pub, plaintext, &random())
@@ -403,17 +403,17 @@ pub fn claim_input(claim_id: &str, nonce: &str, user_id: &str, computer_id: &str
     format!("codync/claim/v1\n{claim_id}\n{nonce}\n{user_id}\n{computer_id}\n{box_key}")
 }
 
-/// The `Codync-Sig` signing input.
+/// The `Maneki-Sig` signing input.
 pub fn request_sig_input(method: &str, authority: &str, path_query: &str, ts: i64, nonce: &str, body: &[u8]) -> String {
     format!(
-        "codync-sig-v1\n{}\n{}\n{path_query}\n{ts}\n{nonce}\n{}",
+        "maneki-sig-v1\n{}\n{}\n{path_query}\n{ts}\n{nonce}\n{}",
         method.to_ascii_uppercase(),
         authority.to_ascii_lowercase(),
         b64(&sha256(&[body]))
     )
 }
 
-/// The `Codync-Sig` header value.
+/// The `Maneki-Sig` header value.
 pub fn request_sig_header(key: &SigningKey, ts: i64, nonce: &str, input: &str) -> String {
     let kid = b64(key.verifying_key().as_bytes());
     let sig = b64(&sign(key, input.as_bytes()));

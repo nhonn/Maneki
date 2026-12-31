@@ -1,7 +1,7 @@
 //! Codync's own actions a bot asks for and the user allows on an approval card: starting a dev server, a team change,
 //! a workflow's save, creation or run (`docs/plans/host-handoff-state.md`, stored actions). Each is a row
 //! (`Store::insert_action`) holding everything its execution needs, so a card outlives the host that showed it: a press
-//! after a restart still works, an approved action runs once, and the bridge (`codync-host mcp`) asks for the result
+//! after a restart still works, an approved action runs once, and the bridge (`maneki-host mcp`) asks for the result
 //! of a call whose answer broke off (`awaitAction`).
 
 mod exec;
@@ -276,8 +276,8 @@ fn kind_of(row: &ActionRow) -> Option<Kind> {
 
 /// Whether `access` is a level this host reads and lets a press go ahead under: unreadable, or Deny, isn't.
 fn readable(access: &str) -> bool {
-    serde_json::from_value::<codync_network::Access>(json!(access))
-        .is_ok_and(|access| access != codync_network::Access::Deny)
+    serde_json::from_value::<maneki_network::Access>(json!(access))
+        .is_ok_and(|access| access != maneki_network::Access::Deny)
 }
 
 /// An executing action ends with `done`.

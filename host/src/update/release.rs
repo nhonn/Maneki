@@ -20,18 +20,18 @@ pub struct Release {
     pub size: u64,
 }
 
-/// Where releases come from: the channel in `CODYNC_RELEASES_URL`. There is no built-in one, so without it this host
+/// Where releases come from: the channel in `MANEKI_RELEASES_URL`. There is no built-in one, so without it this host
 /// never looks for or installs an update. A channel has the layout of GitHub's releases:
 /// `<base>/latest/download/<asset>` and `<base>/download/v<version>/<asset>`.
 pub fn releases() -> Result<&'static str> {
-    static BASE: LazyLock<Option<String>> = LazyLock::new(|| channel(std::env::var("CODYNC_RELEASES_URL").ok()));
+    static BASE: LazyLock<Option<String>> = LazyLock::new(|| channel(std::env::var("MANEKI_RELEASES_URL").ok()));
     BASE.as_deref().context("this host has no release channel to update from; install a newer build yourself")
 }
 
 fn channel(url: Option<String>) -> Option<String> {
     let url = url.filter(|url| !url.is_empty())?;
     if !url.starts_with("https://") {
-        tracing::warn!(url, "CODYNC_RELEASES_URL must be https; updates are off");
+        tracing::warn!(url, "MANEKI_RELEASES_URL must be https; updates are off");
         return None;
     }
     Some(url.trim_end_matches('/').to_owned())
@@ -69,7 +69,7 @@ pub fn verify_manifest(bytes: &[u8], signature: &str, public_key: &str, platform
     let version = semver::Version::parse(&release.version).context("invalid release version")?;
     ensure!(version.pre.is_empty() && version.build.is_empty(), "only stable host releases are supported");
     ensure!(release.platform == platform, "release targets another platform");
-    let expected = format!("{base}/download/v{version}/codync-host-{platform}.tar.gz");
+    let expected = format!("{base}/download/v{version}/maneki-host-{platform}.tar.gz");
     ensure!(release.url == expected, "release download URL does not match its version and platform");
     ensure!(release.size > 0 && release.size <= MAX_ARCHIVE as u64, "invalid release archive size");
     ensure!(
@@ -82,7 +82,7 @@ pub fn verify_manifest(bytes: &[u8], signature: &str, public_key: &str, platform
 pub async fn download(url: &str, limit: usize) -> Result<Vec<u8>> {
     let mut response = crate::http()
         .get(url)
-        .header(reqwest::header::USER_AGENT, concat!("codync-host/", env!("CARGO_PKG_VERSION")))
+        .header(reqwest::header::USER_AGENT, concat!("maneki-host/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_mins(3))
         .send()
         .await?
@@ -102,7 +102,7 @@ pub async fn download(url: &str, limit: usize) -> Result<Vec<u8>> {
 pub async fn latest() -> Result<Release> {
     // Only the version from the latest manifest, then that version's own files: fetching manifest and signature
     // through separate latest redirects could straddle two releases.
-    let url = format!("{}/latest/download/codync-host-{}.update.json", releases()?, platform()?);
+    let url = format!("{}/latest/download/maneki-host-{}.update.json", releases()?, platform()?);
     let latest: Release =
         serde_json::from_slice(&download(&url, 16 * 1024).await?).context("reading the latest release manifest")?;
     tagged(&semver::Version::parse(&latest.version)?).await
@@ -112,7 +112,7 @@ pub async fn latest() -> Result<Release> {
 /// the version an app needs).
 pub async fn tagged(version: &semver::Version) -> Result<Release> {
     let platform = platform()?;
-    let url = format!("{}/download/v{version}/codync-host-{platform}.update.json", releases()?);
+    let url = format!("{}/download/v{version}/maneki-host-{platform}.update.json", releases()?);
     let bytes = download(&url, 16 * 1024).await.context("this release has no valid signed host update manifest")?;
     let signature = download(&format!("{url}.sig"), 1024).await?;
     let release = verify_manifest(&bytes, std::str::from_utf8(&signature)?, PUBLIC_KEY, &platform, releases()?)?;
@@ -134,18 +134,18 @@ pub async fn archive(release: &Release) -> Result<Vec<u8>> {
 /// symlinks, permissions or other files into the user's installation.
 pub fn extract(bytes: &[u8], platform: &str, destination: &Path) -> Result<()> {
     ensure!(
-        extract_file(bytes, platform, "codync-host", destination)?,
+        extract_file(bytes, platform, "maneki-host", destination)?,
         "release archive does not contain its host executable"
     );
     Ok(())
 }
 
-/// Extracts one executable shipped beside the host (`codync-screen` on Linux), with the same
+/// Extracts one executable shipped beside the host (`maneki-screen` on Linux), with the same
 /// rules as [`extract`]. `false` when the archive doesn't carry it.
 pub fn extract_file(bytes: &[u8], platform: &str, name: &str, destination: &Path) -> Result<bool> {
     let decoder = flate2::read::GzDecoder::new(bytes).take(MAX_UNPACKED);
     let mut archive = tar::Archive::new(decoder);
-    let expected = format!("codync-host-{platform}/{name}");
+    let expected = format!("maneki-host-{platform}/{name}");
     let mut found = false;
     for entry in archive.entries()? {
         let mut entry = entry?;

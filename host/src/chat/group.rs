@@ -177,9 +177,9 @@ pub(in crate::chat) fn covers(reading: Option<Hold>, e: &Entry) -> bool {
 }
 
 /// The level room message `e` is held to: that of the turn that wrote it; a word this host doesn't know is Ask.
-pub(super) fn held_at(e: &Entry) -> codync_network::Access {
+pub(super) fn held_at(e: &Entry) -> maneki_network::Access {
     use crate::access::Level;
-    use codync_network::Access;
+    use maneki_network::Access;
     let word = e.data[crate::chat::work::level::FIELD].as_str();
     word.map_or(Access::Allow, |w| Level::parse(w).map_or(Access::Ask, Level::ceiling))
 }
@@ -231,7 +231,7 @@ pub(super) fn line(
         text
     };
     let text = match clip.filter(|clip| text.len() > *clip) {
-        Some(clip) => format!("{}\n(Shortened here: the message goes on.)", codync_agent::acp::truncate(text, clip)),
+        Some(clip) => format!("{}\n(Shortened here: the message goes on.)", maneki_agent::acp::truncate(text, clip)),
         None => text.to_owned(),
     };
     let from = if author == me.id {

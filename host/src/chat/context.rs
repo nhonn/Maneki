@@ -442,7 +442,7 @@ pub fn keep_list() -> String {
     let (last, rest) = names.split_last().expect("GIVEN_AGAIN names tags");
     format!(
         "{} Leave out what Codync's {} and {last} tags hold: Codync gives them to you again after the summary.",
-        codync_mem::compaction::KEEP,
+        maneki_mem::compaction::KEEP,
         rest.join(", ")
     )
 }

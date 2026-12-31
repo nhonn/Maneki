@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "DraftFiles")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "DraftFiles")
 
 /// The files of each message box's draft (by its draft key, as `composerDrafts` keeps its text): copies in this
 /// computer's `draftFilesFolder`, named by their ids, so switching chats or reopening the app brings them back.

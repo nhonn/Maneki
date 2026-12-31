@@ -106,7 +106,7 @@ fn snapshot_of(store: &Store, bot_id: &str, limit: i64) -> Result<String> {
         .recent_talk(bot_id, limit)?
         .iter()
         .map(|e| {
-            let text = codync_agent::acp::truncate(e.data["text"].as_str().unwrap_or_default().trim(), LINE_CHARS);
+            let text = maneki_agent::acp::truncate(e.data["text"].as_str().unwrap_or_default().trim(), LINE_CHARS);
             let who = if e.kind == user { "User" } else { name.as_str() };
             format!("{who}: {text}")
         })
@@ -129,7 +129,7 @@ fn prompt(snapshot: &str, question: &str, quote: Option<&str>) -> String {
     let quote = quote.map(str::trim).filter(|q| !q.is_empty()).map(|q| {
         Element::new(Tag::ReplyingTo)
             .ours("The question replies to this message:")
-            .data(&codync_agent::acp::truncate(q, LINE_CHARS))
+            .data(&maneki_agent::acp::truncate(q, LINE_CHARS))
             .to_string()
     });
     let question = Element::new(Tag::UserMessage).ours("Question:").data(question).to_string();

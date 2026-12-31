@@ -67,7 +67,7 @@ public struct Announcement: Decodable, Equatable, Identifiable, Sendable {
     var phrases: [String] { features.flatMap { [$0.title, $0.body] } + notes }
 
     static let folder = "Announcements"
-    private static let log = Logger(subsystem: "com.pokai.Codync", category: "WhatsNew")
+    private static let log = Logger(subsystem: "com.nhonn.Maneki", category: "WhatsNew")
 
     /// The bundled list (`Resources/Announcements/announcements.json`, shared with every client, beside its clips).
     /// A missing or malformed file is logged and shows nothing.

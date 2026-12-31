@@ -7,8 +7,8 @@ use super::tool_label::{self, Fallback, Names};
 use crate::chat::memory::files;
 use crate::hub::Hub;
 use crate::store::BotConfig;
-use codync_agent::events::{Subagent, ToolContent};
-use codync_agent::mcp_names::Renamed;
+use maneki_agent::events::{Subagent, ToolContent};
+use maneki_agent::mcp_names::Renamed;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 

@@ -219,7 +219,7 @@ template/
 
 ## Worked example
 
-The Codync film's source is at `videos/codync-silk/` in this repo (git-ignored, so only on the
+The Codync film's source is at `videos/maneki-silk/` in this repo (git-ignored, so only on the
 author's machine). If it is there, read it for the full set of factories this template leaves out: the
 pile of Terminal windows, the iPhone with chat, approval card and composer, the notification, the lock
 screen with a Live Activity, the Mac app window, the landscape phone showing a remote desktop, the wall,

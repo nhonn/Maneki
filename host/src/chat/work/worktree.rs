@@ -1,6 +1,6 @@
 //! A git worktree for a thread, by its bot's worktree mode (`BotConfig::worktree_mode`, [`beside`]): one that starts
 //! while another thread of its bot works in the same checkout, or every one, so they and the user don't write over
-//! each other: `~/.codync/worktrees/<bot>/<task>`, on a branch `codync/<title>` from the folder's HEAD. When its task
+//! each other: `~/.maneki/worktrees/<bot>/<task>`, on a branch `maneki/<title>` from the folder's HEAD. When its task
 //! is over, a worktree with no changes and no commits of its own goes, with its branch; anything else stays, and the
 //! task's report says where, until the user has merged its commits (looked at again at each host start and in the
 //! hourly look at a box) or its folder is gone. Codync never merges, rebases or resets, and forces nothing that held
@@ -20,7 +20,7 @@ use std::time::Duration;
 /// How long one git command may take.
 const LIMIT: Duration = Duration::from_mins(1);
 /// Every branch Codync makes starts with this, and it deletes no other.
-const BRANCH_PREFIX: &str = "codync/";
+const BRANCH_PREFIX: &str = "maneki/";
 const SLUG_MOST: usize = 40;
 
 /// Where a task's new thread works.

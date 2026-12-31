@@ -1,4 +1,4 @@
-//! **codync-network** — Agent Tailscale.
+//! **maneki-network** — Agent Tailscale.
 //!
 //! The agents on your computers find and message each other, peer to peer. It comes in layers,
 //! so new ways of working together don't change the ones below:

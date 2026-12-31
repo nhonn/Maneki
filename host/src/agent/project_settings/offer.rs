@@ -5,7 +5,7 @@ use crate::LockExt;
 use crate::analytics::{self, Event};
 use crate::hub::Hub;
 use crate::store::{BotConfig, EntryKind, Lane};
-use codync_agent::project_config::Found;
+use maneki_agent::project_config::Found;
 use serde_json::{Map, json};
 use std::path::Path;
 

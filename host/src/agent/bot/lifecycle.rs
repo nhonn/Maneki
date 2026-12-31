@@ -10,14 +10,14 @@ use super::background_work::{background_work, what_holds};
 use super::{Actor, Conn};
 use crate::analytics::{IdleHold, IdleStop, IdleTimer, RebaseCause, Retired};
 use crate::chat::work::SettleWhy;
-use codync_mem::cache_ttl::CacheTtl;
+use maneki_mem::cache_ttl::CacheTtl;
 use serde_json::json;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 /// How long a thread's agent, or a bot's own agent whose cache life isn't known, sits unused before it stops. Coming
 /// back costs a relaunch plus reopening the session (seconds), so ordinary pauses in a chat stay warm. Tests shorten it
-/// with `CODYNC_IDLE_STOP_SECS` ([`fixed_idle`]).
+/// with `MANEKI_IDLE_STOP_SECS` ([`fixed_idle`]).
 const IDLE: Duration = Duration::from_mins(30);
 /// A bot's own agent whose reopened session reads the provider's cache stops this soon: the cache, not the process,
 /// carries the next message, so waiting longer holds the agent and its MCP servers for nothing.
@@ -40,7 +40,7 @@ enum AfterKeeper {
     Now,
 }
 
-/// [`IDLE`], or what `CODYNC_IDLE_STOP_SECS` sets for a test, which also looks every second ([`check_every`]).
+/// [`IDLE`], or what `MANEKI_IDLE_STOP_SECS` sets for a test, which also looks every second ([`check_every`]).
 fn fixed_idle() -> Duration {
     test_idle().unwrap_or(IDLE)
 }
@@ -51,7 +51,7 @@ pub(super) fn check_every() -> Duration {
 
 fn test_idle() -> Option<Duration> {
     static SET: std::sync::LazyLock<Option<Duration>> = std::sync::LazyLock::new(|| {
-        std::env::var("CODYNC_IDLE_STOP_SECS").ok().and_then(|s| s.parse().ok()).map(Duration::from_secs)
+        std::env::var("MANEKI_IDLE_STOP_SECS").ok().and_then(|s| s.parse().ok()).map(Duration::from_secs)
     });
     *SET
 }

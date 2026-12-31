@@ -194,7 +194,7 @@ impl Chart {
         ensure!(self.0.len() <= MAX_UNITS, "At most {MAX_UNITS} organizations and departments.");
         self.0.values().filter(|unit| !unit.deleted).try_for_each(Unit::check)?;
         let units = serde_json::to_string(&self.units())?;
-        ensure!(units.len() <= codync_network::MAX_CHART, "The organization chart is full: shorten its descriptions.");
+        ensure!(units.len() <= maneki_network::MAX_CHART, "The organization chart is full: shorten its descriptions.");
         store.kv_set(KV_CHART, &units)
     }
 

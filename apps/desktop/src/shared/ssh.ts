@@ -44,11 +44,11 @@ export type SSHStatus =
   /** Needs the user (settings, the remote side, or a security problem); nothing retries. */
   | { kind: 'failed'; message: SSHMessage }
   /**
-   * No codync-host there; `failure` is the last Install that didn't finish, with the last lines it printed,
+   * No maneki-host there; `failure` is the last Install that didn't finish, with the last lines it printed,
    * and `shell` the remote shell, which decides whether Codync can install the host itself.
    */
   | { kind: 'notInstalled'; failure?: { output: string }; shell?: RemoteShell }
-  /** Install runs `install.sh` and `codync-host install` over SSH, then connects. */
+  /** Install runs `install.sh` and `maneki-host install` over SSH, then connects. */
   | { kind: 'installing'; step: string }
 
 /** A connected tunnel: the computer behind it, as a loopback host. */
@@ -89,7 +89,7 @@ export interface SSHConfigHosts {
 /** Needs sudo, so Install can't run it: keeps a Linux host running while no one is logged in. */
 export const SSH_LINGER_COMMAND = 'sudo loginctl enable-linger "$USER"'
 
-export const newSSHProfile = (remotePort = 19222): SSHProfile => ({
+export const newSSHProfile = (remotePort = 19232): SSHProfile => ({
   id: crypto.randomUUID(),
   host: '',
   port: null,
@@ -109,7 +109,7 @@ export interface SSHBridge {
   connect(id: string): void
   disconnect(id: string): void
   trustHostKey(id: string): void
-  /** Installs codync-host on a `notInstalled` computer, then connects. */
+  /** Installs maneki-host on a `notInstalled` computer, then connects. */
   install(id: string): void
   /** The system file dialog; the chosen path, or null. */
   chooseKey(): Promise<string | null>

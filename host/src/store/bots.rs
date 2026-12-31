@@ -197,7 +197,7 @@ impl Store {
         c.execute("DELETE FROM entries WHERE bot_id = ?1", [id])?;
         // A plan thread's plans (`chat::plan`).
         c.execute("DELETE FROM plans WHERE thread = ?1", [id])?;
-        codync_mem::store::drop_bot(&c, id)?;
+        maneki_mem::store::drop_bot(&c, id)?;
         drop_kept(&c, id)?;
         c.commit()?;
         Ok(rev)

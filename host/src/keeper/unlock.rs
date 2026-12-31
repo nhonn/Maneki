@@ -41,7 +41,7 @@ async fn fetch(keeper: &Keeper, cloud: &str) -> Result<Zeroizing<[u8; 32]>> {
     let sig = keeper.identity.sign_request("GET", &crate::remote::cloud::authority(cloud)?, PATH, b"");
     let answer = crate::http()
         .get(format!("{cloud}{PATH}"))
-        .header("Codync-Sig", sig)
+        .header("Maneki-Sig", sig)
         .timeout(Duration::from_secs(15))
         .send()
         .await

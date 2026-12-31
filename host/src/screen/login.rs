@@ -2,9 +2,9 @@
 //! password field, so a misled bot can't paste it into a page or chat that would show it.
 //! Before typing, the focused field is read from accessibility (which app, which web pages,
 //! whether it's secure): by Codync Screen on macOS and by the host over AT-SPI on Linux
-//! (`codync_computer::atspi`), then the driver (or on Linux desktops it doesn't support, Codync Screen)
+//! (`maneki_computer::atspi`), then the driver (or on Linux desktops it doesn't support, Codync Screen)
 //! types; by the host on Windows, which writes into the very control it checked
-//! (`codync_computer::uia`). Anything unreadable refuses.
+//! (`maneki_computer::uia`). Anything unreadable refuses.
 
 #[cfg(not(windows))]
 use super::cua;
@@ -14,9 +14,9 @@ use super::{Screen, computer::Backend};
 use crate::hub::Hub;
 use crate::market::logins;
 use anyhow::{Result, anyhow};
-use codync_computer::FocusedField;
+use maneki_computer::FocusedField;
 #[cfg(target_os = "macos")]
-use codync_screen_protocol::FocusedFieldReply;
+use maneki_screen_protocol::FocusedFieldReply;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -144,7 +144,7 @@ async fn deliver(
     wanted: Wanted,
     text: String,
 ) -> Result<Value, Refused> {
-    use codync_computer::uia::{self, Refused as Uia};
+    use maneki_computer::uia::{self, Refused as Uia};
     let filled = uia::fill(pid, text, move |field| check(field, &wanted.site, wanted.password)).await;
     let app = filled.map_err(|refused| match refused {
         Uia::Unreadable(e) => Outcome::Unreadable.refused(e),
@@ -161,14 +161,14 @@ fn typed(app: &str) -> Value {
 
 #[cfg(target_os = "macos")]
 async fn focused_field(screen: &Screen, pid: Option<i64>) -> Result<FocusedField, Refused> {
-    let read = async { screen.link()?.call(&codync_screen_protocol::FocusedField { pid }).await };
+    let read = async { screen.link()?.call(&maneki_screen_protocol::FocusedField { pid }).await };
     Ok(from_helper(read.await.map_err(|e| Outcome::Unreadable.refused(e))?))
 }
 
 /// Linux has one focus, in the active window, so `pid` can't pick another app.
 #[cfg(target_os = "linux")]
 async fn focused_field(_screen: &Screen, _pid: Option<i64>) -> Result<FocusedField, Refused> {
-    use codync_computer::atspi::{self, NotShown};
+    use maneki_computer::atspi::{self, NotShown};
     atspi::focused_field().await.map_err(|e| {
         let outcome = if e.is::<NotShown>() { Outcome::NotShown } else { Outcome::Unreadable };
         outcome.refused(e)

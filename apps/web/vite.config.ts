@@ -13,8 +13,8 @@ function account(mode: string) {
   const value = (key: string) => new RegExp(`<key>${key}</key>\\s*<string>([^<]*)</string>`).exec(plist)?.[1] ?? ''
   return {
     environment: mode === 'main' ? 'main' : 'dev',
-    clerkPublishableKey: process.env.CODYNC_CLERK_PUBLISHABLE_KEY ?? value('clerkPublishableKey'),
-    cloudURL: process.env.CODYNC_CLOUD_URL ?? value('cloudURL'),
+    clerkPublishableKey: process.env.MANEKI_CLERK_PUBLISHABLE_KEY ?? value('clerkPublishableKey'),
+    cloudURL: process.env.MANEKI_CLOUD_URL ?? value('cloudURL'),
   }
 }
 

@@ -4,9 +4,9 @@
 //! calls apart: a turn's `usage` counts all of them, the last one alone, or the session so far (as ACP's schema words
 //! it). So a turn is read only for what holds whichever way its agent counts.
 
-use codync_agent::events::ModelCall;
-use codync_mem::cache_ttl::Seen;
-use codync_mem::compaction::LARGE;
+use maneki_agent::events::ModelCall;
+use maneki_mem::cache_ttl::Seen;
+use maneki_mem::compaction::LARGE;
 use serde_json::Value;
 
 /// The least context whose cache is the chat's own to tell of: a smaller one is mostly what its bot's other chats send

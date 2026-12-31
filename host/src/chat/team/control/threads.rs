@@ -178,7 +178,7 @@ fn entry_text(e: &Entry) -> String {
 pub fn read(hub: &Arc<Hub>, me: &Caller<'_>, args: &Value) -> Result<Value> {
     let (cfg, _, target) = resolve(hub, me.principal, args)?;
     let most = usize::try_from(args["maxCharsPerItem"].as_u64().unwrap_or(2000).clamp(100, 4000)).unwrap_or(2000);
-    let clip = |s: &str| codync_agent::acp::truncate(s, most);
+    let clip = |s: &str| maneki_agent::acp::truncate(s, most);
     let thread = target.thread.clone();
     let summary = json!({"title": target.title, "status": target.status, "startedAt": target.started_at,
         "endedAt": target.ended_at, "result": target.result.as_deref().map(clip),

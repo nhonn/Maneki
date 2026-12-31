@@ -36,13 +36,13 @@ export class HookBox {
   }
 
   /**
-   * `POST /internal/hook` with the sender's body and forwarded headers, `X-Codync-Hook: <id>`.
+   * `POST /internal/hook` with the sender's body and forwarded headers, `X-Maneki-Hook: <id>`.
    * 401 for an unknown hook or a wrong key alike, so hook ids can't be probed. `queued` when a new delivery
    * was stored.
    */
   async accept(req: Request, now: number): Promise<{ res: Response; queued: boolean }> {
     const refuse = (res: Response) => ({ res, queued: false });
-    const id = req.headers.get("X-Codync-Hook") ?? "";
+    const id = req.headers.get("X-Maneki-Hook") ?? "";
     const body = new Uint8Array(await req.arrayBuffer());
     if (!HOOK_ID.test(id)) return refuse(errorResponse(400, "badRequest"));
     if (body.length > HOOK_MAX_BODY) return refuse(errorResponse(413, "tooLarge"));

@@ -8,10 +8,10 @@ export type VersionMismatch =
   | { kind: 'updateApp'; minimum: string }
   | { kind: 'updateHost'; version: string | null; minimum: string }
 
-/** The oldest host this app works with: 2.58.1, the first with the X-Wing channel (remote-relay.md §6.2). */
-export const MIN_HOST = '2.58.1'
+/** The oldest host this app works with: 2.70.0, the first with the `maneki-*` protocol names. */
+export const MIN_HOST = '2.70.0'
 
-/** `Codync-App`, sent on every request to the Codync cloud: it keeps an account's cloud computer on a host this app can use. */
+/** `Maneki-App`, sent on every request to the Codync cloud: it keeps an account's cloud computer on a host this app can use. */
 export const appHeader = (appVersion: string) => `desktop/${appVersion}; minHost=${MIN_HOST}`
 
 /** `major.minor.patch`, ignoring a leading `v` and any pre-release or build suffix. */

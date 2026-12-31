@@ -3,8 +3,8 @@
 use super::{Screen, Viewer, ViewerState};
 use crate::LockExt;
 use anyhow::{Context, Result, bail};
-use codync_screen_protocol::{Candidate, Candidates, MAX_CANDIDATES, PutCandidate};
 use futures::{Stream, StreamExt as _, stream};
+use maneki_screen_protocol::{Candidate, Candidates, MAX_CANDIDATES, PutCandidate};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use tokio::sync::{mpsc, watch};

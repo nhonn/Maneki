@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use codync_agent::process::program_name as name;
+use maneki_agent::process::program_name as name;
 
 /// When [`stop_in`] looks.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -112,7 +112,7 @@ pub(super) fn pick(procs: &[Proc], dir: &Path, host: u32, when: When) -> Vec<u32
     let host_line: Vec<u32> =
         std::iter::once(host).chain(by_pid.get(&host).into_iter().flat_map(|h| above(h).map(|p| p.pid))).collect();
     let agents_own = |p: &Proc| above(p).find(|a| a.is_shell() || a.is_agent()).is_some_and(Proc::is_agent);
-    // What leads to an agent: its launcher (`codync-host agent-native`, the host's shim).
+    // What leads to an agent: its launcher (`maneki-host agent-native`, the host's shim).
     let leads: Vec<u32> = procs.iter().filter(|p| p.is_agent()).flat_map(|a| above(a).map(|p| p.pid)).collect();
     // What its thread could have started: an agent above it, or it (or what started it) fell out of its tree in the
     // worktree (its parent went: launchd, init or a user's systemd took it). Not a dev server the host runs, nor what

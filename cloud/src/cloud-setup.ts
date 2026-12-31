@@ -2,7 +2,7 @@
 // and keeps it: the provider's machine agent may need it, Boat's snapshots do): the host install from this cloud's
 // release channel (`host-releases.ts`; on test clouds, a host build under test and its service's environment:
 // docs/guides/cloud-computer-testing.md); the keeper, the same binary under its own system user `codync`, which holds
-// the secrets; and the user Codync's host and agents run as, `codync-agent`, which never has sudo or any group that is
+// the secrets; and the user Codync's host and agents run as, `maneki-agent`, which never has sudo or any group that is
 // root by another name, so its agents can't reach them (docs/plans/codync-cloud.md, "Agents and the host's secrets").
 
 import type { Setup } from "../machines/src";
@@ -10,9 +10,9 @@ import { releasesUrl } from "./host-releases";
 import type { Env } from "./index";
 
 const URL = /^https?:\/\/[A-Za-z0-9.:[\]_/-]+$/;
-const VAR = /^(CODYNC_[A-Z_]{1,40})=([A-Za-z0-9:/._-]{1,200})$/;
+const VAR = /^(MANEKI_[A-Z_]{1,40})=([A-Za-z0-9:/._-]{1,200})$/;
 
-/** `CLOUD_HOST_ENV`: `CODYNC_…=value` pairs separated by spaces, for the host's service. */
+/** `CLOUD_HOST_ENV`: `MANEKI_…=value` pairs separated by spaces, for the host's service. */
 export function hostEnv(raw: string | undefined): [string, string][] {
   return (raw ?? "")
     .split(/\s+/)
@@ -34,7 +34,7 @@ const writeFile = (path: string, lines: string[], as?: string) =>
   `printf '%s\\n' ${lines.map((l) => `'${l}'`).join(" ")} | sudo -n ${as ? `-u ${as} ` : ""}tee ${path} >/dev/null`;
 
 /** Where the keeper lives: its state, and its own copy of the binary, which only it may replace (`update`). */
-const KEEPER_DIR = "/var/lib/codync-keeper";
+const KEEPER_DIR = "/var/lib/maneki-keeper";
 
 /** The keeper's system unit: its own user, its own state folder (0700), its socket under /run. */
 function keeperUnit(vars: [string, string][]): string[] {
@@ -46,10 +46,10 @@ function keeperUnit(vars: [string, string][]): string[] {
     "[Service]",
     "User=codync",
     "Group=codync",
-    `ExecStart=${KEEPER_DIR}/codync-host keeper`,
-    "StateDirectory=codync-keeper",
+    `ExecStart=${KEEPER_DIR}/maneki-host keeper`,
+    "StateDirectory=maneki-keeper",
     "StateDirectoryMode=0700",
-    "RuntimeDirectory=codync-keeper",
+    "RuntimeDirectory=maneki-keeper",
     "RuntimeDirectoryMode=0755",
     ...envLines(vars),
     "Restart=always",
@@ -69,10 +69,10 @@ function keeperLines(vars: [string, string][]): string[] {
   return [
     `id -u codync >/dev/null 2>&1 || sudo -n useradd --system --user-group --no-create-home --home-dir ${KEEPER_DIR} --shell /usr/sbin/nologin codync`,
     `sudo -n install -d -o codync -g codync -m 0700 ${KEEPER_DIR}`,
-    `sudo -n install -o codync -g codync -m 0700 "$HOME/.local/bin/codync-host" ${KEEPER_DIR}/codync-host`,
-    writeFile("/etc/systemd/system/codync-keeper.service", keeperUnit(vars)),
+    `sudo -n install -o codync -g codync -m 0700 "$HOME/.local/bin/maneki-host" ${KEEPER_DIR}/maneki-host`,
+    writeFile("/etc/systemd/system/maneki-keeper.service", keeperUnit(vars)),
     "sudo -n systemctl daemon-reload",
-    "sudo -n systemctl enable --now codync-keeper",
+    "sudo -n systemctl enable --now maneki-keeper",
     writeFile("/etc/sysctl.d/60-codync.conf", ["kernel.yama.ptrace_scope = 1"]),
     "sudo -n sysctl -q -p /etc/sysctl.d/60-codync.conf || true",
   ];
@@ -80,7 +80,7 @@ function keeperLines(vars: [string, string][]): string[] {
 
 /** The user Codync's host and its agents run as: made here, never in a sudo or admin group, its home beside the
  * provider user's (on the disk the provider keeps). */
-const AGENT = "codync-agent";
+const AGENT = "maneki-agent";
 
 /** Runs a command as the agents' user, in its user manager's session (after `agentLines` set `AH` and `AU`). */
 const asAgent = `sudo -n -u ${AGENT} env HOME="$AH" XDG_RUNTIME_DIR="/run/user/$AU" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$AU/bus"`;
@@ -105,9 +105,9 @@ const desktopGuard = [
 ];
 const guardLines = [
   "if systemctl cat boxd-desktop.service >/dev/null 2>&1; then",
-  `  ${writeFile("/etc/systemd/system/codync-desktop-guard.service", desktopGuard)}`,
+  `  ${writeFile("/etc/systemd/system/maneki-desktop-guard.service", desktopGuard)}`,
   "  sudo -n systemctl daemon-reload",
-  "  sudo -n systemctl enable --now codync-desktop-guard || sudo -n systemctl mask --now boxd-desktop.service",
+  "  sudo -n systemctl enable --now maneki-desktop-guard || sudo -n systemctl mask --now boxd-desktop.service",
   "fi",
 ];
 
@@ -120,22 +120,22 @@ function agentLines(vars: [string, string][]): string[] {
     `id -u ${AGENT} >/dev/null 2>&1 || sudo -n useradd --create-home --home-dir "$AH" --shell /bin/bash --user-group ${AGENT}`,
     `AU="$(id -u ${AGENT})"`,
     ...guardLines,
-    `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0700 "$AH/.codync"`,
+    `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0700 "$AH/.maneki"`,
     `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0755 "$AH/.local" "$AH/.local/bin"`,
-    `sudo -n install -o ${AGENT} -g ${AGENT} -m 0755 "$HOME/.local/bin/codync-host" "$AH/.local/bin/codync-host"`,
-    `for b in codync-screen cua-driver; do if [ -f "$HOME/.local/bin/$b" ]; then sudo -n install -o ${AGENT} -g ${AGENT} -m 0755 "$HOME/.local/bin/$b" "$AH/.local/bin/$b"; fi; done`,
-    `sudo -n install -o ${AGENT} -g ${AGENT} -m 0600 "$HOME/.codync/managed.json" "$AH/.codync/managed.json"`,
-    "rm -f ~/.codync/managed.json",
+    `sudo -n install -o ${AGENT} -g ${AGENT} -m 0755 "$HOME/.local/bin/maneki-host" "$AH/.local/bin/maneki-host"`,
+    `for b in maneki-screen cua-driver; do if [ -f "$HOME/.local/bin/$b" ]; then sudo -n install -o ${AGENT} -g ${AGENT} -m 0755 "$HOME/.local/bin/$b" "$AH/.local/bin/$b"; fi; done`,
+    `sudo -n install -o ${AGENT} -g ${AGENT} -m 0600 "$HOME/.maneki/managed.json" "$AH/.maneki/managed.json"`,
+    "rm -f ~/.maneki/managed.json",
     // Its own port when it was set up before (a second setup), else the first free one from the default: another host
     // on the machine keeps its own (a user's, installed before Codync added the machine).
-    `P="$(sudo -n ${portOf('"$AH/.config/systemd/user/codync-host.service"')})"`,
+    `P="$(sudo -n ${portOf('"$AH/.config/systemd/user/maneki-host.service"')})"`,
     // The port of a host taken over (`OP`) stays free, so it can be put back if its move fails.
-    'if [ -z "$P" ]; then P=19222; while [ "$P" = "$OP" ] || ss -Hltn "sport = :$P" 2>/dev/null | grep -q .; do P=$((P + 1)); done; fi',
-    `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0755 "$AH/.config" "$AH/.config/systemd" "$AH/.config/systemd/user" "$AH/.config/systemd/user/codync-host.service.d"`,
-    writeFile('"$AH/.config/systemd/user/codync-host.service.d/codync-cloud.conf"', ["[Service]", ...envLines([...vars, ["DISPLAY", DESKTOP_DISPLAY]])], AGENT),
+    'if [ -z "$P" ]; then P=19232; while [ "$P" = "$OP" ] || ss -Hltn "sport = :$P" 2>/dev/null | grep -q .; do P=$((P + 1)); done; fi',
+    `sudo -n install -d -o ${AGENT} -g ${AGENT} -m 0755 "$AH/.config" "$AH/.config/systemd" "$AH/.config/systemd/user" "$AH/.config/systemd/user/maneki-host.service.d"`,
+    writeFile('"$AH/.config/systemd/user/maneki-host.service.d/maneki-cloud.conf"', ["[Service]", ...envLines([...vars, ["DISPLAY", DESKTOP_DISPLAY]])], AGENT),
     `sudo -n loginctl enable-linger ${AGENT}`,
     'for _ in $(seq 60); do [ -S "/run/user/$AU/bus" ] && break; sleep 1; done',
-    `${asAgent} "$AH/.local/bin/codync-host" install --port "$P"`,
+    `${asAgent} "$AH/.local/bin/maneki-host" install --port "$P"`,
   ];
 }
 
@@ -143,7 +143,7 @@ function agentLines(vars: [string, string][]): string[] {
 const portOf = (unit: string) => `sed -n 's/.*--port[ =]\\([0-9][0-9]*\\).*/\\1/p' ${unit} 2>/dev/null | head -n 1`;
 
 /** Where the bots of a host the provider's user already ran go, between the two hosts. */
-const MOVED = ".codync-moved.zip";
+const MOVED = ".maneki-moved.zip";
 
 /** A machine the user added from their provider account may run a host of its own already, as the provider's user (one
  * a sandbox service installed). First, while its own binary is still in place, its bots are exported; then its service
@@ -155,14 +155,14 @@ const takeOverLines = [
   // A provider's exec runs outside a login session: its user manager is found by its runtime folder.
   ': "${XDG_RUNTIME_DIR:=/run/user/$(id -u)}"; export XDG_RUNTIME_DIR',
   'export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"',
-  'OU="$(systemctl --user show -P FragmentPath codync-host.service 2>/dev/null || true)"',
-  'restore() { mv "$OU.codync-moved" "$OU"; systemctl --user daemon-reload || true; systemctl --user enable --now codync-host.service || true; }',
+  'OU="$(systemctl --user show -P FragmentPath maneki-host.service 2>/dev/null || true)"',
+  'restore() { mv "$OU.maneki-moved" "$OU"; systemctl --user daemon-reload || true; systemctl --user enable --now maneki-host.service || true; }',
   'if [ -n "$OU" ] && [ -f "$OU" ]; then',
-  `  OP="$(${portOf('"$OU"')})"; OP="\${OP:-19222}"`,
+  `  OP="$(${portOf('"$OU"')})"; OP="\${OP:-19232}"`,
   "  MOVED=export",
-  `  if "$HOME/.local/bin/codync-host" export "$HOME/${MOVED}" --port "$OP" >/dev/null; then MOVED=ok; fi`,
-  "  systemctl --user disable --now codync-host.service || true",
-  '  mv "$OU" "$OU.codync-moved"',
+  `  if "$HOME/.local/bin/maneki-host" export "$HOME/${MOVED}" --port "$OP" >/dev/null; then MOVED=ok; fi`,
+  "  systemctl --user disable --now maneki-host.service || true",
+  '  mv "$OU" "$OU.maneki-moved"',
   "  systemctl --user daemon-reload || true",
   "  trap restore EXIT",
   "fi",
@@ -174,7 +174,7 @@ const movedLines = [
   'if [ -n "$MOVED" ]; then',
   `  if [ "$MOVED" = ok ]; then sudo -n install -o ${AGENT} -g ${AGENT} -m 0600 "$HOME/${MOVED}" "$AH/${MOVED}" && rm -f "$HOME/${MOVED}"; fi`,
   "  trap - EXIT",
-  `  if ! ${asAgent} "$AH/.local/bin/codync-host" import "$AH/${MOVED}" --moved --port "$P"; then restore; fi`,
+  `  if ! ${asAgent} "$AH/.local/bin/maneki-host" import "$AH/${MOVED}" --moved --port "$P"; then restore; fi`,
   "fi",
 ];
 
@@ -227,8 +227,8 @@ const displayUnit = [
 const sessionUnit = [
   "[Unit]",
   "Description=Codync desktop session",
-  "Requires=codync-display.service",
-  "After=codync-display.service",
+  "Requires=maneki-display.service",
+  "After=maneki-display.service",
   "[Service]",
   ...envLines([["DISPLAY", DESKTOP_DISPLAY]]),
   `ExecStartPre=/usr/bin/systemctl --user set-environment DISPLAY=${DESKTOP_DISPLAY}`,
@@ -250,10 +250,10 @@ function desktopLines(): string[] {
   const apt = "sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -qq -o DPkg::Lock::Timeout=300";
   return [
     `if command -v apt-get >/dev/null; then ok=; for _ in 1 2; do ${apt} update && ${apt} install -y --no-install-recommends ${DESKTOP_PACKAGES.join(" ")} >/dev/null && ok=1 && break; sleep 10; done; [ -n "$ok" ] || echo "Codync: the desktop packages didn't install, so this computer's screen stays off" >&2; fi`,
-    writeFile(unit("codync-display.service"), displayUnit, AGENT),
-    writeFile(unit("codync-desktop.service"), sessionUnit, AGENT),
+    writeFile(unit("maneki-display.service"), displayUnit, AGENT),
+    writeFile(unit("maneki-desktop.service"), sessionUnit, AGENT),
     `${asAgent} systemctl --user daemon-reload`,
-    `${asAgent} systemctl --user enable --now codync-display.service codync-desktop.service`,
+    `${asAgent} systemctl --user enable --now maneki-display.service maneki-desktop.service`,
   ];
 }
 
@@ -270,7 +270,7 @@ export function setupScript(env: Env): string {
     SESSION_BUS,
     ...takeOverLines,
     SWAP,
-    `curl -fsSL ${releases}/latest/download/install.sh | CODYNC_RELEASES_URL=${releases} sh -s -- --host-only`,
+    `curl -fsSL ${releases}/latest/download/install.sh | MANEKI_RELEASES_URL=${releases} sh -s -- --host-only`,
     'export PATH="$HOME/.local/bin:$PATH"',
   ];
   const binary = env.CLOUD_HOST_BINARY_URL;
@@ -278,13 +278,13 @@ export function setupScript(env: Env): string {
     if (!URL.test(binary)) throw new Error("Invalid CLOUD_HOST_BINARY_URL");
     lines.push(
       // The test cloud's forward to this machine may come up a little after the machine does.
-      `curl -fsSL --retry 60 --retry-delay 2 --retry-connrefused '${binary}' -o ~/.local/bin/codync-host.next`,
-      "chmod 755 ~/.local/bin/codync-host.next",
-      "mv ~/.local/bin/codync-host.next ~/.local/bin/codync-host",
+      `curl -fsSL --retry 60 --retry-delay 2 --retry-connrefused '${binary}' -o ~/.local/bin/maneki-host.next`,
+      "chmod 755 ~/.local/bin/maneki-host.next",
+      "mv ~/.local/bin/maneki-host.next ~/.local/bin/maneki-host",
     );
   }
   // The host and the keeper update from the same channel.
-  const vars: [string, string][] = [["CODYNC_RELEASES_URL", releases], ...hostEnv(env.CLOUD_HOST_ENV)];
+  const vars: [string, string][] = [["MANEKI_RELEASES_URL", releases], ...hostEnv(env.CLOUD_HOST_ENV)];
   lines.push(...keeperLines(vars), ...agentLines(vars), ...movedLines, PROVIDER_AGENTS, ...desktopLines());
   return `${lines.join("\n")}\n`;
 }
@@ -293,7 +293,7 @@ export function setupScript(env: Env): string {
  * setup script. */
 export function machineSetup(env: Env, claimId: string, nonce: string, userId: string): Setup {
   const ticket = JSON.stringify({ claimId, nonce, userId, approval: "auto" });
-  return { files: [{ path: ".codync/managed.json", content: ticket }], setupScript: setupScript(env) };
+  return { files: [{ path: ".maneki/managed.json", content: ticket }], setupScript: setupScript(env) };
 }
 
 /** The provider's name for one of a user's machines (`machineId`: its `cm_…` id); test clouds use their own prefix so

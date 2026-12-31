@@ -70,7 +70,7 @@ fn digest(parts: &Value) -> String {
 }
 
 fn clip(text: &str) -> String {
-    codync_agent::acp::truncate(text, 4000)
+    maneki_agent::acp::truncate(text, 4000)
 }
 
 fn thread(hub: &Hub, p: &Principal, bot: &str, task: &str) -> Result<State> {

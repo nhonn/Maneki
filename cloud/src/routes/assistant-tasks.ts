@@ -240,7 +240,7 @@ export async function listen(
 /** The relay DO's end of a stream for `sub` on `computer`, handing each pushed task to `onTask`. */
 async function socket(c: Ctx, computer: Computer, sub: string, onTask: (task: Record<string, unknown>) => void): Promise<WebSocket | null> {
   const res = await c.env.RELAY.get(c.env.RELAY.idFromName(computer.id)).fetch(
-    new Request(`https://do/internal/listen?sub=${sub}`, { headers: { "X-Codync-Internal": "1", Upgrade: "websocket" } }),
+    new Request(`https://do/internal/listen?sub=${sub}`, { headers: { "X-Maneki-Internal": "1", Upgrade: "websocket" } }),
   );
   const ws = res.webSocket;
   if (!ws) return null;

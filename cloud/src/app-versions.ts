@@ -1,5 +1,5 @@
 // App and host versions for Codync Cloud (docs/plans/codync-cloud.md, cloud soft and hard updates). Each app
-// sends `Codync-App: <platform>/<version>; minHost=<version>`; the Worker keeps the latest per device, moves an
+// sends `Maneki-App: <platform>/<version>; minHost=<version>`; the Worker keeps the latest per device, moves an
 // account's cloud computer to the host its apps need, and refuses apps and self-hosted hosts below an
 // emergency floor.
 
@@ -32,7 +32,7 @@ const highest = (vs: (string | null | undefined)[]) =>
 const lowest = (vs: (string | null | undefined)[]) =>
   vs.filter((v): v is string => !!v).reduce<string | null>((m, v) => (m === null || compareVersions(v, m) < 0 ? v : m), null);
 
-/** The `Codync-App` header; `null` when absent or malformed (an app from before this, or a bug: never blocks). */
+/** The `Maneki-App` header; `null` when absent or malformed (an app from before this, or a bug: never blocks). */
 export function parseApp(header: string | null): AppVersion | null {
   const m = /^(ios|desktop|web)\/([0-9.]+)(?:;\s*minHost=([0-9.]+))?$/.exec(header?.trim() ?? "");
   if (!m || !VERSION.test(m[2]!) || (m[3] && !VERSION.test(m[3]))) return null;

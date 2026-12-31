@@ -1,17 +1,17 @@
 //! Whether a local connector's command can run on this computer: a registry package needs its runtime (`docker`,
 //! `npx`, `uvx`, `dnx`), a custom connector its own program. Install options say what's missing, sessions leave such
-//! a connector out, and both use the search `codync-host mcp local` starts it with.
+//! a connector out, and both use the search `maneki-host mcp local` starts it with.
 
 use serde::Serialize;
 
 /// The command named `command` isn't on this computer: neither found on the search path, nor (an absolute path) a
-/// file there. A relative path is judged where it runs, the bot's folder, so it's left to `codync-host mcp local`.
+/// file there. A relative path is judged where it runs, the bot's folder, so it's left to `maneki-host mcp local`.
 pub fn missing(command: &str) -> bool {
     if command.contains('/') || (cfg!(windows) && command.contains('\\')) {
         let path = std::path::Path::new(command);
         return path.is_absolute() && !path.is_file();
     }
-    !codync_agent::shell::program(command).is_absolute()
+    !maneki_agent::shell::program(command).is_absolute()
 }
 
 /// The runtime a connector's command is: the registry runtimes, anything else `custom` (in analytics: a custom

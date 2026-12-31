@@ -10,7 +10,7 @@ use crate::chat::decision;
 use crate::chat::work::external::StartedBy;
 use crate::hub::{BotStatus, Hub};
 use crate::store::{Entry, EntryKind};
-use codync_agent::acp::{Permission, Request};
+use maneki_agent::acp::{Permission, Request};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};

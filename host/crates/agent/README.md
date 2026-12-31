@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icon.png" width="128" height="128" alt="codync-agent: a lowercase a with a plug's two prongs">
+<img src="assets/icon.png" width="128" height="128" alt="maneki-agent: a lowercase a with a plug's two prongs">
 
-# codync-agent
+# maneki-agent
 
 **Every coding agent, one interface.**<br>
 Find, install and run Claude Code, Codex and 40+ more from your app, and hear back in typed events.
@@ -37,10 +37,10 @@ agents, as a standalone crate.
 
 ## Architecture
 
-The app owns policy: which agent a chat uses, what to show, what to allow. `codync-agent` owns the facts about
+The app owns policy: which agent a chat uses, what to show, what to allow. `maneki-agent` owns the facts about
 the agents and the connection to them.
 
-![codync-agent between your app and the coding agents: find, install and start each one, talk ACP, report typed events.](assets/architecture.svg)
+![maneki-agent between your app and the coding agents: find, install and start each one, talk ACP, report typed events.](assets/architecture.svg)
 
 Diagram source: [architecture](assets/architecture.mmd). Render it with the shared [theme](assets/diagram-theme.json)
 and a white background.
@@ -51,14 +51,14 @@ and a white background.
 send pull requests to [Codync's `dev` branch](https://github.com/leepokai/Codync) (`host/crates/agent`).
 
 Every feature, the agents each one covers and its known limits are in Codync's
-[codync-agent feature guide](https://github.com/leepokai/Codync/blob/main/docs/features/codync-agent.md).
+[maneki-agent feature guide](https://github.com/leepokai/Codync/blob/main/docs/features/codync-agent.md).
 
 ## Install
 
 ```sh
-cargo add codync-agent
+cargo add maneki-agent
 # with each agent's plan usage
-cargo add codync-agent --features usage
+cargo add maneki-agent --features usage
 ```
 
 `test-support` is for an app's own tests: a search path of their own (`backends::TestSearchPath`), and fake agents
@@ -124,16 +124,16 @@ fn http() -> &'static reqwest::Client {
 }
 
 // Once at start, before any agent runs.
-codync_agent::init(codync_agent::Setup {
+maneki_agent::init(maneki_agent::Setup {
     data_dir: PathBuf::from("/var/app/agents"),
     exe: std::env::current_exe().ok(),
     http,
 });
 
 # async fn run() -> anyhow::Result<()> {
-let candidates = codync_agent::backends::launch_candidates("claude")?;
+let candidates = maneki_agent::backends::launch_candidates("claude")?;
 let command = candidates.into_iter().next().expect("Claude Code is known").resolve(|_| {}).await?;
-let (agent, _updates) = codync_agent::acp::Acp::spawn(&command.acp(), "/path/to/project", &[])?;
+let (agent, _updates) = maneki_agent::acp::Acp::spawn(&command.acp(), "/path/to/project", &[])?;
 let init = agent.request("initialize", serde_json::json!({"protocolVersion": 1})).await?;
 # let _ = init;
 # Ok(())
@@ -162,8 +162,8 @@ What an agent sends arrives on the channel `Acp::spawn` returns, as `Incoming`:
 Each event is a fact in the agent's own terms: defaults, filters and where it shows are the app's.
 
 ```rust,no_run
-use codync_agent::acp::{Acp, Incoming, StopReason};
-use codync_agent::events::Event;
+use maneki_agent::acp::{Acp, Incoming, StopReason};
+use maneki_agent::events::Event;
 use serde_json::json;
 
 # async fn run(agent: &Acp, mut updates: tokio::sync::mpsc::UnboundedReceiver<Incoming>) -> anyhow::Result<()> {
@@ -195,7 +195,7 @@ let ended = StopReason::of(&turn.response().await?);
 
 ## Usage
 
-With the `usage` feature, `codync_agent::usage` reads how much of its plan each agent has used, as `Window`s (an id, a
+With the `usage` feature, `maneki_agent::usage` reads how much of its plan each agent has used, as `Window`s (an id, a
 label, the share used, when it resets, or a `text` note such as a balance). No reading starts a model turn. Each agent
 has its module and its own `collect`:
 
@@ -212,7 +212,7 @@ to read, how often, and what to keep and show are the app's. The feature reads S
 leaves linking SQLite to the app: turn on `rusqlite`'s `bundled` feature, or have a system SQLite.
 
 ```rust,no_run
-use codync_agent::usage::{self, Window};
+use maneki_agent::usage::{self, Window};
 
 # async fn run() {
 // The computer's own Claude login; a second login passes the variables that point the CLI at its folder.
@@ -253,7 +253,7 @@ token to use it, never stores one, and never asks a provider who an account is.
 | Gemini CLI (`gemini`) | `GEMINI_CLI_HOME`, `GEMINI_FORCE_ENCRYPTED_FILE_STORAGE=false` | its CLI | everything in `~/.gemini` but its login files and `antigravity-acp` |
 
 ```rust,no_run
-use codync_agent::accounts::{Account, agent};
+use maneki_agent::accounts::{Account, agent};
 use std::path::Path;
 
 let claude = agent("claude").expect("Claude Code can have accounts");
@@ -265,7 +265,7 @@ claude.share(Path::new("/home/me"), &slot)?;
 
 // The agent's process, and its CLI's sign-in, run with these.
 let env = claude.env(&slot, &account.id);
-# Ok::<(), codync_agent::accounts::Error>(())
+# Ok::<(), maneki_agent::accounts::Error>(())
 ```
 
 What stays with the app: where the `Account` records are saved, running the agent's sign-in (`Agent::sign_in`) and

@@ -1,6 +1,6 @@
 //! Once, before any bot starts: Antigravity bots saved in Codync's former Bypass permissions (Auto, with the host
 //! approving every request) now mean Turbo, the official `agy acp --dangerously-skip-permissions`, under the same id
-//! ([`BYPASS`](codync_agent::modes::BYPASS)). Where Turbo can't run (a custom command, or a login the official CLI can't serve), the bot moves to
+//! ([`BYPASS`](maneki_agent::modes::BYPASS)). Where Turbo can't run (a custom command, or a login the official CLI can't serve), the bot moves to
 //! Antigravity's own default mode instead, with a notice in its chat: Codync never answers its requests any more.
 
 use crate::analytics::{self, Event};
@@ -79,7 +79,7 @@ pub async fn run(hub: &Arc<Hub>) {
     }
 }
 
-/// Moves every saved bot and thread bot whose Antigravity runs in [`BYPASS`](codync_agent::modes::BYPASS) (its own
+/// Moves every saved bot and thread bot whose Antigravity runs in [`BYPASS`](maneki_agent::modes::BYPASS) (its own
 /// mode, or its threads' on Antigravity): kept where `usable` says the official CLI serves its login, else to
 /// [`DEFAULT`] with a notice. The approvals threads were started with move the same way: a thread takes its mode from
 /// them (`chat::work::align_threads`, right after), so leaving them would bring the old mode back.
@@ -131,7 +131,7 @@ fn migrate(hub: &Hub, usable: impl Fn(Option<&str>) -> bool) -> anyhow::Result<M
 }
 
 fn is_bypass(backend: &str, mode: Option<&str>) -> bool {
-    codync_agent::turbo::is_mode(backend, mode)
+    maneki_agent::turbo::is_mode(backend, mode)
 }
 
 fn turbo_blocked(command: Option<&str>, login: Option<&str>, usable: impl Fn(Option<&str>) -> bool) -> Option<Blocked> {

@@ -100,7 +100,7 @@ fn without_ours(mut config: Value) -> Value {
 
 /// A hook that runs `network hook`.
 fn is_ours(hook: &Value) -> bool {
-    hook["command"].as_str().is_some_and(|c| c.contains("codync-host") && c.contains("network hook"))
+    hook["command"].as_str().is_some_and(|c| c.contains("maneki-host") && c.contains("network hook"))
 }
 
 /// A file of our own holds only our hooks: one the user added a hook to is left alone.
@@ -121,7 +121,7 @@ fn only_ours(config: &Value, file: &Path) -> Result<()> {
     }
     let mut found = Vec::new();
     commands(config, &mut found);
-    if found.iter().any(|c| !(c.contains("codync-host") && c.contains("network hook"))) {
+    if found.iter().any(|c| !(c.contains("maneki-host") && c.contains("network hook"))) {
         bail!(Failed(SetupFailure::UnreadableConfig, format!("{} has hooks of yours too: left alone", file.display())));
     }
     Ok(())

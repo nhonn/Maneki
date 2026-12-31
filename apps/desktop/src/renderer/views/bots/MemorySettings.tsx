@@ -39,7 +39,7 @@ export function codyncRows(bot: Bot, harness: string, host: BotStore, tr: Tr, tu
     <Switch key="codync" on={bot.codyncMemory} onChange={(on) => on ? turnOn() : host.setMemorySetting(bot, { codyncMemory: false })}>
       Codync's memory
     </Switch>,
-    <p key="codync-note" className="memory-muted">{note.replaceAll('{name}', () => harness)}</p>,
+    <p key="maneki-note" className="memory-muted">{note.replaceAll('{name}', () => harness)}</p>,
   ]
 }
 

@@ -1,6 +1,6 @@
 // The web app (apps/web) in a browser: which origins it may call from, and its relay socket. A browser can't set
 // headers on a WebSocket, so the signature and app version native apps send as headers come as subprotocols:
-//   codync.v1, codync-sig.<b64url of the Codync-Sig header>, codync-app.<b64url of the Codync-App header>
+//   codync.v1, maneki-sig.<b64url of the Maneki-Sig header>, maneki-app.<b64url of the Maneki-App header>
 // The signature is the same one (method, host, path, time, nonce), so it opens this one socket once and holds no
 // lasting secret. Only `codync.v1` goes on to the computer's Durable Object, which answers with it.
 
@@ -9,10 +9,10 @@ import type { Env } from "./index";
 import { ApiError } from "./routes/common";
 
 export const SOCKET_PROTOCOL = "codync.v1";
-const PROTOCOL_HEADERS = { "codync-sig.": "Codync-Sig", "codync-app.": "Codync-App" };
+const PROTOCOL_HEADERS = { "maneki-sig.": "Maneki-Sig", "maneki-app.": "Maneki-App" };
 const PREFLIGHT = {
   "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE",
-  "Access-Control-Allow-Headers": "Authorization, Codync-Sig, Codync-App, Content-Type",
+  "Access-Control-Allow-Headers": "Authorization, Maneki-Sig, Maneki-App, Content-Type",
   "Access-Control-Max-Age": "7200",
 };
 

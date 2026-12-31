@@ -1,6 +1,6 @@
 //! The user's own edits on the apps' memory screen: `MEMORY.md` or a note saved whole, and a note renamed, deleted or
 //! brought back to a version. The user may change anything; what they take
-//! out is forgotten (`codync_mem::files::settle`), so no bot or dreaming writes it back. Each write is
+//! out is forgotten (`maneki_mem::files::settle`), so no bot or dreaming writes it back. Each write is
 //! compare-and-swap on the hash the app read: when the file changed meanwhile (a bot, dreaming, another device),
 //! nothing is written and the app gets the file as it is now to redo the edit on.
 
@@ -8,8 +8,8 @@ use super::files::{self, Conflict, Writer};
 use crate::hub::Hub;
 use crate::store::BotConfig;
 use anyhow::{Result, anyhow, bail};
-use codync_mem::check::{Refusal, Warning};
-use codync_mem::files::{self as mf, Author, Cause, MAIN};
+use maneki_mem::check::{Refusal, Warning};
+use maneki_mem::files::{self as mf, Author, Cause, MAIN};
 use serde_json::{Value, json};
 
 /// The edit methods, each answering `{saved, file, hash, warnings}`, or `{conflict: {file, content, hash}}` when the

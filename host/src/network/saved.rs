@@ -3,8 +3,8 @@
 
 use crate::store::Store;
 use anyhow::{Context, Result, bail};
-use codync_network::rules::{ANY, MAX_RULES};
-use codync_network::{Access, CloudMember, Connector, Rule};
+use maneki_network::rules::{ANY, MAX_RULES};
+use maneki_network::{Access, CloudMember, Connector, Rule};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 

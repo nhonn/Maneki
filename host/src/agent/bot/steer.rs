@@ -8,7 +8,7 @@ use crate::chat::team::{Hold, RequestStatus};
 use crate::chat::uploads;
 use crate::store::{Entry, EntryKind, Lane};
 use anyhow::{Result, anyhow};
-use codync_agent::acp::Steered;
+use maneki_agent::acp::Steered;
 use serde_json::{Value, json};
 use std::time::Duration;
 use tokio::sync::mpsc;

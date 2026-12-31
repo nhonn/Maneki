@@ -55,7 +55,7 @@ export interface Env {
   E2B_API_URL?: string;
   BOXD_API_URL?: string;
   CLOUD_KEY_LIMITER?: RateLimit;
-  /** Dev and test clouds (docs/guides/cloud-computer-testing.md): `CODYNC_…=value` pairs for a cloud computer's
+  /** Dev and test clouds (docs/guides/cloud-computer-testing.md): `MANEKI_…=value` pairs for a cloud computer's
    * host service (its cloud URL, analytics off, a short idle time); a host build to run instead of the release;
    * the provider name prefix, so test machines are easy to find and sweep. */
   CLOUD_HOST_ENV?: string;
@@ -180,7 +180,7 @@ async function answer(received: Request, env: Env, exec: ExecutionContext): Prom
     if (allowed) return allowed;
     const req = readBrowser(received, env);
     // An app below an emergency floor is told to update before anything else.
-    checkAppFloor(env, parseApp(req.headers.get("Codync-App")));
+    checkAppFloor(env, parseApp(req.headers.get("Maneki-App")));
     for (const [method, pattern, handler] of routes) {
       const m = pattern.exec(url.pathname);
       if (!m || req.method !== method) continue;

@@ -1,11 +1,11 @@
 //! One model's own limit on a login: only that model rests (`rest_model.<login>.<model>`, `model_key`), and the login
-//! goes on with its other models: Claude Code's weekly Fable or Opus limit (`codync_agent::models_chain`), or a limit
+//! goes on with its other models: Claude Code's weekly Fable or Opus limit (`maneki_agent::models_chain`), or a limit
 //! of a model the chain has another step on the same login for (`agent::bot::fallback`).
 
 use super::{Rest, save, wait};
 use crate::agent::fallback::Reason;
 use crate::store::Store;
-use codync_agent::models_chain::Family;
+use maneki_agent::models_chain::Family;
 
 const PREFIX: &str = "rest_model.";
 

@@ -46,10 +46,10 @@ export function noteTree<T extends { name: string }>(notes: T[]): NoteFolder<T> 
 /** A note's file name, without its folders. */
 export const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
-/** The most tokens a note should hold (`codync_mem::files::FILE_CAP`): recommended, the host only warns past it. */
+/** The most tokens a note should hold (`maneki_mem::files::FILE_CAP`): recommended, the host only warns past it. */
 export const NOTE_CAP = 2000
 
-/** Estimated tokens (`codync_mem::tokens::estimate`): one per CJK character, one per four others. */
+/** Estimated tokens (`maneki_mem::tokens::estimate`): one per CJK character, one per four others. */
 export function estimateTokens(text: string): number {
   let cjk = 0
   let other = 0
@@ -66,7 +66,7 @@ function isCjk(c: number) {
     || (c >= 0xf900 && c <= 0xfaff) || (c >= 0xff00 && c <= 0xffef) || (c >= 0x20000 && c <= 0x3ffff)
 }
 
-/** A note's size as the host counts it: the file it writes (`codync_mem::files::compose_note`). */
+/** A note's size as the host counts it: the file it writes (`maneki_mem::files::compose_note`). */
 export const noteTokens = (description: string, body: string) =>
   estimateTokens(`---\ndescription: ${description.split(/\s+/).filter(Boolean).join(' ')}\n---\n\n${body.trimEnd()}\n`)
 

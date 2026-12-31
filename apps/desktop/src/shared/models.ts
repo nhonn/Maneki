@@ -8,7 +8,7 @@ import { normalizeLimits, type Limit } from './limits.ts'
 import { planUnavailableOf, type PlanUnavailable } from './plans.ts'
 import { normalizeMaxThreads, normalizeOutside, normalizeGroupChats, normalizeWork, wireMaxThreads, type MaxThreads, type OutsideStatus, type GroupChat, type WorkTask } from './work.ts'
 
-// Wire types for codync-host (see host/src/api/). Field names match the
+// Wire types for maneki-host (see host/src/api/). Field names match the
 // host's camelCase JSON. Timestamps are epoch milliseconds.
 
 export type BotStatus = 'idle' | 'working' | 'needsYou' | 'failed'

@@ -1,4 +1,4 @@
-/** What the Network section says about this computer's networks (codync-network). */
+/** What the Network section says about this computer's networks (maneki-network). */
 
 import type { Network, NetworkComputer, NetworkRole, NetworkRule, NetworkSession } from '@shared/network'
 import { appFormat } from '../../shared/app-format.ts'

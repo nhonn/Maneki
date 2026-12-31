@@ -14,7 +14,7 @@ use crate::hub::{BotStatus, Hub};
 use crate::remote::push::{self, AlertKind, AlertSource, Words};
 use crate::store::{BotConfig, Entry, EntryKind, Lane};
 use anyhow::{Result, anyhow, ensure};
-use codync_agent::acp;
+use maneki_agent::acp;
 use serde_json::{Map, Value, json};
 use tokio::sync::oneshot;
 

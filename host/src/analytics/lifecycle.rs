@@ -96,8 +96,8 @@ pub enum PathStage {
 }
 
 /// `login_path_unreadable` (and a warning) when `state` says the login shell's PATH couldn't be read.
-pub fn login_path_checked(hub: &Hub, state: codync_agent::backends::LoginPath, stage: PathStage) {
-    if state == codync_agent::backends::LoginPath::Read {
+pub fn login_path_checked(hub: &Hub, state: maneki_agent::backends::LoginPath, stage: PathStage) {
+    if state == maneki_agent::backends::LoginPath::Read {
         return;
     }
     tracing::warn!(?stage, "couldn't read the login shell's PATH: agents may miss the user's tools");
@@ -309,7 +309,7 @@ pub fn login_typed(hub: &Hub, outcome: crate::screen::LoginOutcome) {
 pub fn screen_peer_refused(
     hub: &Hub,
     side: crate::screen::PeerSide,
-    reason: codync_screen_protocol::Refusal,
+    reason: maneki_screen_protocol::Refusal,
     count: u64,
 ) {
     let mut p = Map::new();

@@ -10,9 +10,9 @@ use super::capability::{Problem, Reason};
 use super::quality::Profile;
 use crate::LockExt;
 use anyhow::{Context, Result, anyhow, bail};
-use codync_screen_protocol::Call;
+use maneki_screen_protocol::Call;
 #[cfg(unix)]
-use codync_screen_protocol::{Notification, PROTOCOL, Refusal, SessionState, Status, Tune};
+use maneki_screen_protocol::{Notification, PROTOCOL, Refusal, SessionState, Status, Tune};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -96,7 +96,7 @@ pub(super) struct RefusalTally {
     reported: Option<Instant>,
 }
 
-/// Accepts screen helpers on `~/.codync/screen.sock`. The newest connection that passes
+/// Accepts screen helpers on `~/.maneki/screen.sock`. The newest connection that passes
 /// [`super::peer`]'s check wins; one that fails is closed unread and never displaces the current helper.
 #[cfg(unix)]
 pub async fn serve_helpers(hub: Arc<crate::hub::Hub>) {
@@ -109,7 +109,7 @@ pub async fn serve_helpers(hub: Arc<crate::hub::Hub>) {
     }));
     let unverified = super::peer::unverified_allowed();
     if unverified {
-        tracing::warn!("taking any screen helper: CODYNC_SCREEN_HELPER_UNVERIFIED is set (development e2e only)");
+        tracing::warn!("taking any screen helper: MANEKI_SCREEN_HELPER_UNVERIFIED is set (development e2e only)");
     }
     let path = crate::service::data_dir().join("screen.sock");
     let _ = std::fs::remove_file(&path);
@@ -165,7 +165,7 @@ pub(super) fn graphical_session() -> bool {
 }
 
 #[cfg(target_os = "linux")]
-pub(super) use codync_computer::session::graphical as graphical_session;
+pub(super) use maneki_computer::session::graphical as graphical_session;
 
 /// Whether the Linux helper has a reason to run ([`Screen::wanted`](super::Screen)). A bot is one only once
 /// [`once_off`](super::once_off) is done (`told`), however often that fails first.
@@ -182,14 +182,14 @@ fn any_bot(hub: &crate::hub::Hub) -> bool {
     hub.store.bots().is_ok_and(|rows| rows.iter().any(|row| !row.deleted && row.config.computer))
 }
 
-/// Linux: the host runs `codync-screen` itself while something needs it (on macOS launchd runs Codync Screen for the
+/// Linux: the host runs `maneki-screen` itself while something needs it (on macOS launchd runs Codync Screen for the
 /// app). Restarts it if it exits; stops it when nothing does.
 #[cfg(target_os = "linux")]
 pub async fn supervise_linux_helper(hub: Arc<crate::hub::Hub>) {
     let screen = hub.screen.clone();
     let mut told = false;
-    let exe = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("codync-screen")));
-    let program = exe.filter(|p| p.is_file()).unwrap_or_else(|| "codync-screen".into());
+    let exe = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("maneki-screen")));
+    let program = exe.filter(|p| p.is_file()).unwrap_or_else(|| "maneki-screen".into());
     let mut child: Option<(tokio::process::Child, Instant)> = None;
     let mut next_look = Instant::now();
     let mut restarts = Restarts::default();
@@ -199,7 +199,7 @@ pub async fn supervise_linux_helper(hub: Arc<crate::hub::Hub>) {
             // A connected one too: it starts without its streaming plugins.
             let x11 = on_x11(&screen.status.locked());
             let problem = problem(&program, x11).await;
-            let health = Health { problem, accessibility: codync_computer::atspi::available().await };
+            let health = Health { problem, accessibility: maneki_computer::atspi::available().await };
             let before = std::mem::replace(&mut *screen.health.locked(), health.clone());
             if before != health {
                 screen.emit();
@@ -212,7 +212,7 @@ pub async fn supervise_linux_helper(hub: Arc<crate::hub::Hub>) {
             if restarts.exited(started.elapsed()) {
                 tracing::warn!(
                     program = %program.display(), %status, exits = QUICK_EXITS,
-                    "codync-screen keeps exiting right after it starts (its own error is logged just before, \
+                    "maneki-screen keeps exiting right after it starts (its own error is logged just before, \
                      e.g. missing GStreamer libraries); retrying less often, up to every 2 minutes"
                 );
             }
@@ -244,7 +244,7 @@ pub async fn supervise_linux_helper(hub: Arc<crate::hub::Hub>) {
                     if restarts.exited(Duration::ZERO) {
                         tracing::warn!(
                             %error, program = %program.display(),
-                            "can't start codync-screen; retrying less often, up to every 2 minutes"
+                            "can't start maneki-screen; retrying less often, up to every 2 minutes"
                         );
                     }
                 }
@@ -279,7 +279,7 @@ impl Default for Health {
 #[cfg(target_os = "linux")]
 const LOOK_AGAIN: Duration = Duration::from_mins(1);
 
-/// Why `codync-screen` can't run here, asked of itself (`--check`).
+/// Why `maneki-screen` can't run here, asked of itself (`--check`).
 #[cfg(target_os = "linux")]
 async fn problem(program: &std::path::Path, x11: bool) -> Option<Problem> {
     let check =
@@ -289,7 +289,7 @@ async fn problem(program: &std::path::Path, x11: bool) -> Option<Problem> {
         Ok(Ok(out)) => Some(explain(&String::from_utf8_lossy(&out.stdout), &String::from_utf8_lossy(&out.stderr))),
         Ok(Err(_)) => Some(Reason::HelperMissing.into()),
         Err(_) => {
-            tracing::debug!(program = %program.display(), "codync-screen --check didn't answer");
+            tracing::debug!(program = %program.display(), "maneki-screen --check didn't answer");
             None
         }
     }
@@ -456,7 +456,7 @@ fn handle_notification(screen: &Arc<Screen>, link: &Arc<Link>, notification: Not
             tracing::warn!(
                 ?reason,
                 count,
-                "the screen helper refused processes posing as codync-host before reaching this one"
+                "the screen helper refused processes posing as maneki-host before reaching this one"
             );
             screen.report_refusal(PeerSide::Helper, reason, count);
             false

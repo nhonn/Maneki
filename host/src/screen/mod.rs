@@ -2,18 +2,18 @@
 //! bots operate it through the built-in `computer` MCP server (`mcp.rs`, `computer.rs`).
 //!
 //! Capture, encoding and the phone's input live in a separate *screen helper*
-//! that connects to `~/.codync/screen.sock` — on macOS `CodyncScreen.app`
+//! that connects to `~/.maneki/screen.sock` — on macOS `CodyncScreen.app`
 //! (a signed bundle, so Screen Recording / Accessibility grants stick), on
-//! Linux `codync-screen` (xdg portals + `GStreamer`). The host stays the only
+//! Linux `maneki-screen` (xdg portals + `GStreamer`). The host stays the only
 //! network-facing process: it relays WebRTC signaling, gates access (on by
 //! default where there is a desktop, toggled only from this computer) and arbitrates control between
 //! the user and bots. Bots act through the computer-use driver (`cua.rs`), which Codync Screen
 //! starts on macOS and the host starts on Windows and Linux, or on GNOME and KDE through the portal session
-//! `codync-screen` holds (`portal_tools.rs`).
+//! `maneki-screen` holds (`portal_tools.rs`).
 //!
-//! What the host and a helper say to each other is `codync-screen-protocol` (`host/crates/screen-protocol`), and only
+//! What the host and a helper say to each other is `maneki-screen-protocol` (`host/crates/screen-protocol`), and only
 //! with the helper Codync ships: each side checks who the other is before a byte is read ([`peer`]). `type_login` reads
-//! the focused control through Codync Screen on macOS, and in the host on Linux and Windows (`codync-computer`).
+//! the focused control through Codync Screen on macOS, and in the host on Linux and Windows (`maneki-computer`).
 //!
 //! The phone's input travels straight to the helper over WebRTC data channels
 //! (`input-fast` unordered for moves and scrolls, `input` reliable): `move`, `click`, `drag`, `scroll`,
@@ -50,10 +50,10 @@ pub use viewer::{IceConfig, watch_viewer};
 
 use crate::LockExt;
 use anyhow::{Result, anyhow, bail};
-use codync_screen_protocol::Status;
-#[cfg(unix)]
-use codync_screen_protocol::{Refusal, StreamFailure};
 use helper::{Link, graphical_session};
+use maneki_screen_protocol::Status;
+#[cfg(unix)]
+use maneki_screen_protocol::{Refusal, StreamFailure};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -217,12 +217,12 @@ pub struct Screen {
     /// Sessions that ended, until `watch_viewer` reports them.
     ended: Mutex<HashMap<String, EndedViewer>>,
     #[cfg(not(target_os = "macos"))]
-    driver: codync_computer::cua::Daemon,
+    driver: maneki_computer::cua::Daemon,
     #[cfg_attr(windows, expect(dead_code, reason = "Windows has no screen helper yet"))]
     next_link: AtomicU64,
     #[cfg_attr(windows, expect(dead_code, reason = "Windows has no screen helper yet"))]
     helper_generation: watch::Sender<u64>,
-    /// Linux: the pid of the `codync-screen` this host started, the only helper it takes (0: none).
+    /// Linux: the pid of the `maneki-screen` this host started, the only helper it takes (0: none).
     #[cfg(target_os = "linux")]
     helper_pid: std::sync::atomic::AtomicU32,
     /// Linux: whether the helper can run and the desktop has an accessibility service, looked at now and then.
@@ -347,7 +347,7 @@ impl Screen {
     }
 
     #[cfg(target_os = "linux")]
-    fn display(&self, id: Option<u32>) -> Result<codync_screen_protocol::Display> {
+    fn display(&self, id: Option<u32>) -> Result<maneki_screen_protocol::Display> {
         let st = self.status.locked();
         let found = match id {
             Some(id) => st.displays.iter().find(|d| d.id == id),

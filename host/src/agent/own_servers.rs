@@ -1,11 +1,11 @@
 //! The harnesses' own MCP servers, left out on a test's host ([`crate::test_host::users_mcp_servers`]): a session there
 //! gets the servers Codync sends alone (its own, the bot's connectors, its linked project's), so whatever starts an
 //! agent there, it can't act on the user's real accounts through theirs. How each harness's are left out, and which
-//! can't be, is the agent crate's (`codync_agent::own_servers`).
+//! can't be, is the agent crate's (`maneki_agent::own_servers`).
 
 use crate::test_host;
 use anyhow::{Context, Result};
-use codync_agent::own_servers;
+use maneki_agent::own_servers;
 use serde_json::Value;
 use std::path::PathBuf;
 

@@ -1,5 +1,5 @@
 //! The card that asks the user whether a bot's agent may trust a folder it refused for lack of trust (Cursor's
-//! "Workspace Trust Required", `codync_agent::trust`): Trust records their consent (`agent::folder_trust`) and sends
+//! "Workspace Trust Required", `maneki_agent::trust`): Trust records their consent (`agent::folder_trust`) and sends
 //! the messages it holds again, to an agent started with its official trust flag; Not now leaves the folder untrusted
 //! and the bot stopped, and the next message asks again. Like the sign-in card (`agent_sign_in`) it has no time limit,
 //! sits where the user is (a background thread's in its bot's chat, marked as its task's) and keeps one card per bot,
@@ -88,7 +88,7 @@ pub fn invite(
         }
         return Ok(());
     }
-    let name = codync_agent::backends::harness(backend).map_or(backend, |h| h.name);
+    let name = maneki_agent::backends::harness(backend).map_or(backend, |h| h.name);
     let request = json!({"kind": RequestKind::FolderTrust, "status": RequestStatus::Pending, "title": name,
         "botId": bot, "backend": backend, "folder": folder_text, "entryIds": entries});
     let mut data = json!({"text": asking(name, folder), "connectionRequest": request});

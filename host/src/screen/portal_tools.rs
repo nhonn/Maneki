@@ -5,7 +5,7 @@
 use super::helper::Link;
 use super::{SETTLE, Screen};
 use anyhow::{Result, anyhow, bail};
-use codync_screen_protocol::{Display, Input, InputEvent, Modifier, MouseButton, Placement, Screenshot};
+use maneki_screen_protocol::{Display, Input, InputEvent, Modifier, MouseButton, Placement, Screenshot};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -189,7 +189,7 @@ pub(super) async fn run(screen: &Screen, name: &str, args: Value) -> Result<Valu
         }
         Tool::UiTree { display: id } => {
             let d = display(id)?;
-            let mut read = codync_computer::atspi::ui_tree().await?;
+            let mut read = maneki_computer::atspi::ui_tree().await?;
             place_frames(&mut read.tree, &d);
             let text = format!(
                 "Accessibility tree of {} (frames are [x, y, width, height] in screenshot pixels):\n{}",
@@ -198,7 +198,7 @@ pub(super) async fn run(screen: &Screen, name: &str, args: Value) -> Result<Valu
             json!([{"type": "text", "text": text}])
         }
         Tool::OpenApp { name } => {
-            codync_computer::session::open_app(&name).await?;
+            maneki_computer::session::open_app(&name).await?;
             tokio::time::sleep(Duration::from_secs(1)).await;
             shot(&link, &display(None)?).await?
         }

@@ -134,7 +134,7 @@ impl Identity {
         crypto::sign(&self.sign, msg)
     }
 
-    /// `Codync-Sig` header value for a request to `authority` (the lowercase Host header,
+    /// `Maneki-Sig` header value for a request to `authority` (the lowercase Host header,
     /// with a non-default port). The spec's `sign_request(method, path_query, body)`
     /// plus the authority, which the signature covers.
     pub fn sign_request(&self, method: &str, authority: &str, path_query: &str, body: &[u8]) -> String {

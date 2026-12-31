@@ -8,11 +8,11 @@ use std::sync::LazyLock;
 /// The most addresses sent, best first: a phone keeps at most this many, and a longer list is cut to it.
 const MAX_ADDRESSES: usize = 16;
 
-/// Addresses the phone can try, best first: the ones set in `CODYNC_EXTERNAL_URL`, Tailscale, then LAN.
+/// Addresses the phone can try, best first: the ones set in `MANEKI_EXTERNAL_URL`, Tailscale, then LAN.
 pub fn addresses(port: u16) -> Vec<String> {
     // Read once: every hello asks, and a bad entry warns once.
     static EXTERNAL: LazyLock<Vec<String>> =
-        LazyLock::new(|| external_urls(&std::env::var("CODYNC_EXTERNAL_URL").unwrap_or_default()));
+        LazyLock::new(|| external_urls(&std::env::var("MANEKI_EXTERNAL_URL").unwrap_or_default()));
     EXTERNAL.iter().cloned().chain(interface_addresses(port)).take(MAX_ADDRESSES).collect()
 }
 
@@ -116,7 +116,7 @@ fn external_urls(var: &str) -> Vec<String> {
             _ => {
                 tracing::warn!(
                     url = u,
-                    "CODYNC_EXTERNAL_URL entry isn't an http(s) URL at the root of a host (no user or password); ignored"
+                    "MANEKI_EXTERNAL_URL entry isn't an http(s) URL at the root of a host (no user or password); ignored"
                 );
                 None
             }

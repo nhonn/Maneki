@@ -8,8 +8,8 @@
 //! ([`How::Hooks`]): Claude Code would run them in the bot's folder, where the project's scripts aren't.
 
 use anyhow::{Context as _, Result};
-use codync_agent::project_config::{self, Found, Kind};
-use codync_agent::project_hooks;
+use maneki_agent::project_config::{self, Found, Kind};
+use maneki_agent::project_hooks;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use crate::update::release::sha256;
 
 /// The lines Codync keeps in the folder's `.git/info/exclude`, so its versions never save the links.
-const EXCLUDE_START: &str = "# codync: project agent settings (managed)";
-const EXCLUDE_END: &str = "# codync: end of project agent settings";
+const EXCLUDE_START: &str = "# maneki: project agent settings (managed)";
+const EXCLUDE_END: &str = "# maneki: end of project agent settings";
 
 /// What Codync made for a bot.
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq, Eq)]
@@ -443,7 +443,7 @@ fn put_with(source: &Path, at: &Path, link: impl FnOnce(&Path, &Path) -> Result<
 fn write_whole(at: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write as _;
     let mut partial = at.as_os_str().to_owned();
-    partial.push(format!(".codync-partial-{}", uuid::Uuid::new_v4()));
+    partial.push(format!(".maneki-partial-{}", uuid::Uuid::new_v4()));
     let partial = PathBuf::from(partial);
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);

@@ -14,7 +14,7 @@ use crate::chat::{memory, work};
 use crate::hub::BotStatus;
 use crate::store::{Lane, now_ms};
 use anyhow::anyhow;
-use codync_agent::acp;
+use maneki_agent::acp;
 use serde_json::json;
 use std::time::Instant;
 use tokio::sync::{mpsc, oneshot};
@@ -91,7 +91,7 @@ impl Actor {
         !self.restart_before_turn
             && self.conn.as_ref().is_some_and(|c| c.loaded.contains_key(sid))
             && self.compact_command().is_some()
-            && codync_agent::compaction::done_when_answered(&self.cfg.backend)
+            && maneki_agent::compaction::done_when_answered(&self.cfg.backend)
             && !work::threads_working(&self.hub.store, &self.cfg.id)
     }
 

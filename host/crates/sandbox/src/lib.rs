@@ -11,7 +11,7 @@
 //! | Older Windows, others | none | [`Support::Unsupported`] |
 //!
 //! ```no_run
-//! use codync_sandbox::{Policy, wrap};
+//! use maneki_sandbox::{Policy, wrap};
 //! let policy = Policy::read_only().write("/Users/me/project").lock("/Users/me/project/.git/hooks");
 //! let wrapped = wrap(&policy, &["claude".into(), "--version".into()])?;
 //! let mut command = std::process::Command::new(&wrapped.argv[0]);

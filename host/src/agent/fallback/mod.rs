@@ -20,7 +20,7 @@ pub use reason::Reason;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Fallback, Store};
 use anyhow::{Result, bail};
-use codync_agent::models_chain::Family;
+use maneki_agent::models_chain::Family;
 use serde_json::{Value, json};
 use std::borrow::Cow;
 use std::collections::HashSet;
@@ -324,7 +324,7 @@ pub fn check(cfg: &BotConfig) -> Result<()> {
     let mut seen = HashSet::from([key(cfg, 0)]);
     for f in &cfg.fallbacks {
         let custom = f.command.as_deref().is_some_and(|c| !c.trim().is_empty());
-        if !custom && !codync_agent::backends::is_known(&f.backend) {
+        if !custom && !maneki_agent::backends::is_known(&f.backend) {
             bail!("unknown fallback agent {}", f.backend);
         }
         if !seen.insert(fallback_key(f)) {
@@ -371,10 +371,10 @@ pub fn name(backend: &str) -> String {
         // interface-text-ok: what an agent of the user's own is called, among the agents' names
         return "Custom command".into();
     }
-    if let Some(h) = codync_agent::backends::harness(backend) {
+    if let Some(h) = maneki_agent::backends::harness(backend) {
         return h.name.into();
     }
-    codync_agent::registry::agent(backend)
+    maneki_agent::registry::agent(backend)
         .and_then(|a| a["name"].as_str().map(str::to_owned))
         .unwrap_or_else(|| backend.to_owned())
 }

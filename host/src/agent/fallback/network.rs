@@ -1,7 +1,7 @@
 //! Whether this computer reaches the internet, asked when an agent fails: with the network down every agent fails the
 //! same way, so the chain doesn't move on and the turn waits for the network instead (`fallback::resend`). A TCP
-//! connection to any of a few well-known hosts, or to the proxy the agents go through (`codync_agent::proxy`), counts
-//! as online. `CODYNC_NET_PROBE` (`host:port,…`) replaces them, for tests.
+//! connection to any of a few well-known hosts, or to the proxy the agents go through (`maneki_agent::proxy`), counts
+//! as online. `MANEKI_NET_PROBE` (`host:port,…`) replaces them, for tests.
 
 use std::time::Duration;
 use tokio::net::TcpStream;
@@ -36,12 +36,12 @@ pub async fn back_online() {
 }
 
 async fn hosts() -> Vec<String> {
-    if let Ok(list) = std::env::var("CODYNC_NET_PROBE") {
+    if let Ok(list) = std::env::var("MANEKI_NET_PROBE") {
         return list.split(',').map(str::trim).filter(|h| !h.is_empty()).map(str::to_owned).collect();
     }
     // Behind a proxy only the proxy itself may be reachable, so it counts too.
     // ponytail: a local proxy (127.0.0.1) answers with the internet down, so offline isn't found behind one and the
     // chain moves on as before; probe through it with a CONNECT if that matters.
-    let proxies = tokio::task::spawn_blocking(codync_agent::proxy::addresses).await.unwrap_or_default();
+    let proxies = tokio::task::spawn_blocking(maneki_agent::proxy::addresses).await.unwrap_or_default();
     HOSTS.iter().map(|h| (*h).to_owned()).chain(proxies).collect()
 }

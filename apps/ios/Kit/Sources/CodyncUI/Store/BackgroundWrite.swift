@@ -5,7 +5,7 @@ import UIKit
 /// the order they were asked, each with background time until it's done: the system kills an app whose main thread is
 /// still writing when it suspends (a cache saved as the app left the foreground did).
 enum BackgroundWrite {
-    private static let queue = DispatchQueue(label: "com.pokai.Codync.background-write", qos: .utility)
+    private static let queue = DispatchQueue(label: "com.nhonn.Maneki.background-write", qos: .utility)
 
     /// Runs `work` after every write asked before it, then `done` on the main thread, for what reads the files back.
     @MainActor static func enqueue(

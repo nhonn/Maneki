@@ -21,8 +21,8 @@ impl Actor {
         let backend = self.cfg.backend.clone();
         // Offline, a sign-in can't be told from the network failing: the turn waits for the network.
         if self.relay.offline()
-            || codync_agent::backends::harness(&backend).is_none()
-            || !codync_agent::acp::needs_sign_in(e)
+            || maneki_agent::backends::harness(&backend).is_none()
+            || !maneki_agent::acp::needs_sign_in(e)
         {
             return false;
         }
@@ -59,9 +59,9 @@ impl Actor {
                 crate::usage::login_profiles_changed(&self.hub);
             }
         } else {
-            codync_agent::backends::set_signed_in(&login.backend, Some(false));
+            maneki_agent::backends::set_signed_in(&login.backend, Some(false));
             let env = crate::agent::auth::saved_vars(&self.hub.store, &login.backend);
-            codync_agent::backends::note_prompt_refused(&login.backend, &env);
+            maneki_agent::backends::note_prompt_refused(&login.backend, &env);
         }
     }
 
@@ -77,7 +77,7 @@ impl Actor {
     /// `login`'s sign-in card where the user is, holding `entries`: in the chat, or, from a thread, in its bot's chat
     /// with a line in the thread's own saying so. Whether it's there.
     pub(super) fn sign_in_card(&mut self, login: &Login, entries: &[String]) -> bool {
-        if codync_agent::backends::harness(&login.backend).is_none() {
+        if maneki_agent::backends::harness(&login.backend).is_none() {
             return false;
         }
         let mark = crate::chat::work::mark(&self.hub.store, &self.cfg);
@@ -109,7 +109,7 @@ impl Actor {
         let crate::chat::work::Source::Routine { run, .. } = &self.task_source else { return false };
         let setup = match Setup::of(e) {
             Some(Setup::SignIn)
-                if self.relay.offline() || codync_agent::backends::harness(&self.cfg.backend).is_none() =>
+                if self.relay.offline() || maneki_agent::backends::harness(&self.cfg.backend).is_none() =>
             {
                 return false;
             }

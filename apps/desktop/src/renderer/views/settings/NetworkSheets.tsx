@@ -72,7 +72,7 @@ export function NetworkSetupSheet({ store, joining }: { store: BotStore; joining
         <CardSection footer={joining ? null : 'This computer becomes the owner: it invites the others.'}>
           {[
             // eslint-disable-next-line interface/text -- how an invite starts
-            ...(joining ? [<Field key="invite" label="Invite" value={invite} set={setInvite} placeholder="codync-network:…" mono />] : []),
+            ...(joining ? [<Field key="invite" label="Invite" value={invite} set={setInvite} placeholder="maneki-network:…" mono />] : []),
             // eslint-disable-next-line interface/text -- a sample name
             <Field key="network" label="Network name" value={networkName} set={setNetworkName} placeholder={joining ? 'From the invite' : 'home'} />,
             <Field key="name" label="Computer name" value={name} set={setName} placeholder="Host name" />,

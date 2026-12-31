@@ -1,10 +1,10 @@
-//! `codync-host network`: this computer's network of the user's computers (codync-network).
+//! `maneki-host network`: this computer's network of the user's computers (maneki-network).
 
 use crate::local_api::{local_call, local_call_for};
 use anyhow::{Result, bail};
 use clap::Subcommand;
-use codync_network::AgentKind;
-use codync_network::hooks::{HookEvent, hook_input, hook_output};
+use maneki_network::AgentKind;
+use maneki_network::hooks::{HookEvent, hook_input, hook_output};
 use serde_json::{Value, json};
 use std::io::IsTerminal;
 use std::time::Duration;
@@ -148,14 +148,14 @@ pub async fn run(args: NetworkArgs) -> Result<()> {
             println!("Recovery code (shown once; keep it in a password manager: it makes another computer the owner");
             println!("if this one is lost):\n  {}", v["recoveryCode"].as_str().unwrap_or_default());
             println!(
-                "Add a computer: `codync-host network invite` here, then `codync-host network join <invite>` there."
+                "Add a computer: `maneki-host network invite` here, then `maneki-host network join <invite>` there."
             );
         }
         Action::Invite => {
             let v = local_call(port, "networkInvite", json!({"network": network})).await?;
             println!("{}", v["invite"].as_str().unwrap_or_default());
             println!(
-                "One use, for an hour, while this computer stays on: `codync-host network join '<invite>'` on the other one."
+                "One use, for an hour, while this computer stays on: `maneki-host network join '<invite>'` on the other one."
             );
         }
         Action::Join { invite, name, connector } => {
@@ -180,7 +180,7 @@ pub async fn run(args: NetworkArgs) -> Result<()> {
         Action::Setup { agents, remove } => setup::run(port, agents, remove).await?,
         Action::Recover { code } => {
             local_call(port, "networkRecover", json!({"code": code, "network": network})).await?;
-            println!("This computer is the owner now. Remove the lost one with `codync-host network remove <name>`.");
+            println!("This computer is the owner now. Remove the lost one with `maneki-host network remove <name>`.");
         }
     }
     Ok(())
@@ -262,7 +262,7 @@ async fn hook(port: u16, kind: AgentKind) {
 fn print_status(v: &Value) {
     let networks = v["networks"].as_array().map_or(&[][..], Vec::as_slice);
     if networks.is_empty() {
-        println!("This computer isn't in a network. Create one (`codync-host network create`) or join with an invite.");
+        println!("This computer isn't in a network. Create one (`maneki-host network create`) or join with an invite.");
         return;
     }
     for n in networks {

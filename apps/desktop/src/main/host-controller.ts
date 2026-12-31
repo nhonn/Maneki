@@ -12,11 +12,11 @@ import { hostEnvironmentError } from '../shared/environment'
 import { buildKey, healthProbe, hostProblem, slowInstallSeconds, STARTING_LIMIT_MS, type Health, type HealthProbe, type HostSetupStage, type SetupProblem } from '../shared/host-setup'
 import { launchAtLogin } from './login-item'
 
-/** `CODYNC_PORT` / `CODYNC_HOME` point the app at a dev host started with `codync-host serve`. */
-export const devPort = process.env.CODYNC_PORT ? Number(process.env.CODYNC_PORT) : null
+/** `MANEKI_PORT` / `MANEKI_HOME` point the app at a dev host started with `maneki-host serve`. */
+export const devPort = process.env.MANEKI_PORT ? Number(process.env.MANEKI_PORT) : null
 export const port = devPort ?? identity.port
-export const dataDir = process.env.CODYNC_HOME ?? join(homedir(), identity.dataFolder)
-if (identity.environment === 'dev' && (port === 19222 || resolve(dataDir) === resolve(homedir(), '.codync'))) {
+export const dataDir = process.env.MANEKI_HOME ?? join(homedir(), identity.dataFolder)
+if (identity.environment === 'dev' && (port === 19232 || resolve(dataDir) === resolve(homedir(), '.maneki'))) {
   throw new Error('Codync Dev requires its own host port and data directory')
 }
 export const baseURL = `http://127.0.0.1:${port}`
@@ -44,7 +44,7 @@ export function run(bin: string, args: string[]): Promise<{ status: number; outp
     // A command that never finishes would leave the window on "Starting the host…" for good.
     execFile(bin, args, { maxBuffer: 8 * 1024 * 1024, windowsHide: true, timeout: 120_000 }, (error, stdout, stderr) => {
       const status = error ? (typeof error.code === 'number' ? error.code : 1) : 0
-      resolve({ status, output: `${stdout}${stderr}`.trim() || (error?.killed ? `codync-host ${args[0]} didn't finish within 2 minutes.` : '') })
+      resolve({ status, output: `${stdout}${stderr}`.trim() || (error?.killed ? `maneki-host ${args[0]} didn't finish within 2 minutes.` : '') })
     })
   })
 }
@@ -54,7 +54,7 @@ const isWindows = platform() === 'win32'
 /** macOS and Windows ship the host inside the app; Linux uses the installed one. */
 export const bundlesHost = isMac || isWindows
 
-/** The service definition `codync-host install` wrote (`null`: not installed). */
+/** The service definition `maneki-host install` wrote (`null`: not installed). */
 function serviceDefinition(): string | null {
   try {
     if (isWindows) return runKeyValue()
@@ -72,10 +72,10 @@ function serviceDefinition(): string | null {
  * `reg query` prints in the console's code page (GBK, Shift-JIS…) and mangles non-ASCII paths.
  */
 function runKeyValue(): string | null {
-  const file = join(tmpdir(), `codync-run-${process.pid}.reg`)
+  const file = join(tmpdir(), `maneki-run-${process.pid}.reg`)
   try {
     execFileSync('reg', ['export', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', file, '/y'], { stdio: 'ignore', windowsHide: true })
-    // `"CodyncHost"="\"C:\\…\\codync-hostw.exe\" serve --port 19222"`, with `\` and `"` escaped.
+    // `"ManekiHost"="\"C:\\…\\maneki-hostw.exe\" serve --port 19232"`, with `\` and `"` escaped.
     const line = readFileSync(file, 'utf16le').split(/\r?\n/).find((l) => l.startsWith(`"${identity.windowsService}"=`))
     return line?.replace(/\\(.)/g, '$1') ?? null
   } finally {
@@ -96,7 +96,7 @@ class SetupError extends Error {
 export type SetupFailure = Omit<SetupProblem, 'message'>
 
 /**
- * Manages the local codync-host (binary, background service, health): bundled with the app,
+ * Manages the local maneki-host (binary, background service, health): bundled with the app,
  * else a Homebrew / cargo install. `setupFailed`: it couldn't get a working host; `installSlow`: an install that
  * worked took a minute or more;
  * `updateRequested`: another device asked this computer to update.
@@ -121,19 +121,19 @@ export class HostController extends EventEmitter<{ change: []; setupFailed: [fai
 
   get binary(): string | null {
     const candidates = [
-      app.isPackaged && isMac ? join(process.resourcesPath, 'codync-host') : null,
-      app.isPackaged && isWindows ? join(process.resourcesPath, 'codync-host.exe') : null,
-      process.env.CODYNC_HOST_BIN ?? null,
+      app.isPackaged && isMac ? join(process.resourcesPath, 'maneki-host') : null,
+      app.isPackaged && isWindows ? join(process.resourcesPath, 'maneki-host.exe') : null,
+      process.env.MANEKI_HOST_BIN ?? null,
       ...(identity.environment === 'dev' ? [
-        join(__dirname, '../../build/native/codync-host'),
-        join(__dirname, '../../../../host/target/debug/codync-host'),
-        join(homedir(), '.local/bin/codync-dev-host'),
+        join(__dirname, '../../build/native/maneki-host'),
+        join(__dirname, '../../../../host/target/debug/maneki-host'),
+        join(homedir(), '.local/bin/maneki-dev-host'),
       ] : [
-        join(homedir(), '.local/bin/codync-host'),
-        '/opt/homebrew/bin/codync-host',
-        '/usr/local/bin/codync-host',
-        '/usr/bin/codync-host',
-        join(homedir(), '.cargo/bin/codync-host'),
+        join(homedir(), '.local/bin/maneki-host'),
+        '/opt/homebrew/bin/maneki-host',
+        '/usr/local/bin/maneki-host',
+        '/usr/bin/maneki-host',
+        join(homedir(), '.cargo/bin/maneki-host'),
       ]),
     ]
     return candidates.find((c): c is string => !!c && existsSync(c)) ?? null
@@ -278,7 +278,7 @@ export class HostController extends EventEmitter<{ change: []; setupFailed: [fai
   }
 
   /**
-   * Starts the host at login only when the app opens at login (`codync-host login`), so no host runs at login
+   * Starts the host at login only when the app opens at login (`maneki-host login`), so no host runs at login
    * without the app that updates it (docs/guides/updates.md#at-login). Run at each launch, after an install and
    * when Open at login changes; `loginStartFailed` reports a failure.
    */
@@ -294,7 +294,7 @@ export class HostController extends EventEmitter<{ change: []; setupFailed: [fai
 
   /**
    * The app's full Quit: stops the host and its agents and removes its service, so it doesn't start at login
-   * (`codync-host quit`). The next launch installs it again (`refresh`). Whether it stopped.
+   * (`maneki-host quit`). The next launch installs it again (`refresh`). Whether it stopped.
    */
   quit(): Promise<boolean> {
     this.quitting ??= (async () => {
@@ -475,8 +475,8 @@ function resolved(path: string) {
 function serviceRuns(bin: string) {
   const service = serviceDefinition()
   if (service === null) return false
-  // Windows' service starts the launcher next to the host (codync-hostw.exe).
-  const runs = (path: string) => service.includes(isWindows ? path.replace(/codync-host\.exe$/, identity.supervisor) : path)
+  // Windows' service starts the launcher next to the host (maneki-hostw.exe).
+  const runs = (path: string) => service.includes(isWindows ? path.replace(/maneki-host\.exe$/, identity.supervisor) : path)
   // A Mac service written before it named this app gets no Local Network access: write it again.
   // A host outside an app (a development build) has no app to name.
   if (isMac && bin.includes('.app/') && !service.includes('<key>AssociatedBundleIdentifiers</key>')) return false

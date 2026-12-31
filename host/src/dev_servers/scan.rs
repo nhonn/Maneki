@@ -6,7 +6,7 @@ use crate::LockExt;
 use crate::hub::Hub;
 use crate::store::now_ms;
 use anyhow::Result;
-use codync_agent::process::Process;
+use maneki_agent::process::Process;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;

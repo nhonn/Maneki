@@ -237,7 +237,7 @@ pub struct Setup {
     pub fast_mode: Option<bool>,
     /// When its thread's conversation is summarized, picked in its model panel; none: its bot's threads'.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub compaction: Option<codync_mem::compaction::Threshold>,
+    pub compaction: Option<maneki_mem::compaction::Threshold>,
     /// A thread opened beside a workflow to build it by talking (`BotConfig::workflow`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub workflow: Option<String>,
@@ -354,7 +354,7 @@ impl Setup {
 pub(super) struct Own {
     pub approval: Option<Approval>,
     pub fast_mode: Option<bool>,
-    pub compaction: Option<codync_mem::compaction::Threshold>,
+    pub compaction: Option<maneki_mem::compaction::Threshold>,
 }
 
 impl Setup {
@@ -1283,7 +1283,7 @@ pub(super) fn row(
         "id": task.id, "title": task.title, "status": status, "activity": activity, "thread": task.thread,
         "wait": wait, "cutIn": task.cut_in, "createdAt": task.created_at, "startedAt": task.started_at,
         "endedAt": task.ended_at,
-        "result": task.result.as_deref().map(|r| codync_agent::acp::truncate(r, WIRE_RESULT)),
+        "result": task.result.as_deref().map(|r| maneki_agent::acp::truncate(r, WIRE_RESULT)),
         // The user may write to its thread, any task's (a routine's run too) whose thread is still there (parked too);
         // with files too, which a host from before them doesn't say.
         "talk": writable,

@@ -17,7 +17,7 @@ export function instaboxKey(): string | null {
   return key || null;
 }
 
-/** Deletes test machines (named `codync-e2e-…`) older than `olderThanMs`, whatever their state. */
+/** Deletes test machines (named `maneki-e2e-…`) older than `olderThanMs`, whatever their state. */
 export async function sweepInstabox(key: string, olderThanMs: number): Promise<string[]> {
   const headers = { authorization: `Bearer ${key}` };
   const res = await fetch(`${API}/v1/machines?limit=200`, { headers });

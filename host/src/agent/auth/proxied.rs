@@ -1,6 +1,6 @@
 //! On a Codync Cloud computer, the provider keys saved for an agent (slot `agent-env:<backend>`) or in an API key
 //! login profile (`login-profile:<id>`) that can go through a base URL are its keeper's (`crate::keeper`): proxied
-//! slots `<slot>:<VAR>`. The agent starts with `VAR=codync-keeper` and the provider's base-URL variable set to a
+//! slots `<slot>:<VAR>`. The agent starts with `VAR=maneki-keeper` and the provider's base-URL variable set to a
 //! grant, so it can call the provider but never read the key. A key saved with its base-URL variable stays visible:
 //! it goes to that address as it is. Every other variable stays in the visible map `<slot>`, which agents can read.
 

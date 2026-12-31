@@ -30,7 +30,7 @@ type Open =
   | { kind: 'remove'; net: Network; computer: NetworkComputer }
 
 /**
- * A managed computer's networks of the user's computers (codync-network): one card per
+ * A managed computer's networks of the user's computers (maneki-network): one card per
  * network, with who is in it and who may message the bots here, and making or joining another.
  * Empty on hosts without `networkView`. Membership is decided here, at the computer; phones
  * only see it.

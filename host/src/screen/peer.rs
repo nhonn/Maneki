@@ -2,10 +2,10 @@
 //! logins `type_login` types included) and on macOS acts with Codync Screen's Screen Recording and
 //! Accessibility grants, so the host talks only to the helper Codync ships: on macOS a peer whose
 //! code signature is Codync's team's Codync Screen (read from the kernel's audit token, so a
-//! reused pid can't pass), on Linux the `codync-screen` this host started. The helpers check the
+//! reused pid can't pass), on Linux the `maneki-screen` this host started. The helpers check the
 //! host the same way (`apps/screen-macos/PeerIdentity.swift`, `apps/screen-linux/src/peer.rs`).
 
-use codync_screen_protocol::Refusal;
+use maneki_screen_protocol::Refusal;
 
 /// The Apple team that signs every Codync build, development builds included (`DEVELOPMENT_TEAM`
 /// in `apps/project.yml`).
@@ -13,12 +13,12 @@ use codync_screen_protocol::Refusal;
 const TEAM_ID: &str = "7FUM8A8H72";
 
 /// The code requirement Codync Screen meets: Apple's chain, Codync's team, this environment's
-/// bundle identifier (`CODYNC_SCREEN_BUNDLE_ID` in `apps/project.yml`).
+/// bundle identifier (`MANEKI_SCREEN_BUNDLE_ID` in `apps/project.yml`).
 #[cfg(target_os = "macos")]
 fn screen_requirement(environment: crate::environment::Environment) -> String {
     let identifier = match environment {
-        crate::environment::Environment::Main => "com.pokai.Codync.screen",
-        crate::environment::Environment::Dev => "com.pokai.Codync.dev.screen",
+        crate::environment::Environment::Main => "com.nhonn.Maneki.screen",
+        crate::environment::Environment::Dev => "com.nhonn.Maneki.dev.screen",
     };
     format!(r#"anchor apple generic and certificate leaf[subject.OU] = "{TEAM_ID}" and identifier "{identifier}""#)
 }
@@ -30,7 +30,7 @@ pub(super) fn check_helper(stream: &tokio::net::UnixStream, _spawned: Option<u32
     signed_as(stream.as_raw_fd(), &screen_requirement(crate::environment::Environment::current()))
 }
 
-/// Whether the connected `stream` is the `codync-screen` this host started (`spawned`), run by this user.
+/// Whether the connected `stream` is the `maneki-screen` this host started (`spawned`), run by this user.
 #[cfg(target_os = "linux")]
 pub(super) fn check_helper(stream: &tokio::net::UnixStream, spawned: Option<u32>) -> Result<(), Refusal> {
     let cred = stream.peer_cred().map_err(|_| Refusal::Unidentified)?;
@@ -65,8 +65,8 @@ fn signed_as(fd: std::os::fd::RawFd, requirement: &str) -> Result<(), Refusal> {
     code.check_validity(Flags::NONE, &requirement).map_err(|_| Refusal::WrongSignature)
 }
 
-/// A sandbox can put another helper on the socket: development builds started with `CODYNC_SCREEN_HELPER_UNVERIFIED=1` take any helper. Production never does.
+/// A sandbox can put another helper on the socket: development builds started with `MANEKI_SCREEN_HELPER_UNVERIFIED=1` take any helper. Production never does.
 pub(super) fn unverified_allowed() -> bool {
     crate::environment::Environment::current() == crate::environment::Environment::Dev
-        && std::env::var_os("CODYNC_SCREEN_HELPER_UNVERIFIED").is_some_and(|v| v == "1")
+        && std::env::var_os("MANEKI_SCREEN_HELPER_UNVERIFIED").is_some_and(|v| v == "1")
 }

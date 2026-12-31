@@ -107,7 +107,7 @@ export class WebModel extends Observable {
     for (const key of Object.keys(localStorage)) {
       if (!DEVICE_PREFS.includes(key) && !key.startsWith('__clerk')) localStorage.removeItem(key)
     }
-    for (const name of ['codync-icons-v1', 'codync-draft-files']) indexedDB.deleteDatabase(name)
+    for (const name of ['maneki-icons-v1', 'maneki-draft-files']) indexedDB.deleteDatabase(name)
     await account.signOut()
     // An open page still holds those stores, and they are only removed once it lets go.
     location.reload()

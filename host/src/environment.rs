@@ -8,7 +8,7 @@ pub enum Environment {
 
 impl Environment {
     pub const fn current() -> Self {
-        match option_env!("CODYNC_ENV") {
+        match option_env!("MANEKI_ENV") {
             Some(value) => match value.as_bytes() {
                 b"main" => Self::Main,
                 _ => Self::Dev,
@@ -26,47 +26,47 @@ impl Environment {
 
     pub const fn port(self) -> u16 {
         match self {
-            Self::Main => 19222,
-            Self::Dev => 19223,
+            Self::Main => 19232,
+            Self::Dev => 19233,
         }
     }
 
     pub const fn data_folder(self) -> &'static str {
         match self {
-            Self::Main => ".codync",
-            Self::Dev => ".codync-dev",
+            Self::Main => ".maneki",
+            Self::Dev => ".maneki-dev",
         }
     }
 
     #[cfg(unix)]
     pub const fn service_label(self) -> &'static str {
         match self {
-            Self::Main => "com.pokai.codync.host",
-            Self::Dev => "com.pokai.codync.dev.host",
+            Self::Main => "com.nhonn.maneki.host",
+            Self::Dev => "com.nhonn.maneki.dev.host",
         }
     }
 
     #[cfg(unix)]
     pub const fn systemd_unit(self) -> &'static str {
         match self {
-            Self::Main => "codync-host.service",
-            Self::Dev => "codync-dev-host.service",
+            Self::Main => "maneki-host.service",
+            Self::Dev => "maneki-dev-host.service",
         }
     }
 
     #[cfg(windows)]
     pub const fn windows_value(self) -> &'static str {
         match self {
-            Self::Main => "CodyncHost",
-            Self::Dev => "CodyncDevHost",
+            Self::Main => "ManekiHost",
+            Self::Dev => "ManekiDevHost",
         }
     }
 
     #[cfg(windows)]
     pub const fn supervisor(self) -> &'static str {
         match self {
-            Self::Main => "codync-hostw.exe",
-            Self::Dev => "codync-dev-hostw.exe",
+            Self::Main => "maneki-hostw.exe",
+            Self::Dev => "maneki-dev-hostw.exe",
         }
     }
 
@@ -87,8 +87,8 @@ impl Environment {
 
     pub const fn url_scheme(self) -> &'static str {
         match self {
-            Self::Main => "codync",
-            Self::Dev => "codync-dev",
+            Self::Main => "maneki",
+            Self::Dev => "maneki-dev",
         }
     }
 

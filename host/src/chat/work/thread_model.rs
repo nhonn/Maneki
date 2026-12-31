@@ -75,7 +75,7 @@ impl OnFallback {
 pub fn set_model(hub: &Arc<Hub>, bot: &str, id: &str, pick: &Pick) -> Result<Switched> {
     // Read once, before the box's lock: whether the agent is installed and its logins signed in (a model alone stays
     // on the login the thread runs on).
-    let agents = if matches!(pick, Pick::Model(_, None)) { Vec::new() } else { codync_agent::backends::list() };
+    let agents = if matches!(pick, Pick::Model(_, None)) { Vec::new() } else { maneki_agent::backends::list() };
     let (mut switched, head) = set_on(hub, bot, id, pick, &agents)?;
     if let Some(head) = head {
         switched.thread_settings = super::thread_chain::lead(hub, bot, &head)?;

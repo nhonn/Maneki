@@ -34,13 +34,13 @@ export async function mayUseRelay(db: D1Database, owner: string | null, key: str
 /** Forwards the upgrade to the computer's DO in a request the Worker builds itself; the client's URL never reaches it. */
 async function forward(c: Ctx, computerId: string, role: "host" | "device", s: SignedRequest, pair: string): Promise<Response> {
   const headers = new Headers({
-    "X-Codync-Internal": "1",
-    "X-Codync-Role": role,
-    "X-Codync-Key": s.kid,
-    "X-Codync-Nonce": s.nonce,
-    "X-Codync-Ts": String(s.ts),
-    "X-Codync-Pair": pair,
-    "X-Codync-Computer": computerId,
+    "X-Maneki-Internal": "1",
+    "X-Maneki-Role": role,
+    "X-Maneki-Key": s.kid,
+    "X-Maneki-Nonce": s.nonce,
+    "X-Maneki-Ts": String(s.ts),
+    "X-Maneki-Pair": pair,
+    "X-Maneki-Computer": computerId,
   });
   for (const [name, value] of c.req.headers) {
     if (name === "upgrade" || name.startsWith("sec-websocket-")) headers.set(name, value);
@@ -77,7 +77,7 @@ export async function relayDevice(c: Ctx, [computerId]: string[]): Promise<Respo
   if (relayNeedsAccount(c.env) && !(await mayUseRelay(c.env.DB, row.owner_user_id, s.kid, pair !== ""))) {
     throw new ApiError("needsAccount", "This computer and this device must be in the same Codync account to use the relay.");
   }
-  const app = parseApp(c.req.headers.get("Codync-App"));
+  const app = parseApp(c.req.headers.get("Maneki-App"));
   await recordApp(c.env, s.kid, app, c.now);
   // An app that needs a newer host: a cloud computer reads its update order now (a sleeping one on waking).
   if (app?.minHost && compareVersions(app.minHost, row.version) > 0) c.exec.waitUntil(notify(c.env, computerId!));
@@ -106,8 +106,8 @@ export async function routineHook(c: Ctx, [computerId, hookId]: string[]): Promi
     throw new ApiError("needsAccount", "public webhooks need this computer in a Codync account");
   }
   const headers = new Headers(c.req.headers);
-  headers.set("X-Codync-Internal", "1");
-  headers.set("X-Codync-Hook", hookId!);
+  headers.set("X-Maneki-Internal", "1");
+  headers.set("X-Maneki-Hook", hookId!);
   return c.env.RELAY.get(c.env.RELAY.idFromName(computerId!)).fetch(
     new Request("https://do/internal/hook", { method: "POST", headers, body: c.raw }),
   );

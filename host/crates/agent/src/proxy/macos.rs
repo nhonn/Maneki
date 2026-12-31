@@ -9,7 +9,7 @@ use core_foundation::string::CFString;
 
 /// The system proxy, or `None` when the dynamic store can't be read.
 pub(super) fn system() -> Option<SystemProxy> {
-    let store = system_configuration::dynamic_store::SCDynamicStoreBuilder::new("codync-agent").build()?;
+    let store = system_configuration::dynamic_store::SCDynamicStoreBuilder::new("maneki-agent").build()?;
     Some(parse(&store.get_proxies()?))
 }
 

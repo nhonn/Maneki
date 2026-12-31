@@ -530,7 +530,7 @@ pub async fn transcribe(store: &Store, p: Provider, model: &str, audio: &str) ->
     let names = spoken_names(store);
     let text = match p {
         Provider::OpenAi => {
-            let boundary = format!("codync-{}", uuid::Uuid::new_v4().simple());
+            let boundary = format!("maneki-{}", uuid::Uuid::new_v4().simple());
             let mut body = Vec::with_capacity(wav.len() + 512);
             body.extend_from_slice(
                 format!("--{boundary}\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n{model}\r\n").as_bytes(),

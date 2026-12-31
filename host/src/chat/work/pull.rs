@@ -349,7 +349,7 @@ fn targets(task: &Task, announced: Vec<String>) -> Vec<Look> {
 
 /// Asks `gh`. `Ok(None)`: there is no pull request to show.
 async fn fetch(look: &Look) -> Result<Option<Pull>, Missed> {
-    let gh = codync_agent::backends::which("gh").ok_or(Missed::NoGh)?;
+    let gh = maneki_agent::backends::which("gh").ok_or(Missed::NoGh)?;
     let said = match look {
         Look::Link { url, .. } => gh_json(&gh, None, &["pr", "view", url, "--json", FIELDS]).await,
         Look::Branch { dir, branch } => {

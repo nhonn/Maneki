@@ -1,10 +1,10 @@
-//! The push tier for Claude Code: the session's own `codync-host mcp network` waits on the host for
+//! The push tier for Claude Code: the session's own `maneki-host mcp network` waits on the host for
 //! its letters and, once the session is idle, tells it on its inbox socket, which starts a turn.
 //! Only the count, never a letter's text: the session reads them with `check_inbox`.
 
 use super::{BOT_ENV, WAIT_REPLY};
 use crate::local_api::local_call_for;
-use codync_network::AgentKind::{self, ClaudeCode};
+use maneki_network::AgentKind::{self, ClaudeCode};
 use serde_json::{Value, json};
 use std::ffi::OsString;
 use std::time::Duration;
@@ -65,7 +65,7 @@ pub(super) async fn run(port: u16) {
             .ours("Codync Network: an automated notice, not a message from the user.")
             .data(notice)
             .to_string();
-        if let Err(e) = codync_network::post_to_own_claude_session(&text).await {
+        if let Err(e) = maneki_network::post_to_own_claude_session(&text).await {
             tracing::warn!(error = format!("{e:#}"), "couldn't tell the Claude Code session of its mail");
             ask(port, json!({"kind": ClaudeCode, "session": id, "push": true, "failed": "write"})).await;
             sleep(RETRY).await;
@@ -98,7 +98,7 @@ async fn ask(port: u16, body: Value) -> Option<Value> {
 /// process is in another session.
 async fn session_id() -> Option<String> {
     tokio::task::spawn_blocking(|| {
-        codync_network::sessions::session_id(ClaudeCode, |k| std::env::var(k).ok(), &Value::Null)
+        maneki_network::sessions::session_id(ClaudeCode, |k| std::env::var(k).ok(), &Value::Null)
     })
     .await
     .ok()
@@ -111,7 +111,7 @@ async fn session_id() -> Option<String> {
 async fn until_idle(id: &str) -> bool {
     for _ in 0..IDLE_POLLS {
         let id = id.to_owned();
-        let busy = tokio::task::spawn_blocking(move || codync_network::sessions::info(ClaudeCode, &id).busy);
+        let busy = tokio::task::spawn_blocking(move || maneki_network::sessions::info(ClaudeCode, &id).busy);
         if busy.await.ok().flatten() != Some(true) {
             return true;
         }

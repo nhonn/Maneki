@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Channel")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Channel")
 
 // MARK: connection loop (§7.5, §7.6)
 
@@ -110,8 +110,8 @@ extension ChannelTransport {
                                                   pathAndQuery: RelayCrypto.pathAndQuery(of: url), body: Data())
         comps?.scheme = url.scheme == "http" ? "ws" : "wss"
         var req = URLRequest(url: comps?.url ?? url, timeoutInterval: 15)
-        req.setValue(header, forHTTPHeaderField: "Codync-Sig")
-        req.setValue(CloudClient.appHeader, forHTTPHeaderField: "Codync-App")
+        req.setValue(header, forHTTPHeaderField: "Maneki-Sig")
+        req.setValue(CloudClient.appHeader, forHTTPHeaderField: "Maneki-App")
         return req
     }
 
@@ -120,7 +120,7 @@ extension ChannelTransport {
     private func readAppFloor() async {
         guard let cloud = computer.cloud else { return }
         var req = URLRequest(url: cloud.appending(path: "v1/relay/device/\(computer.id)"), timeoutInterval: 10)
-        req.setValue(CloudClient.appHeader, forHTTPHeaderField: "Codync-App")
+        req.setValue(CloudClient.appHeader, forHTTPHeaderField: "Maneki-App")
         guard let (body, response) = try? await URLSession.shared.data(for: req) else { return }
         let error = CloudError(status: (response as? HTTPURLResponse)?.statusCode ?? 0, body: body)
         if error.isAppUpdateRequired { await AppFloor.shared.refuse(error.message) }

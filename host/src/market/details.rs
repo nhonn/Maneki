@@ -84,7 +84,7 @@ pub async fn details(store: &Store, id: &str, port: u16) -> Result<Value> {
 fn checked_page(store: &Store, c: Connector, checked: Result<Vec<Value>>) -> Result<Value> {
     let (tools, error) = match checked {
         Ok(tools) => (tools, None),
-        Err(e) => (vec![], Some(codync_agent::acp::truncate(&format!("{e:#}"), 300))),
+        Err(e) => (vec![], Some(maneki_agent::acp::truncate(&format!("{e:#}"), 300))),
     };
     let c = super::connectors(store)?.into_iter().find(|saved| saved.id == c.id).unwrap_or(c);
     let mut page = page(store, &c);
@@ -118,5 +118,5 @@ fn page(store: &Store, c: &Connector) -> Value {
 /// A tool's name and the start of its description.
 fn tool(t: &Value) -> Value {
     let description = t["description"].as_str().unwrap_or_default();
-    json!({"name": t["name"].as_str().unwrap_or_default(), "description": codync_agent::acp::truncate(description, MAX_DESCRIPTION)})
+    json!({"name": t["name"].as_str().unwrap_or_default(), "description": maneki_agent::acp::truncate(description, MAX_DESCRIPTION)})
 }

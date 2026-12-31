@@ -130,7 +130,7 @@ pub(super) fn ask_open(hub: &Arc<Hub>, cfg: &BotConfig, title: &str, brief: &str
         cfg,
         None,
         Words::Theirs(&cfg.name),
-        Words::Ours(&codync_agent::acp::truncate(&asks, 120)),
+        Words::Ours(&maneki_agent::acp::truncate(&asks, 120)),
         AlertKind::NeedsInput,
         AlertSource::Card,
         None,

@@ -13,13 +13,13 @@ use crate::agent::login_profiles;
 use crate::hub::Hub;
 use crate::store::Store;
 use anyhow::{Context, Result};
-use codync_agent::backends;
-use codync_agent::usage::{
+use futures::FutureExt;
+use futures::future::BoxFuture;
+use maneki_agent::backends;
+use maneki_agent::usage::{
     Outcome, amp, antigravity, auggie, claude, codex, copilot, cursor, grok, hermes, junie, kilo, kimi, kiro, omp,
     opencode, vibe,
 };
-use futures::FutureExt;
-use futures::future::BoxFuture;
 use serde::Serialize;
 use std::collections::HashSet;
 

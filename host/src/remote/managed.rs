@@ -106,9 +106,9 @@ pub async fn computer_device(store: &Store) -> Result<crate::service::Device> {
     Ok(tokio::task::spawn_blocking(crate::service::device).await?)
 }
 
-/// `CODYNC_SLEEP_IDLE_SECS` shortens the idle time for end-to-end tests.
+/// `MANEKI_SLEEP_IDLE_SECS` shortens the idle time for end-to-end tests.
 fn idle_time() -> Duration {
-    std::env::var("CODYNC_SLEEP_IDLE_SECS").ok().and_then(|s| s.parse().ok()).map_or(IDLE, Duration::from_secs)
+    std::env::var("MANEKI_SLEEP_IDLE_SECS").ok().and_then(|s| s.parse().ok()).map_or(IDLE, Duration::from_secs)
 }
 
 fn in_use(hub: &Hub) -> bool {

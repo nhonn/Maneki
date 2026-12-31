@@ -1,7 +1,7 @@
 // Where this cloud's computers install and update their host, and the releases the cloud soft update picks from
 // (`app-versions.ts`). A channel has GitHub's layout: GitHub's releases on main, the dev channel on dev
 // (`HOST_RELEASES_URL`, docs/guides/development.md#dev-release-channel). The cron reads the channel's latest
-// `codync-host-compat.json` (the version and its `MIN_APP`) and keeps each version it sees; versions above the
+// `maneki-host-compat.json` (the version and its `MIN_APP`) and keeps each version it sees; versions above the
 // latest (held back by the release gate, or moved back) are dropped.
 
 import { compareVersions } from "./app-versions";
@@ -20,11 +20,11 @@ export function releasesUrl(env: Env): string {
 }
 
 export async function syncReleases(env: Env): Promise<void> {
-  const res = await fetch(`${releasesUrl(env)}/latest/download/codync-host-compat.json`, { headers: { "User-Agent": "codync-cloud" } });
+  const res = await fetch(`${releasesUrl(env)}/latest/download/maneki-host-compat.json`, { headers: { "User-Agent": "maneki-cloud" } });
   if (!res.ok) throw new Error(`latest release: ${res.status}`);
   const { version, minApp } = (await res.json()) as { version?: unknown; minApp?: unknown };
   if (typeof version !== "string" || !VERSION.test(version) || typeof minApp !== "string" || !VERSION.test(minApp)) {
-    throw new Error("latest release: invalid codync-host-compat.json");
+    throw new Error("latest release: invalid maneki-host-compat.json");
   }
   const known = (await env.DB.prepare("SELECT version FROM host_releases").all<{ version: string }>()).results;
   await env.DB.batch([

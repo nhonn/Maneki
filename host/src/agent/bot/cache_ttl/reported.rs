@@ -2,8 +2,8 @@
 //! agent passes it on, and the state of the account it runs on. Which providers and agents report one, and in which
 //! field, is in `prompt_caches.json` (`reports`).
 
-use codync_agent::events::ModelCall;
-use codync_mem::cache_ttl::{CacheTtl, Source};
+use maneki_agent::events::ModelCall;
+use maneki_mem::cache_ttl::{CacheTtl, Source};
 use serde_json::Value;
 
 /// By the tokens a turn wrote for each TTL (`usage._meta.cacheWrites`, which Codync's adapter fills from Claude Code's

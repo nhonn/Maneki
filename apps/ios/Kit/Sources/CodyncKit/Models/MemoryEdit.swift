@@ -37,7 +37,7 @@ public struct MemoryEditResult: Decodable, Hashable, Sendable {
     }
 }
 
-/// The host's token estimate (`codync_mem::tokens::estimate`): one per CJK character, one per four of the others.
+/// The host's token estimate (`maneki_mem::tokens::estimate`): one per CJK character, one per four of the others.
 public func memoryTokens(_ text: String) -> Int {
     let cjk = text.unicodeScalars.filter { isCJK($0.value) }.count
     let other = text.unicodeScalars.count - cjk

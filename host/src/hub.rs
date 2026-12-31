@@ -62,7 +62,7 @@ pub struct Runtime {
     pub message: Option<String>,
     /// The ACP session the running turn prompts. A memory write made there is one that session already knows.
     pub session: Option<String>,
-    pub fast_mode: codync_agent::config::FastModeSupport,
+    pub fast_mode: maneki_agent::config::FastModeSupport,
     /// The fallback the bot is on; `None` on its own agent (see `agent::fallback`).
     pub agent_step: Option<AgentStep>,
     /// What its agent runs apart from its turn, oldest first (`agent::bot::background_tasks`): a thread's task waits on
@@ -192,7 +192,7 @@ pub struct Hub {
     /// What the prompt of a home's turn has of its records until its agent has that, by home. Held while a thread is
     /// handed the rest, before a box's lock (`chat::team::conclusion`).
     pub(crate) taken_home: Mutex<HashMap<String, Vec<String>>>,
-    /// The user's other computers (codync-network), once this one is in a network.
+    /// The user's other computers (maneki-network), once this one is in a network.
     pub network: crate::network::Network,
     /// Requests this computer's bots sent to bots on the other computers, until they're answered.
     pub waiting: crate::chat::team::remote::Waiting,

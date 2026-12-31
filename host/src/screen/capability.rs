@@ -6,7 +6,7 @@ use super::Screen;
 use super::computer::{self, Backend};
 use crate::LockExt;
 use crate::hub::Hub;
-use codync_screen_protocol::{PROTOCOL, PortalGrant, Status};
+use maneki_screen_protocol::{PROTOCOL, PortalGrant, Status};
 use serde::Serialize;
 use serde_json::Value;
 use std::sync::Arc;
@@ -233,7 +233,7 @@ impl Screen {
             #[cfg(target_os = "macos")]
             driver_installed: true,
             #[cfg(not(target_os = "macos"))]
-            driver_installed: codync_computer::cua::executable().is_some(),
+            driver_installed: maneki_computer::cua::executable().is_some(),
             accessibility,
             helper,
             viewing,

@@ -231,7 +231,7 @@ export async function finishClaim(c: Ctx, userId: string, claimId: string, b: Bo
 export async function listComputers(c: Ctx) {
   const u = await user(c);
   let deviceId: string | null = null;
-  if (c.req.headers.has("Codync-Sig")) {
+  if (c.req.headers.has("Maneki-Sig")) {
     const s = await signed(c);
     const d = await c.env.DB.prepare(
       "UPDATE devices SET last_used_at = ? WHERE owner_user_id = ? AND sign_pub = ? AND revoked_at IS NULL RETURNING id",
@@ -239,7 +239,7 @@ export async function listComputers(c: Ctx) {
       .bind(c.now, u.userId, s.kid)
       .first<{ id: string }>();
     deviceId = d?.id ?? null;
-    await recordApp(c.env, s.kid, parseApp(c.req.headers.get("Codync-App")), c.now);
+    await recordApp(c.env, s.kid, parseApp(c.req.headers.get("Maneki-App")), c.now);
   }
   const { results } = await c.env.DB.prepare(
     `SELECT c.*, CASE

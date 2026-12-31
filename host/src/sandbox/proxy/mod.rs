@@ -1,5 +1,5 @@
 //! The only way out of a sandboxed agent whose bot's network is limited (`Sandbox::network`): the kernel lets it connect
-//! to nothing but a few ports of this computer (`codync_sandbox::Network::Ports`), and this proxy listens on one of
+//! to nothing but a few ports of this computer (`maneki_sandbox::Network::Ports`), and this proxy listens on one of
 //! them. It connects for the agent where that is allowed, looks names up itself, and holds a connection to a domain the
 //! user hasn't listed while a card asks them ([`Answers`]).
 //!
@@ -19,7 +19,7 @@ use crate::store::BotConfig;
 use answers::Asked;
 use anyhow::{Context as _, Result};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use codync_agent::network::{Endpoint, Reach};
+use maneki_agent::network::{Endpoint, Reach};
 use std::collections::BTreeSet;
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -123,7 +123,7 @@ impl Proxy {
     ) -> Result<Self> {
         let (backend, launch) = (cfg.backend.clone(), env.to_vec());
         let (reach, upstream) = tokio::task::spawn_blocking(move || {
-            (codync_agent::network::reach(&backend, &launch), codync_agent::proxy::upstream(&launch))
+            (maneki_agent::network::reach(&backend, &launch), maneki_agent::proxy::upstream(&launch))
         })
         .await?;
         let mut ports = vec![hub.port];

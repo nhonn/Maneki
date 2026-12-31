@@ -6,7 +6,7 @@ use crate::LockExt;
 use crate::agent::login_profiles::Login;
 use crate::hub::Hub;
 use crate::store::BotConfig;
-use codync_agent::models_chain::{self, Family};
+use maneki_agent::models_chain::{self, Family};
 
 /// A usage window this full is used up (`models_chain::model_limited`'s).
 const USED_UP: f64 = 99.5;

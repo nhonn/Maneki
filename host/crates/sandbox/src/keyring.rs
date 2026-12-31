@@ -123,7 +123,7 @@ pub(crate) fn start() -> Result<Option<Proxy>, Error> {
     let (Some(bus), Some(runtime)) = (session_bus(), runtime_dir()) else { return Ok(None) };
     let Some(bin) = bin() else { return Err(Error::Unsupported(gap().unwrap_or_default())) };
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
-    let dir = runtime.join(format!("codync-keyring-{}-{nanos}", std::process::id()));
+    let dir = runtime.join(format!("maneki-keyring-{}-{nanos}", std::process::id()));
     std::fs::DirBuilder::new().mode(0o700).create(&dir).map_err(|e| Error::Io(dir.clone(), e))?;
     let started = spawn(&bin, &bus, &dir);
     if started.is_err()

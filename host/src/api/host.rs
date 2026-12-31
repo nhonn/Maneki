@@ -7,7 +7,7 @@ use crate::LockExt;
 use crate::hub::Hub;
 use crate::usage;
 use anyhow::{Context, Result, anyhow, bail};
-use codync_agent::backends;
+use maneki_agent::backends;
 use serde_json::{Value, json};
 use std::ops::ControlFlow;
 use std::sync::Arc;
@@ -288,7 +288,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
                 })
                 .await?;
                 if allowed {
-                    codync_agent::turbo::append_to(&mut catalog);
+                    maneki_agent::turbo::append_to(&mut catalog);
                 }
             }
             catalog
@@ -451,7 +451,7 @@ fn allow_turbo(hub: &Hub, backend: &str, login_profile: Option<&str>, bot_id: Op
     let own_command =
         row.config.backend == backend && row.config.command.as_deref().is_some_and(|c| !c.trim().is_empty());
     let thread_restricted =
-        row.config.is_thread() && crate::chat::work::access_of(hub, &row.config) != codync_network::Access::Allow;
+        row.config.is_thread() && crate::chat::work::access_of(hub, &row.config) != maneki_network::Access::Allow;
     !row.config.is_group()
         && !row.config.plan
         && !own_command

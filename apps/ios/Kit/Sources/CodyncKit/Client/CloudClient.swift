@@ -66,7 +66,7 @@ public struct CloudClient: Sendable {
         self.token = token
     }
 
-    /// `Codync-App`, sent with every request to the Worker (the relay upgrade too): the cloud records this
+    /// `Maneki-App`, sent with every request to the Worker (the relay upgrade too): the cloud records this
     /// app's version and updates a cloud computer to its `minHost` before it talks to it.
     static let appHeader = "ios/\(AppVersion.current); minHost=\(VersionMismatch.minHost)"
 
@@ -187,7 +187,7 @@ public struct CloudClient: Sendable {
             await Task.detached {
                 do { try await self.cancelAccess(created.requestId) }
                 catch {
-                    Logger(subsystem: "com.pokai.Codync", category: "Cloud").warning(
+                    Logger(subsystem: "com.nhonn.Maneki", category: "Cloud").warning(
                         "Access request cleanup failed: \(error.localizedDescription, privacy: .public)")
                 }
             }.value
@@ -305,11 +305,11 @@ public struct CloudClient: Sendable {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         req.setValue("Bearer \(try await token())", forHTTPHeaderField: "Authorization")
-        req.setValue(Self.appHeader, forHTTPHeaderField: "Codync-App")
+        req.setValue(Self.appHeader, forHTTPHeaderField: "Maneki-App")
         if signed, let identity {
             let header = try identity.signatureHeader(method: method, authority: RelayCrypto.authority(of: url),
                                                       pathAndQuery: RelayCrypto.pathAndQuery(of: url), body: data)
-            req.setValue(header, forHTTPHeaderField: "Codync-Sig")
+            req.setValue(header, forHTTPHeaderField: "Maneki-Sig")
         }
         let (bytes, response) = try await session.data(for: req)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0

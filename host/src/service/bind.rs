@@ -36,7 +36,7 @@ fn load_from(dir: &Path) -> Result<IpAddr> {
             .parse()
             .map_err(anyhow::Error::from)
             .and_then(check)
-            .with_context(|| format!("{}; set it with `codync-host install --bind <address>`", path.display())),
+            .with_context(|| format!("{}; set it with `maneki-host install --bind <address>`", path.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(DEFAULT),
         Err(e) => Err(e).with_context(|| format!("reading {}", path.display())),
     }

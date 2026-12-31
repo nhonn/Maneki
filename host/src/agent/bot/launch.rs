@@ -4,9 +4,9 @@
 use super::{Conn, ServerWatch};
 use crate::store::BotConfig;
 use anyhow::Result;
-use codync_agent::acp::{self, Acp, Capabilities, Incoming};
-use codync_agent::backends::{self, Launch, LaunchTrail, Server};
-use codync_agent::registry::{Candidate, Cmd};
+use maneki_agent::acp::{self, Acp, Capabilities, Incoming};
+use maneki_agent::backends::{self, Launch, LaunchTrail, Server};
+use maneki_agent::registry::{Candidate, Cmd};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
@@ -29,7 +29,7 @@ pub(super) fn claude_meta(cfg: &BotConfig, sandboxed: bool, system: &str, compac
     if let Some(tokens) = compact_at {
         acp::claude::set_compact_window(&mut options["settings"], tokens);
     }
-    codync_agent::idle_compaction::claude_settings_off(&mut options["settings"]);
+    maneki_agent::idle_compaction::claude_settings_off(&mut options["settings"]);
     crate::agent::own_servers::claude_options(&mut options);
     acp::claude::session_meta(system, &options)
 }
@@ -45,7 +45,7 @@ fn claude_options(cfg: &BotConfig, sandboxed: bool) -> Value {
     // daughter), and a team change, a workflow's save or run asks on Codync's own card.
     let mut settings = json!({"permissions": {"allow": ["mcp__chat", "mcp__memory", "mcp__manage", "mcp__workflows"]}});
     if !crate::agent::own_memory::kept(cfg) {
-        codync_agent::own_memory::claude_settings_off(&mut settings);
+        maneki_agent::own_memory::claude_settings_off(&mut settings);
     }
     if let Some(tokens) = super::compaction::agent_compact_at(cfg) {
         acp::claude::set_compact_window(&mut settings, tokens);
@@ -54,7 +54,7 @@ fn claude_options(cfg: &BotConfig, sandboxed: bool) -> Value {
     // on) runs none of Claude Code's own sandbox (Seatbelt can't run inside Seatbelt); a plan thread keeps the bot's
     // own permission profile.
     if sandboxed {
-        codync_agent::footprint::claude_sandbox_off(&mut settings);
+        maneki_agent::footprint::claude_sandbox_off(&mut settings);
     }
     // Bots, threads and groups talk through Codync, never behind its back through Claude Code's own session
     // messaging, unless the user allowed it in Limits (`agent::session_messaging`).
@@ -89,7 +89,7 @@ pub(crate) async fn launch_commands(cfg: &BotConfig) -> Result<Launch> {
 
 /// Resolves `candidate` to the command that starts the bot's agent on the login `env` holds, and the server it runs
 /// (the bot's own command, the harness's CLI or the registry build). Fails when that server can't serve the login, and
-/// in an e2e sandbox for a CLI that isn't a stand-in (`codync_agent::real_agents`).
+/// in an e2e sandbox for a CLI that isn't a stand-in (`maneki_agent::real_agents`).
 pub(crate) async fn resolve_candidate(
     cfg: &BotConfig,
     candidate: Candidate,
@@ -99,7 +99,7 @@ pub(crate) async fn resolve_candidate(
     let server = Server::of(&candidate, has_own_command(cfg));
     let cmd = candidate.resolve(progress).await?;
     if server == Server::Cli {
-        codync_agent::real_agents::check_cli(&cfg.backend, &cmd).await?;
+        maneki_agent::real_agents::check_cli(&cfg.backend, &cmd).await?;
     }
     Ok((backends::prepare_launch(&cfg.backend, server, cmd, env).await?, server))
 }
@@ -136,7 +136,7 @@ pub(crate) async fn select_model(acp: &Acp, res: &Value, sid: &str, cfg: &BotCon
             current = answer;
         }
     }
-    // The older `modes` field comes only with the session (`codync_agent::modes`).
+    // The older `modes` field comes only with the session (`maneki_agent::modes`).
     if current.get("modes").is_none()
         && let Some(modes) = res.get("modes")
     {
@@ -268,7 +268,7 @@ pub(crate) async fn start_first<F: Future<Output = Result<Conn>>>(
     Err(last_err.unwrap_or_else(|| super::StartFailure::error(super::StartKind::NoneStarted, "agent failed to start")))
 }
 
-/// Whether an agent is asked to report the work it runs apart from its turn ([`Event::Task`](codync_agent::events::Event::Task)).
+/// Whether an agent is asked to report the work it runs apart from its turn ([`Event::Task`](maneki_agent::events::Event::Task)).
 /// A thread's is: its task waits on that work, and the user follows it there. A bot's own chat asks for the turns its
 /// agent begins by itself (after such work, or a message from another of the user's sessions), to show them, and hears
 /// of the work itself with them where the adapter tells it apart from those turns (Codync's own for Claude Code, and for
@@ -369,8 +369,8 @@ impl Conn {
             rx,
             init,
             command: command.to_owned(),
-            turbo: command.split_whitespace().any(|part| part == codync_agent::turbo::SKIP_PERMISSIONS),
-            trusted: codync_agent::trust::in_command(command),
+            turbo: command.split_whitespace().any(|part| part == maneki_agent::turbo::SKIP_PERMISSIONS),
+            trusted: maneki_agent::trust::in_command(command),
             servers: if sessions.drops_servers() { ServerWatch::Unseen } else { ServerWatch::Off },
             sessions,
             loaded: HashMap::new(),
@@ -385,7 +385,7 @@ impl Conn {
             mode_set: HashSet::new(),
             reports_compaction: false,
             own_compaction: None,
-            sources: codync_agent::native::codex::citations::Sources::default(),
+            sources: maneki_agent::native::codex::citations::Sources::default(),
             usage: HashMap::new(),
             renamed: HashMap::new(),
             on_profile: None,

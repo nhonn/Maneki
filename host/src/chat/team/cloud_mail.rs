@@ -8,7 +8,7 @@ use crate::network::CLOUD;
 use crate::network::addresses::session_holder;
 use crate::network::sessions::{Mail, Session};
 use anyhow::{Result, anyhow};
-use codync_network::AgentKind;
+use maneki_network::AgentKind;
 use serde_json::{Value, json};
 
 /// The mailbox here `to` names, if any: the cloud assistant `x@cloud` always; else, unless it names one of this

@@ -4,8 +4,8 @@
 use super::{Failure, Group, Server, State, public_detail, public_reason};
 use crate::agent::CODEX_CLIENT;
 use anyhow::{Context, Result, anyhow};
-use codync_agent::acp::Acp;
-use codync_agent::codex_app;
+use maneki_agent::acp::Acp;
+use maneki_agent::codex_app;
 use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::time::Duration;
@@ -24,7 +24,7 @@ pub(super) async fn read(
     env: Vec<(String, String)>,
     include_account: bool,
 ) -> Result<(Vec<Server>, bool), (Failure, anyhow::Error)> {
-    if codync_agent::backends::agent_checks_off() {
+    if maneki_agent::backends::agent_checks_off() {
         return Err((Failure::Unavailable, anyhow!("agent checks are off")));
     }
     let start = move || codex_app::start(&env);

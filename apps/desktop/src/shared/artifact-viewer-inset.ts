@@ -5,7 +5,7 @@
 const ARTIFACT_HEADER_HEIGHT = 60
 
 /** What the viewer posts to its page while the message box over it opens, closes or grows. */
-export const bottomInsetMessage = (bottom: number) => `codync-bottom:${bottom}`
+export const bottomInsetMessage = (bottom: number) => `maneki-bottom:${bottom}`
 
 /** `script` (`artifact-page.js`) for a page of whose ends the viewer covers this many pixels as it loads. */
 export const viewerInsetMarkup = (script: string, top: number, bottom: number) => `<script>(${script})(${top}, ${bottom})</script>`

@@ -1,7 +1,7 @@
 //! Bot messages. A message to a bot is a question on the page of the two (`conversation`), which its fork there answers
 //! in a round (`chat::rounds`); the answer comes back where it was asked, as a turn of its own, so no bot ever waits on
 //! another; native subagents remain the harness's responsibility. A recipient on another of the user's computers is
-//! reached over codync-network (`remote`), and the user's cloud assistant reaches this computer's bots through the
+//! reached over maneki-network (`remote`), and the user's cloud assistant reaches this computer's bots through the
 //! Codync connector (`assistant`).
 
 use crate::access;
@@ -18,8 +18,8 @@ use crate::prompt::{Element, Outcome, Tag};
 use crate::store::rounds::{Back, Lead, Levels, Question, Reason, State, Via};
 use crate::store::{BotConfig, BotRow, Entry, Store};
 use anyhow::{Result, anyhow, bail, ensure};
-use codync_agent::acp::truncate;
-use codync_network::Access;
+use maneki_agent::acp::truncate;
+use maneki_network::Access;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use std::sync::Arc;

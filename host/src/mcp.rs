@@ -32,21 +32,21 @@ const WAIT_REPLY: Duration = Duration::from_secs(crate::chat::team::mailbox::WAI
 pub(crate) const BUILTIN_SERVERS: [&str; 10] =
     ["connectors", "chat", "team", "manage", "memory", "routines", "workflows", "computer", "composio", "remote"];
 
-/// The `codync-host mcp` subcommand that serves built-in server `name`: its own name, but `remote`'s
+/// The `maneki-host mcp` subcommand that serves built-in server `name`: its own name, but `remote`'s
 /// (`mcp remote` is a remote connector's).
 pub(crate) fn subcommand(name: &str) -> &str {
     if name == "remote" { "remote-work" } else { name }
 }
 
-/// ACP `McpServer` for `codync-host mcp <args…> --port <port>`. Its env names the data directory, where the token
+/// ACP `McpServer` for `maneki-host mcp <args…> --port <port>`. Its env names the data directory, where the token
 /// is: some agents start MCP servers with a filtered environment (Hermes keeps only PATH, HOME and a few more), so a
-/// custom `CODYNC_HOME` wouldn't reach the server otherwise.
+/// custom `MANEKI_HOME` wouldn't reach the server otherwise.
 pub fn acp_server(name: &str, exe: &std::path::Path, args: &[&str], port: u16) -> Value {
     let port = port.to_string();
     let args: Vec<&str> = ["mcp"].into_iter().chain(args.iter().copied()).chain(["--port", &port]).collect();
     json!({
         "name": name, "command": exe, "args": args,
-        "env": [{"name": "CODYNC_HOME", "value": crate::service::data_dir()}],
+        "env": [{"name": "MANEKI_HOME", "value": crate::service::data_dir()}],
     })
 }
 
@@ -75,7 +75,7 @@ act on a control by its element_token, then look again. Use pixel coordinates on
 Never type a password yourself: use type_login with a saved login (request_login asks the user for one). \
 Don't approve payments: ask the user to do that from their phone.";
 
-/// An outside app's token for the `codync` server (`codync-host mcp network --token`), sent with each of its calls.
+/// An outside app's token for the `codync` server (`maneki-host mcp network --token`), sent with each of its calls.
 static APP_TOKEN: OnceLock<String> = OnceLock::new();
 
 /// Serves the `codync` server for a session on this computer, with an outside app's `token` when it has one.
@@ -122,13 +122,13 @@ pub async fn serve(bot: String, port: u16, server: Server) -> Result<()> {
     });
     let (name, instructions, available_tools) = match server {
         Server::Connectors => {
-            ("codync-connectors", crate::market::requests::INSTRUCTIONS.to_owned(), crate::market::requests::tools())
+            ("maneki-connectors", crate::market::requests::INSTRUCTIONS.to_owned(), crate::market::requests::tools())
         }
         // Listed by the host: they depend on this computer's driver.
-        Server::Computer => ("codync-computer", INSTRUCTIONS.to_owned(), Value::Null),
-        Server::Routines => ("codync-routines", crate::routines::INSTRUCTIONS.to_owned(), crate::routines::tools()),
+        Server::Computer => ("maneki-computer", INSTRUCTIONS.to_owned(), Value::Null),
+        Server::Routines => ("maneki-routines", crate::routines::INSTRUCTIONS.to_owned(), crate::routines::tools()),
         Server::Workflows => {
-            ("codync-workflows", crate::workflows::INSTRUCTIONS.to_owned(), crate::workflows::tool_list())
+            ("maneki-workflows", crate::workflows::INSTRUCTIONS.to_owned(), crate::workflows::tool_list())
         }
         Server::Chat => {
             // One text for every chat, as one list (`chat_tools`): how a thread or a plan thread talks is in its own
@@ -141,20 +141,20 @@ pub async fn serve(bot: String, port: u16, server: Server) -> Result<()> {
             {
                 list.retain(|tool| tool["name"] != crate::chat::work::plan::tools::OPEN);
             }
-            ("codync-chat", told, tools)
+            ("maneki-chat", told, tools)
         }
-        Server::Team => ("codync-team", crate::chat::team::INSTRUCTIONS.to_owned(), crate::chat::team::tools()),
-        Server::Manage => ("codync-manage", crate::chat::manage::INSTRUCTIONS.to_owned(), crate::chat::manage::tools()),
-        Server::Memory => ("codync-memory", crate::chat::memory::INSTRUCTIONS.to_owned(), crate::chat::memory::tools()),
+        Server::Team => ("maneki-team", crate::chat::team::INSTRUCTIONS.to_owned(), crate::chat::team::tools()),
+        Server::Manage => ("maneki-manage", crate::chat::manage::INSTRUCTIONS.to_owned(), crate::chat::manage::tools()),
+        Server::Memory => ("maneki-memory", crate::chat::memory::INSTRUCTIONS.to_owned(), crate::chat::memory::tools()),
         Server::Composio => {
-            ("codync-composio", crate::market::composio::INSTRUCTIONS.to_owned(), crate::market::composio::tools())
+            ("maneki-composio", crate::market::composio::INSTRUCTIONS.to_owned(), crate::market::composio::tools())
         }
         Server::RemoteWork => {
-            ("codync-remote", crate::remote_work::tools::INSTRUCTIONS.to_owned(), crate::remote_work::tools::tools())
+            ("maneki-remote", crate::remote_work::tools::INSTRUCTIONS.to_owned(), crate::remote_work::tools::tools())
         }
-        // The one server agents that aren't bots add as `codync` (the cloud connector's name too); more tools join it.
+        // The one server agents that aren't bots add as `maneki` (the cloud connector's name too); more tools join it.
         Server::Network => {
-            ("codync", crate::chat::team::assistant::INSTRUCTIONS.to_owned(), crate::chat::team::assistant::tools())
+            ("maneki", crate::chat::team::assistant::INSTRUCTIONS.to_owned(), crate::chat::team::assistant::tools())
         }
     };
     // The client's name (`client_name`): which agent the network server serves.
@@ -379,11 +379,11 @@ async fn network_body(client: &str, params: &Value) -> Value {
     static PROCESS: LazyLock<String> =
         LazyLock::new(|| format!("{}-{}", std::process::id(), &uuid::Uuid::new_v4().simple().to_string()[..8]));
     static LAST_SESSION: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
-    let kind = codync_network::AgentKind::of_mcp_client(client);
+    let kind = maneki_network::AgentKind::of_mcp_client(client);
     let meta = params.get("_meta").cloned().unwrap_or(Value::Null);
     // Claude Code's session is read from its registry: file work, off the async workers.
     let looked = tokio::task::spawn_blocking(move || {
-        codync_network::sessions::session_id(kind, |k| std::env::var(k).ok(), &meta)
+        maneki_network::sessions::session_id(kind, |k| std::env::var(k).ok(), &meta)
     });
     let session = {
         let found = looked.await.unwrap_or_default();
@@ -422,7 +422,7 @@ fn refuse_bot(bot: Option<std::ffi::OsString>) -> Option<Value> {
 }
 
 /// Set in the environment of every agent the host runs for a bot (its id).
-pub const BOT_ENV: &str = "CODYNC_BOT";
+pub const BOT_ENV: &str = "MANEKI_BOT";
 
 /// One tool call through the host. Failures are tool errors the agent can read, not protocol errors.
 async fn call(port: u16, token: &str, bot: &str, params: &Value, server: Server) -> Value {

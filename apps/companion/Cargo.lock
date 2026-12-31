@@ -635,21 +635,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "codync-companion"
-version = "2.69.0"
-dependencies = [
- "anyhow",
- "base64",
- "dirs",
- "eframe",
- "getrandom",
- "serde",
- "serde_json",
- "sha2",
- "ureq",
-]
-
-[[package]]
 name = "color"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1916,6 +1901,21 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "maneki-companion"
+version = "2.70.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "dirs",
+ "eframe",
+ "getrandom",
+ "serde",
+ "serde_json",
+ "sha2",
+ "ureq",
+]
 
 [[package]]
 name = "memchr"

@@ -7,8 +7,8 @@
 use super::Actor;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
-use codync_agent::events::Command;
-use codync_agent::skill_files::{self, PluginEntry};
+use maneki_agent::events::Command;
+use maneki_agent::skill_files::{self, PluginEntry};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -28,7 +28,7 @@ pub struct AgentCommand {
     /// What to type after the name, for a command that takes input.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hint: Option<String>,
-    /// One of the agent's skills whose `SKILL.md` Codync found (`codync_agent::skill_files`): it counts later in a
+    /// One of the agent's skills whose `SKILL.md` Codync found (`maneki_agent::skill_files`): it counts later in a
     /// message too.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skill: bool,
@@ -132,7 +132,7 @@ fn offered(cfg: &BotConfig, commands: Vec<AgentCommand>) -> Vec<AgentCommand> {
 }
 
 /// The `SKILL.md` of the skill `name` that `agent` lists for `cfg`'s bot: the one the agent `named`, else where the
-/// agent itself would take it from (`codync_agent::skill_files`). Blocking: it looks at the disk.
+/// agent itself would take it from (`maneki_agent::skill_files`). Blocking: it looks at the disk.
 fn skill_file(cfg: &BotConfig, agent: &str, named: Option<&PathBuf>, name: &str) -> Option<PathBuf> {
     if let Some(named) = named {
         return named.is_file().then(|| named.clone());

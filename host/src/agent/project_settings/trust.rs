@@ -134,7 +134,7 @@ fn write(config: &Path, doc: &DocumentMut) -> Result<()> {
     let target = real(config);
     let dir = target.parent().context("the Codex config has no folder")?;
     std::fs::create_dir_all(dir).context("creating the Codex config folder")?;
-    let temp = dir.join(format!(".config.toml.codync-{}", uuid::Uuid::new_v4()));
+    let temp = dir.join(format!(".config.toml.maneki-{}", uuid::Uuid::new_v4()));
     let written = std::fs::write(&temp, doc.to_string()).context("writing the Codex config").and_then(|()| {
         if let Ok(meta) = std::fs::metadata(&target) {
             std::fs::set_permissions(&temp, meta.permissions()).context("keeping the Codex config's permissions")?;

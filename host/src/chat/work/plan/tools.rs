@@ -110,7 +110,7 @@ fn save(hub: &Arc<Hub>, cfg: &BotConfig, args: &Value) -> Result<Value> {
         _ => "large",
     };
     // Which agent saved it: Antigravity's plan threads never saved before 2.63.0.
-    let agent = codync_agent::backends::agent_id(&cfg.backend);
+    let agent = maneki_agent::backends::agent_id(&cfg.backend);
     let properties = json!({"version": plan.version, "size": size, "agent": agent});
     analytics::capture(hub, Event::PlanSaved, properties.as_object().cloned().unwrap_or_default());
     hub.emit_bot(&bot);

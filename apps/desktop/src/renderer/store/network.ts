@@ -4,7 +4,7 @@ import { accessTable, changedRow, withRow } from '../lib/access-rules'
 import type { BotStore } from './bot-store'
 
 /**
- * A managed computer's networks (codync-network) through its host's loopback API: the calls
+ * A managed computer's networks (maneki-network) through its host's loopback API: the calls
  * behind the Network section. Membership is decided at a computer, so only loopback works; the
  * `network` event keeps `store.network` current, and each change reads it again in case the
  * event is still on its way. `network` is a network's id.

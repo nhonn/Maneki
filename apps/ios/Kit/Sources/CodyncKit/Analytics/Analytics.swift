@@ -122,7 +122,7 @@ public final class Analytics {
     /// A computer's analytics key, the same hash its host sends: joins `computer_paired` with that
     /// computer's events without revealing the id the relay knows it by.
     nonisolated public static func computerTag(_ id: ComputerID) -> String {
-        SHA256.hash(data: Data("codync-analytics:\(id)".utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+        SHA256.hash(data: Data("maneki-analytics:\(id)".utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
     /// Shares the share extension finished, waiting for the app (`queueShare`).
@@ -223,7 +223,7 @@ public final class Analytics {
         let env = AppEnvironment.current == .main ? "main" : "dev"
         #endif
         return [
-            "$lib": .string("codync-ios"),
+            "$lib": .string("maneki-ios"),
             "app_version": .string(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""),
             "env": .string(env),
             "$os": .string("iOS"),

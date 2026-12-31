@@ -1,5 +1,5 @@
 //! A turn its agent refused because it doesn't trust the folder (Cursor's "Workspace Trust Required",
-//! `codync_agent::trust`): the card that asks the user whether it may (`market::folder_trust`), where they are, holding
+//! `maneki_agent::trust`): the card that asks the user whether it may (`market::folder_trust`), where they are, holding
 //! the turn's messages. Codync never answers for them: no other agent takes the turn over meanwhile
 //! (`fallback::reason::of`), and the agent gets its official trust flag only once they said Trust. A thread's task
 //! waits, needing the user (`Held::FolderTrust`); Not now stops the bot, or ends the thread's task, saying why.
@@ -16,8 +16,8 @@ impl Actor {
     /// messages again once the user trusts the folder. Whether it did. A command the user set never gets the trust
     /// flag, so Trust couldn't help it: its turn fails with the agent's own words, which say to add the flag.
     pub(super) fn invite_folder_trust(&mut self, e: &anyhow::Error) -> bool {
-        if !codync_agent::trust::refused(e)
-            || codync_agent::trust::flag(&self.cfg.backend).is_none()
+        if !maneki_agent::trust::refused(e)
+            || maneki_agent::trust::flag(&self.cfg.backend).is_none()
             || super::launch::has_own_command(&self.cfg)
         {
             return false;

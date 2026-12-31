@@ -5,7 +5,7 @@
 //! calls a refused connection `server_error`): the actor checks the network first (`network`), and then the turn
 //! waits for it on the same chain instead (`agent::bot::fallback::went_offline`).
 
-use codync_agent::acp::{Failure, FailureKind, RpcError, provider_auth, signed_out};
+use maneki_agent::acp::{Failure, FailureKind, RpcError, provider_auth, signed_out};
 use serde::{Deserialize, Serialize};
 
 /// Why an agent couldn't answer, and how long it rests for it (see `rest`).
@@ -21,7 +21,7 @@ pub enum Reason {
     Overloaded,
     SignedOut,
     /// The provider of the bot's model refused its key or the model, on an agent that runs models of many providers
-    /// (`codync_agent::acp::provider_auth`): the agent's sign-in and its other providers are fine.
+    /// (`maneki_agent::acp::provider_auth`): the agent's sign-in and its other providers are fine.
     ProviderAuth,
     /// The agent didn't start, stopped answering, or exited.
     NotStarting,
@@ -128,7 +128,7 @@ const USAGE_LIMIT_TEXT: [&str; 12] = [
 /// failed turn's progress notes.
 pub fn is_limit_notice(text: &str) -> bool {
     let trimmed = text.trim_start();
-    codync_agent::acp::refusal::is_limit_notice(trimmed)
+    maneki_agent::acp::refusal::is_limit_notice(trimmed)
         || USAGE_LIMIT_TEXT
             .iter()
             .any(|prefix| trimmed.get(..prefix.len()).is_some_and(|start| start.eq_ignore_ascii_case(prefix)))
@@ -140,7 +140,7 @@ pub fn resets_at(error: &anyhow::Error, now: i64) -> Option<i64> {
     error
         .chain()
         .find_map(|cause| cause.downcast_ref::<RpcError>())
-        .and_then(|rpc| codync_agent::acp::refusal::resets_in_ms(&rpc.message))
+        .and_then(|rpc| maneki_agent::acp::refusal::resets_in_ms(&rpc.message))
         .and_then(|ms| now.checked_add(ms))
 }
 
@@ -148,7 +148,7 @@ pub fn resets_at(error: &anyhow::Error, now: i64) -> Option<i64> {
 pub fn of(error: &anyhow::Error) -> Option<Reason> {
     // The user decides on its card whether the agent may trust the folder: no other agent takes over meanwhile
     // (`Actor::invite_folder_trust`). Its `Failure` is context, which the chain below doesn't find.
-    if codync_agent::trust::refused(error) {
+    if maneki_agent::trust::refused(error) {
         return None;
     }
     for cause in error.chain() {
@@ -179,7 +179,7 @@ pub fn needs_setup(error: &anyhow::Error) -> bool {
     if let Some(f) = error.downcast_ref::<Failure>() {
         return matches!(f.kind, FailureKind::NotSetUp);
     }
-    codync_agent::acp::needs_sign_in(error) || matches!(of(error), Some(Reason::SignedOut | Reason::ProviderAuth))
+    maneki_agent::acp::needs_sign_in(error) || matches!(of(error), Some(Reason::SignedOut | Reason::ProviderAuth))
 }
 
 /// Why an agent's error answer moves the bot on (see [`of`]).

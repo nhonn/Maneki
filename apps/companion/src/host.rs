@@ -125,15 +125,15 @@ impl Host {
             .post(format!("{}/api/{method}", self.base))
             .header("Authorization", format!("Bearer {}", self.token))
             .send_json(body)
-            .context("codync-host isn't answering")?;
+            .context("maneki-host isn't answering")?;
         let status = res.status();
-        let answer: Value = res.body_mut().read_json().context("codync-host gave an answer that can't be read")?;
+        let answer: Value = res.body_mut().read_json().context("maneki-host gave an answer that can't be read")?;
         if !status.is_success() {
             let error = &answer["error"];
             let message = error["message"].as_str().or_else(|| error.as_str());
-            bail!("{}", message.map_or_else(|| format!("codync-host answered {status}"), str::to_owned));
+            bail!("{}", message.map_or_else(|| format!("maneki-host answered {status}"), str::to_owned));
         }
-        serde_json::from_value(answer).context("codync-host gave an answer that can't be read")
+        serde_json::from_value(answer).context("maneki-host gave an answer that can't be read")
     }
 
     pub fn asks(&self) -> Result<Vec<Ask>> {

@@ -41,7 +41,7 @@ export async function nudgeReleaseGate(env: Env): Promise<void> {
   const headers = {
     Accept: "application/vnd.github+json",
     Authorization: `Bearer ${env.RELEASE_GATE_TOKEN}`,
-    "User-Agent": "codync-cloud",
+    "User-Agent": "maneki-cloud",
   };
   const res = await fetch("https://api.github.com/graphql", { method: "POST", headers, body: JSON.stringify({ query: STATE }) });
   const { data, errors } = (await res.json()) as { data?: State; errors?: unknown };

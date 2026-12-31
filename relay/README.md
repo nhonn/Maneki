@@ -1,6 +1,6 @@
 # Codync relay
 
-Cloudflare Worker that holds the APNs key and forwards pushes for codync-host.
+Cloudflare Worker that holds the APNs key and forwards pushes for maneki-host.
 The phone exchanges its APNs token for an AES-GCM **ticket** (`POST /register`);
 hosts only ever see tickets (`POST /push`). A ticket is a bearer capability: anyone holding it can ask this Worker to push
 to its device. Only the Worker can decrypt the raw APNs token. Do not log tickets.
@@ -17,7 +17,7 @@ openssl rand -base64 32 | npx wrangler secret put TICKET_KEY
 npm run deploy
 ```
 
-It deploys as `codync-relay`, served at `https://push.codync.dev` (a custom domain: `*.workers.dev` is blocked in
+It deploys as `maneki-relay`, served at `https://push.codync.dev` (a custom domain: `*.workers.dev` is blocked in
 mainland China) and still at its `workers.dev` address for older phones. The iPhone app points at
 `SharedStore.relayURL` in `CodyncKit`; the host sends pushes registered for the `workers.dev` address to the custom domain.
 Rotating `TICKET_KEY` invalidates every ticket; phones re-register on launch.

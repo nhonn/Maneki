@@ -2,7 +2,7 @@
 //
 // The APNs key lives only here. The phone registers its device (or Live
 // Activity) token and gets back an opaque, encrypted *ticket*; it hands the
-// ticket to its own codync-host, which can then ask the relay to push to that
+// ticket to its own maneki-host, which can then ask the relay to push to that
 // one device — without ever learning the raw token or holding a shared secret.
 //
 //   POST /register { token, env: "sandbox" | "production", kind: "alert" | "liveactivity" } -> { ticket }
@@ -27,7 +27,7 @@ type ApnsEnv = "sandbox" | "production";
 type Kind = "alert" | "liveactivity";
 interface TicketPayload { t: string; e: ApnsEnv; k: Kind; b?: string }
 
-const BUNDLE_ID = "com.pokai.Codync.ios";
+const BUNDLE_ID = "com.nhonn.Maneki.ios";
 
 // ---- tickets (AES-GCM, key from TICKET_KEY) ----
 

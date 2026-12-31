@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 /// Set to `1` for an agent that runs inside the app's sandbox: Codync's Codex adapter then never asks Codex for a
 /// sandbox of its own, whatever the mode.
-pub const OUTER_SANDBOX: &str = "CODYNC_AGENT_OUTER_SANDBOX";
+pub const OUTER_SANDBOX: &str = "MANEKI_AGENT_OUTER_SANDBOX";
 
 /// In any agent's state folder: what it loads as settings, hooks, instructions or code.
 const STATE_LOCKED: &[&str] = &[

@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "BotStore")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "BotStore")
 
 /// The ended threads older than the bots' `work` carries, read a page at a time for the Threads list
 /// (`olderThreads`), on a computer that keeps them (`hello.threadKeepDays`).

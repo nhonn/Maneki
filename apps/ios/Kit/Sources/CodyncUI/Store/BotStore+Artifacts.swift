@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Artifacts")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Artifacts")
 
 extension BotStore {
     /// The Library shows on a supported host.

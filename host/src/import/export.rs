@@ -1,5 +1,5 @@
 //! Bots out to a file: this computer's bots and group chats written as Codync's own import format
-//! (`codync-import.json`, the one the export skill writes), so another computer's **Import bots…** reads it back.
+//! (`maneki-import.json`, the one the export skill writes), so another computer's **Import bots…** reads it back.
 //! What goes: name, instructions, agent, look and avatar image, section, skills, routines and `MEMORY.md`'s facts.
 //! Chats, connectors, keys, workspace files and other memory notes stay on this computer.
 
@@ -91,14 +91,14 @@ fn write_to(
     capped(Counted::Bots, agents.len(), MAX_BOTS, &mut out.warnings);
     capped(Counted::GroupChats, channels.len(), MAX_BOTS, &mut out.warnings);
     let manifest = json!({
-        "format": "codync-bot-import",
+        "format": "maneki-bot-import",
         "version": 1,
         "source": {"app": "codync", "exportedAt": chrono::Utc::now().to_rfc3339()},
         "agents": agents,
         "channels": channels,
         "settings": {"sidebarSections": sections.iter().map(|(name, keys)| json!({"name": name, "agentKeys": keys})).collect::<Vec<_>>()},
     });
-    out.file("codync-import.json", &serde_json::to_vec_pretty(&manifest)?)?;
+    out.file("maneki-import.json", &serde_json::to_vec_pretty(&manifest)?)?;
     let warnings = std::mem::take(&mut out.warnings);
     zip.finish()?;
     Ok((agents.len(), channels.len(), warnings))
@@ -200,8 +200,8 @@ impl Writer<'_> {
 
     /// The facts of the bot's `MEMORY.md`.
     fn memories(&mut self, bot: &BotConfig) -> Result<Vec<String>> {
-        let memory = crate::chat::memory::files::read(Some(&bot.id), codync_mem::files::MAIN)?.unwrap_or_default();
-        let memories: Vec<String> = codync_mem::files::facts(&memory).into_iter().map(str::to_owned).collect();
+        let memory = crate::chat::memory::files::read(Some(&bot.id), maneki_mem::files::MAIN)?.unwrap_or_default();
+        let memories: Vec<String> = maneki_mem::files::facts(&memory).into_iter().map(str::to_owned).collect();
         capped(Counted::Memories(&bot.name), memories.len(), MAX_MEMORIES, &mut self.warnings);
         Ok(memories)
     }

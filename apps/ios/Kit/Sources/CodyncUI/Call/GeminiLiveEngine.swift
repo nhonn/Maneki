@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// Gemini Live over a WebSocket, phone ↔ Google directly: 16 kHz PCM up, 24 kHz PCM down,
 /// echo-cancelled by the voice-processing input so you can talk over it. The computer runs the call (`CallLink`): it

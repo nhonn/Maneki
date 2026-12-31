@@ -7,7 +7,7 @@ use super::{Slot, default_name, start_node, take_in};
 use crate::LockExt;
 use crate::hub::Hub;
 use anyhow::{Context, Result, bail};
-use codync_network::{Access, Connector, Node, Role, Rule};
+use maneki_network::{Access, Connector, Node, Role, Rule};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -194,7 +194,7 @@ pub async fn join(
     name: Option<&str>,
     connector: Option<&str>,
 ) -> Result<Value> {
-    let ticket = codync_network::read_invite(invite)?;
+    let ticket = maneki_network::read_invite(invite)?;
     if let Some(slot) = hub.network.slots().iter().find(|s| s.node.network_id().as_ref() == Some(&ticket.network)) {
         bail!("this computer is already in that network ({})", slot.name);
     }
@@ -255,7 +255,7 @@ pub fn invite_for_cloud(hub: &Hub, network: Option<&str>, provider: Option<Strin
 /// `networkInvite`: a one-time invite and when it stops working (Unix ms).
 pub fn invite(hub: &Hub, network: Option<&str>) -> Result<Value> {
     let invite = joined(hub, network)?.node.invite()?;
-    let lasts = i64::try_from(codync_network::INVITE_FOR.as_millis()).expect("an invite lasts an hour");
+    let lasts = i64::try_from(maneki_network::INVITE_FOR.as_millis()).expect("an invite lasts an hour");
     let until = crate::store::now_ms().saturating_add(lasts);
     Ok(json!({"invite": invite, "expiresAt": until}))
 }

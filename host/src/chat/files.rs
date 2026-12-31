@@ -2,7 +2,7 @@
 use crate::chat::pixels::{self, Pixels};
 use crate::chat::uploads::MAX_FILE;
 use anyhow::{Context as _, Result, ensure};
-use codync_sandbox::Policy;
+use maneki_sandbox::Policy;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use std::fs::{File, OpenOptions};

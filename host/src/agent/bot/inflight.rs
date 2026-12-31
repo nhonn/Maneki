@@ -74,7 +74,7 @@ fn background_key(bot: &str) -> String {
 pub(super) fn background_hold(store: &Store, bot: &str) -> Hold {
     let Some(kept) = store.kv_get(&background_key(bot)) else { return Hold::FREE };
     let held = serde_json::from_str::<Held>(&kept).map_err(anyhow::Error::from).and_then(Hold::try_from);
-    held.unwrap_or(Hold::message(codync_network::Access::Ask))
+    held.unwrap_or(Hold::message(maneki_network::Access::Ask))
 }
 
 /// Keeps `hold` as [`background_hold`]; [`Hold::FREE`] lets it go.

@@ -18,8 +18,8 @@ use crate::LockExt;
 use crate::network::addresses::{Addresses, session_now};
 use crate::store::{BotConfig, Store};
 use anyhow::{Result, bail, ensure};
-use codync_network::rules::ANY;
-use codync_network::{Access, Rule};
+use maneki_network::rules::ANY;
+use maneki_network::{Access, Rule};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::sync::Mutex;
@@ -29,7 +29,7 @@ pub(crate) const KV: &str = "access_rules";
 const LOCAL_KV: &str = "access_local";
 /// [`local_level`] where the user set none.
 pub const LOCAL_DEFAULT: Level = Level::Allow;
-/// The most rows the table holds (each network's still at most `codync_network::rules::MAX_RULES`).
+/// The most rows the table holds (each network's still at most `maneki_network::rules::MAX_RULES`).
 const MAX_ROWS: usize = 400;
 /// A `from` or `to`'s longest, in bytes (a cloud client id is a URL).
 pub const MAX_PART: usize = 300;
@@ -514,7 +514,7 @@ pub fn network_rules(store: &Store, network: &str) -> Vec<Rule> {
 
 /// Replaces network `network`'s rows with `rules`, in their order.
 pub fn set_network(store: &Store, network: &str, rules: &[Rule]) -> Result<()> {
-    codync_network::rules::check_all(rules)?;
+    maneki_network::rules::check_all(rules)?;
     change(store, |rows| {
         rows.retain(|r| r.network.as_deref() != Some(network));
         rows.extend(rules.iter().map(|rule| Row::of_rule(rule, network)));
@@ -562,9 +562,9 @@ pub fn check(rows: &[Row], cloud_available: bool) -> Result<()> {
     for network in networks {
         let count = rows.iter().filter(|r| r.network.as_deref() == Some(network)).count();
         ensure!(
-            count <= codync_network::rules::MAX_RULES,
+            count <= maneki_network::rules::MAX_RULES,
             "at most {} rules per network",
-            codync_network::rules::MAX_RULES
+            maneki_network::rules::MAX_RULES
         );
     }
     Ok(())

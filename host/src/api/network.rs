@@ -1,4 +1,4 @@
-//! Methods for this computer's networks (codync-network): only this computer's own apps call
+//! Methods for this computer's networks (maneki-network): only this computer's own apps call
 //! them (`devices::LOCAL_ONLY`), except `networkView`, which paired phones read. `network` names
 //! one by its id or name, and may be left out while the computer is in only one. `setAccessRules` changes the whole
 //! access table, each network's rows included (`crate::access`).

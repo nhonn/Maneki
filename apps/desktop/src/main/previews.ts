@@ -1,10 +1,10 @@
 import { ipcMain, protocol, type WebContents } from 'electron'
 
 /**
- * A shared PDF shown in the chat window (`docs/features/file-attachments.md`): served from `codync-preview://<file id>`,
+ * A shared PDF shown in the chat window (`docs/features/file-attachments.md`): served from `maneki-preview://<file id>`,
  * an origin apart from the app's, kept in memory only while its sheet is open, and always typed as a PDF.
  */
-export const PREVIEW_SCHEME = 'codync-preview'
+export const PREVIEW_SCHEME = 'maneki-preview'
 const shown = new Map<string, Uint8Array>()
 
 export const isPreviewURL = (url: string | undefined) => url?.startsWith(`${PREVIEW_SCHEME}:`) ?? false

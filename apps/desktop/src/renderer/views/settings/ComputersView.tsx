@@ -77,7 +77,7 @@ export function ComputersView() {
           </SectionHeader>
           <Reveal show={sshState.state.profiles.length === 0}>
             <Text as="div" size="callout" tone="secondary">
-              {tr('Run bots on another computer you reach with SSH. It needs codync-host installed; your SSH keys stay on {name}.').replaceAll('{name}', tr(thisMac))}
+              {tr('Run bots on another computer you reach with SSH. It needs maneki-host installed; your SSH keys stay on {name}.').replaceAll('{name}', tr(thisMac))}
             </Text>
           </Reveal>
           {sshState.state.profiles.map((profile) => (
@@ -482,7 +482,7 @@ function SSHProfileEditor({ profile: initial, isNew }: { profile: SSHProfile; is
           {field(tr('Codync port'), remotePort, setRemotePort, '')}
         </CardSection>
         <Text size="caption" tone="secondary">
-          {tr(`Codync opens an SSH tunnel to codync-host on that computer's loopback. It uses your SSH config and ssh-agent; agent forwarding stays off.`)}
+          {tr(`Codync opens an SSH tunnel to maneki-host on that computer's loopback. It uses your SSH config and ssh-agent; agent forwarding stays off.`)}
         </Text>
         <Reveal show={problem !== null}>
           <Text size="caption" tone="danger">{problem}</Text>

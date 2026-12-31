@@ -14,7 +14,7 @@ use crate::prompt::{Element, NoteKind, PatchKind, Tag, note};
 use crate::remote::push::{self, AlertKind, AlertSource, Words};
 use crate::store::{BotConfig, Entry, EntryKind, Lane, now_ms};
 use anyhow::{Result, anyhow};
-use codync_agent::acp::{self, Incoming, StopReason};
+use maneki_agent::acp::{self, Incoming, StopReason};
 use serde_json::{Value, json};
 use std::time::{Duration, Instant, SystemTime};
 use tokio::sync::mpsc;
@@ -46,7 +46,7 @@ impl Actor {
         let mut snapshot = self.snapshot(sid).await?;
         // A thread's instructions are its own (`context::render`): most reminders are for a bot's own sessions.
         let own_chat = self.in_own_chat() && self.active_workflow.is_none() && !self.cfg.is_thread();
-        let known = codync_agent::backends::harness(&self.cfg.backend).is_some();
+        let known = maneki_agent::backends::harness(&self.cfg.backend).is_some();
         let (missing, reminders) = reminders(&snapshot.system, &snapshot.told, own_chat, known);
         let mut prompt = text.to_owned();
         // The user's handoff first, then what the fallback chain carries in.
@@ -902,7 +902,7 @@ impl Actor {
         silent
     }
 
-    /// Says why the running turn ended early; `stopReason` tells scripts (`codync-host send`) without the words.
+    /// Says why the running turn ended early; `stopReason` tells scripts (`maneki-host send`) without the words.
     fn stop_notice(&self, text: &str, reason: &str) {
         self.notice_data(json!({"text": text, "style": NoticeStyle::Info, "stopReason": reason}));
     }
@@ -992,7 +992,7 @@ impl Actor {
         let turbo = if self.turn_turbo {
             TurboTurn::Active
         } else if !self.cfg.plan
-            && codync_agent::turbo::is_mode(&self.cfg.backend, self.cfg.mode.as_deref())
+            && maneki_agent::turbo::is_mode(&self.cfg.backend, self.cfg.mode.as_deref())
             && self.cfg.command.as_deref().is_none_or(|c| c.trim().is_empty())
         {
             TurboTurn::Requested

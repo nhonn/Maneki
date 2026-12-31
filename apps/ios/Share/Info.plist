@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CodyncEnvironment</key><string>$(CODYNC_ENV)</string>
-    <key>CodyncAppGroup</key><string>$(CODYNC_APP_GROUP)</string>
-    <key>CodyncURLScheme</key><string>$(CODYNC_URL_SCHEME)</string>
+    <key>CodyncEnvironment</key><string>$(MANEKI_ENV)</string>
+    <key>CodyncAppGroup</key><string>$(MANEKI_APP_GROUP)</string>
+    <key>CodyncURLScheme</key><string>$(MANEKI_URL_SCHEME)</string>
 	<key>CodyncKeychainGroup</key>
-	<string>$(AppIdentifierPrefix)$(CODYNC_KEYCHAIN_GROUP)</string>
+	<string>$(AppIdentifierPrefix)$(MANEKI_KEYCHAIN_GROUP)</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>
@@ -36,7 +36,7 @@
 	<!-- The computer is reached like the app reaches it: directly on the LAN or Tailscale, else the relay. -->
 	<key>NSBonjourServices</key>
 	<array>
-		<string>_codync._tcp</string>
+		<string>_maneki._tcp</string>
 	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>

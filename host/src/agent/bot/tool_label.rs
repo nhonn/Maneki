@@ -4,7 +4,7 @@
 //! docs/features/chat-messages.md, "Tool calls".
 
 use super::own_tool::OwnCall;
-use codync_agent::mcp_names::Renamed;
+use maneki_agent::mcp_names::Renamed;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -42,7 +42,7 @@ pub enum ToolIcon {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ToolLabel {
-    /// The server as Codync names it (`chat`, not the `codync-chat` an agent may know it by), or the outside one's.
+    /// The server as Codync names it (`chat`, not the `maneki-chat` an agent may know it by), or the outside one's.
     pub server: String,
     pub name: String,
     pub title: String,
@@ -94,7 +94,7 @@ pub trait Names {
     fn connector(&self, server: &str) -> Option<(String, Option<String>)>;
 }
 
-/// The server and tool a title names: `mcp__chat__add_task` (Claude, pi; `mcp__codync_chat__…` when renamed),
+/// The server and tool a title names: `mcp__chat__add_task` (Claude, pi; `mcp__maneki_chat__…` when renamed),
 /// `chat-add_task: add_task` (a permission request from Claude's adapter), and with `dotted` (Codex, whose MCP calls
 /// come with no kind) `chat.add_task`.
 pub fn parse(title: &str, dotted: bool) -> Option<(&str, &str)> {
@@ -115,7 +115,7 @@ fn named<'a>((server, tool): (&'a str, &'a str)) -> Option<(&'a str, &'a str)> {
     (word(server) && word(tool)).then_some((server, tool))
 }
 
-/// The server as Codync requested it, for one the agent knows by another name (`codync-chat`, `codync_chat`), and
+/// The server as Codync requested it, for one the agent knows by another name (`maneki-chat`, `codync_chat`), and
 /// whether it is one of Codync's: a server under a name Codync's was renamed away from is the user's own.
 fn requested<'a>(server: &'a str, renamed: &'a Renamed) -> (&'a str, bool) {
     renamed
@@ -167,7 +167,7 @@ fn server_icon(server: &str) -> Option<ToolIcon> {
     Some(match server {
         "chat" => ToolIcon::Message,
         "team" | "manage" => ToolIcon::Bot,
-        "codync" => ToolIcon::Network,
+        "maneki" => ToolIcon::Network,
         "memory" => ToolIcon::Memory,
         "routines" => ToolIcon::Routine,
         "workflows" => ToolIcon::Workflow,
@@ -194,7 +194,7 @@ fn built_in(server: &str, tool: &str, input: &Value, names: &dyn Names) -> Optio
         ("chat", "recall_task") => with(I::Task, "Recall task", "Recall task: {title}", "{title}", task("task")),
         ("chat", "work_status") => Some((I::Task, "Check tasks".into())),
         ("chat", "report_conclusion") => Some((I::Task, "Report conclusion".into())),
-        ("chat" | "codync", "send_message") => match input["to"].as_str() {
+        ("chat" | "maneki", "send_message") => match input["to"].as_str() {
             Some(to) if to.starts_with("thread:") => {
                 let id = &to["thread:".len()..];
                 with(
@@ -220,10 +220,10 @@ fn built_in(server: &str, tool: &str, input: &Value, names: &dyn Names) -> Optio
         ("chat", "list_dev_servers" | "stop_dev_server" | "dev_server_logs") => Some((I::DevServer, words(tool))),
         ("chat", "save_plan") => Some((I::Plan, "Save plan".into())),
         ("chat", "save_skill") => with(I::Skill, "Save skill", "Save skill: {name}", "{name}", arg("name")),
-        ("chat" | "codync", "set_name") => with(I::Rename, "Rename", "Rename to {name}", "{name}", arg("name")),
+        ("chat" | "maneki", "set_name") => with(I::Rename, "Rename", "Rename to {name}", "{name}", arg("name")),
         ("chat", "set_fallbacks") => Some((I::Fallbacks, "Set fallback agents".into())),
         ("chat", "react") => Some((I::React, "React".into())),
-        ("team" | "manage" | "codync", "list_bots" | "list_team") => Some((I::Bot, "List bots".into())),
+        ("team" | "manage" | "maneki", "list_bots" | "list_team") => Some((I::Bot, "List bots".into())),
         ("team", "department_work") => Some((I::Task, "Check the department's work".into())),
         ("team", "propose_share") => Some((I::Extensions, "Suggest sharing with the department".into())),
         ("manage", "create_bot") => with(I::Bot, "Create bot", "Create bot: {name}", "{name}", arg("name")),
@@ -231,9 +231,9 @@ fn built_in(server: &str, tool: &str, input: &Value, names: &dyn Names) -> Optio
             let bot = arg("botId").map(|id| names.bot_name(&id).unwrap_or(id));
             with(I::Bot, "Change a bot's setup", "Change {bot}'s setup", "{bot}", bot)
         }
-        ("codync", "whoami") => Some((I::Network, "Who am I".into())),
-        ("codync", "check_inbox") => Some((I::Network, "Check inbox".into())),
-        ("codync", "read_replies") => Some((I::Network, "Read replies".into())),
+        ("maneki", "whoami") => Some((I::Network, "Who am I".into())),
+        ("maneki", "check_inbox") => Some((I::Network, "Check inbox".into())),
+        ("maneki", "read_replies") => Some((I::Network, "Read replies".into())),
         ("memory", "read_memory") => Some((I::Memory, "Read memory".into())),
         ("memory", "search_memory") => Some((I::Memory, "Search memory".into())),
         ("memory", "search_history") => Some((I::Memory, "Search history".into())),
@@ -284,7 +284,7 @@ fn asking(server: &str, bot: Option<String>, names: &dyn Names) -> (ToolIcon, St
     if let Some((name, computer)) = bot.split_once('@') {
         return (ToolIcon::Network, format!("Ask {name} on {computer} for help"));
     }
-    let icon = if server == "codync" { ToolIcon::Network } else { ToolIcon::Bot };
+    let icon = if server == "maneki" { ToolIcon::Network } else { ToolIcon::Bot };
     (icon, format!("Ask {} for help", names.bot_name(&bot).unwrap_or(bot)))
 }
 

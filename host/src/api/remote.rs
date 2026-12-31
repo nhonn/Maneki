@@ -88,7 +88,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         "forgetDevice" => revoke(hub, caller.device_key())?,
         "accessRequests" => json!({"requests": hub.cloud.requests_json()}),
         "pairingRequests" => json!({"requests": hub.pairing_requests.json()}),
-        // `codync-host pair` waits until its code is used.
+        // `maneki-host pair` waits until its code is used.
         "pairingCodeOpen" => json!({"open": hub.pairing.locked().valid(str_arg(&b, "code")?)}),
         "decidePairing" => {
             let approve = b["approve"].as_bool().ok_or_else(|| anyhow!("`approve` is required"))?;
@@ -180,7 +180,7 @@ async fn pairing(hub: &Arc<Hub>, short_code: bool) -> Result<Value> {
         urls: &urls,
         cloud: cloud.as_deref(),
     });
-    // Asked for (`codync-host pair`): a code to type instead of scanning, when the Codync cloud can hold the link.
+    // Asked for (`maneki-host pair`): a code to type instead of scanning, when the Codync cloud can hold the link.
     let short_code = if short_code {
         crate::remote::short_code::register(hub, &url, issued.expires_at)
             .await

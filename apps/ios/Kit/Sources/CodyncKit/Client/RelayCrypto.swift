@@ -298,11 +298,11 @@ public enum RelayCrypto {
         return String(repeating: "0", count: 6 - s.count) + s
     }
 
-    // MARK: Codync-Sig (§5)
+    // MARK: Maneki-Sig (§5)
 
     static func requestSigInput(method: String, authority: String, pathAndQuery: String, ts: Int64, nonce: String, body: Data) -> Data {
         Data([
-            "codync-sig-v1", method.uppercased(), authority.lowercased(), pathAndQuery,
+            "maneki-sig-v1", method.uppercased(), authority.lowercased(), pathAndQuery,
             String(ts), nonce, sha256(body).base64URL,
         ].joined(separator: "\n").utf8)
     }

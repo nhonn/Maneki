@@ -195,7 +195,7 @@ impl Grants {
     }
 
     /// Hands them to `acp`, revoked when it ends; none leave it holding nothing, so a keeper restart leaves it be.
-    pub fn held_by(self, acp: &codync_agent::acp::Acp) {
+    pub fn held_by(self, acp: &maneki_agent::acp::Acp) {
         if !self.is_empty() {
             acp.hold(self);
         }

@@ -184,7 +184,7 @@ export class BotMirror extends Observable {
   ) {
     super()
     this.computer = computer
-    this.composerDrafts = new ComposerDrafts(localStorage, `codync-drafts-v1-${JSON.stringify([contextId, computer.id])}`,
+    this.composerDrafts = new ComposerDrafts(localStorage, `maneki-drafts-v1-${JSON.stringify([contextId, computer.id])}`,
       () => this.setError(trNow("Couldn't save the draft on this device. Your text is still here; keep this window open until you send or copy it.")))
     this.draftFiles = new DraftFiles(indexedDbShelf(JSON.stringify([contextId, computer.id])),
       (files) => analytics.track({ event: 'draft_files_restore_failed', files }),
@@ -326,7 +326,7 @@ export class BotMirror extends Observable {
     return this.connection.kind === 'computerOffline' && this.connection.waking === true
   }
 
-  /** A Codync Cloud computer older than this app's `minHost`: the cloud updates it on its own (this app's `Codync-App` header asks for it). */
+  /** A Codync Cloud computer older than this app's `minHost`: the cloud updates it on its own (this app's `Maneki-App` header asks for it). */
   get awaitsCloudUpdate() {
     return this.mismatch?.kind === 'updateHost' && this.cloudHosting !== null
   }
@@ -630,7 +630,7 @@ export class BotMirror extends Observable {
   // MARK: cache (instant launch, offline reading)
 
   private get cacheKey() {
-    return `codync-mirror-${this.contextId}-${this.computer.id}`
+    return `maneki-mirror-${this.contextId}-${this.computer.id}`
   }
 
   private loadCache() {

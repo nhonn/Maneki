@@ -164,7 +164,7 @@ pub enum Declined {
 pub fn report(hub: &Hub, backend: &str, reply: &Value, declined: Option<Declined>) {
     let mut properties = Map::from_iter([
         ("action".into(), reply["action"].clone()),
-        ("agent".into(), codync_agent::backends::agent_id(backend).into()),
+        ("agent".into(), maneki_agent::backends::agent_id(backend).into()),
     ]);
     if let Some(reason) = declined {
         properties.insert("reason".into(), json!(reason));

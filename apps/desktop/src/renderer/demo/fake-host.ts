@@ -12,7 +12,7 @@ import { DemoOrganization } from './organization'
 import { demoOnly, demoRefusal } from './notice'
 import { changedSandbox, demoSandbox } from './sandbox'
 
-// An in-memory codync-host for the website demo: the methods the renderer calls, with the
+// An in-memory maneki-host for the website demo: the methods the renderer calls, with the
 // host's JSON shapes (host/src/api/), and the events stream (hello, then catch-up in rev
 // order, then live). Every mutation stamps a global rev, like the real host.
 
@@ -478,7 +478,7 @@ export class FakeHost {
         return {}
       // A code no phone can use: the pairing sheet shows what a real one looks like.
       case 'pairing':
-        return demoOnly({ pairingUrl: 'https://codync.dev/download', urls: ['192.168.1.24:19222'], expiresAt: Date.now() + 5 * 60_000 })
+        return demoOnly({ pairingUrl: 'https://codync.dev/download', urls: ['192.168.1.24:19232'], expiresAt: Date.now() + 5 * 60_000 })
       // What only the installed app does, where the caller ignores the answer: the notice, and nothing happens.
       case 'installSkill':
       case 'removeSkill':
@@ -588,7 +588,7 @@ function demoNotes() {
 }
 
 function home(id: string) {
-  return { cwd: `/Users/demo/.codync/bots/${id}/workspace`, managedWorkspace: true }
+  return { cwd: `/Users/demo/.maneki/bots/${id}/workspace`, managedWorkspace: true }
 }
 
 function fail(message: string): CallError {

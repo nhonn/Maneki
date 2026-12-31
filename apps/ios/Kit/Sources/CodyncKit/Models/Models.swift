@@ -1,6 +1,6 @@
 import Foundation
 
-// Wire types for codync-host (see host/src/api/). Field names match the
+// Wire types for maneki-host (see host/src/api/). Field names match the
 // host's camelCase JSON. Timestamps are epoch milliseconds.
 
 /// Just enough of a `bot` event to detect deletions.

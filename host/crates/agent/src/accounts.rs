@@ -32,7 +32,7 @@ pub fn label(typed: &str) -> Result<Option<String>, Error> {
 }
 
 /// Set for an agent on an account, so its helpers know they don't report for the computer's own login.
-pub const ACCOUNT_VAR: &str = "CODYNC_AGENT_ACCOUNT";
+pub const ACCOUNT_VAR: &str = "MANEKI_AGENT_ACCOUNT";
 
 /// One more login to an agent, beside the one the computer already has.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]

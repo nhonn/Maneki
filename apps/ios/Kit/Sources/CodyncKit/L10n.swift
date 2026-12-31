@@ -127,7 +127,7 @@ public enum AppLanguage: String, CaseIterable, Sendable, Identifiable, Hashable 
 
 /// English source strings, with a Simplified or Traditional table when the app language asks for it.
 public enum L10n {
-    private static let log = Logger(subsystem: "com.pokai.Codync", category: "L10n")
+    private static let log = Logger(subsystem: "com.nhonn.Maneki", category: "L10n")
 
     private static let hans = load("zh-Hans")
     private static let hant = load("zh-Hant")

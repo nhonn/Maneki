@@ -1,4 +1,4 @@
-//! `codync-host send`: messages a bot through the running host, optionally waiting for its reply, without owning or
+//! `maneki-host send`: messages a bot through the running host, optionally waiting for its reply, without owning or
 //! stopping the bot's work.
 
 mod events;
@@ -158,7 +158,7 @@ impl Report {
     }
 }
 
-/// `codync-host send`: exits with the code `--help` documents.
+/// `maneki-host send`: exits with the code `--help` documents.
 pub async fn run(args: SendArgs) -> Result<()> {
     let exit = execute(&args).await.unwrap_or_else(|e| {
         eprintln!("{}", e.message);

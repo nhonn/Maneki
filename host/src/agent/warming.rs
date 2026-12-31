@@ -2,12 +2,12 @@
 //! ([cold rebase](../../../docs/plans/cold-rebase.md#keep-the-cache-warm)). Off by default because pings spend usage
 //! to keep a cache a bot may never read again, and Codync compacts an idle chat before its cache goes cold instead.
 //! Which agents ping, how each is set for one process and what the user set in the agent's own config are the agent
-//! crate's (`codync_agent::warming`); what the user set there wins, and the apps show it as coming from their agent
+//! crate's (`maneki_agent::warming`); what the user set there wins, and the apps show it as coming from their agent
 //! config.
 
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
-use codync_agent::warming::{self, Control};
+use maneki_agent::warming::{self, Control};
 use serde_json::{Value, json};
 
 /// Whether the bot's agent sends pings of its own, and so the apps show the setting.

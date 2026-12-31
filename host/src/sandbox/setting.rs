@@ -6,8 +6,8 @@ use crate::LockExt;
 use crate::hub::Hub;
 use crate::store::{BotConfig, Store};
 use anyhow::{Context as _, Result, bail};
-use codync_agent::footprint;
-use codync_agent::own_sandbox::{By, OwnSandbox, has_own_sandbox, own_sandbox};
+use maneki_agent::footprint;
+use maneki_agent::own_sandbox::{By, OwnSandbox, has_own_sandbox, own_sandbox};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::cell::LazyCell;
@@ -188,7 +188,7 @@ pub(crate) fn limited_servers(store: &Store, cfg: &BotConfig) -> Option<(Network
 
 /// Why this computer can't limit the network, as clients show it.
 pub(crate) fn network_gap() -> Option<String> {
-    codync_sandbox::ports_gap()
+    maneki_sandbox::ports_gap()
 }
 
 /// What holds a bot's agent, once the agent's own sandbox is read.
@@ -585,11 +585,16 @@ pub(crate) struct Guarded {
     private: Vec<PathBuf>,
 }
 
-/// The data folders of every Codync under `home`: a development one can run beside the released one, and each holds its
-/// own host's token.
+/// The data folders of every host under `home`, upstream Codync's (`.codync*`) too: a development one can run beside the
+/// released one, and each holds its own host's token.
 fn data_folders(home: &Path) -> Vec<PathBuf> {
     let folders = std::fs::read_dir(home).into_iter().flatten().flatten().map(|entry| entry.path());
-    let codyncs = |path: &PathBuf| path.file_name().is_some_and(|name| name.to_string_lossy().starts_with(".codync"));
+    let codyncs = |path: &PathBuf| {
+        path.file_name().is_some_and(|name| {
+            let name = name.to_string_lossy();
+            name.starts_with(".maneki") || name.starts_with(".codync")
+        })
+    };
     folders.filter(|path| codyncs(path) && path.join("token").is_file()).collect()
 }
 
@@ -600,7 +605,7 @@ impl Guarded {
         let mut private = policy::private_paths(&home);
         private.push(crate::service::data_dir());
         private.extend(data_folders(&home));
-        for agent in codync_agent::backends::list() {
+        for agent in maneki_agent::backends::list() {
             private.extend(agent["id"].as_str().into_iter().flat_map(|id| footprint::footprint(id, &[]).state));
         }
         Self::new(&home, private)

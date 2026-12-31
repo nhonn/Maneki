@@ -9,7 +9,7 @@ use crate::chat::team::conclusion;
 use crate::chat::work::{FromGroup, Report, level};
 use crate::hub::Hub;
 use crate::store::{EntryKind, Lane};
-use codync_network::Access;
+use maneki_network::Access;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 

@@ -1,4 +1,4 @@
-# codync-cloud
+# maneki-cloud
 
 Long-lived, sleepable personal machines on interchangeable providers: the machine layer behind
 [Codync Cloud](../../docs/plans/codync-cloud.md), as a standalone package.
@@ -24,10 +24,10 @@ starts no timers: the caller adds the base URL and its key, sends the request, a
 ## Use
 
 ```ts
-import { drivers } from "codync-cloud";
+import { drivers } from "maneki-cloud";
 
 const d = drivers.boat;
-const req = d.create({ name: "codync-u1", size: "small", files: [], setupScript: "true" }, crypto.randomUUID());
+const req = d.create({ name: "maneki-u1", size: "small", files: [], setupScript: "true" }, crypto.randomUUID());
 const res = await fetch(`${d.url}${req.path}`, {
   method: req.method,
   headers: { ...req.headers, authorization: `Bearer ${BOAT_API_KEY}`, "content-type": "application/json" },

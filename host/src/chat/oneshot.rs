@@ -10,11 +10,11 @@ use crate::hub::Hub;
 use crate::sandbox::Profile;
 use crate::store::BotConfig;
 use anyhow::{Context as _, Result, bail};
-use codync_agent::acp::{self, Acp, Incoming};
-use codync_agent::events::{Event, Update};
-use codync_agent::modes::{Modes, Switch};
-use codync_agent::project_mcp::JobSettings;
-use codync_network::Access;
+use maneki_agent::acp::{self, Acp, Incoming};
+use maneki_agent::events::{Event, Update};
+use maneki_agent::modes::{Modes, Switch};
+use maneki_agent::project_mcp::JobSettings;
+use maneki_network::Access;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::Duration;
@@ -110,7 +110,7 @@ impl std::error::Error for JobEnded {}
 /// Which model a background job runs on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum JobModel {
-    /// The agent's cheapest (`codync_agent::models_chain::cheapest_model`): Claude's `haiku`, or behind a gateway,
+    /// The agent's cheapest (`maneki_agent::models_chain::cheapest_model`): Claude's `haiku`, or behind a gateway,
     /// which may serve none (#772), the bot's. The other agents have none and run the bot's.
     Cheapest,
     /// The model and options the config names, as the bot's own runs (dreaming's picked one).
@@ -156,13 +156,13 @@ async fn job(hub: &Arc<Hub>, cfg: &BotConfig, system: &str, user: &str, job: Job
         // The background folder is Codync's own and empty; the bot's own folder only once the user trusted it.
         let trusted = crate::agent::folder_trust::codync_owned(std::path::Path::new(workspace))
             || crate::agent::folder_trust::trusts(&hub.store, cfg);
-        if server != codync_agent::backends::Server::Custom && trusted {
-            codync_agent::trust::add_flag(&cfg.backend, &mut cmd);
+        if server != maneki_agent::backends::Server::Custom && trusted {
+            maneki_agent::trust::add_flag(&cfg.backend, &mut cmd);
         }
         let mut command = [cmd.acp()];
         if profile.is_some() {
             // The bot's folder is the user's: its settings there stay as they are.
-            codync_agent::own_memory::turn_off(&cfg.backend, &mut env, &mut command);
+            maneki_agent::own_memory::turn_off(&cfg.backend, &mut env, &mut command);
         } else {
             crate::agent::own_memory::turn_off(&cfg.backend, workspace, &mut env, &mut command).await;
         }
@@ -303,7 +303,7 @@ fn held(hub: &Hub, cfg: &BotConfig) -> Result<Option<Profile>> {
     if crate::sandbox::setting_of(&hub.store, cfg).hold != crate::sandbox::Hold::Codync {
         return Ok(None);
     }
-    if let Some(gap) = codync_agent::footprint::sandbox_gap(&cfg.backend) {
+    if let Some(gap) = maneki_agent::footprint::sandbox_gap(&cfg.backend) {
         bail!(Unfit(format!("this bot's sandbox can't hold the job's agent: {gap}")));
     }
     Ok(Some(Profile::SideReadOnly))
@@ -413,7 +413,7 @@ async fn login_settings(hub: &Arc<Hub>, cfg: &BotConfig) -> Result<JobSettings> 
 /// Whether a job on `cfg`'s agent will go to a gateway ([`behind_gateway`]), and so run on the bot's model: known before
 /// it starts, for what holds that model back (`fallback::jobs::Gateways`).
 pub async fn to_gateway(hub: &Arc<Hub>, cfg: &BotConfig) -> Result<bool> {
-    if codync_agent::backends::agent_id(&cfg.backend) != "claude" {
+    if maneki_agent::backends::agent_id(&cfg.backend) != "claude" {
         return Ok(false);
     }
     let login = cfg.login_profile.as_deref();
@@ -436,7 +436,7 @@ fn behind_gateway(settings_env: &serde_json::Map<String, Value>, launch_env: &[(
 /// none named (also an empty `bot_model`, as for `select_model`) is, behind a gateway, the one the login's settings name.
 fn job_model(job: JobModel, gateway: bool, settings_model: Option<String>, bot_model: Option<&str>) -> Option<String> {
     if job == JobModel::Cheapest && !gateway {
-        return codync_agent::models_chain::cheapest_model("claude").map(str::to_owned);
+        return maneki_agent::models_chain::cheapest_model("claude").map(str::to_owned);
     }
     settings_model.filter(|_| gateway && bot_model.is_none_or(str::is_empty))
 }

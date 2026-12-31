@@ -34,7 +34,7 @@ export async function hostSleep(c: Ctx) {
   const relay = (path: string, payload: unknown) =>
     c.env.RELAY.get(c.env.RELAY.idFromName(comp.id)).fetch(`https://do/internal/${path}`, {
       method: "POST",
-      headers: { "X-Codync-Internal": "1", "Content-Type": "application/json" },
+      headers: { "X-Maneki-Internal": "1", "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
   // Recorded before the relay takes the host offline: a wake reading it from then on waits for the stop (`refresh`),

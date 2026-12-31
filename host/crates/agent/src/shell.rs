@@ -48,7 +48,7 @@ pub fn line(line: &str) -> Shell {
 }
 
 #[cfg(windows)]
-const LINE_VAR: &str = "CODYNC_COMMAND_LINE";
+const LINE_VAR: &str = "MANEKI_COMMAND_LINE";
 
 /// `cmd` has no `KEY=value cmd` syntax, so leading assignments become the environment.
 #[cfg(windows)]
@@ -95,7 +95,7 @@ fn login_shell() -> String {
 fn login_shell_output(shell: &str, script: &str) -> Option<Vec<u8>> {
     use std::os::unix::fs::DirBuilderExt as _;
     use std::time::{Duration, Instant};
-    let dir = std::env::temp_dir().join(format!("codync-shell-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("maneki-shell-{}", uuid::Uuid::new_v4()));
     std::fs::DirBuilder::new().mode(0o700).create(&dir).ok()?;
     let file = dir.join("out");
     let target = file.to_string_lossy().replace('\'', r"'\''");

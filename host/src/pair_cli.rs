@@ -1,4 +1,4 @@
-//! `codync-host pair` and `codync-host access`: letting phones and devices in from a terminal. A computer in no
+//! `maneki-host pair` and `maneki-host access`: letting phones and devices in from a terminal. A computer in no
 //! account asks before a phone comes in, and whether to join its account (docs/plans/optional-sign-in.md): `pair`
 //! answers in a terminal, `access approve` / `deny` anywhere (scripts, SSH without a terminal).
 
@@ -26,7 +26,7 @@ pub enum AccessAction {
 }
 
 const ASKS: &str = "This computer isn't in an account, so it asks before a phone comes in. Answer within 90 seconds \
-                    with `codync-host access approve <code>` (the 6 digits the phone shows; add `--phone-only` to stay \
+                    with `maneki-host access approve <code>` (the 6 digits the phone shows; add `--phone-only` to stay \
                     out of the phone's account), or in the Codync desktop app.";
 const WIFI_ONLY: &str = "Without it, this phone can connect only over Wi-Fi or Tailscale.";
 
@@ -98,7 +98,7 @@ async fn wait(port: u16, url: &str, expires_at: i64) -> Result<()> {
             return Ok(());
         }
     }
-    println!("The code expired. Run codync-host pair again.");
+    println!("The code expired. Run maneki-host pair again.");
     Ok(())
 }
 
@@ -212,7 +212,7 @@ pub async fn access(port: u16, action: AccessAction) -> Result<()> {
     let matching: Vec<_> =
         requests.iter().filter(|(r, _)| r["requestId"] == request.as_str() || r["code"] == request.as_str()).collect();
     let [(r, decide)] = matching.as_slice() else {
-        bail!("No single request matches {request}. See `codync-host access list`.");
+        bail!("No single request matches {request}. See `maneki-host access list`.");
     };
     let mut body = json!({"requestId": r["requestId"], "approve": approve});
     if phone_only {

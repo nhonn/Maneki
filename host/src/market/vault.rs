@@ -17,8 +17,8 @@ use zeroize::Zeroizing;
 
 const PREFIX: &str = "vault:v1:";
 const SERVICE: &str = match Environment::current() {
-    Environment::Main => "dev.codync.credentials",
-    Environment::Dev => "dev.codync.development.credentials",
+    Environment::Main => "dev.maneki.credentials",
+    Environment::Dev => "dev.maneki.development.credentials",
 };
 
 /// How long an unlock prompt (Keychain, Secret Service) may wait for an answer.
@@ -69,7 +69,7 @@ fn read_key(store: &Store) -> Result<Zeroizing<Vec<u8>>> {
     let path = key_file();
     let in_folder = key_in_folder(
         Environment::current(),
-        std::env::var("CODYNC_VAULT").ok().as_deref(),
+        std::env::var("MANEKI_VAULT").ok().as_deref(),
         path.try_exists()?,
         store.kv_read("vault.initialized")?.is_some(),
     );
@@ -81,7 +81,7 @@ fn read_key(store: &Store) -> Result<Zeroizing<Vec<u8>>> {
     Ok(Zeroizing::new(key))
 }
 
-/// `CODYNC_VAULT=folder`, for data that gets thrown away (tests, worktree sandboxes): the key sits beside the
+/// `MANEKI_VAULT=folder`, for data that gets thrown away (tests, worktree sandboxes): the key sits beside the
 /// data and goes with it, and the credential store never hears of this host. Only file permissions protect
 /// it, so a production build ignores the switch. Data already sealed with a credential store key stays there:
 /// it is initialized with no key file (a sandbox from before the switch, or one given a copy of a host's database).

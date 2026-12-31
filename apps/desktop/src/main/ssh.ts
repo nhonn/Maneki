@@ -298,12 +298,12 @@ class SSHComputers {
       case 'hostMissing':
         // The computer's default shell may have changed since the probe: ask again on the next attempt.
         this.shells.forget(id)
-        return { kind: 'retry', message: sshMessage("codync-host on {name} isn't answering. If it was removed, run `codync-host install` there.", { name: profile.host }, lastLine(result.stderr)), problem: 'host_missing' }
+        return { kind: 'retry', message: sshMessage("maneki-host on {name} isn't answering. If it was removed, run `maneki-host install` there.", { name: profile.host }, lastLine(result.stderr)), problem: 'host_missing' }
       case 'notInstalled':
         return stop({ kind: 'notInstalled', shell })
       case 'noIdentity':
         this.shells.forget(id)
-        return stop({ kind: 'failed', message: sshMessage("codync-host on {name} couldn't report its identity. Run `codync-host install` there.", { name: profile.host }, lastLine(result.stderr)) })
+        return stop({ kind: 'failed', message: sshMessage("maneki-host on {name} couldn't report its identity. Run `maneki-host install` there.", { name: profile.host }, lastLine(result.stderr)) })
     }
     const info = reply.info
     if (!consistent(info.computerId, info.signKey)) return stop({ kind: 'failed', message: sshMessage('{name} reported an invalid identity.', { name: profile.host }) })
@@ -311,7 +311,7 @@ class SSHComputers {
       return stop({ kind: 'failed', message: sshMessage('{name} is now a different computer than the one saved. If it was reinstalled, remove it and add it again.', { name: profile.host }) })
     }
     if (!profile.computerId) this.remember(id, info.computerId, info.name)
-    if (!info.running) return { kind: 'retry', message: sshMessage('codync-host is installed on {name} but not running. Run `codync-host install` there.', { name: info.name }), problem: 'host_missing' }
+    if (!info.running) return { kind: 'retry', message: sshMessage('maneki-host is installed on {name} but not running. Run `maneki-host install` there.', { name: info.name }), problem: 'host_missing' }
 
     // Tunnel: a free loopback port each attempt; a port taken in between just makes ssh exit (ExitOnForwardFailure).
     let tunnelFailure = sshMessage("Couldn't open the tunnel to {name}.", { name: profile.host })

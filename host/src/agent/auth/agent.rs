@@ -3,9 +3,9 @@
 use super::{check, launch_env, probe_dir, used};
 use crate::store::Store;
 use anyhow::{Context, Result, anyhow, bail};
-use codync_agent::acp::{self, Acp, Incoming};
-use codync_agent::backends::{self, LaunchReport, LaunchTrail, Server};
-use codync_agent::registry::{Candidate, Cmd};
+use maneki_agent::acp::{self, Acp, Incoming};
+use maneki_agent::backends::{self, LaunchReport, LaunchTrail, Server};
+use maneki_agent::registry::{Candidate, Cmd};
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::sync::Arc;
@@ -153,7 +153,7 @@ async fn start_candidates(
         // The probe folder is Codync's own and empty: an agent's folder trust guards against a folder's own config,
         // and there is none here to load, so Cursor gets its trust flag without a card (`folder_trust::codync_owned`).
         if crate::agent::folder_trust::codync_owned(dir) {
-            codync_agent::trust::add_flag(backend, &mut cmd);
+            maneki_agent::trust::add_flag(backend, &mut cmd);
         }
         let turn = acp::first_session::turn(backend).await;
         let (acp, mut rx) = match Acp::spawn(&cmd.acp(), &dir.to_string_lossy(), env) {

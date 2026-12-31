@@ -4,9 +4,9 @@ use super::{Event, capture};
 use crate::agent::bot::{SegKind, Told};
 use crate::hub::Hub;
 use crate::store::BotConfig;
-use codync_agent::acp::UnmatchedApproval;
-use codync_agent::pi::ToolsMissing;
-use codync_agent::registry::{FirstDownload, Installed, Launch};
+use maneki_agent::acp::UnmatchedApproval;
+use maneki_agent::pi::ToolsMissing;
+use maneki_agent::registry::{FirstDownload, Installed, Launch};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -86,20 +86,20 @@ pub struct TurnEnd<'a> {
     /// How many warm patches the prompt carried (`warm_patch`).
     pub patches: usize,
     /// A refusal that stayed one though its opening text names a usage or rate limit
-    /// (`codync_agent::acp::refusal::mentions_limit`): a limit notice the host doesn't recognize yet.
+    /// (`maneki_agent::acp::refusal::mentions_limit`): a limit notice the host doesn't recognize yet.
     pub refusal_mentions_limit: bool,
     /// An Antigravity `end_turn` whose final `"\n⚠ …\n"` chunk mentions a quota or limit yet wasn't recognized as one
-    /// (`codync_agent::acp::refusal::antigravity_unrecognized_limit_chunk`): a new upstream wording to add.
+    /// (`maneki_agent::acp::refusal::antigravity_unrecognized_limit_chunk`): a new upstream wording to add.
     pub end_turn_mentions_limit: bool,
-    /// The adapter's name (`agentInfo.name`): Codync's own for Claude Code and Codex (`codync-claude`,
-    /// `codync-codex`), so their failures read apart from any other adapter's.
+    /// The adapter's name (`agentInfo.name`): Codync's own for Claude Code and Codex (`maneki-claude`,
+    /// `maneki-codex`), so their failures read apart from any other adapter's.
     pub adapter: Option<&'a str>,
     pub turbo: TurboTurn,
-    /// The bot's own chat: its session's cache TTL after the turn (`codync_mem::cache_ttl`), whose source says how it is
+    /// The bot's own chat: its session's cache TTL after the turn (`maneki_mem::cache_ttl`), whose source says how it is
     /// known.
-    pub cache: Option<codync_mem::cache_ttl::CacheTtl>,
+    pub cache: Option<maneki_mem::cache_ttl::CacheTtl>,
     /// The first turn after a rebase, on the cache that rebase ran on.
-    pub rebased: Option<codync_mem::compaction::Cache>,
+    pub rebased: Option<maneki_mem::compaction::Cache>,
 }
 
 /// `turn_finished`: the bot's agent, how the turn ended, why it failed, how long it ran, the ceiling a network
@@ -629,29 +629,29 @@ pub fn session_started(hub: &Hub, agent: &str, kind: SessionKind, start: Session
 }
 
 /// `opencode_logins_imported`: the registry OpenCode standing in for an installed 1.x was told to import `auth.json`'s
-/// new logins again ([`Reimport`](codync_agent::opencode::Reimport)), or couldn't look
-/// ([`ReimportFailure`](codync_agent::opencode::ReimportFailure)).
+/// new logins again ([`Reimport`](maneki_agent::opencode::Reimport)), or couldn't look
+/// ([`ReimportFailure`](maneki_agent::opencode::ReimportFailure)).
 pub fn opencode_logins_imported(hub: &Hub, outcome: impl Serialize) {
     let p = json!({"outcome": outcome});
     capture(hub, Event::OpencodeLoginsImported, p.as_object().cloned().unwrap_or_default());
 }
 
 /// `agent_server_started`: which server an agent with a choice of two started on (`none`: nothing started), and why
-/// not its own CLI ([`LaunchTrail`](codync_agent::backends::LaunchTrail)); nothing for every other agent.
-pub fn agent_server_started(hub: &Hub, agent: &str, report: Option<codync_agent::backends::LaunchReport>) {
+/// not its own CLI ([`LaunchTrail`](maneki_agent::backends::LaunchTrail)); nothing for every other agent.
+pub fn agent_server_started(hub: &Hub, agent: &str, report: Option<maneki_agent::backends::LaunchReport>) {
     let Some(report) = report else { return };
-    let server = report.server.map_or("none", codync_agent::backends::Server::as_str);
+    let server = report.server.map_or("none", maneki_agent::backends::Server::as_str);
     let mut p = json!({"agent": agent, "server": server});
     if let Some(fallback) = report.fallback {
         p["fallback"] = fallback.as_str().into();
     }
     if agent == "antigravity"
-        && report.server == Some(codync_agent::backends::Server::Registry)
-        && let Some(build) = codync_agent::backends::antigravity::registry_build()
+        && report.server == Some(maneki_agent::backends::Server::Registry)
+        && let Some(build) = maneki_agent::backends::antigravity::registry_build()
     {
         p["registry_build"] = build.as_str().into();
     }
-    if agent == "antigravity" && codync_agent::backends::antigravity::take_moved() {
+    if agent == "antigravity" && maneki_agent::backends::antigravity::take_moved() {
         p["cli_moved"] = true.into();
     }
     capture(hub, Event::AgentServerStarted, p.as_object().cloned().unwrap_or_default());
@@ -672,7 +672,7 @@ pub fn work_started_late(hub: &Hub, count: usize) {
 /// `context_compacted`: a bot's agent summarized its chat by itself (mid-turn, at its context limit, or `idle`: with no
 /// turn running, which Codync keeps off in every agent that has a setting for it), under which of the user's
 /// thresholds. Codync's own compactions are `rebase`s.
-pub fn context_compacted(hub: &Hub, agent: &str, threshold: codync_mem::compaction::Threshold, idle: bool) {
+pub fn context_compacted(hub: &Hub, agent: &str, threshold: maneki_mem::compaction::Threshold, idle: bool) {
     let p = json!({"agent": agent, "threshold": threshold.kind(), "idle": idle});
     capture(hub, Event::ContextCompacted, p.as_object().cloned().unwrap_or_default());
 }
@@ -768,7 +768,7 @@ pub struct Rebase<'a> {
     pub agent: &'a str,
     /// Which chat of its bot it ran in ([`BotConfig::chat_kind`]).
     pub chat: &'static str,
-    pub cache: codync_mem::compaction::Cache,
+    pub cache: maneki_mem::compaction::Cache,
     /// The context it folds, in tokens; 0 when the agent never told it.
     pub context: u64,
     pub cause: RebaseCause,
@@ -816,8 +816,8 @@ pub fn rebase(hub: &Hub, r: &Rebase<'_>) {
 pub fn context_rolled_over(
     hub: &Hub,
     agent: &str,
-    threshold: codync_mem::compaction::Threshold,
-    reason: codync_mem::compaction::LoopGuard,
+    threshold: maneki_mem::compaction::Threshold,
+    reason: maneki_mem::compaction::LoopGuard,
 ) {
     let p = json!({"agent": agent, "threshold": threshold.kind(), "reason": reason});
     capture(hub, Event::ContextRolledOver, p.as_object().cloned().unwrap_or_default());
@@ -954,20 +954,20 @@ pub fn agent_command_sent(hub: &Hub, agent: &str) {
 
 /// Why a turn failed, as a category (plus the agent's JSON-RPC error, for its code and own
 /// category): never the error's text, which can hold paths and agent output.
-pub(super) fn failure_kind(e: &anyhow::Error) -> (&'static str, Option<&codync_agent::acp::RpcError>) {
+pub(super) fn failure_kind(e: &anyhow::Error) -> (&'static str, Option<&maneki_agent::acp::RpcError>) {
     use crate::agent::fallback::{Reason, reason};
-    use codync_agent::acp::{Failure, FailureKind, RpcError};
+    use maneki_agent::acp::{Failure, FailureKind, RpcError};
     // `downcast_ref` rather than the chain: it finds a `Failure` added as context too (`FailureKind::StartRace`).
     if let Some(f) = e.downcast_ref::<Failure>() {
         let kind = match f.kind {
             FailureKind::NotSetUp => "not_installed",
             FailureKind::Timeout => "timeout",
-            FailureKind::Exited if codync_agent::registry::fast_agent_entry_missing(e) => "fast_agent_entry_missing",
+            FailureKind::Exited if maneki_agent::registry::fast_agent_entry_missing(e) => "fast_agent_entry_missing",
             FailureKind::Exited => "exited",
             FailureKind::NoModel => "no_model",
             FailureKind::ModeMissing => "mode_missing",
             FailureKind::StartRace => "start_race",
-            // Cursor refused an untrusted folder (`codync_agent::trust`): its card asks the user (fixed in 2.65.0).
+            // Cursor refused an untrusted folder (`maneki_agent::trust`): its card asks the user (fixed in 2.65.0).
             FailureKind::FolderUntrusted => "folder_untrusted",
         };
         return (kind, None);
@@ -987,7 +987,7 @@ pub(super) fn failure_kind(e: &anyhow::Error) -> (&'static str, Option<&codync_a
         return ("setup_timeout", None);
     }
     // The same two tests that put a sign-in card in the chat (`invite_sign_in`, `fall_back`).
-    if codync_agent::acp::needs_sign_in(e) || reason::of(e) == Some(Reason::SignedOut) {
+    if maneki_agent::acp::needs_sign_in(e) || reason::of(e) == Some(Reason::SignedOut) {
         return ("sign_in", None);
     }
     for cause in e.chain() {
@@ -1009,7 +1009,7 @@ pub(super) fn failure_kind(e: &anyhow::Error) -> (&'static str, Option<&codync_a
 }
 
 /// What an agent's error answer is about: the adapter's own category, else [`reason_of`] its message.
-pub(super) fn agent_reason(rpc: &codync_agent::acp::RpcError) -> &str {
+pub(super) fn agent_reason(rpc: &maneki_agent::acp::RpcError) -> &str {
     rpc.kind.as_deref().unwrap_or_else(|| reason_of(&rpc.message))
 }
 

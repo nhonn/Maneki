@@ -1,4 +1,4 @@
-//! `codync-host cloud`: the relay this computer uses, its registration token, its account and account approval.
+//! `maneki-host cloud`: the relay this computer uses, its registration token, its account and account approval.
 
 use crate::local_api::{local_call, local_call_for};
 use anyhow::{Result, bail};
@@ -40,7 +40,7 @@ pub struct CloudArgs {
     token: bool,
 }
 
-/// `codync-host cloud`: shows or changes the cloud this computer uses.
+/// `maneki-host cloud`: shows or changes the cloud this computer uses.
 pub async fn run(args: CloudArgs) -> Result<()> {
     let CloudArgs { port, enable, disable, leave, approval, assistants, url, clear_url, token } = args;
     let mut status = None;
@@ -100,7 +100,7 @@ async fn leave_account(port: u16) -> Result<Value> {
     let status = local_call(port, "cloudStatus", json!({})).await?;
     let Some(owner) = owner(&status) else { bail!("This computer isn't in an account.") };
     if !std::io::stdin().is_terminal() {
-        bail!("Run `codync-host cloud --leave` in a terminal to confirm.");
+        bail!("Run `maneki-host cloud --leave` in a terminal to confirm.");
     }
     let prompt =
         format!("Take this computer out of {owner}'s account? Every device paired with it loses access. [y/N] ");
@@ -123,8 +123,8 @@ fn account_hint(status: &Value) -> Option<&'static str> {
         return None;
     }
     Some(if status["canJoinAccount"] == true {
-        "Not in an account, so phones connect only over Wi-Fi or Tailscale. Add it from a signed-in phone: run `codync-host pair` and scan the code, or type the short code it prints; or, on a phone already paired, tap Add to account and answer with `codync-host access approve <code>`. Or, from a desktop app that reaches this computer over SSH, choose Add to account."
+        "Not in an account, so phones connect only over Wi-Fi or Tailscale. Add it from a signed-in phone: run `maneki-host pair` and scan the code, or type the short code it prints; or, on a phone already paired, tap Add to account and answer with `maneki-host access approve <code>`. Or, from a desktop app that reaches this computer over SSH, choose Add to account."
     } else {
-        "Not in an account. Phones pair with `codync-host pair` and a QR code; joining an account needs the Codync cloud (`codync-host cloud --enable`)."
+        "Not in an account. Phones pair with `maneki-host pair` and a QR code; joining an account needs the Codync cloud (`maneki-host cloud --enable`)."
     })
 }

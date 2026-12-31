@@ -4,7 +4,7 @@
 
 use crate::chat::send::thread_named;
 use crate::chat::work::SEND;
-use codync_network::Access;
+use maneki_network::Access;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 

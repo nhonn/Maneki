@@ -1,5 +1,5 @@
 //! The Codync cloud (Cloudflare relay + accounts, spec §4.2, §4.3, §8.4, §9.6): its
-//! `/v1/host/*` API (signed with `Codync-Sig`), the state pull that may only renew or remove
+//! `/v1/host/*` API (signed with `Maneki-Sig`), the state pull that may only renew or remove
 //! account devices, never add one, and account access requests with the commit-then-reveal
 //! SAS. Which cloud this host uses lives in `cloud_url`, the relay socket in `relay`.
 
@@ -209,7 +209,7 @@ impl std::fmt::Display for Conflict {
 
 impl std::error::Error for Conflict {}
 
-/// The lowercase `Host` header value for `base` (with a non-default port), as `Codync-Sig` signs it.
+/// The lowercase `Host` header value for `base` (with a non-default port), as `Maneki-Sig` signs it.
 pub fn authority(base: &str) -> Result<String> {
     let u = reqwest::Url::parse(base).context("invalid cloud URL")?;
     let host = u.host_str().ok_or_else(|| anyhow!("cloud URL has no host"))?;
@@ -240,11 +240,11 @@ pub fn require_accounts(store: &Store) -> Result<()> {
     Ok(())
 }
 
-/// A `/v1/host/*` request signed with `Codync-Sig`.
+/// A `/v1/host/*` request signed with `Maneki-Sig`.
 fn signed(hub: &Hub, base: &str, method: Method, path: &str, body: Option<&Value>) -> Result<reqwest::RequestBuilder> {
     let bytes = body.map(serde_json::to_vec).transpose()?.unwrap_or_default();
     let sig = hub.identity.sign_request(method.as_str(), &authority(base)?, path, &bytes);
-    let req = crate::http().request(method, format!("{base}{path}")).header("Codync-Sig", sig).timeout(TIMEOUT);
+    let req = crate::http().request(method, format!("{base}{path}")).header("Maneki-Sig", sig).timeout(TIMEOUT);
     Ok(if body.is_some() { req.header("content-type", "application/json").body(bytes) } else { req })
 }
 
@@ -283,7 +283,7 @@ pub async fn register(hub: &Hub, cloud: &Address) -> Result<()> {
     // A private relay requires it to enroll a new computer. It stays out of the URL `hello`
     // publishes, so phones never see it, and no other request carries it.
     if let Some(token) = &cloud.token {
-        req = req.header("Codync-Relay-Token", token);
+        req = req.header("Maneki-Relay-Token", token);
     }
     let v = answer(req).await?;
     if v["computerId"].as_str() != Some(hub.identity.computer_id().as_str()) {

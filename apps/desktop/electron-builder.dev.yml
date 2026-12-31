@@ -1,14 +1,14 @@
 # Overrides applied by tools/dev-builder.cjs (arrays replace, never merge).
-appId: com.pokai.Codync.dev
-productName: Codync Dev
+appId: com.nhonn.Maneki.dev
+productName: Maneki Dev
 # Linux package managers and Windows installer caches also key on package.json's name.
 extraMetadata:
-  name: codync-desktop-dev
-  productName: Codync Dev
-  desktopName: codync-dev.desktop
+  name: maneki-desktop-dev
+  productName: Maneki Dev
+  desktopName: maneki-dev.desktop
 protocols:
-  - name: Codync Dev
-    schemes: [codync-dev, com.pokai.Codync.dev]
+  - name: Maneki Dev
+    schemes: [maneki-dev, com.nhonn.Maneki.dev]
 publish: null
 mac:
   # Codync Dev only runs on the Apple silicon Mac that built it and the Mac mini
@@ -19,28 +19,28 @@ mac:
   timestamp: none
   signIgnore:
     - CodyncDevScreen\.app/Contents/Helpers/cua-driver$
-  artifactName: codync-dev-macos.${ext}
+  artifactName: maneki-dev-macos.${ext}
   notarize: false
   extraFiles:
     - from: build/native/CodyncDevScreen.app
       to: Library/LoginItems/CodyncDevScreen.app
-    - from: resources/mac/com.pokai.Codync.dev.screen.plist
-      to: Library/LaunchAgents/com.pokai.Codync.dev.screen.plist
+    - from: resources/mac/com.nhonn.Maneki.dev.screen.plist
+      to: Library/LaunchAgents/com.nhonn.Maneki.dev.screen.plist
 dmg:
-  artifactName: codync-dev-macos.dmg
+  artifactName: maneki-dev-macos.dmg
 linux:
-  executableName: codync-dev
-  artifactName: codync-dev-linux-${arch}.${ext}
+  executableName: maneki-dev
+  artifactName: maneki-dev-linux-${arch}.${ext}
   desktop:
     entry:
-      StartupWMClass: Codync Dev
+      StartupWMClass: Maneki Dev
 win:
-  artifactName: codync-dev-windows-${arch}.${ext}
+  artifactName: maneki-dev-windows-${arch}.${ext}
   extraResources:
-    - from: build/native/codync-host.exe
-      to: codync-host.exe
-    - from: build/native/codync-dev-hostw.exe
-      to: codync-dev-hostw.exe
+    - from: build/native/maneki-host.exe
+      to: maneki-host.exe
+    - from: build/native/maneki-dev-hostw.exe
+      to: maneki-dev-hostw.exe
     - from: build/native/cua-driver.exe
       to: cua-driver.exe
     - from: build/native/cua-driver-uia.exe

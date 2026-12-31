@@ -1,4 +1,4 @@
-//! `codync-host mcp local`: a local connector's command, started with the keys the host gives it, so they never sit
+//! `maneki-host mcp local`: a local connector's command, started with the keys the host gives it, so they never sit
 //! in the agent's MCP config, and relayed on stdio. When it can't start, or ends before it answers anything (`docker`
 //! with its daemon stopped, #713), the chat hears why (`connectorFailed`) and this answers in its place as a server
 //! with no tools: an agent that stops every turn for one server that failed (Antigravity) goes on without it.
@@ -90,7 +90,7 @@ async fn start(connector: &str, token: &str, port: u16) -> Result<Child, (Stage,
     }
     let v: Value = res.json().await.map_err(|e| credentials(&e))?;
     let command = v["command"].as_str().ok_or((Stage::Start, "it isn't a local connector".to_owned()))?;
-    let mut child = tokio::process::Command::new(codync_agent::shell::program(command));
+    let mut child = tokio::process::Command::new(maneki_agent::shell::program(command));
     child.args(v["args"].as_array().into_iter().flatten().filter_map(Value::as_str));
     for (k, v) in v["env"].as_object().into_iter().flatten() {
         if let Some(v) = v.as_str() {

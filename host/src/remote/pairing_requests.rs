@@ -1,5 +1,5 @@
 //! A phone scanning a computer that isn't in an account (docs/plans/optional-sign-in.md): the computer confirms in
-//! the desktop app, `codync-host pair` or `codync-host access` before the phone gets in, and says
+//! the desktop app, `maneki-host pair` or `maneki-host access` before the phone gets in, and says
 //! whether it joins the phone's account. Without joining, the phone connects only over Wi-Fi or Tailscale. A paired
 //! phone adding the computer to its account later asks the same way. Both screens show the same 6-digit code
 //! ([`crate::remote::crypto::pair_check_code`]).

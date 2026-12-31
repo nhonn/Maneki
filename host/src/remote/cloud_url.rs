@@ -1,10 +1,10 @@
 //! Which cloud this computer uses, the address a person saves, and turning the cloud on or off.
 //!
-//! `CODYNC_CLOUD=off` wins, then the switch in settings, then `CODYNC_CLOUD_URL`, then the
+//! `MANEKI_CLOUD=off` wins, then the switch in settings, then `MANEKI_CLOUD_URL`, then the
 //! saved `cloud_url`, then the build's cloud.
 //!
 //! A private relay's registration token is kept apart from its address (kv `cloud_relay_token`,
-//! or `CODYNC_CLOUD_TOKEN` beside `CODYNC_CLOUD_URL`), so it never sits in a URL, shell history
+//! or `MANEKI_CLOUD_TOKEN` beside `MANEKI_CLOUD_URL`), so it never sits in a URL, shell history
 //! or the address `hello` publishes.
 
 use super::cloud::{self, CloudStatus};
@@ -26,11 +26,11 @@ const SAVED_TOKEN: &str = "cloud_relay_token";
 #[derive(Serialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum RelayKind {
-    /// A Codync cloud: this build's, a saved official address, or one `CODYNC_CLOUD_URL` names
+    /// A Codync cloud: this build's, a saved official address, or one `MANEKI_CLOUD_URL` names
     /// without a token (a Codync cloud you develop or run yourself).
     #[default]
     Codync,
-    /// An owner-run `private-relay/`: a saved address, or `CODYNC_CLOUD_URL` with `CODYNC_CLOUD_TOKEN`.
+    /// An owner-run `private-relay/`: a saved address, or `MANEKI_CLOUD_URL` with `MANEKI_CLOUD_TOKEN`.
     Private,
 }
 
@@ -38,7 +38,7 @@ pub enum RelayKind {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Address {
     pub url: String,
-    /// The private relay's registration token, sent only when enrolling (`Codync-Relay-Token`).
+    /// The private relay's registration token, sent only when enrolling (`Maneki-Relay-Token`).
     pub token: Option<String>,
     pub kind: RelayKind,
 }
@@ -58,10 +58,10 @@ pub fn current(store: &Store) -> Option<Address> {
     when_on(store)
 }
 
-/// The cloud this computer uses with Reach from anywhere on. `CODYNC_CLOUD=off` keeps it off whatever the switch says.
+/// The cloud this computer uses with Reach from anywhere on. `MANEKI_CLOUD=off` keeps it off whatever the switch says.
 pub fn when_on(store: &Store) -> Option<Address> {
-    let off = std::env::var("CODYNC_CLOUD").is_ok_and(|v| v == "off");
-    let (env_url, env_token) = (std::env::var("CODYNC_CLOUD_URL").ok(), std::env::var("CODYNC_CLOUD_TOKEN").ok());
+    let off = std::env::var("MANEKI_CLOUD").is_ok_and(|v| v == "off");
+    let (env_url, env_token) = (std::env::var("MANEKI_CLOUD_URL").ok(), std::env::var("MANEKI_CLOUD_TOKEN").ok());
     let (saved_url, saved_token) = (store.kv_get(SAVED_URL), store.kv_get(SAVED_TOKEN));
     resolve(
         off,
@@ -71,10 +71,10 @@ pub fn when_on(store: &Store) -> Option<Address> {
     )
 }
 
-/// The cloud a Codync Cloud computer's keeper gets its vault key from: `CODYNC_CLOUD_URL`, else this build's.
+/// The cloud a Codync Cloud computer's keeper gets its vault key from: `MANEKI_CLOUD_URL`, else this build's.
 #[cfg(unix)]
 pub fn keeper_cloud_url() -> String {
-    let env = std::env::var("CODYNC_CLOUD_URL").ok();
+    let env = std::env::var("MANEKI_CLOUD_URL").ok();
     let builtin = Environment::current().cloud_url();
     resolve(false, Candidate { url: env.as_deref(), token: None }, Candidate::default(), builtin)
         .map_or_else(|| builtin.to_owned(), |address| address.url)
@@ -128,7 +128,7 @@ pub(crate) fn parse_url(raw: &str) -> Option<String> {
     Some(format!("{}://{host}{port}", parsed.scheme()))
 }
 
-/// What the private relay accepts (`CODYNC_PRIVATE_RELAY_TOKEN`): 16 to 256 visible ASCII characters.
+/// What the private relay accepts (`MANEKI_PRIVATE_RELAY_TOKEN`): 16 to 256 visible ASCII characters.
 fn valid_token(token: &str) -> bool {
     (16..=256).contains(&token.len()) && token.bytes().all(|byte| (0x21..=0x7e).contains(&byte))
 }

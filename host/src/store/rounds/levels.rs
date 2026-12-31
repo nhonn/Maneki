@@ -1,7 +1,7 @@
 //! How far held words hold whoever reads them, apart by whose they are ([`Levels`]).
 
 use crate::access::{holding, stricter};
-use codync_network::Access;
+use maneki_network::Access;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 

@@ -4,7 +4,7 @@
 use super::{Event, capture};
 use crate::hub::Hub;
 use crate::sandbox::{Answer, Blocked, Held, Profile, Sandbox};
-use codync_sandbox::Support;
+use maneki_sandbox::Support;
 use serde_json::json;
 
 /// Agent `agent` started in the sandbox under `profile` (`kind`: `plan`, `side`, `app` or `bot`).
@@ -16,7 +16,7 @@ pub fn sandbox_started(hub: &Hub, profile: Profile, agent: &str) {
     };
     // Whether the user's runtime folder (its session services) is out of the sandbox's reach: `none` where there is none.
     let runtime = if crate::sandbox::runtime_dirs().is_empty() { "none" } else { "hidden" };
-    let p = json!({"kind": profile.kind(), "agent": agent, "backend": codync_sandbox::backend().as_str(), "support": support, "runtime": runtime, "bus": bus(agent)});
+    let p = json!({"kind": profile.kind(), "agent": agent, "backend": maneki_sandbox::backend().as_str(), "support": support, "runtime": runtime, "bus": bus(agent)});
     capture(hub, Event::SandboxStarted, p.as_object().cloned().unwrap_or_default());
 }
 
@@ -26,9 +26,9 @@ pub fn sandbox_started(hub: &Hub, profile: Profile, agent: &str) {
 fn bus(agent: &str) -> &'static str {
     // An agent that needs the keyring and gets no filtering proxy (Landlock, or no runtime folder) keeps the bus.
     #[cfg(target_os = "linux")]
-    let scoped = codync_sandbox::landlock_abi() >= 6
-        && !(codync_agent::footprint::footprint(agent, &[]).keyring
-            && (codync_sandbox::backend() == codync_sandbox::Backend::Landlock
+    let scoped = maneki_sandbox::landlock_abi() >= 6
+        && !(maneki_agent::footprint::footprint(agent, &[]).keyring
+            && (maneki_sandbox::backend() == maneki_sandbox::Backend::Landlock
                 || crate::sandbox::runtime_dirs().is_empty()));
     // Only Linux has abstract addresses.
     #[cfg(not(target_os = "linux"))]
@@ -36,7 +36,7 @@ fn bus(agent: &str) -> &'static str {
         let _ = agent;
         false
     };
-    bus_kind(codync_sandbox::session_bus_is_abstract(), scoped)
+    bus_kind(maneki_sandbox::session_bus_is_abstract(), scoped)
 }
 
 /// [`bus`] from whether the bus is at an abstract address and whether the kernel scopes abstract sockets.
@@ -50,20 +50,20 @@ fn bus_kind(is_abstract: bool, scoped: bool) -> &'static str {
 
 /// A sandbox under `profile` couldn't be set up, so its agent didn't start.
 pub fn sandbox_failed(hub: &Hub, profile: Profile, error: &anyhow::Error) {
-    let p = json!({"kind": profile.kind(), "backend": codync_sandbox::backend().as_str(), "failure": failure(error)});
+    let p = json!({"kind": profile.kind(), "backend": maneki_sandbox::backend().as_str(), "failure": failure(error)});
     capture(hub, Event::SandboxStartFailed, p.as_object().cloned().unwrap_or_default());
 }
 
 /// Locked paths an agent changed: `count` put back, `failed` that couldn't be, `git` of those put back what the
 /// repository's git config names (its hooks folder, a config file or an include).
 pub fn sandbox_lock_restored(hub: &Hub, count: usize, failed: usize, git: usize) {
-    let p = json!({"count": count, "failed": failed, "git": git, "backend": codync_sandbox::backend().as_str()});
+    let p = json!({"count": count, "failed": failed, "git": git, "backend": maneki_sandbox::backend().as_str()});
     capture(hub, Event::SandboxLockRestored, p.as_object().cloned().unwrap_or_default());
 }
 
 /// The category of a setup failure, never its text (it names paths).
 fn failure(error: &anyhow::Error) -> &'static str {
-    if let Some(e) = error.downcast_ref::<codync_sandbox::Error>() {
+    if let Some(e) = error.downcast_ref::<maneki_sandbox::Error>() {
         return e.category();
     }
     if error.downcast_ref::<crate::sandbox::GitConfigUnread>().is_some() {
@@ -84,7 +84,7 @@ pub fn app_thread_held_to_ask(hub: &Hub, agent: &str) {
         Support::Unsupported(_) => "unsupported",
         Support::Full | Support::Partial(_) => "folder_or_agent",
     };
-    let p = json!({"agent": agent, "backend": codync_sandbox::backend().as_str(), "reason": reason});
+    let p = json!({"agent": agent, "backend": maneki_sandbox::backend().as_str(), "reason": reason});
     capture(hub, Event::AppThreadAskWithoutSandbox, p.as_object().cloned().unwrap_or_default());
 }
 
@@ -96,7 +96,7 @@ pub fn sandbox_setting_changed(hub: &Hub, agent: &str, before: &Sandbox, now: &S
         "network": now.network, "domains": now.domains.len(), "local_ports": now.local_ports.len(),
         "network_changed": before.network != now.network,
         "hold_changed": before.hold != now.hold, "apps_changed": before.isolate_apps != now.isolate_apps,
-        "backend": codync_sandbox::backend().as_str(),
+        "backend": maneki_sandbox::backend().as_str(),
     });
     capture(hub, Event::SandboxSettingChanged, p.as_object().cloned().unwrap_or_default());
 }
@@ -110,7 +110,7 @@ pub fn sandbox_held_changed(hub: &Hub, agent: &str, held: Held) {
 
 /// A connection of sandboxed agent `agent` was refused: `reason` ([`Blocked`]).
 pub fn sandbox_network_blocked(hub: &Hub, agent: &str, reason: Blocked) {
-    let p = json!({"agent": agent, "reason": reason, "backend": codync_sandbox::backend().as_str()});
+    let p = json!({"agent": agent, "reason": reason, "backend": maneki_sandbox::backend().as_str()});
     capture(hub, Event::SandboxNetworkBlocked, p.as_object().cloned().unwrap_or_default());
 }
 

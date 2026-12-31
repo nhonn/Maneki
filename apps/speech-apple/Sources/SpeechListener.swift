@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-let log = Logger(subsystem: "com.pokai.Codync", category: "Speech")
+let log = Logger(subsystem: "com.nhonn.Maneki", category: "Speech")
 
 /// Turns sound into words as they're said. The client owns the microphone and hands over what it hears (`MicTap`), so a
 /// recording does as well. Speech is heard in stretches: one ends at the pause a call sends after, or, without a pause

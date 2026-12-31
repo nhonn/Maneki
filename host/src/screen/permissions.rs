@@ -4,7 +4,7 @@ use super::Screen;
 #[cfg(target_os = "linux")]
 use crate::LockExt;
 use anyhow::{Context, Result, bail};
-use codync_screen_protocol::{Permission, RequestPermission};
+use maneki_screen_protocol::{Permission, RequestPermission};
 use serde_json::Value;
 use std::time::Duration;
 

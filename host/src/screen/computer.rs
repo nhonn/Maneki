@@ -15,7 +15,7 @@ use std::sync::Arc;
 #[cfg(target_os = "linux")]
 use {
     super::capability::Reason,
-    codync_screen_protocol::{PortalGrant, Status},
+    maneki_screen_protocol::{PortalGrant, Status},
     std::time::Duration,
 };
 
@@ -45,7 +45,7 @@ pub(super) fn backend() -> Backend {
 
 #[cfg(target_os = "linux")]
 pub(super) fn backend() -> Backend {
-    if codync_computer::session::driver_works() && codync_computer::cua::executable().is_some() {
+    if maneki_computer::session::driver_works() && maneki_computer::cua::executable().is_some() {
         Backend::Driver
     } else {
         Backend::Portal

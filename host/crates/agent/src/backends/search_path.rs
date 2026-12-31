@@ -69,7 +69,7 @@ fn well_known_dirs_for(home: &Path, data_local: Option<&Path>) -> Vec<PathBuf> {
 }
 
 /// Folders put ahead of the login shell's PATH: CLIs that must win over another of the same name.
-pub(crate) const PATH_FIRST_VAR: &str = "CODYNC_PATH_FIRST";
+pub(crate) const PATH_FIRST_VAR: &str = "MANEKI_PATH_FIRST";
 
 /// Whether [`hydrate_path`] read the login shell's PATH.
 #[must_use]
@@ -123,7 +123,7 @@ fn search_dirs(
         }
     }
     // Codync's Node last, so the computer's own comes first; listed even before it exists, so
-    // adding it (a separate `codync-host node` process) counts without another refresh.
+    // adding it (a separate `maneki-host node` process) counts without another refresh.
     for p in node {
         if seen.insert(p.clone()) {
             path.push(p);

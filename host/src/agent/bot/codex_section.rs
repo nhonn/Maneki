@@ -1,5 +1,5 @@
 //! Codex's own app lists every session kept in its folder, a bot's among the user's own chats. A bot's new Codex
-//! session is put in a "Codync" section there (`threadSection/*` of Codex's API), so that list tells them apart.
+//! session is put in a "Maneki" section there (`threadSection/*` of Codex's API), so that list tells them apart.
 //! It goes there once, on the first reply or, for a silent turn, when it finishes, and stays where
 //! the user moves it after that. A section the user removed comes back with the next new session.
 
@@ -7,16 +7,16 @@ use super::{Actor, Adapter};
 use crate::agent::CODEX_CLIENT;
 use crate::analytics::{self, Event};
 use anyhow::Result;
-use codync_agent::acp::Acp;
-use codync_agent::backends;
-use codync_agent::codex_app::{self, SectionStep};
+use maneki_agent::acp::Acp;
+use maneki_agent::backends;
+use maneki_agent::codex_app::{self, SectionStep};
 use serde_json::json;
 use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::time::error::Elapsed;
 
-const SECTION: &str = "Codync";
+const SECTION: &str = "Maneki";
 const TIMEOUT: Duration = Duration::from_secs(20);
 /// One at a time: two sessions filed at once would each make the section.
 static FILING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());

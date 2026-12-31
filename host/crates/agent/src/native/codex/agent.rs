@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::Mutex;
 
 /// The name it answers `initialize` with.
-pub const NAME: &str = "codync-codex";
+pub const NAME: &str = "maneki-codex";
 
 /// Codex behind ACP, started as `bin`.
 pub struct CodexAgent {

@@ -17,7 +17,7 @@ use crate::prompt::{Element, NoteKind, Tag};
 use crate::store::rounds::records::{Holds, How, News, Record, of_round, of_work};
 use crate::store::rounds::{Change, Question, Reported, Said};
 use crate::store::{BotConfig, Put};
-use codync_agent::acp::truncate;
+use maneki_agent::acp::truncate;
 use serde_json::{Value, json};
 use std::sync::Arc;
 pub use words::{messages, outward};
@@ -293,7 +293,7 @@ fn line_of(news: &News) -> String {
 /// What holds the turn that reads `news` as words, as this computer's own row is now.
 fn holds(hub: &Hub, news: &[&News]) -> Hold {
     let of = |holds: Holds| {
-        let row = if holds.own_row { conversation::own_row(hub) } else { codync_network::Access::Allow };
+        let row = if holds.own_row { conversation::own_row(hub) } else { maneki_network::Access::Allow };
         Hold::message(holds.level).with_row(row)
     };
     news.iter().filter_map(|news| news.answers).fold(Hold::FREE, |hold, news| hold.joined(of(news)))

@@ -1,7 +1,7 @@
 //! Text a bot leaves for a later turn of its own: a routine's progress, a follow-up's note. The host puts it into
 //! a prompt again, so what a web page planted in one turn must not ride into the next: it passes memory's checks.
 use super::Result;
-use codync_mem::check::Refusal;
+use maneki_mem::check::Refusal;
 use std::fmt;
 
 /// Why `follow_up` or `save_progress` turned its bot down: as an error, the words for the bot; `outcome` is what
@@ -63,7 +63,7 @@ pub(super) fn outcome<T>(result: &Result<T>, done: &'static str) -> &'static str
 /// Turns down `text` that can't be kept; `what` names it in the words for the bot ("Progress").
 // Memory's own content checks, so what a routine keeps for its next run and what memory keeps never drift apart.
 pub(super) fn check(what: &str, text: &str) -> Result<(), Refused> {
-    let Err(refusal) = codync_mem::check::content(text) else { return Ok(()) };
+    let Err(refusal) = maneki_mem::check::content(text) else { return Ok(()) };
     let message = match refusal {
         Refusal::HiddenCharacters => format!("{what} contains hidden characters. Write it again in plain text."),
         Refusal::PromptLink => format!("{what} contains a link that carries a prompt. Leave the link's query out."),

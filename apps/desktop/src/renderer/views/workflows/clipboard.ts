@@ -3,7 +3,7 @@
 
 import type { Edge, Node, Stroke } from './workflow.ts'
 
-export const WORKFLOW_CLIPBOARD_MIME = 'application/x-codync-workflow-nodes'
+export const WORKFLOW_CLIPBOARD_MIME = 'application/x-maneki-workflow-nodes'
 
 export interface WorkflowClip {
   key: string

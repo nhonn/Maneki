@@ -38,7 +38,7 @@ async function channelFor(account: AccountService, computerId: string, signKey: 
     device: { pub: unb64url(id.publicKey), sign: id.sign },
     dial: async () => {
       const url = new URL(`v1/relay/device/${computerId}?v=1`, `${base}/`)
-      const headers = { 'Codync-Sig': await signatureHeader(id, 'GET', url), 'Codync-App': appVersionHeader() }
+      const headers = { 'Maneki-Sig': await signatureHeader(id, 'GET', url), 'Maneki-App': appVersionHeader() }
       url.protocol = url.protocol === 'http:' ? 'ws:' : 'wss:'
       // Node's WebSocket (undici) takes request headers in its init object.
       const socket = new WebSocket(url, { headers } as unknown as string[])

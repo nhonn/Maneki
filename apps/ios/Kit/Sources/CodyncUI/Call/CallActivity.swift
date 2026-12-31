@@ -3,7 +3,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "Call")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "Call")
 
 /// The bot's Live Activity while this phone is on a call with it: the call's state and length, and the bot's latest
 /// progress from the computer. Uses the bot's activity if one is up (a turn or work under way), else starts one for the call.

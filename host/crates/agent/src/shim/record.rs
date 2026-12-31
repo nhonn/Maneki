@@ -32,7 +32,7 @@ const LOOKING: Duration = Duration::from_secs(15);
 pub(super) const ENDING: Duration = Duration::from_secs(LOOKING.as_secs() + NESTED_GRACE.as_secs() + KILLING.as_secs());
 
 /// Names the record to the adapter a shim runs. It goes no further: what the adapter runs may be a Codync of its own.
-pub(crate) const ENV: &str = "CODYNC_AGENT_RECORD";
+pub(crate) const ENV: &str = "MANEKI_AGENT_RECORD";
 
 /// The record this process notes the agents it runs in: an adapter's.
 static OWN: OnceLock<PathBuf> = OnceLock::new();

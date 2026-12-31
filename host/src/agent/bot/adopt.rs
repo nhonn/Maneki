@@ -7,7 +7,7 @@ use super::{Actor, Conn, Done, FreeRestart, HostTurn, Inflight, Seg};
 use crate::agent::shim::{self, Keeping, Kept, OpenSeg, Tie, Unkept};
 use crate::hub::BotStatus;
 use crate::store::{Lane, now_ms};
-use codync_agent::acp::{Acp, Answer, Attached};
+use maneki_agent::acp::{Acp, Answer, Attached};
 use serde_json::json;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -567,7 +567,7 @@ fn await_answer(answer: Option<Answer>, done_tx: &mpsc::UnboundedSender<Done>) {
     match answer {
         Some(answer) => {
             tokio::spawn(async move {
-                let _ = done_tx.send(answer.response().await.and_then(codync_agent::acp::codebuddy::prompt_result));
+                let _ = done_tx.send(answer.response().await.and_then(maneki_agent::acp::codebuddy::prompt_result));
             });
         }
         // The last host read the agent's answer, which ended the turn, but stopped before it ended it here

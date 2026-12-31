@@ -11,12 +11,12 @@ import { dataDir } from './host-controller'
 
 function helperPath() {
   const candidates = app.isPackaged
-    ? [join(process.resourcesPath, 'codync-speech')]
+    ? [join(process.resourcesPath, 'maneki-speech')]
     : [
         // One put in the data folder comes first.
-        join(dataDir, 'codync-speech'),
-        join(__dirname, '../../native/speech-macos/.build/release/codync-speech'),
-        join(__dirname, '../../native/speech-macos/.build/debug/codync-speech'),
+        join(dataDir, 'maneki-speech'),
+        join(__dirname, '../../native/speech-macos/.build/release/maneki-speech'),
+        join(__dirname, '../../native/speech-macos/.build/debug/maneki-speech'),
       ]
   return candidates.find((path) => existsSync(path)) ?? null
 }

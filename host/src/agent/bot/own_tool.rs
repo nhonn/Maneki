@@ -4,13 +4,13 @@
 //! from words the model chose: what a label says is what the user approves.
 
 use super::tool_input;
-use codync_agent::mcp_names::{Renamed, name_of};
+use maneki_agent::mcp_names::{Renamed, name_of};
 use serde_json::Value;
 use std::borrow::Cow;
 
 /// Codync's own MCP servers.
 const SERVERS: [&str; 10] =
-    ["chat", "team", "manage", "codync", "memory", "routines", "workflows", "connectors", "computer", "composio"];
+    ["chat", "team", "manage", "maneki", "memory", "routines", "workflows", "connectors", "computer", "composio"];
 
 /// Codync's server and its tool in `action`, OpenCode's `<server>_<tool>`, the server as the agent knows it.
 pub fn own_server<'a>(action: &'a str, renamed: &'a Renamed) -> Option<(&'a str, &'a str)> {

@@ -1,10 +1,10 @@
 //! The logins of the registry OpenCode 2 that stands in for an installed 1.x
 //! ([OpenCode](../../../../docs/upstream-agents/opencode.md)): the 1.x the user signs in with keeps writing
-//! `auth.json`, which 2.x reads only when it makes its database ([`codync_agent::opencode`]).
+//! `auth.json`, which 2.x reads only when it makes its database ([`maneki_agent::opencode`]).
 
 use crate::LockExt as _;
 use crate::hub::Hub;
-use codync_agent::opencode::{self, Reimport};
+use maneki_agent::opencode::{self, Reimport};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};

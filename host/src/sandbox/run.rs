@@ -1,9 +1,9 @@
-//! `codync-host sandbox-run <policy JSON> -- <program> <args…>`: applies the policy to this process and becomes the
+//! `maneki-host sandbox-run <policy JSON> -- <program> <args…>`: applies the policy to this process and becomes the
 //! program. The host puts it in front of a sandboxed agent's command line (`sandbox::wrap_command`).
 //!
 //! On Windows the host passes `sandbox-run --env` instead, with the policy and the agent's command line in
 //! [`POLICY_ENV`] and [`COMMAND_ENV`]: `cmd` has no way to quote JSON's quotes, and a policy can be longer than a `cmd`
-//! line may be (8191 characters). The helper stays the container's parent there (`codync_sandbox::exec`).
+//! line may be (8191 characters). The helper stays the container's parent there (`maneki_sandbox::exec`).
 
 use std::ffi::OsString;
 
@@ -15,10 +15,10 @@ pub(crate) const RUN_ARG: &str = "sandbox-run";
 pub(crate) const FROM_ENV: &str = "--env";
 /// Windows: the variable holding the policy's JSON.
 #[cfg(windows)]
-pub(crate) const POLICY_ENV: &str = "CODYNC_SANDBOX_POLICY";
-/// Windows: the variable holding the agent's command line (run by `cmd`, `codync_agent::shell::line`).
+pub(crate) const POLICY_ENV: &str = "MANEKI_SANDBOX_POLICY";
+/// Windows: the variable holding the agent's command line (run by `cmd`, `maneki_agent::shell::line`).
 #[cfg(windows)]
-pub(crate) const COMMAND_ENV: &str = "CODYNC_SANDBOX_COMMAND";
+pub(crate) const COMMAND_ENV: &str = "MANEKI_SANDBOX_COMMAND";
 
 /// `<policy> -- <program> <args…>`, or on Windows `--env`.
 pub(crate) fn run_args(args: &[OsString]) -> ! {
@@ -29,7 +29,7 @@ pub(crate) fn run_args(args: &[OsString]) -> ! {
         #[cfg(windows)]
         [flag] if flag == FROM_ENV => from_env(),
         _ => {
-            eprintln!("usage: codync-host {RUN_ARG} <policy JSON> -- <program> [args…]");
+            eprintln!("usage: maneki-host {RUN_ARG} <policy JSON> -- <program> [args…]");
             std::process::exit(2)
         }
     }
@@ -50,7 +50,7 @@ fn from_env() -> ! {
         eprintln!("codync sandbox: {POLICY_ENV} and {COMMAND_ENV} must be set");
         std::process::exit(126)
     };
-    let shell = codync_agent::shell::line(&command);
+    let shell = maneki_agent::shell::line(&command);
     for (name, value) in &shell.env {
         // SAFETY: single-threaded, as above.
         unsafe {
@@ -70,10 +70,10 @@ fn from_env() -> ! {
 /// Never returns when the program starts; on any failure prints why and exits 126 (the shell's "can't run").
 /// `keep`: variables passed on even when they look like secrets.
 fn run(policy: &str, argv: &[OsString], keep: Vec<String>) -> ! {
-    let error = match serde_json::from_str::<codync_sandbox::Policy>(policy) {
+    let error = match serde_json::from_str::<maneki_sandbox::Policy>(policy) {
         Ok(mut policy) => {
             policy.env = std::mem::take(&mut policy.env).keeping(keep);
-            codync_sandbox::exec(&policy, argv).to_string()
+            maneki_sandbox::exec(&policy, argv).to_string()
         }
         Err(e) => format!("the sandbox policy isn't valid: {e}"),
     };

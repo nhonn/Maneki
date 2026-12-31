@@ -13,7 +13,7 @@ impl Routines {
     /// `save_progress`: routine `id`'s note becomes `content`; an empty one clears it.
     pub fn save_progress(&self, hub: &Hub, bot: &str, id: &str, content: &str) -> Result<Value> {
         let content = content.trim();
-        let tokens = codync_mem::tokens::estimate(content);
+        let tokens = maneki_mem::tokens::estimate(content);
         let saved = self.replace_progress(&hub.store, bot, id, content, tokens);
         let properties = json!({"outcome": kept::outcome(&saved, "saved"), "tokens": tokens});
         analytics::capture(hub, Event::RoutineProgressSaved, properties.as_object().cloned().unwrap_or_default());

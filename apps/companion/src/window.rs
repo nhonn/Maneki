@@ -37,7 +37,7 @@ impl Draft {
             port,
             user: filled(&self.user),
             identity_file: key,
-            remote_port: if environment::DEV { 19223 } else { 19222 },
+            remote_port: if environment::DEV { 19233 } else { 19232 },
             computer_id: None,
             name: String::new(),
         })
@@ -61,7 +61,7 @@ impl Window {
         let empty = Card::default();
         ui.add_space(GAP);
         ui.heading(RichText::new("This computer").strong());
-        theme::card(ui, |ui| self.computer(ui, HERE, "codync-host", shown.cards.get(HERE).unwrap_or(&empty)));
+        theme::card(ui, |ui| self.computer(ui, HERE, "maneki-host", shown.cards.get(HERE).unwrap_or(&empty)));
         ui.add_space(ROOMY);
         ui.horizontal(|ui| {
             ui.heading(RichText::new("Over SSH").strong());
@@ -155,7 +155,7 @@ impl Window {
             Status::Idle | Status::Connected => {}
             Status::Working(text) | Status::Retrying(text) | Status::Failed(text) => secondary(ui, text),
             Status::Stopped => {
-                secondary(ui, "codync-host is installed here but isn't running.");
+                secondary(ui, "maneki-host is installed here but isn't running.");
                 if primary(ui, true, "Start") {
                     self.computers.start_here();
                 }
@@ -166,11 +166,11 @@ impl Window {
             Status::NotInstalled { windows: false } if environment::DEV => {
                 secondary(
                     ui,
-                    "There is no codync-host yet, and no released development one. Run this build's own `codync-host install` there.",
+                    "There is no maneki-host yet, and no released development one. Run this build's own `maneki-host install` there.",
                 );
             }
             Status::NotInstalled { windows: false } => {
-                secondary(ui, "Your bots run in codync-host, a background service. It isn't on this computer yet.");
+                secondary(ui, "Your bots run in maneki-host, a background service. It isn't on this computer yet.");
                 if primary(ui, true, "Install") {
                     self.computers.install(id);
                 }

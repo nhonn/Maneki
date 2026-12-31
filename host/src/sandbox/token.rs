@@ -1,4 +1,4 @@
-//! The token a sandboxed session's Codync MCP servers call the host with, instead of `~/.codync/token` (hidden in
+//! The token a sandboxed session's Codync MCP servers call the host with, instead of `~/.maneki/token` (hidden in
 //! the sandbox): bound to one bot and only the calls those servers make. Derived from the host's own token, so it
 //! survives a host restart (an agent kept by its shim keeps working) and nothing is stored.
 //!
@@ -7,7 +7,7 @@
 use hmac::{KeyInit as _, Mac as _};
 
 /// The variable Codync's MCP servers read it from.
-pub(crate) const ENV: &str = "CODYNC_TOKEN";
+pub(crate) const ENV: &str = "MANEKI_TOKEN";
 
 const PREFIX: &str = "sbx1";
 
@@ -115,6 +115,6 @@ pub(crate) fn check(secret: &str, given: &str) -> Option<Grant> {
 fn sign(secret: &str, grant: &Grant) -> String {
     let mut mac =
         hmac::Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC takes a key of any length");
-    mac.update(format!("codync-sandbox\0{}\0{}", grant.kind.word(), grant.bot).as_bytes());
+    mac.update(format!("maneki-sandbox\0{}\0{}", grant.kind.word(), grant.bot).as_bytes());
     crate::chat::files::digest_hex(&mac.finalize().into_bytes())
 }

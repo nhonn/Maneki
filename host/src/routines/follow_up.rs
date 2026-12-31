@@ -8,7 +8,7 @@ use crate::analytics::{self, Event};
 use crate::chat::rounds;
 use crate::chat::team::limit;
 use crate::store::{LimitKey, Limits};
-use codync_agent::acp;
+use maneki_agent::acp;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{HashMap, HashSet},
@@ -157,7 +157,7 @@ impl Routines {
         if !(1..=MAX_MINUTES).contains(&minutes) {
             bail!(Refused::Invalid(format!("minutes must be between 1 and {MAX_MINUTES} (30 days)")));
         }
-        if note.is_empty() || codync_mem::tokens::estimate(note) > NOTE_TOKENS {
+        if note.is_empty() || maneki_mem::tokens::estimate(note) > NOTE_TOKENS {
             bail!(Refused::Invalid(format!(
                 "note must say what to check and why, in at most {NOTE_TOKENS} tokens: a reminder, not a document"
             )));

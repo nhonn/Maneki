@@ -2,7 +2,7 @@ import type { AccessGroup, AccessLevel, AccessRow, Network, NetworkComputer, Net
 import { macBook, macMini, type DemoComputer } from './story'
 import { demoOnly } from './notice'
 
-// The demo's codync-network: one `home` network of three computers, the MacBook Pro (owner, the app's own), the
+// The demo's maneki-network: one `home` network of three computers, the MacBook Pro (owner, the app's own), the
 // Mac mini it manages over SSH (admin) and a Linux build box that's away. Each computer holds its own copy (same
 // `key`), so the Network page shows the network once, with a rules list per computer the app manages. Rules, access
 // rules, promotions and the session limit change in memory; what needs another real computer shows the demo notice.
@@ -84,7 +84,7 @@ export class DemoNetwork {
         return {}
       // An invite no computer can use, and a network only this computer is in: they show what the real ones look like.
       case 'networkInvite':
-        return { invite: `codync-invite:${crypto.randomUUID().replaceAll('-', '')}`, expiresAt: Date.now() + 3_600_000 }
+        return { invite: `maneki-invite:${crypto.randomUUID().replaceAll('-', '')}`, expiresAt: Date.now() + 3_600_000 }
       case 'networkCreate':
         return this.create(typeof b.network === 'string' ? b.network : 'work')
       // These need another real computer.

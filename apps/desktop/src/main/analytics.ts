@@ -80,7 +80,7 @@ function send(name: 'host_setup_failed' | 'host_setup_recovered' | 'host_install
     timestamp: new Date().toISOString(),
     uuid: randomUUID(),
     properties: {
-      $lib: 'codync-desktop',
+      $lib: 'maneki-desktop',
       app_version: app.getVersion(),
       env: identity.environment,
       $os: OS[process.platform] ?? process.platform,

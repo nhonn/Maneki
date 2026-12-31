@@ -1,5 +1,5 @@
 //! The project's `.mcp.json` in the chat: read when the session starts and handed to it with Codync's own servers,
-//! each local one run in the project folder through `codync-host mcp project` (`run`), which tells the chat when it
+//! each local one run in the project folder through `maneki-host mcp project` (`run`), which tells the chat when it
 //! doesn't start. A link couldn't do either: Claude Code would start them in the bot's folder, where their relative
 //! paths are wrong, and a failed one would just be missing.
 //!
@@ -7,7 +7,7 @@
 //! handed over as `project-<name>`. A server the user turned off in Claude Code (the project's settings, or those of
 //! the login the chat runs on) isn't handed over.
 
-use codync_agent::project_mcp::{self, ClaudeHome, Server, Transport};
+use maneki_agent::project_mcp::{self, ClaudeHome, Server, Transport};
 use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::path::Path;
@@ -87,7 +87,7 @@ pub(crate) fn acp(named: &Named, bot: &str, project: &Path, exe: &Path, port: u1
             argv.push("--".into());
             argv.push(command.clone());
             argv.extend(args.iter().cloned());
-            let mut vars = vec![json!({"name": "CODYNC_HOME", "value": crate::service::data_dir()})];
+            let mut vars = vec![json!({"name": "MANEKI_HOME", "value": crate::service::data_dir()})];
             if !env.is_empty() {
                 vars.push(
                     json!({"name": super::run::SERVER_ENV, "value": serde_json::to_string(env).unwrap_or_default()}),

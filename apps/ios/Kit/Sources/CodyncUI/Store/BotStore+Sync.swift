@@ -2,7 +2,7 @@ import CodyncKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.pokai.Codync", category: "BotStore")
+private let log = Logger(subsystem: "com.nhonn.Maneki", category: "BotStore")
 
 extension BotStore {
     /// Events (catch-up since `rev`, then live) for as long as the link stays ready.

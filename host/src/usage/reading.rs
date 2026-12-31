@@ -5,8 +5,8 @@ use crate::LockExt;
 use crate::agent::auth;
 use crate::analytics::{self, Event};
 use crate::hub::Hub;
-use codync_agent::usage::{App, Stage, Started};
 use futures::future::BoxFuture;
+use maneki_agent::usage::{App, Stage, Started};
 use serde_json::json;
 use std::collections::BTreeSet;
 use std::sync::Mutex;
@@ -117,6 +117,6 @@ impl App for ProfileApp<'_> {
     }
 
     fn report(&self, agent: &str, check: Result<(), Stage>) {
-        self.hub.report_failure(&codync_agent::usage::profile_key(agent, self.profile), agent, check);
+        self.hub.report_failure(&maneki_agent::usage::profile_key(agent, self.profile), agent, check);
     }
 }

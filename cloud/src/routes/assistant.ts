@@ -306,7 +306,7 @@ async function ask(
     const res = await c.env.RELAY.get(c.env.RELAY.idFromName(computer.id)).fetch(
       new Request("https://do/internal/assistant", {
         method: "POST",
-        headers: { "X-Codync-Internal": "1" },
+        headers: { "X-Maneki-Internal": "1" },
         body: JSON.stringify({ user: who.user, client: who.client, address: me.address, label: me.label, ...sent, tasks: declared }),
       }),
     );
@@ -328,7 +328,7 @@ async function ask(
   if (a.code === "timeout") {
     throw new HostError(
       "timeout",
-      `${computer.name} didn't answer. Its Codync may be too old for cloud assistants: update it, then turn them on there (Cloud assistants in its Codync settings, or codync-host cloud --assistants on).`,
+      `${computer.name} didn't answer. Its Codync may be too old for cloud assistants: update it, then turn them on there (Cloud assistants in its Codync settings, or maneki-host cloud --assistants on).`,
     );
   }
   // A Codync from before the worker tools (or the mailboxes) doesn't know them.

@@ -1,5 +1,5 @@
 //! The export's manifest, read into a [`Plan`]. Three formats share one shape: Codync's own
-//! (`codync-import.json`, written by the export skill), the agent export other apps import from Grok Bot
+//! (`maneki-import.json`, written by the export skill), the agent export other apps import from Grok Bot
 //! (`openbot-import.json`) and those apps' own transfer file (`openbot-transfer.json`). A bot, group or
 //! routine that doesn't check out is left out with a warning; the rest still imports.
 
@@ -12,7 +12,7 @@ use serde_json::Value;
 
 /// Each manifest file and the `format` it must name.
 const FORMATS: [(&str, &str); 3] = [
-    ("codync-import.json", "codync-bot-import"),
+    ("maneki-import.json", "maneki-bot-import"),
     ("openbot-import.json", "openbot-agent-import"),
     ("openbot-transfer.json", "openbot-instance-transfer"),
 ];
@@ -151,7 +151,7 @@ fn yes() -> bool {
 /// Reads whichever manifest `archive` holds (making its folder the root) and checks it.
 pub fn read(archive: &mut Archive, now: i64) -> Result<Plan> {
     let Some((file, format)) = FORMATS.into_iter().find(|(file, _)| archive.rooted_at(file)) else {
-        bail!("This isn't a bot export: it has no codync-import.json.");
+        bail!("This isn't a bot export: it has no maneki-import.json.");
     };
     let manifest: Value = serde_json::from_slice(&archive.read(file, MAX_MANIFEST)?)
         .map_err(|e| anyhow::anyhow!("{file} isn't valid JSON: {e}"))?;
@@ -260,7 +260,7 @@ fn bot(archive: &Archive, raw: &Value, now: i64, warnings: &mut Vec<String>) -> 
     let routines = raw.routines.iter().chain(&raw.one_time_routines);
     Ok(Bot {
         description: described(&raw.title, &raw.description),
-        backend: raw.provider.filter(|p| codync_agent::backends::is_known(p)),
+        backend: raw.provider.filter(|p| maneki_agent::backends::is_known(p)),
         avatar,
         avatar_color: raw.avatar_color.filter(|c| crate::store::AVATAR_COLORS.contains(&c.as_str())),
         avatar_shape: raw.avatar_shape.filter(|s| crate::store::AVATAR_SHAPES.contains(&s.as_str())),

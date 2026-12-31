@@ -50,7 +50,7 @@ public struct NetworkView: Codable, Hashable, Sendable {
         }
     }
 
-    /// A coding agent's session on the computer (`codync-host mcp network`). `kind` and `tier` stay
+    /// A coding agent's session on the computer (`maneki-host mcp network`). `kind` and `tier` stay
     /// strings: a newer host may send ones this app doesn't know.
     public struct Session: Codable, Hashable, Sendable, Identifiable {
         /// What bots and other agents message it at.

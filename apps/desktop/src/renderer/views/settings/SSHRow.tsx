@@ -14,7 +14,7 @@ export function SSHRow({ profile, status, edit, attached = true }: { profile: SS
   const ssh = useSSH()
   const bridge = window.codync.ssh
   // There's no released development host to install.
-  const dev = window.codync.appScheme === 'codync-dev'
+  const dev = window.codync.appScheme === 'maneki-dev'
   // On Windows the host ships inside the desktop app, so Codync can't install it over SSH.
   const windows = status.kind === 'notInstalled' && isWindowsShell(status.shell)
   const named = (text: string) => tr(text).replaceAll('{name}', profile.host)
@@ -26,9 +26,9 @@ export function SSHRow({ profile, status, edit, attached = true }: { profile: SS
       case 'connected':
         return `${target} · ${sshStatusDetail(status, attached, tr)}`
       case 'notInstalled':
-        if (dev) return named('Install Codync Dev on {name} and open it once. On Linux, install the development host as ~/.local/bin/codync-dev-host.')
-        if (windows) return named('Install the Codync app on {name} and open it once: it brings codync-host with it.')
-        return named(status.failure ? "Couldn't install codync-host on {name}." : "codync-host isn't installed on {name}.")
+        if (dev) return named('Install Codync Dev on {name} and open it once. On Linux, install the development host as ~/.local/bin/maneki-dev-host.')
+        if (windows) return named('Install the Codync app on {name} and open it once: it brings maneki-host with it.')
+        return named(status.failure ? "Couldn't install maneki-host on {name}." : "maneki-host isn't installed on {name}.")
       default:
         return sshStatusDetail(status, attached, tr)
     }
@@ -80,7 +80,7 @@ export function SSHRow({ profile, status, edit, attached = true }: { profile: SS
       </Reveal>
       <Reveal show={ssh.state.needsLinger.includes(profile.id)}>
         <VStack gap={6}>
-          <Text size="caption" tone="secondary">{named('To keep codync-host running on {name} after you log out, run this there:')}</Text>
+          <Text size="caption" tone="secondary">{named('To keep maneki-host running on {name} after you log out, run this there:')}</Text>
           <HStack gap={6}>
             <code className="settings-code selectable">{SSH_LINGER_COMMAND}</code>
             <IconButton title="Copy command" icon="doc.on.doc" onClick={() => { analytics.track({ event: 'link_opened', link: 'install_command' }); window.codync.app.copy(SSH_LINGER_COMMAND) }} />
